@@ -1,2 +1,2 @@
-# Abiliti360
-A Accessibility Platform for all.
+# Ability360
+An accessibility platform for all.
