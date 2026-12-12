@@ -1,0 +1,15 @@
+# Resource review · 13 December 2026
+
+The editorial catalogue in src/resources/catalog.ts contains each guide’s source links and destination. The same entries power all four pages. The review date records when public guidance was checked. It does not confirm an open application window, successful login, benefit award or current stock.
+
+| Area | Evidence used and limits |
+| --- | --- |
+| Identity | DEPwD UDID project guide and Aadhaar notifications. Confirm age-specific documentation with the certifying authority. |
+| UP pension | The UP state notice and Ambedkar Nagar district agree on ₹46,080 rural and ₹56,460 urban. Hamirpur’s checklist reverses them. Use the state notice for ceilings and the district checklist for document examples only. Mau provides an English eligibility guide. The review browser could not access SSPY directly. Its URL comes from district guidance. |
+| ADIP | ARJUN provides eligibility, agency selection and evidence requirements. DEPwD lists approval through 31 March 2026. Current continuation could not be confirmed. |
+| Education | DEPwD student guides and the NSP student page cover separate pre-matric, post-matric and notified-institute support. IIT Kanpur’s orientation FAQ concerns tuition only. Verify the current academic session, programme, certificate and other charges with the institute. |
+| Skills | Use DEPwD training FAQs and PM-DAKSH. Individual course notices govern cut-off dates and prerequisites. |
+| Rail | South Central Railway eligibility guidance, Railway Board concession table, ID instructions and the RailMadad form. No discount or booking is guaranteed. |
+| Rights | RPwD Act section 3, CCPD jurisdiction and filing pages, DEPwD grievance guidance and NALSA legal aid criteria. Confirm the appropriate authority for each case. |
+
+Before changing a record, check the linked department page and relevant notice. Preserve any unresolved conflicts as visible warnings. Update the shared review date only after rechecking the full catalogue. Recheck all official destinations before publication. Automated tests validate domain patterns and structure, not external uptime.

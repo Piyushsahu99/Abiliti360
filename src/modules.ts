@@ -64,7 +64,7 @@ export const groups: [string, Item[]][] = [
         "travel",
         "Accessible Travel",
         TrainFront,
-        "Plan a journey with station assistance and step-free transport options.",
+        "Check railway concessions and request journey assistance through official channels.",
       ],
       [
         "map",
@@ -128,7 +128,7 @@ export const groups: [string, Item[]][] = [
         "scholarships",
         "Scholarships",
         BookOpen,
-        "Compare funding opportunities and application deadlines.",
+        "Compare education funding and check current notices on official portals.",
       ],
       [
         "events",

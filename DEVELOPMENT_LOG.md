@@ -36,3 +36,11 @@ Ran npx prettier on the source and tests, npm run build, and CHROME_PATH=/tmp/ch
 Created phase-3-community from 8f5b4cc. Added src/community for shared board state, profiles, search filters, questions, requests and moderation. Connected the equipment empty state, added tests and updated README, architecture, roadmap and status. No new runtime dependencies.
 
 Ran npx prettier --write on changed TSX, TypeScript, CSS and test files, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. Build passed with existing dependency directive warnings. Browser checks included city opt-in, a reload, invitation withdrawal when hiding a city, resolving and deleting a post, contact rejection, replies, recognition, local moderation, volunteer registration and offer withdrawal. All 45 selected axe scans passed. Inspected desktop and mobile captures. These tests cover browser simulations only.
+
+## Phase 4 · 13 December 2026
+
+Created phase-4-resources from fc612d5. Added the typed resource catalogue, directory controls and official references. Connected four routes and homepage links. Recorded source conflicts and uncertainties in docs/RESOURCE_REVIEW.md. No new dependencies, AWS infrastructure or personal data collection.
+
+Ran npx prettier --write on changed frontend files and tests, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first 65-scan suite passed. Added a Hindi keyword assertion and a district fallback link. A text locator matched both the visible heading and the screen reader description, so the assertion now targets the heading role. Reviewed screenshots from desktop and mobile. The browser tests inspect the links in rendered HTML without sending applications or authenticating.
+
+The final CHROME_PATH=/tmp/chromium npm test run passed all 24 routes, catalogue checks and 65 automated axe scans across five screen widths, with no reported violations for selected rules. Manual assistive technology testing remains open.

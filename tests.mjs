@@ -71,6 +71,10 @@ try {
       "community",
       "assistance",
       "volunteers",
+      "rights",
+      "travel",
+      "schemes",
+      "scholarships",
       "settings",
     ]) {
       await p.goto(url + path);
@@ -135,7 +139,52 @@ try {
       await p.waitForSelector(".community h1");
       await check(path + width);
     }
+    for (const path of ["schemes", "travel", "rights", "scholarships"]) {
+      await p.goto(url + path);
+      await p.waitForSelector(".directory .guide");
+      if (path === "travel" || path === "rights")
+        await p.locator(".guide summary").first().click();
+      await check(path + width);
+      if (path === "scholarships") {
+        const choose = (name, value) =>
+          p.getByRole("combobox", { name }).selectOption(value);
+        await choose("Study level", "Diploma or degree");
+        await choose("Annual family income", "Above ₹2.5 to ₹8 lakh");
+        assert.equal(await p.locator(".guide").count(), 2);
+        await choose("Annual family income", "Above ₹8 lakh");
+        await p
+          .getByRole("heading", { name: "IIT Kanpur tuition exemption" })
+          .waitFor();
+        assert.equal(await p.locator(".guide").count(), 1);
+        await choose("Coverage", "National only");
+        await p.getByText("No matching resources").waitFor();
+        await p.getByText("Clear filters").click();
+        assert.equal(await p.locator(".guide").count(), 4);
+      }
+    }
   }
+  await p.goto(url + "schemes");
+  await p.waitForSelector(".guide");
+  assert.equal(await p.locator(".guide").count(), 13);
+  for (const card of await p.locator(".guide").all()) {
+    await card.locator("summary").click();
+    assert.equal(await card.locator("time").count(), 1);
+    assert.ok((await card.locator("li").count()) >= 2);
+    const links = await card
+      .locator("a")
+      .evaluateAll((as) => as.map((a) => a.href));
+    assert.ok(links.length >= 2);
+    for (const href of links)
+      assert.match(href, /^https:\/\/[a-z0-9.-]+\.(gov\.in|nic\.in|ac\.in)\//);
+  }
+  await p.getByRole("searchbox").fill("पेंशन");
+  await p.getByRole("heading", { name: "UP Divyang pension" }).waitFor();
+  assert.equal(await p.locator(".guide").count(), 1);
+  await p.getByRole("searchbox").fill("adip");
+  await p.locator(".caution").waitFor();
+  await p.getByText("Clear filters").click();
+  await p.getByRole("combobox", { name: "Topic" }).selectOption("Pension");
+  assert.equal(await p.locator(".guide").count(), 1);
   const click = async (name) =>
     p.getByText(name, { exact: true }).first().click();
   const visible = async (name) =>
@@ -215,7 +264,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and 45 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and 65 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

@@ -24,3 +24,7 @@ The local marketplace now also stores demo requests under abiliti360.equipment.v
 The route shell holds one local community board shared by /community, /assistance and /volunteers. src/community/model.ts stores synthetic examples, viewer changes and preferences for this board in sessionStorage under abiliti360.community.v1. If storage fails, React keeps current changes in memory. A reset restores the examples. The equipment fallback passes a city hint and topic via navigation state. The city is excluded from posts by default. Removing it also clears any simulated invitation.
 
 Matching uses exact city and topic equality, without GPS, scheduling or ranking. Volunteers and authors are fictional aliases. Blocking, reports, helpful marks and offers affect only this demo. Before any live rollout require backend identity, consent records, role and ownership checks, an abuse review process, retention limits and a cost review. No server-side guarantees are implied by browser controls.
+
+## Phase 4 resource directory
+
+A typed local catalogue feeds /schemes, /scholarships, /travel and /rights. All filtering is client-side, without account data, location detection or tracking. Each guide links to the responsible authority. Native disclosure controls expose evidence and application steps. No scraper, automated eligibility decision or application proxy runs. The browser leaves Abiliti360 when the user follows an official link.

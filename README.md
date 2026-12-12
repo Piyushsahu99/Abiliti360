@@ -7,7 +7,7 @@
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-3-community https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone --branch phase-4-resources https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
 cd Abiliti360
 npm ci
 npm run dev
@@ -57,3 +57,13 @@ The 10 records in src/equipment/catalog.ts use made-up providers and distances f
 - Visit /community to ask a question, reply, mark an answer helpful or review open requests. Use Report to hide a post, Block to hide an author and Moderation to reverse either action.
 - Open /volunteers to filter by city and topic. Create a sample profile, then return to Community to offer or withdraw help. No actual registration, notification or vetting occurs.
 - Community changes use tab session storage. Anyone with access to the tab can view the demo. Use **Moderation → Reset community demo → Confirm reset** to clear changes. Avoid personal data, addresses or emergency needs. Contact checks are limited and cannot redact all identifying information.
+
+## Phase 4 resource directory
+
+Open /schemes for 13 guides. Search for UDID, ADIP, पेंशन or छात्रवृत्ति. Filter by topic or coverage. Open **Eligibility and steps** to see documents, actions, review dates and official sources. The directory includes national programmes, one UP pension guide and an IIT Kanpur tuition example.
+
+- /scholarships compares three national programmes and one institute waiver. Choose a study level and optional annual income band. Filters only narrow results. They cannot decide eligibility or whether intake is open.
+- /travel covers the railway concession card and RailMadad. Other transport modes and journey booking are outside this release.
+- /rights explains complaint routes, CPGRAMS and legal aid. Always check jurisdiction before filing.
+
+Search includes selected Hindi terms. Guidance is in English. No documents are uploaded. Income filters stay in component memory and are discarded on leaving the page. Applications happen on external official websites. See [source review notes](docs/RESOURCE_REVIEW.md) before updating.

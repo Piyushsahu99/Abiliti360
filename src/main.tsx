@@ -1,3 +1,4 @@
+import { Directory } from "./resources/Directory";
 import { Community } from "./community/Community";
 import { useBoard } from "./community/model";
 import { Dialog } from "./Dialog";
@@ -88,7 +89,10 @@ function Landing() {
       </section>
       <section className="wrap blockarea" id="resources">
         <h2>What do you need today?</h2>
-        <p>Explore equipment, community support and planned services.</p>
+        <p>
+          Find equipment, community support and official resources. College and
+          job directories are planned.
+        </p>
         <Cards
           ids={[
             "equipment",
@@ -97,8 +101,8 @@ function Landing() {
             "jobs",
             "schemes",
             "travel",
-            "mentors",
-            "learning",
+            "scholarships",
+            "rights",
           ]}
         />
       </section>
@@ -265,6 +269,8 @@ function App() {
               <Equipment />
             ) : ["assistance", "community", "volunteers"].includes(id) ? (
               <Community key={id} desk={desk} title={title} page={id} />
+            ) : ["schemes", "scholarships", "rights", "travel"].includes(id) ? (
+              <Directory key={id} page={id} title={title} />
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>
