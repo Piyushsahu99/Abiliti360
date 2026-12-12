@@ -1,0 +1,22 @@
+# Phase 1 · 12 December 2026
+
+## Environment and installation
+
+Checked GitHub permissions, git ls-remote, README, node -v (24.24.0), npm -v (11.21.3), npm ping and local CLI availability. Cloned main at 9dcb906. Created phase-1-foundation. No pre-existing app or AWS CLI found. Direct Git push dry run lacked terminal credentials. Use the authorized GitHub connector for source updates.
+
+Consulted [AWS Toolkit quick start](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/quick-start.html) and [Amplify agent guide](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-with-ai-agents.html). Used the Codex plugin path, isolated from the user's local setup.
+
+```sh
+export CODEX_HOME="$(realpath ../ability-codex)"
+codex plugin marketplace add aws/agent-toolkit-for-aws
+codex plugin add aws-core@agent-toolkit-for-aws
+```
+
+The installation directory was created before setting the variable. [Actual output, enabled flag, marketplace revision, skill checksum and selected reference lines](docs/toolkit.txt). Read the available AWS Core Amplify guidance and inspected the newly installed aws-amplify/SKILL.md and references/core-routes.md. Applied its SPA fallback, build and output settings to amplify.jsonc. Tested local deep links in Vite. The isolated plugin was read directly from disk, without a new Codex session or AWS authentication. No account, billing or deployment verification.
+
+## Development and verification
+
+- Initialized package dependencies with npm install for React, React DOM, React Router DOM, Lucide React, TypeScript, React types, Tailwind CSS, its Vite plugin, Vite and axe-core. Added playwright-core and prettier as dev dependencies. Configured scripts and generated the lockfile.
+- Ran npm run dev, npm run build and npm run preview. An early build caught the missing stylesheet during development. Added styles and original SVG. Formatted with npx prettier --write src/* tests.mjs vite.config.ts index.html tsconfig.json package.json.
+- System Chromium launcher had no binary and npx playwright-core install chromium --only-shell returned HTTP 403. Used npm install --prefix ../runner @sparticuz/chromium outside the app and extracted the executable via its executablePath() method.
+- Final npm ci --offline, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test passed. Vite reported non-blocking use client directive warnings from React Router and Lucide. Reviewed desktop landing, dashboard and phone landing captures. CAPTURE=1 writes screenshots to the parent directory.
