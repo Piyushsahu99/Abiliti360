@@ -75,6 +75,8 @@ try {
       "travel",
       "schemes",
       "scholarships",
+      "education",
+      "jobs",
       "settings",
     ]) {
       await p.goto(url + path);
@@ -162,7 +164,58 @@ try {
         assert.equal(await p.locator(".guide").count(), 4);
       }
     }
+    await p.goto(url + "education");
+    await p.waitForSelector(".school");
+    assert.equal(await p.locator(".school").count(), 3);
+    await p.locator(".school summary").first().click();
+    await check("colleges" + width);
+    await p.getByRole("combobox", { name: "City" }).selectOption("Lucknow");
+    assert.equal(await p.locator(".school").count(), 1);
+    await p.locator(".school summary").click();
+    await p.getByText(/₹4,105/).waitFor();
+    await p.goto(url + "jobs");
+    await p.waitForSelector(".job");
+    assert.equal(await p.locator(".job").count(), 11);
+    const sourceType = p.getByRole("combobox", { name: "Source type" });
+    await sourceType.selectOption("Upcoming deadlines");
+    await check("jobs" + width);
+    await sourceType.selectOption("Career portals");
+    assert.equal(await p.locator(".job").count(), 8);
+    await p
+      .getByRole("combobox", { name: "Category" })
+      .selectOption("Internships");
+    await p.getByRole("button", { name: /Track application · AICTE/ }).click();
+    await p.getByLabel("Role and employer").fill("Design intern at ABC");
+    await check("addRole" + width);
+    await p.getByText("Add to tracker").click();
+    await p.getByLabel("Stage for Design intern").selectOption("Interview");
+    await p.reload();
+    await p.getByText("My applications (1)").click();
+    assert.equal(
+      await p.getByLabel("Stage for Design intern").inputValue(),
+      "Interview",
+    );
+    await check("tracker" + width);
+    await p.getByText("Remove record").click();
+    await p.getByText("My applications (0)").waitFor();
+    await p.getByText("Preparation", { exact: true }).click();
+    await check("prep" + width);
   }
+  await p.clock.setFixedTime(new Date("2026-12-13T10:00:00+05:30"));
+  await p.goto(url + "jobs");
+  const type = p.getByRole("combobox", { name: "Source type" });
+  await type.selectOption("PwBD reservation");
+  assert.equal(await p.locator(".job").count(), 1);
+  await p.getByText("Assistant Legislative Counsel", { exact: true }).waitFor();
+  await type.selectOption("Upcoming deadlines");
+  assert.equal(await p.locator(".job").count(), 3);
+  await p.clock.setFixedTime(new Date("2027-01-01T18:00:00+05:30"));
+  await p.reload();
+  await type.selectOption("Upcoming deadlines");
+  await p.getByText(/No matches. Try a different keyword/).waitFor();
+  await type.selectOption("Past deadlines");
+  assert.equal(await p.locator(".job").count(), 3);
+  assert.equal(await p.locator(".job button").count(), 0);
   await p.goto(url + "schemes");
   await p.waitForSelector(".guide");
   assert.equal(await p.locator(".guide").count(), 13);
@@ -264,7 +317,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and 65 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and 90 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

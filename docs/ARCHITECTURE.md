@@ -28,3 +28,9 @@ Matching uses exact city and topic equality, without GPS, scheduling or ranking.
 ## Phase 4 resource directory
 
 A typed local catalogue feeds /schemes, /scholarships, /travel and /rights. All filtering is client-side, without account data, location detection or tracking. Each guide links to the responsible authority. Native disclosure controls expose evidence and application steps. No scraper, automated eligibility decision or application proxy runs. The browser leaves Abiliti360 when the user follows an official link.
+
+## Phase 5 opportunities
+
+The /education and /jobs views share typed records in src/opportunities/data.ts and existing directory styles. Dated notices include an explicit Indian UTC offset and are checked against the device clock on mount and every 30 seconds. A reservation flag requires an explicit seat allocation in a reviewed notice. Undated portals never count as dated vacancies.
+
+The tracker holds a role label, source ID, stage and random identifier in localStorage under abiliti360.applications.v1. It falls back to transient state if the stored list is invalid or a write fails. No CV, credentials, contacts, application forms or status updates go to a server. External links open the relevant institution or provider. No live recruitment feed is connected.

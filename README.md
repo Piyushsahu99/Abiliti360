@@ -7,7 +7,7 @@
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-4-resources https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone --branch phase-5-opportunities https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
 cd Abiliti360
 npm ci
 npm run dev
@@ -67,3 +67,12 @@ Open /schemes for 13 guides. Search for UDID, ADIP, पेंशन or छात
 - /rights explains complaint routes, CPGRAMS and legal aid. Always check jurisdiction before filing.
 
 Search includes selected Hindi terms. Guidance is in English. No documents are uploaded. Income filters stay in component memory and are discarded on leaving the page. Applications happen on external official websites. See [source review notes](docs/RESOURCE_REVIEW.md) before updating.
+
+## Phase 5 colleges and employment
+
+- Open /education to compare Dr. AITD, DSMNRU and IIT Kanpur. Filter by city, then expand **Admission, fees and access**. Check the relevant year, fee category and hostel arrangements directly before applying.
+- Open /jobs. Use **Source type** to separate upcoming deadlines, advertised PwBD reservations, past deadlines and general career portals. Deadlines use Indian time. Check the official source for amendments, eligibility, closures and newer notices. Portals do not guarantee active openings.
+- Try **Track application** using a fictional title such as “Design intern at ABC”. Set the stage and reload. Choose **My applications** to change or remove the record. Only a local entry is created. Multiple roles from one portal need distinct titles.
+- Use **Preparation** for a resume checklist, practice question and interview accommodation request template.
+
+No application or personal details are sent by the tracker. Stored titles are visible to others using the same browser profile. Do not enter contact details, documents or medical information. Remove records before leaving a shared device.

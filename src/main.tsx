@@ -1,3 +1,4 @@
+import { Opportunities } from "./opportunities/Opportunities";
 import { Directory } from "./resources/Directory";
 import { Community } from "./community/Community";
 import { useBoard } from "./community/model";
@@ -90,8 +91,8 @@ function Landing() {
       <section className="wrap blockarea" id="resources">
         <h2>What do you need today?</h2>
         <p>
-          Find equipment, community support and official resources. College and
-          job directories are planned.
+          Find equipment, community support, colleges, jobs and official
+          resources.
         </p>
         <Cards
           ids={[
@@ -271,6 +272,12 @@ function App() {
               <Community key={id} desk={desk} title={title} page={id} />
             ) : ["schemes", "scholarships", "rights", "travel"].includes(id) ? (
               <Directory key={id} page={id} title={title} />
+            ) : id === "education" || id === "jobs" ? (
+              <Opportunities
+                title={title}
+                education={id === "education"}
+                key={id}
+              />
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>

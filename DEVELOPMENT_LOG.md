@@ -44,3 +44,13 @@ Created phase-4-resources from fc612d5. Added the typed resource catalogue, dire
 Ran npx prettier --write on changed frontend files and tests, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first 65-scan suite passed. Added a Hindi keyword assertion and a district fallback link. A text locator matched both the visible heading and the screen reader description, so the assertion now targets the heading role. Reviewed screenshots from desktop and mobile. The browser tests inspect the links in rendered HTML without sending applications or authenticating.
 
 The final CHROME_PATH=/tmp/chromium npm test run passed all 24 routes, catalogue checks and 65 automated axe scans across five screen widths, with no reported violations for selected rules. Manual assistive technology testing remains open.
+
+## Phase 5 · 13 December 2026
+
+Created phase-5-opportunities from 2edddb9. Reviewed campus admissions, housing, tuition, job notices and employer pages. The catalogue keeps source links beside each record. Added education and job filters, an application tracker, preparation guidance, deadline handling and browser tests. No dependencies, cloud resources or credentials were added.
+
+Ran npx prettier --write on src/opportunities, src/main.tsx and tests.mjs. Fixed a TypeScript object separator in the reservation metadata. The production build passed with dependency directive warnings. Ran CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first run passed. Reviewed phone and desktop captures, adjusted card layout and sorted notices by approaching deadline, then repeated build and browser checks.
+
+The tests cover five screen widths, larger text, city and source filters, storing and removing a sample role, changing the stage and reloading, and simulated clocks on 13 December 2026 and 1 January 2027 at the closing time. No employer applications were sent.
+
+Final production build and browser tests passed. All 24 routes and 90 automated axe scans across five widths completed with no detected violations of the selected rules. Manual screen reader and real-device testing remain outstanding.

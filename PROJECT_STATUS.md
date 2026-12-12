@@ -1,9 +1,9 @@
-# Phase 4 · Resource directories · 13 December 2026
+# Phase 5 · Education and employment · 13 December 2026
 
-The local prototype has 13 source-linked guides across Government Schemes, Scholarships, Accessible Travel and Disability Rights. Search includes selected Hindi terms. Education filters use study level and annual family income bands. Nothing is submitted by Abiliti360.
+The local prototype now includes three campus profiles and eleven employment entries across /education and /jobs. The three dated notices are separate from eight discovery links. The tracker, interview practice, resume checklist and accommodation template are local features. Published deadlines are checked against the device clock. New listings, deadline changes and cancellations require editorial review.
 
-The UP pension site could not be accessed directly during review. District pages and state notices are linked. The current ADIP extension and live application windows remain unconfirmed. See docs/RESOURCE_REVIEW.md for source limits. Travel coverage is rail only. The application is still a local prototype. No AWS deployment, billing checks or backend services.
+Dr. AITD’s current fee exemption could not be verified. The NATS portal was not directly accessible during review. Consult the linked student manual and confirm all current criteria on the responsible institution’s website. See docs/RESOURCE_REVIEW.md.
 
-Proposed next step for review is accessible college discovery with official admission, fee, hostel and campus accessibility sources, followed by inclusive employment listings.
+No backend, verified user accounts, real application submissions, public site deployment or cloud changes. The next proposal is a local learning roadmap and mentor discovery demo. Backend design and billing remain separate approvals.
 
-The final CHROME_PATH=/tmp/chromium npm test run passed all 24 routes, catalogue checks and 65 automated axe scans across five screen widths, with no reported violations for selected rules. Manual assistive technology testing remains open.
+Final production build and browser tests passed. All 24 routes and 90 automated axe scans across five widths completed with no detected violations of the selected rules. Manual screen reader and real-device testing remain outstanding.

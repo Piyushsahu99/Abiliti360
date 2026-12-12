@@ -13,3 +13,16 @@ The editorial catalogue in src/resources/catalog.ts contains each guide’s sour
 | Rights | RPwD Act section 3, CCPD jurisdiction and filing pages, DEPwD grievance guidance and NALSA legal aid criteria. Confirm the appropriate authority for each case. |
 
 Before changing a record, check the linked department page and relevant notice. Preserve any unresolved conflicts as visible warnings. Update the shared review date only after rechecking the full catalogue. Recheck all official destinations before publication. Automated tests validate domain patterns and structure, not external uptime.
+
+## Education and employment · 13 December 2026
+
+The direct links in src/opportunities/data.ts are grouped by institution and notice.
+
+- Dr. AITD separates diploma admission restrictions and campus hostel ramps from degree arrangements. A blanket fee waiver was not verified. Confirm current counselling and room availability.
+- DSMNRU 2026–27 UG prospectus lists first-semester Divyang amounts for B.Com and B.Com LLB (Hons.). Avoid extending those examples to other programmes or semesters. Its hostel description does not guarantee individual allocation.
+- IIT Kanpur admission, orientation and non-academic support pages describe the entrance route, tuition exemption and requests for campus mobility assistance.
+- UPSC 15/2026, vacancy 26121501212, lists a single category (a) reserved position among eight. The notice requires fresh applications and gives 1 January 2027 at 18:00 as the deadline.
+- TMC/AD/183/2026 and the EPIL notice dated 7 December 2026 are general recruitment and apprenticeship examples. No specific reservation is inferred from disability concessions or suitability. Check the TMC corrigendum and the EPIL discipline list.
+- PM-DAKSH, AICTE, NATS, NCS, UP Rojgaar Sangam, Amazon and Microsoft are discovery links. The NATS enrolment portal could not be reached directly during review. A government student manual is linked alongside it. No specific upcoming UP fair, private job or remote internship is promised.
+
+Recheck amendments, current fee schedules and deadlines before publishing. No external application was submitted.
