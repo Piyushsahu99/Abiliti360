@@ -1,9 +1,9 @@
-# Phase 1 ready for review
+# Phase 2 ready for review · 13 December 2026
 
-Local prototype only. Landing page, responsive navigation, demo dashboard, reading preferences and 22 planned destinations. No accounts, backend, external data, live availability, matching or public deployment.
+The local marketplace at /equipment replaces its planned placeholder. Ten synthetic listings cover seven equipment types in Kanpur and Lucknow. Search, filters, a daily price estimate, pickup or delivery selection, local requests and simulated progress are available. All other previously planned destinations remain placeholders.
 
-The production build passed. Playwright checked all 24 module paths plus unknown-page handling. It tested keyboard opening and dismissal of settings, focus return, persistence, mobile navigation and horizontal overflow at 200% text. At 320, 390, 768, 920 and 1440 CSS pixels, 15 axe scans across landing, dashboard and high-contrast settings returned zero violations for the selected rules. This does not establish WCAG conformance. Screen reader, real-device and user testing remain open.
+The production build and browser tests passed. The suite covered 24 module routes, 404 handling, reading preferences, mobile navigation, marketplace search and request persistence. At 320, 390, 768, 920 and 1440 CSS pixels, 30 axe scans across landing, dashboard, high-contrast settings, marketplace, request dialog and tracker reported zero violations for selected rules. Manual assistive technology and real-device testing are outstanding.
 
-Toolkit installed in the working environment and used for routing design. No AWS infrastructure created. Costs and free-tier eligibility have not been checked against an AWS account. Review installation evidence before competition submission.
+No live services, inventory, guaranteed availability, actual payment or cloud deployment. Dates and distances are demo assumptions. Provider profiles, moderation, location consent and real matching require separate work. No AWS resources created or billing data queried.
 
-Waiting for Piyush's approval for Phase 2, the local equipment discovery prototype. Deployment is a separate decision.
+Next proposal for approval is a local community questions and volunteer support prototype. Confirm architecture and costs separately before integrating any backend.

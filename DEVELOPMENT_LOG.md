@@ -24,3 +24,9 @@ The installation directory was created before setting the variable. [Actual outp
 ## 13 December 2026
 
 Standardized the product name as Abiliti360, including the logo, document title, screen reader label, project metadata and local setup instructions. Renamed the assistant to AbilitiAI. The new local preference key starts with default settings. Added browser assertions for the header and tab title.
+
+## Phase 2 · 13 December 2026
+
+Branched phase-2-equipment from f0ccb21. Extracted the shared dialog, added the local catalogue and request tracker, updated privacy wording and documented demo limits. No new runtime dependencies.
+
+Ran npx prettier on the source and tests, npm run build, and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. An initial exact text selector for the city dropdown timed out. Switched to its accessible combobox role and checked that listing buttons include their visible text. Final build and suite passed with 30 axe scans, 24 routes and no reported violations. Inspected phone and desktop screenshots. Tested no matches, reset, city change, available-only and rental filters, three days at ₹45 per day, reload, acceptance, delivery, return and removal. These are browser simulations only.

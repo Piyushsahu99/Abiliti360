@@ -1,10 +1,6 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Dialog } from "./Dialog";
+import { Equipment } from "./equipment/Equipment";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, useLocation } from "react-router-dom";
 import {
@@ -12,7 +8,6 @@ import {
   ArrowUpRight,
   ChevronDown,
   Menu,
-  X,
   Accessibility,
   Compass,
   Sparkles,
@@ -91,7 +86,7 @@ function Landing() {
       </section>
       <section className="wrap blockarea" id="resources">
         <h2>What do you need today?</h2>
-        <p>Choose a category to see what’s planned for Abiliti360.</p>
+        <p>Try the equipment marketplace or explore planned services.</p>
         <Cards
           ids={[
             "equipment",
@@ -131,7 +126,10 @@ function Landing() {
           <Brand />
           <div>
             <strong>Privacy</strong>
-            <p>Only display preferences are saved locally.</p>
+            <p>
+              Display preferences and demo equipment requests stay in this
+              browser.
+            </p>
           </div>
           <div>
             <strong>Safety</strong>
@@ -181,7 +179,7 @@ function Dashboard() {
     <>
       <span className="badge">Demo dashboard · Sample data</span>
       <h1>Welcome, Asha!</h1>
-      <p>Explore a sample week. No requests or bookings are active.</p>
+      <p>Explore a sample week. No real bookings are made.</p>
       <section className="panel">
         <h2>Coming up</h2>
         {[
@@ -196,36 +194,9 @@ function Dashboard() {
         ))}
       </section>
       <h2>Suggested for you</h2>
-      <p>Preview planned services</p>
+      <p>Explore equipment and upcoming services</p>
       <Cards ids={["equipment", "assistance", "jobs", "events"]} />
     </>
-  );
-}
-function Dialog({
-  title,
-  children,
-  close,
-}: {
-  title: string;
-  children: ReactNode;
-  close: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return (
-    <dialog ref={ref} aria-labelledby="title" onCancel={close}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="title">{title}</h2>
-        <button aria-label="Close" onClick={close}>
-          <X />
-        </button>
-      </div>
-      {children}
-    </dialog>
   );
 }
 function App() {
@@ -290,6 +261,8 @@ function App() {
           <main id="main" tabIndex={-1}>
             {id === "dashboard" ? (
               <Dashboard />
+            ) : id === "equipment" ? (
+              <Equipment />
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>

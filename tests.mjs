@@ -12,6 +12,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage();
   const errors = [];
+  p.setDefaultTimeout(4500);
   p.on("pageerror", (e) => errors.push(e.message));
   async function check(name) {
     await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
@@ -63,7 +64,7 @@ try {
       await p.locator("html").evaluate((el) => el.style.fontSize),
       "200%",
     );
-    for (const path of ["", "dashboard", "settings"]) {
+    for (const path of ["", "dashboard", "equipment", "settings"]) {
       await p.goto(url + path);
       await p.waitForSelector("h1");
       if (
@@ -85,8 +86,42 @@ try {
         .filter({ hasText: "Support and mobility" })
         .click();
       await p.locator('dialog a[href="/equipment"]').click();
-      await p.getByText("Planned", { exact: true }).waitFor();
+      await p.getByRole("searchbox").waitFor();
     }
+    await p.goto(url + "equipment");
+    await check("market" + width);
+    const search = p.getByRole("searchbox");
+    await search.fill("zzz");
+    await p.getByText("No equipment matches these filters").waitFor();
+    await p.getByText("Reset filters").click();
+    await p
+      .getByRole("combobox", { name: "City", exact: true })
+      .selectOption("Lucknow");
+    await p.getByLabel("Available only").check();
+    assert.equal(await p.locator(".inventory article").count(), 3);
+    await p.getByText("Reset filters").click();
+    await p
+      .getByRole("combobox", { name: "Price", exact: true })
+      .selectOption("Rental");
+    await p
+      .getByRole("combobox", { name: "Handover", exact: true })
+      .selectOption("Delivery");
+    await p.getByLabel("From centre").selectOption("5 km");
+    assert.equal(await p.locator(".inventory article").count(), 1);
+    await p.getByLabel("View & request · Adjustable walker").click();
+    await p.getByLabel("Duration in days").fill("3");
+    await p.getByText("Equipment total · ₹135").waitFor();
+    await check("request" + width);
+    await p.getByText("Save demo request").click();
+    await p.getByText("Pending", { exact: true }).waitFor();
+    await p.reload();
+    await p.getByText("My requests (1)").click();
+    await check("tracking" + width);
+    for (const next of ["acceptance", "delivery", "return"])
+      await p.getByText("Simulate " + next).click();
+    await p.getByText("Returned", { exact: true }).waitFor();
+    await p.getByText("Delete record").click();
+    await p.getByText("No requests yet.", { exact: false }).waitFor();
   }
   const routes = await p
     .locator("aside a")
@@ -103,7 +138,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and 15 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and 30 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);
