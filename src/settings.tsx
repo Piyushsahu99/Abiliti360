@@ -19,7 +19,7 @@ const defaults = {
   layout: "Standard",
   motion: "System",
 };
-const key = "ability360.reading.v1";
+const key = "abiliti360.reading.v1";
 export function useSettings() {
   const [prefs, set] = useState(() => {
     const result = { ...defaults };

@@ -25,11 +25,11 @@ import "./style.css";
 
 function Brand() {
   return (
-    <Link className="brand" to="/" aria-label="Ability360 home">
+    <Link className="brand" to="/" aria-label="Abiliti360 home">
       <span>
         <HeartHandshake size={27} />
       </span>
-      Ability<b>360</b>
+      Abiliti<b>360</b>
     </Link>
   );
 }
@@ -91,7 +91,7 @@ function Landing() {
       </section>
       <section className="wrap blockarea" id="resources">
         <h2>What do you need today?</h2>
-        <p>Choose a category to see what’s planned for Ability360.</p>
+        <p>Choose a category to see what’s planned for Abiliti360.</p>
         <Cards
           ids={[
             "equipment",
@@ -237,7 +237,7 @@ function App() {
     close = () => show("");
   const title = id ? item?.[1] || "Page not found" : "Empowering every ability";
   useEffect(() => {
-    document.title = title + " | Ability360";
+    document.title = title + " | Abiliti360";
     document.getElementById("main")?.focus({ preventScroll: true });
     if (!location.hash) window.scrollTo(0, 0);
   }, [pathname, title]);

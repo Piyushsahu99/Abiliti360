@@ -37,6 +37,8 @@ try {
     await p.setViewportSize({ width, height: 900 });
     await p.goto(url);
     await p.waitForSelector("h1");
+    assert.equal(await p.locator("header .brand").textContent(), "Abiliti360");
+    assert.match(await p.title(), /Abiliti360$/);
     await check("home" + width);
     await p.getByLabel("Accessibility settings").focus();
     await p.keyboard.press("Enter");

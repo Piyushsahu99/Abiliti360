@@ -1,4 +1,4 @@
-# Ability360
+# Abiliti360
 
 **Empowering every ability.** A local accessibility platform prototype for the AWS Amplify Your Ideas competition, Social Good (#social-good).
 
@@ -7,8 +7,8 @@
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-1-foundation https://github.com/Piyushsahu99/Abiliti360.git Ability360
-cd Ability360
+git clone --branch phase-1-foundation https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+cd Abiliti360
 npm ci
 npm run dev
 ```

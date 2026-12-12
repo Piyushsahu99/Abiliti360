@@ -39,7 +39,7 @@ export const groups: [string, Item[]][] = [
       ],
       [
         "ai",
-        "AbilityAI",
+        "AbilitiAI",
         Sparkles,
         "Describe what you need in your language and explore possible matches.",
       ],

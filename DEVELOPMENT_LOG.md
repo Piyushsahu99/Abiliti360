@@ -20,3 +20,7 @@ The installation directory was created before setting the variable. [Actual outp
 - Ran npm run dev, npm run build and npm run preview. An early build caught the missing stylesheet during development. Added styles and original SVG. Formatted with npx prettier --write src/* tests.mjs vite.config.ts index.html tsconfig.json package.json.
 - System Chromium launcher had no binary and npx playwright-core install chromium --only-shell returned HTTP 403. Used npm install --prefix ../runner @sparticuz/chromium outside the app and extracted the executable via its executablePath() method.
 - Final npm ci --offline, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test passed. Vite reported non-blocking use client directive warnings from React Router and Lucide. Reviewed desktop landing, dashboard and phone landing captures. CAPTURE=1 writes screenshots to the parent directory.
+
+## 13 December 2026
+
+Standardized the product name as Abiliti360, including the logo, document title, screen reader label, project metadata and local setup instructions. Renamed the assistant to AbilitiAI. The new local preference key starts with default settings. Added browser assertions for the header and tab title.

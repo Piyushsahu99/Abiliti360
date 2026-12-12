@@ -1,6 +1,6 @@
-# Ability360 product requirements
+# Abiliti360 product requirements
 
-A student visiting an unfamiliar campus may need a wheelchair, a step-free route and a contact who can confirm access. Ability360 should let them explore these needs together, in their language, without publishing their identity or address.
+A student visiting an unfamiliar campus may need a wheelchair, a step-free route and a contact who can confirm access. Abiliti360 should let them explore these needs together, in their language, without publishing their identity or address.
 
 ## Phase 1 acceptance
 
