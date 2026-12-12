@@ -26,3 +26,9 @@ The direct links in src/opportunities/data.ts are grouped by institution and not
 - PM-DAKSH, AICTE, NATS, NCS, UP Rojgaar Sangam, Amazon and Microsoft are discovery links. The NATS enrolment portal could not be reached directly during review. A government student manual is linked alongside it. No specific upcoming UP fair, private job or remote internship is promised.
 
 Recheck amendments, current fee schedules and deadlines before publishing. No external application was submitted.
+
+## Learning · 13 December 2026
+
+Course links and credential conditions are in src/learning/catalog.ts. Harvard CS50P distinguishes its own free certificate from an edX verified credential. OpenLearn participation statements are separate from professional qualifications. W3C Foundations has a free audit option and a paid verified certificate. Easy Checks and MDN guides are self-study materials. Recheck provider terms before publication. No course registrations were made.
+
+All five mentors, availability and session outcomes are examples. Language and meeting format reflect the fictional profiles. Real mentors and accessibility arrangements would require verification.

@@ -7,7 +7,7 @@
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-5-opportunities https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone --branch phase-6-learning https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
 cd Abiliti360
 npm ci
 npm run dev
@@ -76,3 +76,11 @@ Search includes selected Hindi terms. Guidance is in English. No documents are u
 - Use **Preparation** for a resume checklist, practice question and interview accommodation request template.
 
 No application or personal details are sent by the tracker. Stored titles are visible to others using the same browser profile. Do not enter contact details, documents or medical information. Remove records before leaving a shared device.
+
+## Phase 6 learning and mentorship
+
+Open /learning from the dashboard. Choose Data analyst, Web developer, Accessibility tester or Project coordinator. Pick a weekly pace and try the three-question skill check. An incorrect answer moves that topic earlier. The checklist records only the steps you mark complete. Project and interview practice follow the three subject topics. Time estimates cover the suggested practical work only.
+
+Follow **Find a mentor** to /mentors, initially filtered by your chosen role. Pick a language and format, then request a fictional 30-minute slot in India time. Under **My sessions** you can cancel, simulate completion, select feedback or remove a finished record. This demo makes no calls, calendar bookings or external requests to mentors.
+
+Courses open on provider websites. Review their current cost and accessibility before joining. A participation statement, a course certificate and an optional paid verified credential are different outcomes. No credential is awarded by Abiliti360.

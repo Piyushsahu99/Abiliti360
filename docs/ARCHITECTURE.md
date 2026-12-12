@@ -34,3 +34,11 @@ A typed local catalogue feeds /schemes, /scholarships, /travel and /rights. All 
 The /education and /jobs views share typed records in src/opportunities/data.ts and existing directory styles. Dated notices include an explicit Indian UTC offset and are checked against the device clock on mount and every 30 seconds. A reservation flag requires an explicit seat allocation in a reviewed notice. Undated portals never count as dated vacancies.
 
 The tracker holds a role label, source ID, stage and random identifier in localStorage under abiliti360.applications.v1. It falls back to transient state if the stored list is invalid or a write fails. No CV, credentials, contacts, application forms or status updates go to a server. External links open the relevant institution or provider. No live recruitment feed is connected.
+
+## Phase 6 learning and mentorship
+
+The app shell shares useLearning across the dashboard, /learning and /mentors. src/learning/catalog.ts holds four curated pathways, external links and fictional mentor profiles. The fixed, three-question check puts missed topics first. Five equally weighted checklist items per pathway drive completion. The estimate divides remaining exercise hours by the selected weekly pace, rounding up. No AI model is connected.
+
+The browser stores the selected path, pace, per-path checklists and answers, and structured demo sessions under abiliti360.learning.v1. Do not reorder the catalogue, mentors or quiz choices without migrating the stored indices or changing the storage version. Invalid data falls back to defaults. The learner can remove individual sessions. Clearing that localStorage key and reloading resets all learning data. No account sync is available.
+
+A mentor match means a shared path. Additional filters match language and format. Slots are sample times on future calendar days in India. There is no real calendar, mentor verification, communications service or live captioning. No contact information is requested.

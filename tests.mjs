@@ -77,6 +77,8 @@ try {
       "scholarships",
       "education",
       "jobs",
+      "learning",
+      "mentors",
       "settings",
     ]) {
       await p.goto(url + path);
@@ -200,6 +202,68 @@ try {
     await p.getByText("My applications (0)").waitFor();
     await p.getByText("Preparation", { exact: true }).click();
     await check("prep" + width);
+    await p.goto(url + "learning");
+    const combo = (name) => p.getByRole("combobox", { name, exact: true });
+    await combo("Career goal").selectOption({ label: "Data analyst" });
+    await combo("Study pace").selectOption({ label: "1 hour per week" });
+    await p.getByText(/About 7 weeks/).waitFor();
+    await p.getByText("Take skill check").click();
+    await check("assessment" + width);
+    for (const [i, answer] of [1, 1, 2].entries())
+      await p
+        .locator('input[name="q' + i + '"]')
+        .nth(answer)
+        .check();
+    await p.getByText("Update roadmap").click();
+    await p.getByText(/2\/3 correct/).waitFor();
+    await p.getByText("Review answers").click();
+    await p.getByText(/The median is 3/).waitFor();
+    await p.getByText("Review answers").click();
+    assert.match(
+      await p.locator(".practice label").first().innerText(),
+      /Summarise results/,
+    );
+    await p.getByLabel("Summarise results").check();
+    await combo("Study pace").selectOption({ label: "3 hours per week" });
+    await p.reload();
+    await p.getByText(/1 of 5 complete/).waitFor();
+    await check("roadmap" + width);
+    for (const name of [
+      "Web developer",
+      "Project coordinator",
+      "Accessibility tester",
+    ]) {
+      await combo("Career goal").selectOption({ label: name });
+      await p.getByText(/0 of 5 complete/).waitFor();
+      assert.equal(await p.locator(".practice label").count(), 5);
+    }
+    await p.getByText("Find a mentor").click();
+    await p.waitForSelector(".people");
+    assert.equal(await p.locator(".people article").count(), 2);
+    await combo("Language").selectOption("Hindi");
+    await combo("Meeting format").selectOption("Audio");
+    await p.getByText(/No matches. Try a different language/).waitFor();
+    await p.getByText("Clear filters").click();
+    await check("mentors" + width);
+    await combo("Meeting format").selectOption("Text chat");
+    await p.getByLabel("Request session with Meera Shah").click();
+    await combo("Session language").selectOption("Hindi");
+    await combo("Session goal").selectOption("Review my project");
+    await check("session" + width);
+    await p.getByText("Save demo request").click();
+    await p.getByText(/Hindi · Text chat/).waitFor();
+    await p.reload();
+    await p.getByText("My sessions (1)").click();
+    await p.getByText("Simulate completion").click();
+    await combo("Practice feedback").selectOption("Helpful");
+    await check("feedback" + width);
+    await p.getByText("Remove record").click();
+    await p.getByRole("button", { name: "Discover mentors" }).click();
+    await p.getByLabel("Request session with Meera Shah").click();
+    await p.getByText("Save demo request").click();
+    await p.getByText("Cancel request").click();
+    await p.getByText(/No sessions saved/).waitFor();
+    await p.evaluate(() => localStorage.removeItem("abiliti360.learning.v1"));
   }
   await p.clock.setFixedTime(new Date("2026-12-13T10:00:00+05:30"));
   await p.goto(url + "jobs");
@@ -317,7 +381,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and 90 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 115 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

@@ -1,9 +1,9 @@
-# Phase 5 · Education and employment · 13 December 2026
+# Phase 6 · Learning and mentorship · 13 December 2026
 
-The local prototype now includes three campus profiles and eleven employment entries across /education and /jobs. The three dated notices are separate from eight discovery links. The tracker, interview practice, resume checklist and accommodation template are local features. Published deadlines are checked against the device clock. New listings, deadline changes and cancellations require editorial review.
+Visit /learning to select a career path and weekly study time, try a three-question check and review missed topics. Each path includes five manual milestones, a project, interview preparation and links to external resources. Progress is stored separately per role in this browser.
 
-Dr. AITD’s current fee exemption could not be verified. The NATS portal was not directly accessible during review. Consult the linked student manual and confirm all current criteria on the responsible institution’s website. See docs/RESOURCE_REVIEW.md.
+Visit /mentors to filter five fictional profiles and try a session request, cancellation, simulated completion and feedback. No mentor receives a message. No credential is issued. Clearing site data removes local progress and sessions.
 
-No backend, verified user accounts, real application submissions, public site deployment or cloud changes. The next proposal is a local learning roadmap and mentor discovery demo. Backend design and billing remain separate approvals.
+The prior education and employment source caveats still apply. See docs/RESOURCE_REVIEW.md. No backend, real accounts, cloud changes or public deployment. The proposed next phase covers events, camps and accessibility maps, pending approval.
 
-Final production build and browser tests passed. All 24 routes and 90 automated axe scans across five widths completed with no detected violations of the selected rules. Manual screen reader and real-device testing remain outstanding.
+Production build and browser tests passed. Checked 24 routes and ran 115 axe scans across five widths with no violations detected under the selected rules. Reviewed mobile and desktop captures. Real-device and manual screen reader testing remain outstanding.

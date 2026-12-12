@@ -1,3 +1,6 @@
+import { useLearning, type LearningStore } from "./learning/state";
+import { LearningSummary, Roadmap } from "./learning/Roadmap";
+import { Mentorship } from "./learning/Mentorship";
 import { Opportunities } from "./opportunities/Opportunities";
 import { Directory } from "./resources/Directory";
 import { Community } from "./community/Community";
@@ -178,7 +181,7 @@ function Navigation({ id, close }: { id: string; close?: () => void }) {
     </nav>
   );
 }
-function Dashboard() {
+function Dashboard({ learning }: { learning: LearningStore }) {
   return (
     <>
       <span className="badge">Demo dashboard · Sample data</span>
@@ -197,6 +200,7 @@ function Dashboard() {
           </div>
         ))}
       </section>
+      <LearningSummary store={learning} />
       <h2>Suggested for you</h2>
       <p>Explore equipment and upcoming services</p>
       <Cards ids={["equipment", "assistance", "jobs", "events"]} />
@@ -205,6 +209,7 @@ function Dashboard() {
 }
 function App() {
   const desk = useBoard();
+  const learning = useLearning();
   const { pathname } = useLocation(),
     id = pathname.slice(1),
     item = findItem(id),
@@ -265,7 +270,11 @@ function App() {
           </aside>
           <main id="main" tabIndex={-1}>
             {id === "dashboard" ? (
-              <Dashboard />
+              <Dashboard learning={learning} />
+            ) : id === "learning" ? (
+              <Roadmap store={learning} />
+            ) : id === "mentors" ? (
+              <Mentorship store={learning} />
             ) : id === "equipment" ? (
               <Equipment />
             ) : ["assistance", "community", "volunteers"].includes(id) ? (

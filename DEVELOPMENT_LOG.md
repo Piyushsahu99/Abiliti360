@@ -54,3 +54,11 @@ Ran npx prettier --write on src/opportunities, src/main.tsx and tests.mjs. Fixed
 The tests cover five screen widths, larger text, city and source filters, storing and removing a sample role, changing the stage and reloading, and simulated clocks on 13 December 2026 and 1 January 2027 at the closing time. No employer applications were sent.
 
 Final production build and browser tests passed. All 24 routes and 90 automated axe scans across five widths completed with no detected violations of the selected rules. Manual screen reader and real-device testing remain outstanding.
+
+## Phase 6 · 13 December 2026
+
+Created phase-6-learning from aac804d. Added src/learning for four career paths, skills questions, resource links, self-reported progress and simulated mentoring. Connected the dashboard and routes in src/main.tsx. Updated documentation and tests.mjs. No dependency or AWS changes.
+
+Formatted with npx prettier --write and ran npm run build. The build passed with dependency directive warnings. Ran CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first run matched both the Discover mentors button and instructional text. Updated the test to select the button by role and repeated the suite. A separate Playwright check confirmed that all three results for Hindi and Text chat support both preferences. Reviewed desktop screenshots.
+
+Production build and browser tests passed. Checked 24 routes and ran 115 axe scans across five widths with no violations detected under the selected rules. Reviewed mobile and desktop captures. Real-device and manual screen reader testing remain outstanding.
