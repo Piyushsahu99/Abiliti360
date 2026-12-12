@@ -1,3 +1,5 @@
+import { Community } from "./community/Community";
+import { useBoard } from "./community/model";
 import { Dialog } from "./Dialog";
 import { Equipment } from "./equipment/Equipment";
 import { useEffect, useState } from "react";
@@ -86,7 +88,7 @@ function Landing() {
       </section>
       <section className="wrap blockarea" id="resources">
         <h2>What do you need today?</h2>
-        <p>Try the equipment marketplace or explore planned services.</p>
+        <p>Explore equipment, community support and planned services.</p>
         <Cards
           ids={[
             "equipment",
@@ -126,10 +128,7 @@ function Landing() {
           <Brand />
           <div>
             <strong>Privacy</strong>
-            <p>
-              Display preferences and demo equipment requests stay in this
-              browser.
-            </p>
+            <p>Display preferences and demo activity stay in this browser.</p>
           </div>
           <div>
             <strong>Safety</strong>
@@ -200,6 +199,7 @@ function Dashboard() {
   );
 }
 function App() {
+  const desk = useBoard();
   const { pathname } = useLocation(),
     id = pathname.slice(1),
     item = findItem(id),
@@ -263,6 +263,8 @@ function App() {
               <Dashboard />
             ) : id === "equipment" ? (
               <Equipment />
+            ) : ["assistance", "community", "volunteers"].includes(id) ? (
+              <Community key={id} desk={desk} title={title} page={id} />
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>

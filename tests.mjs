@@ -64,7 +64,15 @@ try {
       await p.locator("html").evaluate((el) => el.style.fontSize),
       "200%",
     );
-    for (const path of ["", "dashboard", "equipment", "settings"]) {
+    for (const path of [
+      "",
+      "dashboard",
+      "equipment",
+      "community",
+      "assistance",
+      "volunteers",
+      "settings",
+    ]) {
       await p.goto(url + path);
       await p.waitForSelector("h1");
       if (
@@ -122,7 +130,76 @@ try {
     await p.getByText("Returned", { exact: true }).waitFor();
     await p.getByText("Delete record").click();
     await p.getByText("No requests yet.", { exact: false }).waitFor();
+    for (const path of ["community", "volunteers", "assistance"]) {
+      await p.goto(url + path);
+      await p.waitForSelector(".community h1");
+      await check(path + width);
+    }
   }
+  const click = async (name) =>
+    p.getByText(name, { exact: true }).first().click();
+  const visible = async (name) =>
+    p.getByText(name, { exact: true }).first().waitFor();
+  await p.setViewportSize({ width: 1440, height: 970 });
+  await p.goto(url + "equipment");
+  await p.getByRole("searchbox").fill("missing");
+  await click("Ask the community");
+  await visible("Ask about equipment");
+  assert.equal(await p.getByLabel("Show my city").isChecked(), false);
+  await p
+    .getByLabel("Details")
+    .fill("Please compare a weekend loan with rental options.");
+  await p.getByLabel("Show my city").check();
+  await click("Save help request");
+  await click("Simulate invite");
+  await p.reload();
+  await visible("Demo invitation to Neha");
+  await click("Hide city");
+  await visible("City hidden. Local matching is off.");
+  assert.equal(await p.getByText("Demo invitation to Neha").count(), 0);
+  await click("Mark resolved");
+  await visible("Resolved");
+  await click("Delete post");
+  await click("Ask a question");
+  await p.getByLabel("Your question").fill("Can I try the demo?");
+  await p.getByLabel("Details").fill("test@example.org");
+  await click("Post question");
+  await p.getByRole("alert").waitFor();
+  await p.getByLabel("Details").fill("I need help navigating the app.");
+  await click("Post question");
+  await click("Add a reply");
+  await p.getByLabel("Your reply").first().fill("Open the community menu.");
+  await click("Post reply");
+  await visible("Open the community menu.");
+  await click("Delete post");
+  await click("Mark helpful");
+  await visible("Helpful · 1");
+  await click("Block Riya");
+  await click("Moderation");
+  await click("Unblock Riya");
+  await p.keyboard.press("Escape");
+  await click("Report");
+  await click("Hide post");
+  await click("Moderation");
+  await click("Restore post");
+  await p.keyboard.press("Escape");
+  await click("Find volunteers");
+  await click("Become a volunteer");
+  await p.getByLabel("Include my city").check();
+  await click("Save volunteer profile");
+  await visible("Your demo profile");
+  await p
+    .getByRole("combobox", { name: "Volunteer location" })
+    .selectOption("Lucknow");
+  assert.equal(await p.locator(".community article").count(), 2);
+  await p.goto(url + "community");
+  await click("Offer help");
+  await visible("Withdraw offer");
+  await click("Withdraw offer");
+  await click("Moderation");
+  await click("Reset community demo");
+  await click("Confirm reset");
+  await visible("Demo restored.");
   const routes = await p
     .locator("aside a")
     .evaluateAll((links) => links.map((a) => [a.href, a.textContent]));
@@ -138,7 +215,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and 30 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and 45 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

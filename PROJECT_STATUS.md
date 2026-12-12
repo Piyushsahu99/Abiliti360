@@ -1,9 +1,7 @@
-# Phase 2 ready for review · 13 December 2026
+# Phase 3 ready for review · 13 December 2026
 
-The local marketplace at /equipment replaces its planned placeholder. Ten synthetic listings cover seven equipment types in Kanpur and Lucknow. Search, filters, a daily price estimate, pickup or delivery selection, local requests and simulated progress are available. All other previously planned destinations remain placeholders.
+Community, Request Assistance and Volunteer Network are now local demo routes. The equipment empty state links to a consent-based assistance form. Four sample posts and five fictional volunteer profiles cover Kanpur and Lucknow. Location is optional and limited to city selection. The general group hides the city field. Use only fictional details in free text.
 
-The production build and browser tests passed. The suite covered 24 module routes, 404 handling, reading preferences, mobile navigation, marketplace search and request persistence. At 320, 390, 768, 920 and 1440 CSS pixels, 30 axe scans across landing, dashboard, high-contrast settings, marketplace, request dialog and tracker reported zero violations for selected rules. Manual assistive technology and real-device testing are outstanding.
+The production build and browser suite passed. Tested 24 routes plus the unknown-page state. The suite ran 45 automated axe scans across nine views at 320, 390, 768, 920 and 1440 CSS pixels. No violations were reported for the selected rules. Manual screen reader and real-device testing remain open.
 
-No live services, inventory, guaranteed availability, actual payment or cloud deployment. Dates and distances are demo assumptions. Provider profiles, moderation, location consent and real matching require separate work. No AWS resources created or billing data queried.
-
-Next proposal for approval is a local community questions and volunteer support prototype. Confirm architecture and costs separately before integrating any backend.
+Changes stay in this browser. There is no live matching, multi-user moderation, server authentication, GPS or AWS deployment. No cloud resources were provisioned. The proposed next phase is verified resource directories, starting with government schemes and scholarships, pending review.

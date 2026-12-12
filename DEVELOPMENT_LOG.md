@@ -30,3 +30,9 @@ Standardized the product name as Abiliti360, including the logo, document title,
 Branched phase-2-equipment from f0ccb21. Extracted the shared dialog, added the local catalogue and request tracker, updated privacy wording and documented demo limits. No new runtime dependencies.
 
 Ran npx prettier on the source and tests, npm run build, and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. An initial exact text selector for the city dropdown timed out. Switched to its accessible combobox role and checked that listing buttons include their visible text. Final build and suite passed with 30 axe scans, 24 routes and no reported violations. Inspected phone and desktop screenshots. Tested no matches, reset, city change, available-only and rental filters, three days at ₹45 per day, reload, acceptance, delivery, return and removal. These are browser simulations only.
+
+## Phase 3 · 13 December 2026
+
+Created phase-3-community from 8f5b4cc. Added src/community for shared board state, profiles, search filters, questions, requests and moderation. Connected the equipment empty state, added tests and updated README, architecture, roadmap and status. No new runtime dependencies.
+
+Ran npx prettier --write on changed TSX, TypeScript, CSS and test files, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. Build passed with existing dependency directive warnings. Browser checks included city opt-in, a reload, invitation withdrawal when hiding a city, resolving and deleting a post, contact rejection, replies, recognition, local moderation, volunteer registration and offer withdrawal. All 45 selected axe scans passed. Inspected desktop and mobile captures. These tests cover browser simulations only.

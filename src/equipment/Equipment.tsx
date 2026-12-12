@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { MapPin, PackageCheck, Search, Truck } from "lucide-react";
 import { Dialog } from "../Dialog";
@@ -346,6 +347,13 @@ export function Equipment() {
                 <div className="panel">
                   <h3>No equipment matches these filters</h3>
                   <p>Try a different area or increase the distance.</p>
+                  <Link
+                    className="primary"
+                    to="/assistance"
+                    state={{ equipment: true, city: f.city }}
+                  >
+                    Ask the community
+                  </Link>
                   <button
                     className="secondary"
                     onClick={() => update(defaults)}

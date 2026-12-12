@@ -7,7 +7,7 @@
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-2-equipment https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone --branch phase-3-community https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
 cd Abiliti360
 npm ci
 npm run dev
@@ -49,3 +49,11 @@ Open /equipment or choose Assistive Equipment on the home page. Use fictional ex
 4. Reset filters and search for a wheelchair to try a free loan. Change city to Lucknow to compare the sample catalogue.
 
 The 10 records in src/equipment/catalog.ts use made-up providers and distances from each city centre. No GPS, real inventory, payment, contact details, address, delivery service or provider verification is involved. Availability is a sample earliest start, not a guarantee for the full period. The demo permits one active request per listing per browser. It stores the listing ID, date, duration, delivery choice and simulated progress in localStorage. Anyone using this browser profile could see these records. Use Cancel request or Delete record to remove them.
+
+## Try the Phase 3 community demo
+
+- Open /equipment and search for an item with no matches. Choose **Ask the community**. The app carries over only the selected city suggestion and equipment topic. Your search text stays out of the post.
+- Write a fictional example. Leave city sharing unchecked for the general group, or choose Kanpur to see a sample equipment volunteer. Try **Simulate invite**, then **Hide city** to remove the invitation.
+- Visit /community to ask a question, reply, mark an answer helpful or review open requests. Use Report to hide a post, Block to hide an author and Moderation to reverse either action.
+- Open /volunteers to filter by city and topic. Create a sample profile, then return to Community to offer or withdraw help. No actual registration, notification or vetting occurs.
+- Community changes use tab session storage. Anyone with access to the tab can view the demo. Use **Moderation → Reset community demo → Confirm reset** to clear changes. Avoid personal data, addresses or emergency needs. Contact checks are limited and cannot redact all identifying information.

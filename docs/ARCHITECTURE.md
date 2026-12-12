@@ -18,3 +18,9 @@ Evaluate the requested Cognito identity, AppSync API, DynamoDB records, private 
 ## Phase 2 amendment
 
 The local marketplace now also stores demo requests under abiliti360.equipment.v1. The catalogue and validated ticket schema live in src/equipment/catalog.ts. Equipment.tsx filters the sample data and manages the request dialog and tracker. It falls back to transient page state on storage failure. The simulated state changes are controlled by the viewer. A future service must authorize each transition server-side, check availability transactionally and distinguish pickup from delivery. No authentication, API or AWS resource is part of this phase.
+
+## Phase 3 amendment
+
+The route shell holds one local community board shared by /community, /assistance and /volunteers. src/community/model.ts stores synthetic examples, viewer changes and preferences for this board in sessionStorage under abiliti360.community.v1. If storage fails, React keeps current changes in memory. A reset restores the examples. The equipment fallback passes a city hint and topic via navigation state. The city is excluded from posts by default. Removing it also clears any simulated invitation.
+
+Matching uses exact city and topic equality, without GPS, scheduling or ranking. Volunteers and authors are fictional aliases. Blocking, reports, helpful marks and offers affect only this demo. Before any live rollout require backend identity, consent records, role and ownership checks, an abuse review process, retention limits and a cost review. No server-side guarantees are implied by browser controls.

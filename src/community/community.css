@@ -1,0 +1,173 @@
+.community {
+  max-width: 66rem;
+  margin: auto;
+}
+.community .line,
+.community .person,
+.community .place,
+.boardForm .consent {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.community .line:first-child {
+  justify-content: space-between;
+}
+.community .links {
+  margin: 1.5rem 0;
+}
+.community .filters3 {
+  margin: 1.3rem 0;
+  gap: 1.35rem;
+}
+.filters3 label {
+  width: min(100%, 14rem);
+  margin: 0;
+}
+.filters3 strong {
+  margin-left: auto;
+  color: var(--accent);
+}
+.thread {
+  margin-bottom: 1.1rem;
+  padding: clamp(1rem, 2vw, 2rem);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 3px 12px #0c346004;
+}
+.thread h2 {
+  font-size: 1.4rem;
+  margin: 0.9rem 0;
+  line-height: 1.3;
+}
+.thread .line:first-child {
+  justify-content: flex-start;
+  color: var(--text);
+}
+.person {
+  font-weight: bold;
+  color: var(--ink);
+}
+.person b {
+  display: grid;
+  place-items: center;
+  min-width: 2.6rem;
+  min-height: 2.6rem;
+  border-radius: 50%;
+  background: #d5f5eb;
+  color: #056151;
+}
+.thread:nth-child(even) .person b {
+  color: #513992;
+  background: #efeaff;
+}
+.thread .place {
+  margin-left: auto;
+  gap: 0.25rem;
+}
+.thread .tag {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.23rem 0.65rem;
+  border-radius: 1rem;
+  background: #eeeaff;
+  color: #513c9e;
+}
+.thread .help {
+  background: #fff0d5;
+  color: #8a4304;
+}
+.thread .support,
+.answer {
+  margin-top: 1rem;
+  background: var(--soft);
+  padding: 0.7rem 1rem;
+  border-radius: 0.75rem;
+}
+.thread button:not(.primary),
+.community .plain,
+.thread summary {
+  color: var(--accent);
+  font-weight: 600;
+}
+.thread summary {
+  justify-content: flex-start;
+  padding: 0.45rem 0;
+  min-height: 2.8rem;
+}
+.thread details {
+  margin-top: 0.6rem;
+}
+.thread .controls {
+  border-top: 1px solid var(--line);
+  gap: 1.5rem;
+  font-size: 0.95rem;
+}
+.thread .secondary,
+.boardForm button {
+  margin-top: 1rem;
+  max-width: 100%;
+}
+.boardForm textarea,
+.boardForm input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--text);
+  border-radius: 0.65rem;
+  padding: 0.65rem;
+  margin-top: 0.4rem;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 400;
+}
+.boardForm textarea {
+  resize: vertical;
+}
+.boardForm .consent {
+  flex-wrap: nowrap;
+  margin: 1rem 0;
+}
+.boardForm .consent input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--btn);
+  flex-shrink: 0;
+}
+.community p[role="status"]:not(:empty) {
+  background: var(--bg);
+  padding: 0.7rem;
+  border-left: 4px solid var(--accent);
+  margin-bottom: 1rem;
+}
+.community button,
+.community a,
+.boardForm button {
+  max-width: 100%;
+}
+.community .cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+body:has(.community) dialog {
+  width: min(94%, 34rem);
+}
+@media (max-width: 38rem) {
+  .community .filters3 {
+    gap: 0.4rem;
+  }
+  .filters3 label,
+  .community .links > * {
+    width: 100%;
+  }
+  .thread .place {
+    margin-left: 0;
+  }
+  .thread .controls {
+    gap: 0.5rem;
+  }
+  .community h1 {
+    font-size: 1.75rem;
+  }
+}
