@@ -32,6 +32,12 @@ export const groups: [string, Item[]][] = [
     [
       ["dashboard", "Dashboard", LayoutDashboard, "Your support overview"],
       [
+        "opportunities",
+        "Opportunity Hub",
+        BriefcaseBusiness,
+        "Find jobs, scholarships, programmes and events.",
+      ],
+      [
         "community",
         "Community",
         Users,

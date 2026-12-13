@@ -68,6 +68,9 @@ try {
     for (const path of [
       "",
       "dashboard",
+      "opportunities",
+      "admin",
+      "organizations",
       "equipment",
       "community",
       "assistance",
@@ -108,6 +111,47 @@ try {
       await p.locator('dialog a[href="/equipment"]').click();
       await p.getByRole("searchbox").waitFor();
     }
+    await p.goto(url + "opportunities");
+    await p.waitForSelector(".hub .guide");
+    await p.getByLabel("Listing source").selectOption("Government index");
+    await p.getByText("Show more opportunities").click();
+    assert.ok((await p.locator(".hub article").count()) > 8);
+    await p.getByLabel("Opportunity category").selectOption("Scholarships");
+    await p.getByText("Scholarship", { exact: true }).waitFor();
+    await p.getByText("Clear filters").click();
+    await check("hub" + width);
+    await p.getByText("Submit an opportunity").click();
+    const fillPost = async () => {
+      await p.getByLabel("Organisation name").fill("Sample Collective");
+      await p.getByLabel("Opportunity title").fill("Inclusive design sprint");
+      await p
+        .getByRole("combobox", { name: "Category", exact: true })
+        .selectOption("Hackathons");
+      await p.getByLabel("Source URL").fill("https://example.org/sprint");
+      await p.getByLabel("Closing day").fill("2099-01-20");
+      await p
+        .getByLabel("Location, eligibility")
+        .fill("Kanpur · Open to students · Step-free entry and captions");
+    };
+    await fillPost();
+    await check("submit" + width);
+    await p.getByText("Submit for review").click();
+    await p.getByText("Saved for local review.").waitFor();
+    await fillPost();
+    await p.getByText("Submit for review").click();
+    await p.getByText(/Duplicate listing/).waitFor();
+    await p.getByText("Review queue", { exact: true }).click();
+    await p.getByLabel("I checked the source").check();
+    await check("moderate" + width);
+    await p.getByText("Approve locally").click();
+    await p.getByText(/View approved demo listings/).click();
+    await p.getByText("Inclusive design sprint", { exact: true }).waitFor();
+    await p.goto(url + "admin");
+    await p.getByText("Unpublish").click();
+    await p.getByText("Rejected", { exact: true }).waitFor();
+    await p.goto(url + "organizations");
+    await p.getByText("Remove submission").click();
+    await p.getByText("No current submissions.").waitFor();
     await p.goto(url + "equipment");
     await check("market" + width);
     const search = p.getByRole("searchbox");
@@ -432,7 +476,7 @@ try {
   const routes = await p
     .locator("aside a")
     .evaluateAll((links) => links.map((a) => [a.href, a.textContent]));
-  assert.equal(routes.length, 24);
+  assert.equal(routes.length, 25);
   for (const [href, title] of routes) {
     await p.goto(href);
     await p.waitForSelector("h1");
@@ -444,7 +488,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 145 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and opportunity review and 160 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

@@ -56,3 +56,9 @@ The assistant matches text in memory and links to existing pages using only cata
 scripts/jobs.py uses the Python standard library and fixed HTTPS sources. It reads the public Eyeway jobs page and recent detail pages after robots checks, plus two public Greenhouse job boards. It rejects redirects and unrecognised job links. It persists only titles, area, source URL, a URL-derived ID and dates. No HTML bodies, contact lists, credentials or application submissions are collected. Each provider replaces its batch on success. The script writes a temporary file then replaces the snapshot. Exact URLs are deduplicated. Separate requisitions with identical titles remain distinct.
 
 The frontend consumes the snapshot at build time. Imported records cannot set the reserved flag. Older snapshots are labelled after seven days. Eyeway cards disappear after the reported closing day in India. Application tracker records remain removable if their source disappears. A new provider requires a terms and access review and a parser with offline tests.
+
+## Phase 9 · Opportunity Hub
+
+The hub combines source links at render time. It reuses the jobs, event, education funding and course catalogues and a two-page DEPwD index. Listings without verified dates are for discovery. The default filter excludes fictional events and local submissions. The hub hides past dated notices and events using the browser clock.
+
+The Organization Portal and Administration pages share browser key abiliti360.hub.v1. Only approved submissions appear under Local demo. Duplicate checks compare normalised source URLs or matching organisation and title. Pending and rejected content never appears in the hub. The local review checklist does not establish authority or identity. Production use requires server-side roles and validation, moderation, reporting and audit history. Never treat a submitted link as trusted.

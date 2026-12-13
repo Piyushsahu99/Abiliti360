@@ -123,7 +123,9 @@ export function Directory({ page, title }: { page: string; title: string }) {
   const initial = sections[page as keyof typeof sections];
   const [topic, topicSet] = useState<string>(initial),
     [query, search] = useState(
-      new URLSearchParams(location.search).has("adip") ? "ADIP" : "",
+      new URLSearchParams(location.search).has("adip")
+        ? "ADIP"
+        : (new URLSearchParams(location.search).get("guide") ?? ""),
     ),
     [stage, level] = useState("All levels"),
     [income, budget] = useState(incomes[0]),

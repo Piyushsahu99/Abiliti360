@@ -40,3 +40,9 @@ All five mentors, availability and session outcomes are examples. Language and m
 - [SwarajAbility](https://portal.swarajability.org/candidate-login), [Youth4Jobs](https://youth4jobs.org/) and [EnAble India](https://www.enableindia.org/livelihood/wage-employment/) are direct discovery links. No candidate account, login or partner feed is used.
 
 Recheck source terms and obtain any required permissions before public redistribution or scheduled ingestion.
+
+## Phase 9 · 13 December 2026
+
+Indexed the first two public [DEPwD directory pages](https://depwd.gov.in/en/schemes-and-services/) after checking the host's robots file. The snapshot contains 11 programme links after excluding the internal data strategy unit. The manual refresh restricts links to the department site and does not retrieve applicant data. A missing or repeated page stops the refresh before replacement.
+
+The [ALIMCO information guide](https://alimco.in/WriteReadData/CMS/Awareness.pdf), [Vision-Aid India hackathon reference](https://visionaidindia.org/hack-for-inclusion-2026/) and [NCPEDP](https://ncpedp.org/) are discovery links. They do not confirm an upcoming camp, competition or active registration. Job fair calendars and self-study resources use the existing reviewed directory. Review conditions before public redistribution.

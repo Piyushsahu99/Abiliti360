@@ -1,0 +1,36 @@
+.hub button.primary {
+  color: var(--on);
+  text-decoration: none;
+  max-width: 100%;
+  margin: 0.5rem 0;
+}
+.hub textarea {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  min-height: 6rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--text);
+  background: var(--bg);
+  font-weight: 400;
+}
+.hub :is(input, select, button) {
+  min-width: 0;
+  max-width: 100%;
+}
+.hub input::placeholder {
+  color: var(--text);
+}
+.hub input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: middle;
+}
+.hub .guide p,
+.hub > h2,
+.hub > [role="status"]:not(:empty) {
+  margin: 0.75rem 0;
+}
+.hub .guideGrid {
+  margin-bottom: 1.2rem;
+}

@@ -24,6 +24,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node tests.mjs",
-    "refresh:jobs": "python scripts/jobs.py"
+    "refresh:jobs": "python scripts/jobs.py",
+    "refresh:programmes": "python -B scripts/programmes.py"
   }
 }

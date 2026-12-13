@@ -1,113 +1,83 @@
 # Abiliti360
 
-**Empowering every ability.** A local accessibility platform prototype for the AWS Amplify Your Ideas competition, Social Good (#social-good).
+**Find assistive equipment, disability support and career opportunities in India.** Abiliti360 brings public programme links, job notices and accessible learning resources into one searchable web app. The prototype also lets you try equipment requests, volunteer matching and organisation submissions with fictional data.
 
-## Preview on Windows, macOS or Linux
+Built for the AWS Amplify Your Ideas competition · Social Good (#social-good)
 
-Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
+## Run locally
+
+Install Git and Node.js 24 with npm. You can explore the bundled data without AWS credentials, API keys or Python.
 
 ```sh
-git clone --branch phase-8-support https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone https://github.com/Piyushsahu99/Abiliti360.git
 cd Abiliti360
 npm ci
 npm run dev
 ```
 
-Open the Local address printed by Vite, usually http://localhost:5173. Stop with Ctrl+C. No AWS account, keys or environment file needed.
+Open the address printed by Vite, usually [localhost:5173](http://localhost:5173). Select **Get started** and open **Opportunity Hub**. Stop the server with Ctrl+C.
 
-Try **Get started**, expand **Support and mobility** and visit **Assistive Equipment**. Open **Accessibility settings**, change theme and text size and reload. Choose **Reset preferences** to restore defaults. All dashboard data is fictional. No requests, applications, AI responses or bookings are processed.
+## Try these journeys
 
-## Build and check
+| Goal | Where to start | What to try |
+| --- | --- | --- |
+| Find support | [AbilitiAI](http://localhost:5173/ai) | Enter “Kanpur mein wheelchair aur scheme” or switch to हिन्दी. Follow a result to a guide or demo listing. |
+| Compare resources | [Opportunity Hub](http://localhost:5173/opportunities) | Filter by category and source. Try scholarships, free learning, job fairs or equipment camps. |
+| Find work | [Jobs and Internships](http://localhost:5173/jobs) | Compare disability employment sources with explicitly reserved notices. Search for remote roles and save a sample application. |
+| Explore local access | [Events and Camps](http://localhost:5173/events) | Open a fictional venue, try the numbered map or equivalent list, and record a private access review. |
+| Plan a career | [Learning Roadmap](http://localhost:5173/learning) | Choose a role, take the skill check and request a demo mentoring session. |
+
+See the [feature walkthrough](docs/WALKTHROUGH.md) for equipment requests, community support, college comparisons and other flows.
+
+## Submit and review a sample opportunity
+
+1. In [Organization Portal](http://localhost:5173/organizations), choose NGO or employer. Use fictional details, a link such as https://example.org/sprint and a future closing day.
+2. Open [Administration](http://localhost:5173/admin). Inspect the details and choose **Reject** or complete the checklist and choose **Approve locally**.
+3. In Opportunity Hub, set **Listing source** to **Local demo**. The default view excludes local submissions and fictional events.
+4. Try **Unpublish** or **Remove submission**. Expired entries disappear after the closing day in India. The portal also lets you delete expired local records.
+
+This is a single-browser demonstration. Anyone using the same browser profile can review entries. There is no authenticated administrator, public posting or shared database. Use fictional details and avoid uploading or entering sensitive information.
+
+## How the data works
+
+- **Government index** reads public links from the Department of Empowerment of Persons with Disabilities. Programme pages do not establish current eligibility or open intake.
+- **Jobs index** reads public Eyeway notices and India-related roles from selected Greenhouse boards. Check dates, accommodations and reservations on the original source. General roles do not imply PwBD reservation.
+- **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The map, equipment inventory, local events and volunteers are fictional.
+- **AbilitiAI** uses local Hindi, English and Hinglish keyword rules. It can miss context. It does not send queries to a hosted model.
+
+### Refresh the snapshots
+
+Install Python 3.10+ as `python` or run the scripts directly with `python3`. Each refresh is manual and requires internet access. The scripts use the Python standard library.
+
+```sh
+npm run refresh:programmes
+npm run refresh:jobs
+git diff -- src/hub/programmes.json src/opportunities/feed.json
+```
+
+Review the changes and [source notes](docs/RESOURCE_REVIEW.md) before rebuilding. Failed programme refreshes leave the previous file intact. A failed job source keeps its last snapshot while other sources can update. There is no scheduled refresh or automatic publication.
+
+## Build and test
 
 ```sh
 npm run build
 npx playwright-core install chromium --only-shell
 npm test
+python -B scripts/test_jobs.py
+python -B scripts/test_programmes.py
 npm run preview
 ```
 
-The build type-checks TypeScript and writes dist. Tests start their own local preview on port 4198. Set CHROME_PATH to an existing Chromium executable to skip the browser download. Automated checks cover selected WCAG rules and interactions. Manual screen reader and user testing remain necessary.
+The build checks TypeScript and writes static assets to `dist`. Browser tests start a local server on port 4198. Set `CHROME_PATH` to an existing Chromium executable to skip the browser download. The Python tests use offline fixtures.
 
-## Project guide
+Accessibility settings include 200% text, high contrast, dark mode, spacious reading and reduced motion. Automated checks cover selected WCAG rules and keyboard flows. Manual assistive technology and real-device testing remain outstanding.
 
-- [Requirements](docs/PRODUCT.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md)
-- [Development log](DEVELOPMENT_LOG.md), [current status](PROJECT_STATUS.md), [Toolkit evidence](docs/toolkit.txt)
-- src/main.tsx contains the landing page, dashboard, navigation and page shell. src/Dialog.tsx supplies the shared dialog. src/settings.tsx owns preference persistence. src/modules.ts supplies route data. public/park.svg is the original hero illustration.
-- amplify.jsonc proposes static hosting only. Nothing is deployed. Keep credentials out of source and browser variables.
+## Project documentation
 
-For feedback use [GitHub issues](https://github.com/Piyushsahu99/Abiliti360/issues). Please omit personal details and private health information. Contributions should include keyboard checks, test results and a clear description of changes.
+The app uses React, TypeScript, React Router, Tailwind CSS and Vite. [Hosting configuration](amplify.jsonc) is prepared for review. This repository does not provision AWS services.
 
-[MIT license](LICENSE)
+- [Project status](PROJECT_STATUS.md) · [Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/PRODUCT.md)
+- [Development log](DEVELOPMENT_LOG.md) · [Roadmap](docs/ROADMAP.md) · [AWS setup evidence](docs/toolkit.txt)
+- [Report an issue](https://github.com/Piyushsahu99/Abiliti360/issues) without personal details or health records.
 
-## Try the Phase 2 marketplace
-
-Open /equipment or choose Assistive Equipment on the home page. Use fictional examples only.
-
-1. In Kanpur choose Rental, Delivery and 5 km. Open the adjustable walker.
-2. Set the duration to three days. The estimate is ₹135 excluding delivery.
-3. Save the demo request. Simulate acceptance, delivery and return. Delete the record when finished.
-4. Reset filters and search for a wheelchair to try a free loan. Change city to Lucknow to compare the sample catalogue.
-
-The 10 records in src/equipment/catalog.ts use made-up providers and distances from each city centre. No GPS, real inventory, payment, contact details, address, delivery service or provider verification is involved. Availability is a sample earliest start, not a guarantee for the full period. The demo permits one active request per listing per browser. It stores the listing ID, date, duration, delivery choice and simulated progress in localStorage. Anyone using this browser profile could see these records. Use Cancel request or Delete record to remove them.
-
-## Try the Phase 3 community demo
-
-- Open /equipment and search for an item with no matches. Choose **Ask the community**. The app carries over only the selected city suggestion and equipment topic. Your search text stays out of the post.
-- Write a fictional example. Leave city sharing unchecked for the general group, or choose Kanpur to see a sample equipment volunteer. Try **Simulate invite**, then **Hide city** to remove the invitation.
-- Visit /community to ask a question, reply, mark an answer helpful or review open requests. Use Report to hide a post, Block to hide an author and Moderation to reverse either action.
-- Open /volunteers to filter by city and topic. Create a sample profile, then return to Community to offer or withdraw help. No actual registration, notification or vetting occurs.
-- Community changes use tab session storage. Anyone with access to the tab can view the demo. Use **Moderation → Reset community demo → Confirm reset** to clear changes. Avoid personal data, addresses or emergency needs. Contact checks are limited and cannot redact all identifying information.
-
-## Phase 4 resource directory
-
-Open /schemes for 13 guides. Search for UDID, ADIP, पेंशन or छात्रवृत्ति. Filter by topic or coverage. Open **Eligibility and steps** to see documents, actions, review dates and official sources. The directory includes national programmes, one UP pension guide and an IIT Kanpur tuition example.
-
-- /scholarships compares three national programmes and one institute waiver. Choose a study level and optional annual income band. Filters only narrow results. They cannot decide eligibility or whether intake is open.
-- /travel covers the railway concession card and RailMadad. Other transport modes and journey booking are outside this release.
-- /rights explains complaint routes, CPGRAMS and legal aid. Always check jurisdiction before filing.
-
-Search includes selected Hindi terms. Guidance is in English. No documents are uploaded. Income filters stay in component memory and are discarded on leaving the page. Applications happen on external official websites. See [source review notes](docs/RESOURCE_REVIEW.md) before updating.
-
-## Phase 5 colleges and employment
-
-- Open /education to compare Dr. AITD, DSMNRU and IIT Kanpur. Filter by city, then expand **Admission, fees and access**. Check the relevant year, fee category and hostel arrangements directly before applying.
-- Open /jobs. Use **Source type** to separate upcoming deadlines, advertised PwBD reservations, past deadlines and general career portals. Deadlines use Indian time. Check the official source for amendments, eligibility, closures and newer notices. Portals do not guarantee active openings.
-- Try **Track application** using a fictional title such as “Design intern at ABC”. Set the stage and reload. Choose **My applications** to change or remove the record. Only a local entry is created. Multiple roles from one portal need distinct titles.
-- Use **Preparation** for a resume checklist, practice question and interview accommodation request template.
-
-No application or personal details are sent by the tracker. Stored titles are visible to others using the same browser profile. Do not enter contact details, documents or medical information. Remove records before leaving a shared device.
-
-## Phase 6 learning and mentorship
-
-Open /learning from the dashboard. Choose Data analyst, Web developer, Accessibility tester or Project coordinator. Pick a weekly pace and try the three-question skill check. An incorrect answer moves that topic earlier. The checklist records only the steps you mark complete. Project and interview practice follow the three subject topics. Time estimates cover the suggested practical work only.
-
-Follow **Find a mentor** to /mentors, initially filtered by your chosen role. Pick a language and format, then request a fictional 30-minute slot in India time. Under **My sessions** you can cancel, simulate completion, select feedback or remove a finished record. This demo makes no calls, calendar bookings or external requests to mentors.
-
-Courses open on provider websites. Review their current cost and accessibility before joining. A participation statement, a course certificate and an optional paid verified credential are different outcomes. No credential is awarded by Abiliti360.
-
-## Phase 7 events and accessibility map
-
-Open /events and choose **Equipment camp**. Save an event and try **Saved only**. Follow its venue link to the matching place on /map. Dates are fictional and use Indian time. There is no registration or actual equipment distribution.
-
-On /map, choose Kanpur or Lucknow and filter by place type and access feature. Use the numbered buttons or the equivalent list. Distances on this sketch are fictional and measured from a demo central square. Never use the sketch for navigation. No location access is requested.
-
-Choose **Review access** to record availability or barriers. Reviews and bookmarks stay in this browser profile and can be edited or removed. Anyone sharing that profile can see them. Sample community reports do not reflect verified conditions.
-
-## Phase 8 · AbilitiAI and the jobs index
-
-Open /ai and try **Kanpur mein wheelchair aur scheme**, **Remote jobs** or **हिन्दी**. The assistant uses local keyword rules in English, Hindi and Hinglish. It may miss negations, unusual spelling or unrecognised cities. It does not store the query. Equipment, volunteer and event results remain fictional. Check scheme intake on official sites.
-
-Open /jobs. Under **Source type** choose **Disability employment** for specialised portals and relevant notices, **PwBD reservation** for reviewed notices with an explicit reservation, or **Imported listings** to search across indexed sources. Try “Remote”, “Twilio”, “Razorpay” or “Eyeway”. General jobs do not imply a reserved position or a specific accommodation. Check the original notice before applying. Tracking a role saves it only on your browser.
-
-### Refresh public listings
-
-The committed snapshot works offline. For a new snapshot, install Python 3.10+ on PATH as python and run the following from the project root. The first command uses the network and respects the listing site's crawl delay. It can take a few minutes.
-
-```sh
-npm run refresh:jobs
-python -B scripts/test_jobs.py
-git diff -- src/opportunities/feed.json
-npm run build
-```
-
-If your command is python3, run python3 scripts/jobs.py instead. Check the diff for unexpected removals, changed source terms and misleading titles. On a failed provider the refresh exits nonzero, keeps its previous snapshot and can still update successful providers. Check the per-card fetch dates. Rebuild after review. There is no background scheduler or automatic publication.
+[MIT license](LICENSE) · External content remains subject to its providers’ terms.

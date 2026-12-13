@@ -82,3 +82,11 @@ Ran npm run refresh:jobs. The first Eyeway list import retained four recent noti
 Fixed the equipment defaults initializer after TypeScript reported an object called as a function. Ran npx prettier --write, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The build passed with non-blocking dependency directive warnings. The 24 routes and 145 automated axe scans across five widths passed. Reviewed desktop, Hindi mobile and employer previews.
 
 Ran python -B scripts/test_jobs.py. Corrected escaped newlines in the mock robots file. Three offline tests passed including a simulated timeout preserving prior data. Separately tested nine remote results, imported application persistence, the ADIP link and hiding the Eyeway notice on 21 December with a simulated clock. No real applications or messages were sent.
+
+## Phase 9 · 13 December 2026
+
+Branched phase-9-opportunities from 0e2f3de. Confirmed that phases 1–8 form one history. The separate main branch at 964c826 had a README branding correction. Preserved Abiliti360 in the rewritten README and moved detailed feature instructions to docs/WALKTHROUGH.md.
+
+Ran npm run refresh:programmes. Indexed 11 programme pages. Added the hub, organisation submission form, demo moderation, expiry and filter tests. Formatted TypeScript and CSS with Prettier. Ran npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. Fixed a test selector to target the category combobox by accessible name. The final browser suite passed 25 routes and 160 axe scans across five widths. Reviewed desktop and mobile captures. A separate browser check confirmed pending submission isolation, local approval, expiry at midnight IST and removal.
+
+Ran python -B scripts/test_jobs.py and python -B scripts/test_programmes.py. All six offline tests passed, including simulated failures. Build warnings were limited to dependency directives and npm environment configuration. No AWS infrastructure changes or public deployment.

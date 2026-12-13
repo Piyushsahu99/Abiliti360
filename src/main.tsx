@@ -1,3 +1,4 @@
+import { Hub } from "./hub/Hub";
 import { Support } from "./support/Support";
 import { Discovery } from "./discovery/Discovery";
 import { useLearning, type LearningStore } from "./learning/state";
@@ -189,6 +190,9 @@ function Dashboard({ learning }: { learning: LearningStore }) {
       <span className="badge">Demo dashboard · Sample data</span>
       <h1>Welcome, Asha!</h1>
       <p>Explore a sample week. No real bookings are made.</p>
+      <Link to="/opportunities" className="secondary">
+        Browse Opportunity Hub →
+      </Link>
       <section className="panel">
         <h2>Coming up</h2>
         {[
@@ -273,6 +277,8 @@ function App() {
           <main id="main" tabIndex={-1}>
             {id === "dashboard" ? (
               <Dashboard learning={learning} />
+            ) : ["opportunities", "organizations", "admin"].includes(id) ? (
+              <Hub key={id} page={id} title={title} />
             ) : id === "ai" ? (
               <Support blocked={desk.board.blocked} />
             ) : id === "events" || id === "map" ? (
