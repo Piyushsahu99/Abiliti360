@@ -2,6 +2,8 @@
 
 **Find assistive equipment, disability support and career opportunities in India.** Abiliti360 brings public programme links, job notices and accessible learning resources into one searchable web app. The prototype also lets you try equipment requests, volunteer matching and organisation submissions with fictional data.
 
+The browser tab uses an Abiliti360 heart-and-support icon (`public/favicon.svg` and `public/favicon.ico`).
+
 Built for the AWS Amplify Your Ideas competition · Social Good (#social-good)
 
 ## Run locally

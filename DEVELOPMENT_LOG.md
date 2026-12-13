@@ -98,3 +98,9 @@ Branched phase-10-dashboard from 93a6875. Added src/account and connected the da
 Ran Prettier, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. Reviewed desktop and mobile captures. Updated the saved button accessible name to reflect its visible state, then repeated the build and browser checks. Tested shared job bookmarks, profile persistence, personal dates, read state and a deadline boundary at 18:00 IST on 1 January 2027. A separate fixed-clock test confirmed reminders for a Preparing application and bookmarked event, removal after applying and unbookmarking, and preservation of an invalid stored record.
 
 Final production build and browser tests passed. All 25 routes were checked. The 175 automated axe scans across five widths found no violations of the selected rules. All six offline crawler tests passed.
+## Phase 11 · Browser icon · 14 December 2026
+
+Added an Abiliti360 favicon in SVG and ICO formats and linked both from the HTML document head. The ICO is copied to the site root during Vite builds so `/favicon.ico` no longer returns 404. Updated the README and project status. This only removes the missing-icon request; it does not change the app's features or AWS configuration.
+
+Ran `npm run build` successfully. Confirmed the production preview returns HTTP 200 for `/favicon.ico` (`image/x-icon`) and `/favicon.svg` (`image/svg+xml`); the ICO is a valid multi-size icon. Existing non-blocking React Router/Lucide bundler directive warnings remain.
+
