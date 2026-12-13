@@ -5,11 +5,12 @@ const server = await preview({
   preview: { port: 4198, host: "127.0.0.1", strictPort: true },
 });
 const url = server.resolvedUrls.local[0];
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH,
-  args: ["--no-sandbox"],
-});
+let browser;
 try {
+  browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH,
+    args: ["--no-sandbox"],
+  });
   const p = await browser.newPage();
   const errors = [];
   p.setDefaultTimeout(4500);
@@ -41,6 +42,13 @@ try {
     assert.equal(await p.locator("header .brand").textContent(), "Abiliti360");
     assert.match(await p.title(), /Abiliti360$/);
     await check("home" + width);
+    if (width <= 1088) {
+      await p.getByLabel("Open navigation").click();
+      await p.getByRole("dialog").getByText("How it works").click();
+      await p.waitForURL("**/#how");
+      await p.goto(url);
+    }
+
     await p.getByLabel("Accessibility settings").focus();
     await p.keyboard.press("Enter");
     await p.getByRole("dialog").waitFor();
@@ -90,6 +98,9 @@ try {
       )
         errors.push(["overflow", width, path]);
     }
+    await p.getByLabel("Accessibility settings").click();
+    assert.equal(await p.getByLabel("Colour theme").count(), 1);
+    assert.equal(await p.locator("dialog").count(), 0);
     await p.getByLabel("Colour theme").selectOption("High contrast");
     await check("contrast" + width);
     await p.getByText("Reset preferences").click();
@@ -386,6 +397,9 @@ try {
   );
   assert.deepEqual(errors, []);
 } finally {
-  await browser.close();
-  await server.close();
+  try {
+    await browser?.close();
+  } finally {
+    await server.close();
+  }
 }

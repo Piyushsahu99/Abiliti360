@@ -503,3 +503,14 @@ select {
 [data-size="200%"] .info > div + div {
   margin-top: 2rem;
 }
+@media (max-width: 68rem) {
+  .landing-menu {
+    display: inline-flex;
+  }
+}
+.landing-links a {
+  display: block;
+  padding: 0.9rem;
+  color: var(--accent);
+  text-decoration: underline;
+}

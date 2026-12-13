@@ -210,7 +210,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
 function App() {
   const desk = useBoard();
   const learning = useLearning();
-  const { pathname } = useLocation(),
+  const { pathname, hash } = useLocation(),
     id = pathname.slice(1),
     item = findItem(id),
     settings = useSettings();
@@ -220,8 +220,10 @@ function App() {
   useEffect(() => {
     document.title = title + " | Abiliti360";
     document.getElementById("main")?.focus({ preventScroll: true });
-    if (!location.hash) window.scrollTo(0, 0);
-  }, [pathname, title]);
+    const section = hash && document.getElementById(hash.slice(1));
+    if (section) section.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash, title]);
   return (
     <>
       <a className="skip" href="#main">
@@ -229,15 +231,13 @@ function App() {
       </a>
       <header>
         <div className="wrap">
-          {id && (
-            <button
-              className="mobile"
-              aria-label="Open navigation"
-              onClick={() => show("Menu")}
-            >
-              <Menu />
-            </button>
-          )}
+          <button
+            className={id ? "mobile" : "mobile landing-menu"}
+            aria-label="Open navigation"
+            onClick={() => show("Menu")}
+          >
+            <Menu />
+          </button>
           <Brand />
           {!id && (
             <nav aria-label="Main">
@@ -249,7 +249,13 @@ function App() {
           <button
             className="prefs"
             aria-label="Accessibility settings"
-            onClick={() => show("Accessibility settings")}
+            onClick={() => {
+              if (id === "settings")
+                document
+                  .querySelector<HTMLSelectElement>("#main .settings select")
+                  ?.focus();
+              else show("Accessibility settings");
+            }}
           >
             <Accessibility size={21} />
             <span>Accessibility</span>
@@ -311,7 +317,38 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={close}>
-          {modal === "Menu" ? <Navigation id={id} close={close} /> : settings}
+          {modal === "Menu" ? (
+            id ? (
+              <Navigation id={id} close={close} />
+            ) : (
+              <nav aria-label="Main" className="landing-links">
+                {[
+                  ["resources", "Resources"],
+                  ["how", "How it works"],
+                  ["access", "Our approach"],
+                ].map(([anchor, label]) => (
+                  <Link
+                    key={anchor}
+                    to={"#" + anchor}
+                    onClick={() => {
+                      close();
+                      requestAnimationFrame(() => {
+                        const node = document.getElementById(anchor);
+                        if (node) {
+                          node.tabIndex = -1;
+                          node.focus();
+                        }
+                      });
+                    }}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            )
+          ) : (
+            settings
+          )}
         </Dialog>
       )}
     </>
