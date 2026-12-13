@@ -1,5 +1,7 @@
 # Implementation roadmap
 
+Historical milestones follow. See [delivery tracker](TRACKER.md) for current phase numbering and remaining launch gates.
+
 Each phase ends with review. Cloud resources, paid services and public deployment need explicit approval.
 
 1. Foundation. Local web demo, routing, reading preferences, tests and Toolkit evidence.

@@ -8,7 +8,7 @@ An accessibility platform for all.
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-6-learning https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone --branch integration/accessible-services https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
 cd Abiliti360
 npm ci
 npm run dev
@@ -24,6 +24,8 @@ Try **Get started**, expand **Support and mobility** and visit **Assistive Equip
 npm run build
 npx playwright-core install chromium --only-shell
 npm test
+npm run test:service
+npm run test:sandbox
 npm run preview
 ```
 
@@ -85,3 +87,22 @@ Open /learning from the dashboard. Choose Data analyst, Web developer, Accessibi
 Follow **Find a mentor** to /mentors, initially filtered by your chosen role. Pick a language and format, then request a fictional 30-minute slot in India time. Under **My sessions** you can cancel, simulate completion, select feedback or remove a finished record. This demo makes no calls, calendar bookings or external requests to mentors.
 
 Courses open on provider websites. Review their current cost and accessibility before joining. A participation statement, a course certificate and an optional paid verified credential are different outcomes. No credential is awarded by Abiliti360.
+
+## Explore the integration build
+
+Read the [delivery tracker](docs/TRACKER.md), [release checklist](docs/RELEASE.md) and [competition draft](docs/COMPETITION.md).
+
+- At /events choose Kanpur, Workshop and Lift. Save the coding lab. Open the venue, then select the numbered marker using Enter. Compare the host listing with the community report. The diagram is fictional and unsuitable for navigation.
+- /saved lists events and bookmarked guides. /notifications lists upcoming saved events in India time while the page is open. No alerts are sent. Bookmarks use localStorage on the device, independent of test accounts.
+- At /ai search for wheelchair or छात्रवृत्ति. The local finder explains keyword matches and links to reviewed records. Hindi instructions are optional. No language model, translation service or medical recommendations are involved.
+- /tools opens UTF-8 text up to 32 KiB. Try large print or read aloud using an installed local voice. No documents are uploaded. Avoid private content on shared computers.
+
+## Optional account lab (Node 24)
+
+After building, run `npm run sandbox` and visit http://127.0.0.1:4200/profile. Keep the service on loopback. Use only fictional data. The ordinary preview and static build have no sign-in service.
+
+1. In two separate browser profiles, create two test accounts. Keep each private key safe. Keys display only once and cannot be recovered. Share only the recipient's public member ID.
+2. Under Caregiver Support, choose an event and consent to sharing for 24 hours. Refresh in the second profile. Revoke and refresh again. Deleting a member in Profile removes associated sessions and grants. It does not delete browser bookmarks.
+3. For a separate organization and reviewer, run `node server/local.mjs organization` and `node server/local.mjs admin` in private terminals. Each command issues a new test key. Use separate browser profiles. Never commit keys or paste them into issues.
+4. Submit an event notice in Organization Portal. Approve it in Administration and refresh a member's profile. Withdraw the notice and confirm removal. The public example catalogue itself stays unchanged.
+5. Stop the sandbox before running `npm run test:sandbox`. Tests create an isolated temporary database. The regular lab stores its own data in .sandbox/demo.sqlite. To reset all local test accounts, stop the service and remove only that disposable database. Do not expose this development server to a network.

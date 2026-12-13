@@ -42,3 +42,13 @@ The app shell shares useLearning across the dashboard, /learning and /mentors. s
 The browser stores the selected path, pace, per-path checklists and answers, and structured demo sessions under abiliti360.learning.v1. Do not reorder the catalogue, mentors or quiz choices without migrating the stored indices or changing the storage version. Invalid data falls back to defaults. The learner can remove individual sessions. Clearing that localStorage key and reloading resets all learning data. No account sync is available.
 
 A mentor match means a shared path. Additional filters match language and format. Slots are sample times on future calendar days in India. There is no real calendar, mentor verification, communications service or live captioning. No contact information is requested.
+
+## Integration build · local services
+
+The default deployment is still static. The shared event catalogue drives /events, /map, /saved and /notifications. City, kind, access and optional venue ID live in the URL. Markers use illustrative coordinates, never browser location. Browser bookmarks store only known IDs in abiliti360.bookmarks.v1. Demo storage is not scoped to an account.
+
+The finder ranks English/Hindi keyword hits against resource categories and titles, shows matching terms and links to primary sources. No remote inference, retrieval of private records or automatic eligibility determination occurs. The reader uses in-memory text and only voices marked local by the browser.
+
+Only http://127.0.0.1:4200 uses the optional Node sandbox. POST /api/demo accepts same-origin JSON requests up to 2 KiB. Actions include state, signup with consent, login with a generated key, logout, delete with confirmation, share, revoke, submit and review. SQLite stores hashed keys, one-hour session digests, expiring event grants, constrained notice decisions and reviewer actions. The server derives identity from an HttpOnly SameSite cookie. Listing and role checks run server-side. Member creation cannot select a role. Organization and admin identities require a local CLI command.
+
+This is a single-machine test application. Access to its operating system grants access to the test database and role provisioning. Do not put real identities, disability data, addresses or payments here. A production service still needs managed identity and recovery, abuse limits, audit retention, independent privacy review, provider onboarding, accessible consent and an incident response plan. Do not copy the SQLite database into Amplify hosting.

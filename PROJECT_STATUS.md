@@ -1,9 +1,18 @@
-# Phase 6 · Learning and mentorship · 13 December 2026
+# Abiliti360 · integration review · 13 December 2026
 
-Visit /learning to select a career path and weekly study time, try a three-question check and review missed topics. Each path includes five manual milestones, a project, interview preparation and links to external resources. Progress is stored separately per role in this browser.
+## Ready to review
 
-Visit /mentors to filter five fictional profiles and try a session request, cancellation, simulated completion and feedback. No mentor receives a message. No credential is issued. Clearing site data removes local progress and sessions.
+The integration branch includes the six prototype phases and main's naming update. No existing branch was rewritten. The early foundation PR covers only a subset of this work. Review this cumulative change before deciding whether to retire that PR.
 
-The prior education and employment source caveats still apply. See docs/RESOURCE_REVIEW.md. No backend, real accounts, cloud changes or public deployment. The proposed next phase covers events, camps and accessibility maps, pending approval.
+Run the static demo with Node 24 and the README instructions. Start at /events, choose Kanpur, Workshop and Lift, and open the matching venue. Try /ai with छात्रवृत्ति, then /tools. Run the optional local account sandbox separately to test sharing, organization review and revocation.
 
-Production build and browser tests passed. Checked 24 routes and ran 115 axe scans across five widths with no violations detected under the selected rules. Reviewed mobile and desktop captures. Real-device and manual screen reader testing remain outstanding.
+## Evidence
+
+- TypeScript and Vite production build passed. Vite reports third-party use-client directive warnings.
+- Chromium checked all 24 workspace routes, the unknown route, preferences, keyboard interactions, existing module journeys and new event, map, bookmark, search and reader flows. 165 axe scans across 320, 390, 768, 920 and 1440 CSS pixels found no violations under the selected rules in the states tested. Overflow checks include enlarged text.
+- Two SQLite service tests passed. The isolated four-account browser test also passed. These cover local permissions, persistence, expiry, revocation, moderation and deletion, not production assurance.
+- See [delivery tracker](docs/TRACKER.md), [release gates](docs/RELEASE.md) and [competition drafts](docs/COMPETITION.md).
+
+## Still open
+
+Manual assistive technology checks, real-device and user testing, independent security and privacy review, refreshed resource verification and final AWS and competition eligibility checks remain open. No managed identity, hosted backend, generative inference, live map data, public launch or competition submission. No services provisioned or charges authorized.

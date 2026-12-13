@@ -62,3 +62,13 @@ Created phase-6-learning from aac804d. Added src/learning for four career paths,
 Formatted with npx prettier --write and ran npm run build. The build passed with dependency directive warnings. Ran CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first run matched both the Discover mentors button and instructional text. Updated the test to select the button by role and repeated the suite. A separate Playwright check confirmed that all three results for Hindi and Text chat support both preferences. Reviewed desktop screenshots.
 
 Production build and browser tests passed. Checked 24 routes and ran 115 axe scans across five widths with no violations detected under the selected rules. Reviewed mobile and desktop captures. Real-device and manual screen reader testing remain outstanding.
+
+## Integration review · 13 December 2026
+
+Started from phase-6-learning at 5814e28. Merged main at 964c826 into the integration branch, keeping the current documentation and official project name. Fixed narrow-screen landing navigation, duplicate settings controls, fragment scrolling and browser-launch cleanup from the foundation review. No force pushes or main changes.
+
+Built sample event search and venue diagrams, browser bookmarks and reminders, Hindi/English guide retrieval and plain-text reading. Added an opt-in loopback service using Node SQLite and generated credentials. Tested permission boundaries separately from the static demo.
+
+The initial browser run lost its preview output during a rebuild. Isolated the review build, corrected a filter timing assertion and a strict selector in the account test. Axe identified missing visible numbers in map button names. Added those numbers and reran the full suite.
+
+Verified npm ci, npm run build, npm run test:service, npm run test:sandbox and npm test with Chromium. The reviewed build and dist compared byte-for-byte equal. All 24 workspace routes and the missing route passed. Selected axe checks passed in 165 scans across five widths. The local sandbox browser check used two members, one organization and one administrator. See PROJECT_STATUS.md for limits.
