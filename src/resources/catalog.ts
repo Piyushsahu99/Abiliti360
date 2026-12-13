@@ -246,12 +246,8 @@ export const resources: Resource[] = [
     ],
     sources: [
       [
-        "Railway eligibility and instructions",
+        "Railway eligibility, application steps and indicative fares (section 6)",
         "https://scr.indianrailways.gov.in/ministry/our-division/preview/1655",
-      ],
-      [
-        "Concession table (PDF)",
-        "https://nfr.indianrailways.gov.in/railwayboard/uploads/directorate/traffic_comm/Comm_Cir_2025/ANNEXURE-1-01_06_2025.pdf",
       ],
       [
         "Application manual (PDF)",

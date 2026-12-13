@@ -1,0 +1,59 @@
+Abiliti360 | production deployment m8fbr7lyb4 | us-east-1
+Git commit bb4f33eeade05e26f5b581d4fce0338b1414ebfd
+Source   GitHub main push
+Build    SUCCEEDED  2026-12-13 19:30:33.647 to 19:30:35.825 UTC
+Deploy   SUCCEEDED  2026-12-13 19:30:36.124 to 19:30:37.488 UTC
+Production alias weight 100%
+
+CloudWatch build stream excerpt | terminal colour codes removed
+2026-12-13T19:30:34.637253Z - > npm run build
+2026-12-13T19:30:34.891958Z - > tsc --noEmit && vite build
+2026-12-13T19:30:35.276453Z - vite v8.4.2 building client environment for production...
+2026-12-13T19:30:35.397155Z - ✓ 2255 modules transformed.
+2026-12-13T19:30:35.467470Z - dist/index.html                   0.51 kB │ gzip:   0.30 kB
+2026-12-13T19:30:35.467477Z - dist/assets/index-CiFLodJG.css   29.05 kB │ gzip:   7.41 kB
+2026-12-13T19:30:35.467482Z - dist/assets/index-zEIiHG5N.js   412.72 kB │ gzip: 133.46 kB
+2026-12-13T19:30:35.468679Z - ✓ built in 191ms
+
+Local reproduction | 14 December 2026 IST
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> build
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2255 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.51 kB │ gzip:   0.30 kB
+dist/assets/index-CiFLodJG.css   29.05 kB │ gzip:   7.41 kB
+dist/assets/index-zEIiHG5N.js   412.72 kB │ gzip: 133.46 kB
+✓ built in 348ms
+
+Both builds reported non-blocking MODULE_LEVEL_DIRECTIVE warnings about
+"use client" in React Router and Lucide. Warning traces omitted above.
+
+CHROME_PATH=/tmp/chromium npm test | exit 0
+Checked 25 routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and opportunity review and personal dashboard and 175 axe scans []
+
+python -B scripts/test_jobs.py       3 tests OK
+python -B scripts/test_programmes.py 3 tests OK
+The crawler fixtures included a simulated failure. No production feeds changed.
+
+PR candidate | local rebuild after updating the travel source
+> tsc --noEmit && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2255 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.51 kB │ gzip:   0.30 kB
+dist/assets/index-CiFLodJG.css   29.05 kB │ gzip:   7.41 kB
+dist/assets/index-BWWyk1vv.js   412.60 kB │ gzip: 133.42 kB
+✓ built in 343ms
+CHROME_PATH=/tmp/chromium npm test | exit 0
+Checked 25 routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and opportunity review and personal dashboard and 175 axe scans []
+Offline crawler tests passed again (3 jobs, 3 programmes).
+Travel disclosure and replacement fare link checked at 320, 390 and 1440 px.

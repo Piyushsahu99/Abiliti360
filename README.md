@@ -2,9 +2,32 @@
 
 **Find assistive equipment, disability support and career opportunities in India.** Abiliti360 brings public programme links, job notices and accessible learning resources into one searchable web app. The prototype also lets you try equipment requests, volunteer matching and organisation submissions with fictional data.
 
-The browser tab uses an Abiliti360 heart-and-support icon (`public/favicon.svg` and `public/favicon.ico`).
+**[Open Abiliti360 on AWS Amplify](https://abiliti360.amplify.app/)** · [Dashboard](https://abiliti360.amplify.app/dashboard) · [Review the test evidence](docs/RELEASE_CHECKS.md)
 
-Built for the AWS Amplify Your Ideas competition · Social Good (#social-good)
+Built for the [AWS Amplify Your Ideas competition](https://builder.aws.com/build/hackathons/f6996585-e410-3e91-911c-cffaf779e7ae/amplify-your-ideas) in **Social Good** (`#social-good`). The source code is available under the [MIT License](LICENSE).
+
+## Try the public demo
+
+No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https://abiliti360.amplify.app/ai) and choose **Kanpur mein wheelchair aur scheme**. Compare the fictional equipment results with a government guide. Then filter [Opportunity Hub](https://abiliti360.amplify.app/opportunities) by **Government index** and **Scholarships**. Save a resource and reload [Saved Resources](https://abiliti360.amplify.app/saved) to see what stays on this device.
+
+| Available today | Scope |
+| --- | --- |
+| Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
+| Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI matches local keywords in Hindi, Hinglish and English. |
+| Simulations | Community posts, equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
+| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Shared accounts, live inventory, provider verification, hosted AI and automatic refresh are future work. |
+
+## AWS architecture and deployment
+
+GitHub feeds an **AWS Amplify Gen 3** app in `us-east-1`. Amplify builds the React and TypeScript frontend with Vite. It serves static files over HTTPS. React Router handles navigation and `spa_fallback` supports direct links. CloudWatch collects build logs and a 5% sample of production access requests. The application uses bundled catalogues and browser storage.
+
+1. Run the local build and tests below. [amplify.jsonc](amplify.jsonc) sets the repository root build to `npm ci`, then `npm run build`, with output in `dist`.
+2. Push a branch, open a PR and review its Amplify preview. Merging to `main` triggers production automatically.
+3. Check the deployment commit, then open and reload a deep link in a fresh browser. See the [deployment guide](docs/AWS_DEPLOYMENT.md) for setup, logs and recovery.
+
+The **AWS Agent Toolkit** marketplace supplied AWS Core 1.4.0 and its **aws-amplify** skill. The build used the skill's Gen 3 configuration and routing guidance to choose the output folder and SPA fallback. [Installation, checksum and usage evidence](docs/AMPLIFY_SKILL_EVIDENCE.md) connects the original setup to the deployed result.
+
+**Estimated cost** is $0/month on Amplify Basic if CloudWatch usage fits the remaining free allowance. **Observed spending** on 14 December 2026 was $0.00 month to date in AWS Budgets at account level, including a view excluding credits. This reading can lag. The exact plan and an app-specific bill remain unconfirmed. See [cost assumptions and checks](docs/COST_TRACKING.md).
 
 ## Run locally
 
@@ -83,11 +106,13 @@ npm run preview
 
 The build checks TypeScript and writes static assets to `dist`. Browser tests start a local server on port 4198. Set `CHROME_PATH` to an existing Chromium executable to skip the browser download. The Python tests use offline fixtures.
 
+**14 December 2026** · The production build passed. Fresh Chrome opened all 25 internal pages from direct URLs and restored each on reload. The local Chromium suite passed across five widths with 175 axe scans and no violations reported for the selected rules. All six crawler tests passed. Eight of 100 external URLs needed review, including one railway PDF returning 404. See the [test matrix and screenshots](docs/RELEASE_CHECKS.md) and [build log excerpt](docs/evidence/build.txt).
+
 Accessibility settings include 200% text, high contrast, dark mode, spacious reading and reduced motion. Automated checks cover selected WCAG rules and keyboard flows. Manual assistive technology and real-device testing remain outstanding.
 
 ## Project documentation
 
-The app uses React, TypeScript, React Router, Tailwind CSS and Vite. [Hosting configuration](amplify.jsonc) is prepared for review. This repository does not provision AWS services.
+The app uses React, TypeScript, React Router, Tailwind CSS and Vite. The local build requires no AWS account.
 
 - [Project status](PROJECT_STATUS.md) · [Architecture](docs/ARCHITECTURE.md) · [Requirements](docs/PRODUCT.md)
 - [Development log](DEVELOPMENT_LOG.md) · [Roadmap](docs/ROADMAP.md) · [AWS setup evidence](docs/toolkit.txt)

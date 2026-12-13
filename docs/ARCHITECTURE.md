@@ -1,10 +1,10 @@
-# Architecture proposal
+# Abiliti360 architecture
 
 The current app is a static Vite build. React Router provides history and links. The typed registry in src/modules.ts drives menus, category cards and planned pages. The shell renders the dashboard and reading controls locally. Native details and dialog elements handle disclosure and modal interaction. Tailwind utilities and theme tokens share a stylesheet. Reading choices and demo equipment requests use localStorage. There is no location lookup, account, API, or remote font.
 
-## Hosting proposal for review
+## Current hosting
 
-This repository began without an Amplify backend. The installed Amplify guidance led to a proposed Gen 3 static hosting configuration in amplify.jsonc. Run npm ci and npm run build, publish dist and use spa_fallback for deep links so JavaScript and CSS still resolve. Verify plan eligibility, region, cost limits and approval before creating anything. No cloud command is part of the local build.
+Amplify Gen 3 serves the static output in `us-east-1`. GitHub pushes to `main` trigger production. Other branches use preview. [amplify.jsonc](../amplify.jsonc) configures the build and `spa_fallback` for deep links. The [deployment guide](AWS_DEPLOYMENT.md) records the live environment and CloudWatch setup. No cloud command is part of the local build.
 
 ## Later backend decision
 
@@ -13,7 +13,7 @@ Evaluate the requested Cognito identity, AppSync API, DynamoDB records, private 
 - Separate public listings and coarse areas from private requests and time-limited contact consent. Verify provider status on the server. Restrict photos, strip location metadata and audit moderator changes.
 - Match by stated need, availability window, service area and user constraints. Rank reviewed sources first, explain reasons and allow an empty result. Consider multilingual Bedrock summaries only with consent and cost review. Never send private addresses to a model.
 - Give each network feature loading, empty, retry, failure and success states with live announcements. Handle expired evidence and stale availability explicitly.
-- Before launch estimate build, transfer, storage, identity, API, database and inference charges. Record measured usage and costs by date and service, including any credits. No billing data is available in this phase.
+- Estimate identity, API, database and inference charges separately before adding them. Use [cost tracking](COST_TRACKING.md) as the baseline for hosting.
 
 ## Phase 2 amendment
 

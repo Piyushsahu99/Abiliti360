@@ -1,15 +1,33 @@
-# Phase 11 · Browser icon · 14 December 2026
+# Abiliti360 · 14 December 2026
 
-Added branded SVG and ICO favicons and linked them in the document head. Vite publishes both files at the site root, including `/favicon.ico`, so browsers can load an icon instead of generating a missing-file request. This addresses the reported favicon 404 only; Amplify's historical error-rate metrics may continue to include older requests until their time window rolls forward.
+[Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-`npm run build` passed. The local production preview returned HTTP 200 for both favicon URLs with the expected MIME types. Amplify deployment verification is pending after the change is merged.
+## Reviewed release
 
-# Phase 10 · Personal dashboard · 13 December 2026
+AWS Amplify Gen 3 served [bb4f33e](https://github.com/Piyushsahu99/Abiliti360/commit/bb4f33eeade05e26f5b581d4fce0338b1414ebfd) from `main` in `us-east-1`. The production alias routed all traffic to the successful build. Both favicon URLs served images. A fresh desktop browser reached the landing page and all 25 internal pages with no login, including direct visits and reloads.
 
-Profile, Saved Resources and Notifications now use local browser storage. The dashboard replaces the fixed sample schedule with upcoming reminders and interest-based suggestions. Jobs and resource guides can be bookmarked directly. The same source URL is shared between the hub, dashboard and jobs directory.
+| Scope | Current behavior |
+| --- | --- |
+| Source discovery | Search and filter public guides, colleges, career resources and travel links. Opportunity Hub combines a manual snapshot of 11 government pages, job feeds and directory entries. Imported job data covers Eyeway, Twilio and Razorpay. Provider availability and deadlines change. |
+| Personal features | Dashboard, saved items, reminders, application stages, preferences and learning progress stay in the current browser profile. Clearing site data removes them. AbilitiAI searches by keywords. |
+| Fictional trials | Try help requests, equipment, event listings, venue access, mentor sessions and moderation. Anyone using this browser can access its local demo records. No public posting, payment, booking, real identity verification or authenticated admin access. |
+| Planned screens | Caregiver Support and Accessibility Tools show descriptions only. |
 
-The previous directory and crawler limitations still apply. Reminder times use India time and are evaluated in the app. There is no cross-device sync, email, push service, production authentication or AWS deployment.
+## Release findings
 
-Proposed next step is to review authentication, data privacy and AWS costs before provisioning any infrastructure. Manual screen reader and physical device testing remain pending.
+The local build, browser tests across five widths and six crawler tests passed. The accessibility suite reported no selected-rule violations in 175 scans. Physical phones and screen readers still need testing. Initial focus goes to the main region and skips the header on the first Tab. A phone layout check using production files found no horizontal overflow on the 15 requested pages at three widths.
 
-Final production build and browser tests passed. All 25 routes were checked. The 175 automated axe scans across five widths found no violations of the selected rules. All six offline crawler tests passed.
+Eight external destinations needed review in the deployed revision. This branch removes the one repeatable 404 and identifies the alternative official fare table. Two 403s and five 503s need provider checks. See the [link audit](docs/RELEASE_CHECKS.md#link-audit).
+
+## Competition readiness
+
+[Amplify Your Ideas rules](https://builder.aws.com/build/hackathons/f6996585-e410-3e91-911c-cffaf779e7ae/amplify-your-ideas?tab=rules) · Intended category **Social Good** (`#social-good`).
+
+- Verified during this review — public app, public GitHub code, README, [MIT license](LICENSE) and [toolkit evidence](docs/AMPLIFY_SKILL_EVIDENCE.md). Keep the site public through evaluation. The competition scoring client was unavailable for independent testing.
+- Confirm the free Amplify plan, original publication history, participant eligibility, Builder Center profile and one entry for the individual or team. Check that the submitted project uses only the intended category tag.
+- Verify a public demo under three minutes on an allowed host. Mention the competition aloud, start the video description with `#AWSAmplifyCompetition` and use materials with permission.
+- Verify a Builder Center article of at least 500 words with the problem, build, insight, community tip, lessons, what to change, costs, category and links to the live app, repository and video. No published video, article or submission was verified in this review.
+
+## Next development phase
+
+Start with resource reliability and accessibility. Recheck the seven uncertain links, record a last-checked date and fallback for each source, and test a scholarship search and save task with keyboard and screen reader users. Track task completion and points of confusion. Review privacy, consent, roles and spending before moving any local demo records into a shared backend.
