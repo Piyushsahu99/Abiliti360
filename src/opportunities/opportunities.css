@@ -1,0 +1,101 @@
+.opLine {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.opportunities > .opLine:first-child,
+.job > .opLine,
+.school > .opLine,
+.record > .opLine {
+  justify-content: space-between;
+}
+.opportunities .switcher,
+.opportunities .finder,
+.record,
+.prep,
+.prep .guide,
+.visit {
+  margin: 1.35rem 0;
+}
+.opportunities .switcher button,
+.opportunities .job button {
+  max-width: 100%;
+  text-decoration: none;
+  color: var(--ink);
+}
+.opportunities .switcher button.primary {
+  color: var(--on);
+}
+.opportunities .job .opLine {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.opportunities .job strong,
+.prep svg {
+  color: var(--accent);
+}
+.job p + p {
+  margin-top: 0.8rem;
+}
+.opportunities .job .due {
+  background: var(--soft);
+  color: var(--accent);
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  font-weight: 600;
+}
+.opSources {
+  margin-top: 1rem;
+}
+.opportunities .job button {
+  display: flex;
+  margin: 1rem 0 0;
+  width: 100%;
+  padding-inline: 0.6rem;
+}
+.school:nth-child(2) .tile {
+  background: #ede8ff;
+  color: #5c419e;
+}
+.school:nth-child(3) .tile {
+  background: #e1efff;
+  color: #245690;
+}
+.opportunities .guide h3 {
+  margin-top: 1rem;
+}
+.careerForm input {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--text);
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+  margin: 0.5rem 0;
+  font-weight: 400;
+}
+.careerForm button {
+  margin-top: 0.65rem;
+}
+.opportunities .guideGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+}
+.opportunities .job {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.opportunities .job .opSources {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+@container (width < 27rem) {
+  .opportunities .switcher button {
+    width: 100%;
+    padding-inline: 0.4rem;
+  }
+  .opportunities .guide summary {
+    gap: 0.25rem;
+  }
+}

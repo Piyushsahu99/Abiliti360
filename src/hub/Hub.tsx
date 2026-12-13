@@ -1,0 +1,364 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  directory,
+  duplicate,
+  key,
+  kinds,
+  load,
+  safe,
+  today,
+  type Card,
+  type Submission,
+} from "./index";
+import "./hub.css";
+function Listing({ item }: { item: Card }) {
+  return (
+    <>
+      <div className="guideTop">
+        <strong>{item.category}</strong>
+        <span>{item.source}</span>
+      </div>
+      <h2>{item.title}</h2>
+      <p>{item.provider}</p>
+      <p>{item.details}</p>
+      {item.url.startsWith("/") ? (
+        <Link to={item.url}>Explore {item.title} →</Link>
+      ) : (
+        <a href={item.url} rel="noreferrer">
+          Visit {new URL(item.url).hostname} ↗
+        </a>
+      )}
+    </>
+  );
+}
+export function Hub({ page, title }: { page: string; title: string }) {
+  const [{ rows, failed }, set] = useState(load);
+  const [message, say] = useState("");
+  const [now, clock] = useState(Date.now);
+  const [category, choose] = useState("All");
+  const [source, select] = useState(
+    new URLSearchParams(location.search).has("demo")
+      ? "Local demo"
+      : "All real sources",
+  );
+  const [term, search] = useState("");
+  const [limit, expand] = useState(8);
+  useEffect(() => {
+    const timer = setInterval(() => clock(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const review = page === "admin",
+    submit = page === "organizations",
+    browse = !review && !submit;
+  const active = rows.filter((r) => r.until >= today(now));
+  const base = directory(now);
+  const cards: Card[] = [
+    ...active
+      .filter((r) => r.status === "Approved")
+      .map((r) => ({
+        ...r,
+        details: r.details + " · Through " + r.until + " IST",
+      })),
+    ...base,
+  ];
+  const matches = cards.filter(
+    (x) =>
+      (category === "All" || x.category === category) &&
+      (source === "All real sources"
+        ? !["Local demo", "Fictional event"].includes(x.source)
+        : source === x.source) &&
+      [x.provider, x.title, x.details, x.category]
+        .join(" ")
+        .toLowerCase()
+        .includes(term.toLowerCase().trim()),
+  );
+  function save(next: Submission[], msg: string) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      set({ rows: next, failed: false });
+      say(msg);
+      return true;
+    } catch {
+      say("Could not save. Check browser storage and try again.");
+      return false;
+    }
+  }
+  return (
+    <div className="directory hub">
+      <div className="guideTop">
+        <span className="badge">
+          {browse
+            ? "India · Source directory"
+            : "Local demo · No account access"}
+        </span>
+        {page !== "opportunities" && (
+          <Link to="/opportunities">Opportunity Hub</Link>
+        )}
+        {!submit && <Link to="/organizations">Submit an opportunity</Link>}
+        {!review && <Link to="/admin">Review queue</Link>}
+      </div>
+      <h1>{title}</h1>
+      <p>
+        {browse
+          ? "Search jobs, schemes, education and events. Check dates and access with each provider. Directory links do not confirm open registration."
+          : "Use fictional submissions only. Anyone using this browser can review them. No identity checks, public posts or external messages."}
+      </p>
+      {failed && (
+        <p role="alert">
+          Local records could not be read. Changes disabled to protect existing
+          records.
+        </p>
+      )}
+      {submit && (
+        <form
+          className="finder"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget,
+              d = new FormData(form);
+            const get = (k: string) => String(d.get(k) ?? "").trim();
+            const row: Submission = {
+              title: get("title"),
+              provider: get("provider"),
+              details: get("details"),
+              category: get("category"),
+              owner: get("owner"),
+              until: get("until"),
+              url: get("url"),
+              id: crypto.randomUUID(),
+              status: "Pending",
+              source: "Local demo",
+            };
+            if (!row.title || !row.provider || !row.details)
+              return say("Enter a title, organisation and access details.");
+            if (!safe(row.url))
+              return say("Use a public HTTPS link without login information.");
+            if (row.until < today(Date.now()))
+              return say("Choose today or a later closing day.");
+            if (
+              [
+                ...active.filter((r) => r.status !== "Rejected"),
+                ...base.filter((x) => x.url.startsWith("https://")),
+              ].some((x) => duplicate(x, row))
+            )
+              return say("Duplicate listing. Check the source link and title.");
+            if (save([row, ...active], "Saved for local review.")) form.reset();
+          }}
+        >
+          <div className="choices">
+            <label>
+              Organisation type
+              <select name="owner">
+                <option>NGO</option>
+                <option>Employer</option>
+              </select>
+            </label>
+            <label>
+              Organisation name
+              <input name="provider" required maxLength={90} />
+            </label>
+            <label>
+              Opportunity title
+              <input name="title" required maxLength={130} />
+            </label>
+            <label>
+              Category
+              <select name="category">
+                {kinds.map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Source URL
+              <input
+                name="url"
+                required
+                type="url"
+                maxLength={500}
+                placeholder="https://example.org/event"
+              />
+            </label>
+            <label>
+              Closing day (IST)
+              <input
+                name="until"
+                type="date"
+                required
+                min={today(now)}
+                max="2099-12-31"
+              />
+            </label>
+          </div>
+          <label>
+            Location, eligibility and access arrangements
+            <textarea name="details" required maxLength={350} />
+          </label>
+          <button className="primary" disabled={failed}>
+            Submit for review
+          </button>
+        </form>
+      )}
+      <div role="status">{message}</div>
+      {browse ? (
+        <>
+          <section className="finder" aria-label="Opportunity filters">
+            <div className="choices">
+              <label>
+                Search opportunities
+                <input
+                  type="search"
+                  value={term}
+                  placeholder="Try training or remote"
+                  onChange={(e) => {
+                    search(e.target.value);
+                    expand(8);
+                  }}
+                />
+              </label>
+              <label>
+                Opportunity category
+                <select
+                  value={category}
+                  onChange={(e) => {
+                    choose(e.target.value);
+                    expand(8);
+                  }}
+                >
+                  {["All", ...kinds].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Listing source
+                <select
+                  value={source}
+                  onChange={(e) => {
+                    select(e.target.value);
+                    expand(8);
+                  }}
+                >
+                  {[
+                    "All real sources",
+                    "Government index",
+                    "Jobs index",
+                    "Directory",
+                    "Local demo",
+                    "Fictional event",
+                  ].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="guideTop">
+              <strong role="status">{matches.length} results</strong>
+              <button
+                onClick={() => {
+                  choose("All");
+                  select("All real sources");
+                  search("");
+                  expand(8);
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
+          </section>
+          {!matches.length && (
+            <p>No matches. Try another category or source.</p>
+          )}
+          <div className="guideGrid">
+            {matches.slice(0, limit).map((item) => (
+              <article className="guide" key={item.url}>
+                <Listing item={item} />
+              </article>
+            ))}
+          </div>
+          {limit < matches.length && (
+            <button onClick={() => expand(limit + 8)}>
+              Show more opportunities
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <h2>{review ? "Review submissions" : "Your local submissions"}</h2>
+          {review && (
+            <p>
+              Check the source, dates and access details. Approved submissions
+              appear only under Local demo in the hub.
+            </p>
+          )}
+          {!active.length && <p>No current submissions.</p>}
+          <div className="guideGrid">
+            {active.map((item) => (
+              <article key={item.id} className="guide">
+                <Listing item={item} />
+                <p>
+                  {item.owner} · Through {item.until} IST ·{" "}
+                  <strong>{item.status}</strong>
+                </p>
+                {review && item.status === "Pending" && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      save(
+                        active.map((r) =>
+                          r.id === item.id ? { ...r, status: "Approved" } : r,
+                        ),
+                        "Approved for the local demo.",
+                      );
+                    }}
+                  >
+                    <label>
+                      <input type="checkbox" required /> I checked the source,
+                      dates and access details
+                    </label>
+                    <button className="primary">Approve locally</button>
+                  </form>
+                )}
+                {review && item.status !== "Rejected" && (
+                  <button
+                    onClick={() =>
+                      save(
+                        active.map((r) =>
+                          r.id === item.id ? { ...r, status: "Rejected" } : r,
+                        ),
+                        "Removed from local publication.",
+                      )
+                    }
+                  >
+                    {item.status === "Pending" ? "Reject" : "Unpublish"}
+                  </button>
+                )}
+                {submit && (
+                  <button
+                    onClick={() =>
+                      save(
+                        active.filter((r) => r.id !== item.id),
+                        "Submission removed.",
+                      )
+                    }
+                  >
+                    Remove submission
+                  </button>
+                )}
+              </article>
+            ))}
+          </div>
+          {review && (
+            <Link to="/opportunities?demo">View approved demo listings →</Link>
+          )}
+          {rows.length > active.length && (
+            <button onClick={() => save(active, "Expired records deleted.")}>
+              Delete expired records ({rows.length - active.length})
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
