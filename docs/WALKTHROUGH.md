@@ -72,3 +72,9 @@ npm run build
 ```
 
 If your command is python3, run python3 scripts/jobs.py instead. Check the diff for unexpected removals, changed source terms and misleading titles. On a failed provider the refresh exits nonzero, keeps its previous snapshot and can still update successful providers. Check the per-card fetch dates. Rebuild after review. There is no background scheduler or automatic publication.
+
+## Personal dashboard
+
+Choose an optional nickname under Profile. Try Remote, Jobs and Scholarships. Save the profile and open Dashboard. Save a recommendation to see it in Saved Resources. Add a follow-up for today and visit Notifications. Mark it as read and reload to verify persistence.
+
+Use a dated job for an application reminder. Select Shortlisted by me or Preparing, then set a reminder window that covers the deadline. Changing the application to Applied ends tracker-based reminders. An independently saved job still has its own reminder. Removing a saved item also removes its personal date. Event bookmarks are managed on Events and Camps.

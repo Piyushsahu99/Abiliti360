@@ -1,0 +1,483 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Bell, Bookmark, Settings } from "lucide-react";
+import { directory, kinds, today, type Card } from "../hub";
+import { resources } from "../resources/catalog";
+import { channels, deadlineLabel } from "../opportunities/data";
+import { read as readTracker } from "../opportunities/Tracker";
+import { read as readEvents } from "../discovery/Discovery";
+import { events } from "../discovery/catalog";
+import { Save, cities, guideUrl, useAccount, windows } from "./store";
+import "./account.css";
+
+function Profile() {
+  const { data, update } = useAccount();
+  return (
+    <form
+      className="finder"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        update(
+          {
+            name: String(form.get("nickname")).trim(),
+            city: String(form.get("city")),
+            topics: form.getAll("topics").map(String),
+            days: Number(form.get("days")),
+          },
+          "Profile saved on this device.",
+        );
+      }}
+    >
+      <div className="choices">
+        <label>
+          Nickname (optional)
+          <input
+            name="nickname"
+            maxLength={36}
+            defaultValue={data.name}
+            autoComplete="off"
+          />
+        </label>
+        <label>
+          Preferred location
+          <select name="city" defaultValue={data.city}>
+            {cities.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Reminder window
+          <select name="days" defaultValue={data.days}>
+            {windows.map((n) => (
+              <option key={n} value={n}>
+                {n} {n === 1 ? "day" : "days"} before
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <fieldset>
+        <legend>What would you like to explore?</legend>
+        <div className="topicList">
+          {kinds.map((k) => (
+            <label key={k}>
+              <input
+                type="checkbox"
+                name="topics"
+                value={k}
+                defaultChecked={data.topics.includes(k)}
+              />
+              {k}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <p>
+        Location prioritises matching listings. National resources can still
+        appear. Reminders appear in the app when you open it.
+      </p>
+      <button type="submit" className="primary">
+        Save profile
+      </button>
+    </form>
+  );
+}
+function Open({ card }: { card: Card }) {
+  return card.url.startsWith("/") ? (
+    <Link to={card.url}>Open {card.title} →</Link>
+  ) : (
+    <a href={card.url} rel="noreferrer">
+      Visit {new URL(card.url).hostname} ↗
+    </a>
+  );
+}
+type Alert = {
+  id: string;
+  title: string;
+  text: string;
+  when: number;
+  url: string;
+};
+function usePlan(now: number) {
+  const { data } = useAccount();
+  const cards = directory(now).filter((c) => c.source !== "Fictional event");
+  const byUrl = new Map(cards.map((c) => [c.url, c]));
+  for (const r of resources) {
+    const url = guideUrl(r);
+    byUrl.set(url, {
+      title: r.title,
+      category: r.category,
+      provider: "Abiliti360 guide",
+      details: r.benefit,
+      url,
+      source: "Guide",
+    });
+  }
+  const saved = data.saved.map((mark) => ({
+    ...mark,
+    card: byUrl.get(mark.url),
+  }));
+  const tracked = readTracker().list.filter((t) =>
+    ["Preparing", "Shortlisted by me"].includes(t.stage),
+  );
+  const bookmarked = readEvents().data.saved.map((id) => events[id]);
+  const notices: Alert[] = [];
+  function remind(
+    url: string,
+    title: string,
+    when: number,
+    display: string,
+    kind: string,
+  ) {
+    const left = Date.parse(today(when)) - Date.parse(today(now));
+    if (left > data.days * 86400000) return;
+    const state =
+      when <= now
+        ? "Past"
+        : left === 0
+          ? "Today"
+          : left === 86400000
+            ? "Tomorrow"
+            : "Upcoming";
+    notices.push({
+      url,
+      title,
+      when,
+      text: state + " · " + display,
+      id: [url, kind, when, state].join("|"),
+    });
+  }
+  for (const c of channels) {
+    const url = c.sources[0][1];
+    if (
+      !saved.some((m) => m.url === url) &&
+      !tracked.some((t) => t.source === c.id)
+    )
+      continue;
+    if (c.deadline)
+      remind(
+        url,
+        c.title,
+        Date.parse(c.deadline),
+        deadlineLabel(c.deadline, now),
+        "deadline",
+      );
+    const date =
+      c.provider === "Eyeway" &&
+      c.area.match(/Reported closing date (\d{4}-\d{2}-\d{2})$/)?.[1];
+    if (date)
+      remind(
+        url,
+        c.title,
+        Date.parse(date + "T23:59:59.999+05:30"),
+        "Reported closing day " + date + " · Confirm the exact time",
+        "reported",
+      );
+  }
+  for (const m of saved)
+    if (m.date)
+      remind(
+        m.url,
+        m.title,
+        Date.parse(m.date + "T23:59:59.999+05:30"),
+        "Personal follow-up · " + m.date,
+        "follow",
+      );
+  for (const e of bookmarked)
+    remind(
+      "/events?event=" + e.id,
+      e.name,
+      e.start,
+      "Demo event · " + e.date + " " + e.time + " IST",
+      "event",
+    );
+  notices.sort(
+    (a, b) => Number(a.when <= now) - Number(b.when <= now) || a.when - b.when,
+  );
+  const unread = notices.filter((a) => !data.read.includes(a.id));
+  const local = (c: Card) =>
+    data.city !== "Anywhere" &&
+    (c.provider + " " + c.details)
+      .toLowerCase()
+      .includes(data.city.toLowerCase());
+  const pool = cards
+    .filter(
+      (c) =>
+        (!data.topics.length || data.topics.includes(c.category)) &&
+        !saved.some((m) => m.url === c.url),
+    )
+    .sort((a, b) => Number(local(b)) - Number(local(a)));
+  const picks = pool.filter(
+    (c, i) => pool.findIndex((p) => p.category === c.category) === i,
+  );
+  return {
+    saved,
+    bookmarked,
+    notices,
+    unread,
+    local,
+    picks: [...picks, ...pool.filter((c) => !picks.includes(c))].slice(0, 4),
+  };
+}
+export function Account({ page, title }: { page: string; title: string }) {
+  const { data, message, say, failed, update, toggle } = useAccount();
+  const [now, set] = useState(Date.now);
+  useEffect(() => {
+    say("");
+    const timer = setInterval(() => set(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [page, say]);
+  const { saved, bookmarked, notices, unread, picks, local } = usePlan(now);
+  const isDashboard = page === "dashboard";
+  const total = saved.length + bookmarked.length;
+  function setDate(url: string, date: string) {
+    update(
+      {
+        saved: data.saved.map((m) => (m.url === url ? { ...m, date } : m)),
+        read: data.read.filter((k) => !k.startsWith(url + "|follow|")),
+      },
+      date ? "Follow-up saved." : "Follow-up removed.",
+    );
+  }
+  return (
+    <div className="directory accountView">
+      <span className="badge">On this device</span>
+      <h1>
+        {isDashboard
+          ? data.name
+            ? "Welcome, " + data.name + "!"
+            : "Your dashboard"
+          : title}
+      </h1>
+      <div className="actions">
+        {!isDashboard && <Link to="/dashboard">Dashboard</Link>}
+        {page !== "profile" && (
+          <Link to="/profile">
+            <Settings size={17} />{" "}
+            {data.name || data.topics.length
+              ? "Edit profile"
+              : "Set preferences"}
+          </Link>
+        )}
+        {page !== "saved" && (
+          <Link to="/saved">
+            <Bookmark size={17} /> Saved ({total})
+          </Link>
+        )}
+        {page !== "notifications" && (
+          <Link to="/notifications">
+            <Bell size={17} /> Notifications ({unread.length} unread)
+          </Link>
+        )}
+      </div>
+      {failed && (
+        <p role="alert">
+          Could not read your saved profile. Changes are paused to protect
+          existing data.
+        </p>
+      )}
+      <div role="status">{message}</div>
+      {page === "profile" && (
+        <>
+          <p>
+            Use a nickname and avoid private information. Anyone sharing this
+            browser profile can see your choices.
+          </p>
+          <Profile />
+        </>
+      )}
+      {isDashboard && (
+        <>
+          <section className="guide">
+            <div className="guideTop">
+              <strong>Coming up</strong>
+              <span>Next {data.days} days · IST</span>
+            </div>
+            {notices
+              .filter((n) => n.when > now)
+              .slice(0, 3)
+              .map((n) => (
+                <p key={n.id}>
+                  <b>{n.title}</b> · {n.text}
+                </p>
+              ))}
+            {!notices.some((n) => n.when > now) && (
+              <p>
+                No reminders in this window. Save a dated listing or add a
+                follow-up in Saved Resources.
+              </p>
+            )}
+            <Link to="/opportunities">Browse Opportunity Hub →</Link>
+          </section>
+          <h2>
+            {data.topics.length
+              ? "Based on your interests"
+              : "Explore opportunities"}
+          </h2>
+          {!picks.length && (
+            <p>
+              No new matches for these interests. Try another topic in Profile.
+            </p>
+          )}
+          <div className="guideGrid">
+            {picks.map((c) => (
+              <article className="guide" key={c.url}>
+                <div className="guideTop">
+                  <strong>{c.category}</strong>
+                  <span>{local(c) ? data.city + " match" : c.source}</span>
+                </div>
+                <h3>{c.title}</h3>
+                <p>{c.provider}</p>
+                <p>{c.details}</p>
+                <Open card={c} />
+                <Save title={c.title} url={c.url} />
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+      {page === "saved" && (
+        <>
+          <p>
+            Dates you add are personal reminders. Check official deadlines at
+            the source.
+          </p>
+          {!total && <p>No saved resources yet.</p>}
+          <Link to="/opportunities">Explore opportunities →</Link>
+          <div className="guideGrid">
+            {saved.map((m) => {
+              const job = channels.find((c) => c.sources[0][1] === m.url);
+              return (
+                <article className="guide" key={m.url}>
+                  <strong>{m.card?.category ?? "Archived"}</strong>
+                  <h2>{m.title}</h2>
+                  {job?.deadline && <p>{deadlineLabel(job.deadline, now)}</p>}
+                  {m.card ? (
+                    <>
+                      <p>{m.card.provider}</p>
+                      <Open card={m.card} />
+                    </>
+                  ) : (
+                    <p>Expired or no longer in the directory.</p>
+                  )}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setDate(
+                        m.url,
+                        String(new FormData(e.currentTarget).get("date")),
+                      );
+                    }}
+                  >
+                    <label>
+                      Follow-up date (IST)
+                      <input
+                        key={m.date ?? ""}
+                        type="date"
+                        name="date"
+                        min={today(now)}
+                        max="2099-12-31"
+                        required
+                        defaultValue={m.date}
+                      />
+                    </label>
+                    <button className="secondary">Set follow-up</button>
+                    {m.date && (
+                      <button type="button" onClick={() => setDate(m.url, "")}>
+                        Clear follow-up
+                      </button>
+                    )}
+                  </form>
+                  <button onClick={() => toggle(m.url, m.title)}>
+                    Remove saved item
+                  </button>
+                </article>
+              );
+            })}
+            {bookmarked.map((e) => (
+              <article className="guide" key={e.id}>
+                <strong>Fictional event</strong>
+                <h2>{e.name}</h2>
+                <p>
+                  {e.date} · {e.time} IST
+                </p>
+                <Link to={"/events?saved&event=" + e.id}>
+                  Manage event bookmark →
+                </Link>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+      {page === "notifications" && (
+        <>
+          <p>
+            In-app reminders for saved dates, demo events and applications being
+            prepared. All times are in India. No email or push messages are
+            sent.
+          </p>
+          <div className="guideTop">
+            <strong>{unread.length} unread</strong>
+            {unread.length > 0 && (
+              <button
+                onClick={() =>
+                  update(
+                    { read: notices.map((n) => n.id) },
+                    "All notifications marked read.",
+                  )
+                }
+              >
+                Mark all as read
+              </button>
+            )}
+          </div>
+          {!notices.length && (
+            <p>
+              No reminders yet. Save an opportunity or adjust your reminder
+              window.
+            </p>
+          )}
+          {notices.map((n) => {
+            const read = data.read.includes(n.id);
+            return (
+              <article className="guide" key={n.id}>
+                <strong>{read ? "Read" : "Unread"}</strong>
+                <h2>{n.title}</h2>
+                <p>{n.text}</p>
+                <div className="actions">
+                  <Link
+                    to={
+                      n.url.startsWith("/events")
+                        ? n.url
+                        : saved.some((m) => m.url === n.url)
+                          ? "/saved"
+                          : "/jobs"
+                    }
+                  >
+                    View details →
+                  </Link>
+                  <button
+                    onClick={() =>
+                      update(
+                        {
+                          read: read
+                            ? data.read.filter((id) => id !== n.id)
+                            : [...data.read, n.id],
+                        },
+                        read ? "Marked unread." : "Marked read.",
+                      )
+                    }
+                  >
+                    {read ? "Mark unread" : "Mark read"}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </>
+      )}
+    </div>
+  );
+}

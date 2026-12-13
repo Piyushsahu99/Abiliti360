@@ -1,3 +1,5 @@
+import { AccountProvider } from "./account/store";
+import { Account } from "./account/Account";
 import { Hub } from "./hub/Hub";
 import { Support } from "./support/Support";
 import { Discovery } from "./discovery/Discovery";
@@ -187,27 +189,9 @@ function Navigation({ id, close }: { id: string; close?: () => void }) {
 function Dashboard({ learning }: { learning: LearningStore }) {
   return (
     <>
-      <span className="badge">Demo dashboard · Sample data</span>
-      <h1>Welcome, Asha!</h1>
-      <p>Explore a sample week. No real bookings are made.</p>
-      <Link to="/opportunities" className="secondary">
-        Browse Opportunity Hub →
-      </Link>
-      <section className="panel">
-        <h2>Coming up</h2>
-        {[
-          ["Mon", "10:00 am", "Career mentoring session"],
-          ["Wed", "2:30 pm", "Campus accessibility tour"],
-        ].map(([day, time, title]) => (
-          <div className="event" key={day}>
-            <strong>{day}</strong>
-            <span>{time}</span>
-            {title}
-          </div>
-        ))}
-      </section>
+      <Account page="dashboard" title="Dashboard" />
       <LearningSummary store={learning} />
-      <h2>Suggested for you</h2>
+      <h2>Quick links</h2>
       <p>Explore equipment and upcoming services</p>
       <Cards ids={["equipment", "assistance", "jobs", "events"]} />
     </>
@@ -277,6 +261,8 @@ function App() {
           <main id="main" tabIndex={-1}>
             {id === "dashboard" ? (
               <Dashboard learning={learning} />
+            ) : ["profile", "saved", "notifications"].includes(id) ? (
+              <Account key={id} title={title} page={id} />
             ) : ["opportunities", "organizations", "admin"].includes(id) ? (
               <Hub key={id} page={id} title={title} />
             ) : id === "ai" ? (
@@ -331,6 +317,8 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <App />
+    <AccountProvider>
+      <App />
+    </AccountProvider>
   </BrowserRouter>,
 );

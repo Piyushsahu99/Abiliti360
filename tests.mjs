@@ -68,6 +68,9 @@ try {
     for (const path of [
       "",
       "dashboard",
+      "profile",
+      "saved",
+      "notifications",
       "opportunities",
       "admin",
       "organizations",
@@ -100,7 +103,34 @@ try {
     await p.getByLabel("Colour theme").selectOption("High contrast");
     await check("contrast" + width);
     await p.getByText("Reset preferences").click();
+    await p.goto(url + "profile");
+    await p.getByLabel("Nickname").fill("Asha");
+    await p.getByLabel("Preferred location").selectOption("Remote");
+    await p.getByLabel("Reminder window").selectOption("30");
+    for (const topic of ["Jobs", "Free learning", "Scholarships"])
+      await p.getByRole("checkbox", { name: topic, exact: true }).check();
+    await check("profile" + width);
+    await p.getByText("Save profile", { exact: true }).click();
+    await p.getByText("Profile saved on this device.").waitFor();
+    await p.goto(url + "schemes");
+    await p.getByRole("button", { name: "Save · UP Divyang pension" }).click();
+    await p.goto(url + "saved");
+    const day = await p.getByLabel("Follow-up date").getAttribute("min");
+    await p.getByLabel("Follow-up date").fill(day);
+    await p.getByText("Set follow-up").click();
+    await p.getByText("Follow-up saved.").waitFor();
+    await check("saved" + width);
+    await p.goto(url + "notifications");
+    await p.getByText(/Today · Personal follow-up/).waitFor();
+    await check("notifications" + width);
+    await p.getByText("Mark all as read").click();
+    await p.reload();
+    await p.getByText("0 unread", { exact: true }).waitFor();
+    await p.getByText("Mark unread", { exact: true }).click();
     await p.goto(url + "dashboard");
+    await p.getByText("Welcome, Asha!").waitFor();
+    await p.getByText("Remote match", { exact: true }).first().waitFor();
+
     await check("dashboard" + width);
     if (width < 800) {
       await p.getByLabel("Open navigation").click();
@@ -111,6 +141,9 @@ try {
       await p.locator('dialog a[href="/equipment"]').click();
       await p.getByRole("searchbox").waitFor();
     }
+    await p.goto(url + "saved");
+    await p.getByText("Remove saved item").click();
+    await p.getByText("No saved resources yet.").waitFor();
     await p.goto(url + "opportunities");
     await p.waitForSelector(".hub .guide");
     await p.getByLabel("Listing source").selectOption("Government index");
@@ -380,8 +413,27 @@ try {
   await p.getByText("Assistant Legislative Counsel", { exact: true }).waitFor();
   await type.selectOption("Upcoming deadlines");
   assert.equal(await p.locator(".job").count(), 3);
+  await p
+    .getByRole("button", { name: "Save · Assistant Legislative Counsel" })
+    .click();
+  await p.goto(url + "opportunities");
+  await p
+    .getByLabel("Search opportunities")
+    .fill("Assistant Legislative Counsel");
+  const mark = p.getByRole("button", {
+    name: "Saved · Assistant Legislative Counsel",
+  });
+  assert.equal(await mark.getAttribute("aria-pressed"), "true");
+  await p.goto(url + "saved");
+  await p.waitForSelector(".accountView article");
+  assert.equal(await p.locator(".accountView article").count(), 1);
+  await p.clock.setFixedTime(new Date("2027-01-01T17:59:00+05:30"));
+  await p.goto(url + "notifications");
+  await p.getByText(/Today · Apply by/).waitFor();
   await p.clock.setFixedTime(new Date("2027-01-01T18:00:00+05:30"));
   await p.reload();
+  await p.getByText(/Past · Deadline passed/).waitFor();
+  await p.goto(url + "jobs");
   await type.selectOption("Upcoming deadlines");
   await p.getByText(/No matches. Try a different keyword/).waitFor();
   await type.selectOption("Past deadlines");
@@ -488,7 +540,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and opportunity review and 160 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and opportunity review and personal dashboard and 175 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

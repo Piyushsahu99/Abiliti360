@@ -90,3 +90,11 @@ Branched phase-9-opportunities from 0e2f3de. Confirmed that phases 1–8 form on
 Ran npm run refresh:programmes. Indexed 11 programme pages. Added the hub, organisation submission form, demo moderation, expiry and filter tests. Formatted TypeScript and CSS with Prettier. Ran npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. Fixed a test selector to target the category combobox by accessible name. The final browser suite passed 25 routes and 160 axe scans across five widths. Reviewed desktop and mobile captures. A separate browser check confirmed pending submission isolation, local approval, expiry at midnight IST and removal.
 
 Ran python -B scripts/test_jobs.py and python -B scripts/test_programmes.py. All six offline tests passed, including simulated failures. Build warnings were limited to dependency directives and npm environment configuration. No AWS infrastructure changes or public deployment.
+
+## Phase 10 · 13 December 2026
+
+Branched phase-10-dashboard from 93a6875. Added src/account and connected the dashboard, Account routes, jobs, hub, resources, event bookmarks and application tracker. Updated tests, README and documentation. No new dependencies or cloud changes.
+
+Ran Prettier, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. Reviewed desktop and mobile captures. Updated the saved button accessible name to reflect its visible state, then repeated the build and browser checks. Tested shared job bookmarks, profile persistence, personal dates, read state and a deadline boundary at 18:00 IST on 1 January 2027. A separate fixed-clock test confirmed reminders for a Preparing application and bookmarked event, removal after applying and unbookmarking, and preservation of an invalid stored record.
+
+Final production build and browser tests passed. All 25 routes were checked. The 175 automated axe scans across five widths found no violations of the selected rules. All six offline crawler tests passed.

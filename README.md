@@ -21,6 +21,7 @@ Open the address printed by Vite, usually [localhost:5173](http://localhost:5173
 
 | Goal | Where to start | What to try |
 | --- | --- | --- |
+| Personalise the dashboard | [Profile](http://localhost:5173/profile) | Choose interests, location and a reminder window. Return to [Dashboard](http://localhost:5173/dashboard) to see suggested resources. |
 | Find support | [AbilitiAI](http://localhost:5173/ai) | Enter “Kanpur mein wheelchair aur scheme” or switch to हिन्दी. Follow a result to a guide or demo listing. |
 | Compare resources | [Opportunity Hub](http://localhost:5173/opportunities) | Filter by category and source. Try scholarships, free learning, job fairs or equipment camps. |
 | Find work | [Jobs and Internships](http://localhost:5173/jobs) | Compare disability employment sources with explicitly reserved notices. Search for remote roles and save a sample application. |
@@ -28,6 +29,16 @@ Open the address printed by Vite, usually [localhost:5173](http://localhost:5173
 | Plan a career | [Learning Roadmap](http://localhost:5173/learning) | Choose a role, take the skill check and request a demo mentoring session. |
 
 See the [feature walkthrough](docs/WALKTHROUGH.md) for equipment requests, community support, college comparisons and other flows.
+
+## Save resources and follow deadlines
+
+1. Choose **Save** on the dashboard, in Opportunity Hub, in Jobs and Internships or on a resource guide. Entries with the same source link share one bookmark.
+2. Open [Saved Resources](http://localhost:5173/saved) to revisit a listing or set a personal follow-up date. Event bookmarks appear here too. Use **Manage event bookmark** to change one.
+3. Open [Notifications](http://localhost:5173/notifications) to check saved deadlines, personal dates, upcoming demo events and dated jobs you shortlisted or are preparing for. Mark individual reminders or the whole list as read.
+
+Dates use Indian Standard Time. The default reminder window is seven days. A personal follow-up does not change an official deadline. Reminders appear only in the app. There is no email, push delivery or background service.
+
+Your nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. No account sign-in or cross-device sync is available.
 
 ## Submit and review a sample opportunity
 

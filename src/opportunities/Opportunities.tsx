@@ -1,3 +1,4 @@
+import { Save } from "../account/store";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -111,6 +112,7 @@ function Job({
       )}
       <p>{c.description}</p>
       <Sources links={c.sources} date={c.imported} />
+      {!expired && <Save url={c.sources[0][1]} title={c.title} />}
       {!expired && (
         <button
           className="secondary"
