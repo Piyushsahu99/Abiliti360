@@ -1,0 +1,79 @@
+.accountView {
+  margin-bottom: 2rem;
+}
+.accountView .actions {
+  margin: 1rem 0;
+  gap: 0.8rem;
+}
+.accountView .actions a {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 44px;
+}
+.accountView .guideGrid,
+.accountView > article,
+.accountView h2,
+.accountView fieldset {
+  margin-top: 1rem;
+}
+.accountView h3,
+.accountView legend {
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.accountView .guide h3,
+.accountView p,
+.bookmarkControl {
+  margin: 0.6rem 0;
+}
+.accountView .topicList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.6rem;
+}
+.accountView .topicList label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border: 1px solid var(--line);
+  padding: 0.8rem;
+  border-radius: 0.75rem;
+  margin: 0;
+  cursor: pointer;
+}
+.accountView .topicList label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.accountView input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--btn);
+  flex-shrink: 0;
+}
+.accountView input[type="date"] {
+  display: block;
+  padding: 0.6rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--text);
+  margin: 0.5rem 0;
+  background: var(--bg);
+}
+.accountView :is(input, select, button),
+.bookmarkControl button {
+  min-width: 0;
+  max-width: 100%;
+}
+.accountView button.primary {
+  color: var(--on);
+  text-decoration: none;
+  margin: 0.7rem 0;
+}
+.bookmarkControl button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.accountView button {
+  margin-right: 0.5rem;
+}

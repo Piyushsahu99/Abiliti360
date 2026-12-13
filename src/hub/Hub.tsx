@@ -1,3 +1,4 @@
+import { Save } from "../account/store";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -274,6 +275,10 @@ export function Hub({ page, title }: { page: string; title: string }) {
             {matches.slice(0, limit).map((item) => (
               <article className="guide" key={item.url}>
                 <Listing item={item} />
+                {item.source !== "Fictional event" &&
+                  item.source !== "Local demo" && (
+                    <Save url={item.url} title={item.title} />
+                  )}
               </article>
             ))}
           </div>

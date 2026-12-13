@@ -3,7 +3,7 @@ import { applicationSteps, channels, type Channel } from "./data";
 import { Dialog } from "../Dialog";
 const key = "abiliti360.applications.v1";
 type RecordItem = { id: string; source: string; role: string; stage: string };
-function read() {
+export function read() {
   try {
     const list = JSON.parse(localStorage.getItem(key) ?? "[]");
     if (

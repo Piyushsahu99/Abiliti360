@@ -1,3 +1,4 @@
+import { Save, guideUrl } from "../account/store";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -57,6 +58,7 @@ function Guide({ entry: r }: { entry: Resource }) {
         <span>{r.region || "India"}</span>
       </div>
       <h2>{r.title}</h2>
+      <Save url={guideUrl(r)} title={r.title} />
       <p>{r.benefit}</p>
       {r.warning && <p className="caution">{r.warning}</p>}
       <details>

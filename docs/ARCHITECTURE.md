@@ -62,3 +62,11 @@ The frontend consumes the snapshot at build time. Imported records cannot set th
 The hub combines source links at render time. It reuses the jobs, event, education funding and course catalogues and a two-page DEPwD index. Listings without verified dates are for discovery. The default filter excludes fictional events and local submissions. The hub hides past dated notices and events using the browser clock.
 
 The Organization Portal and Administration pages share browser key abiliti360.hub.v1. Only approved submissions appear under Local demo. Duplicate checks compare normalised source URLs or matching organisation and title. Pending and rejected content never appears in the hub. The local review checklist does not establish authority or identity. Production use requires server-side roles and validation, moderation, reporting and audit history. Never treat a submitted link as trusted.
+
+## Phase 10 · Personal dashboard
+
+The provider in src/account/store.tsx keeps a validated browser record under abiliti360.account.v1. It stores profile choices, bookmark titles and URLs, optional follow-up dates and read IDs. Links are resolved against the current catalogue. Removed sources remain as archived titles with a removal control. Invalid stored records are preserved and writes are paused.
+
+Dashboard suggestions use the non-fictional hub catalogue. They exclude saved URLs, filter by selected topics, prioritise matching location text and show up to four cards with category variety. Location is a preference, not a verified availability signal. No GPS, external model or sensitive disability details are used.
+
+The account views also read existing event bookmarks and application stages. Reminders use Indian calendar days and refresh while the account view is open. Precise deadlines retain their published timestamp. A reported closing day with no time prompts a source check. Read state is keyed by resource, reminder type, time and urgency. A new urgency such as Today can become unread again.

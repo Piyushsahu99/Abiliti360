@@ -1,9 +1,9 @@
-# Phase 9 · Opportunity Hub · 13 December 2026
+# Phase 10 · Personal dashboard · 13 December 2026
 
-The default hub displayed 64 entries during testing, including 11 government programme links and the existing 26 imported job records. Counts change with deadlines and refreshes. The entries include reference pages and provider directories. Availability and reservation status require verification at source.
+Profile, Saved Resources and Notifications now use local browser storage. The dashboard replaces the fixed sample schedule with upcoming reminders and interest-based suggestions. Jobs and resource guides can be bookmarked directly. The same source URL is shared between the hub, dashboard and jobs directory.
 
-The organisation and review workflow is a single-browser demo. Only locally approved records appear under Local demo. There are no public submissions, server identities, background refreshes or AWS changes.
+The previous directory and crawler limitations still apply. Reminder times use India time and are evaluated in the app. There is no cross-device sync, email, push service, production authentication or AWS deployment.
 
-The production build, 25 routes, 160 axe scans across five widths and six offline crawler tests passed. Manual assistive technology testing and real-device review remain outstanding.
+Proposed next step is to review authentication, data privacy and AWS costs before provisioning any infrastructure. Manual screen reader and physical device testing remain pending.
 
-Proposed next step is to connect saved resources and deadline reminders locally, pending approval. Backend permissions and deployment need separate review.
+Final production build and browser tests passed. All 25 routes were checked. The 175 automated axe scans across five widths found no violations of the selected rules. All six offline crawler tests passed.

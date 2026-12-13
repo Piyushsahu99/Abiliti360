@@ -9,7 +9,7 @@ type Place = (typeof places)[number];
 const answers = ["Available", "Blocked or missing", "Unsure"];
 type Data = { saved: number[]; reviews: Record<number, string[]> };
 const key = "abiliti360.discovery.v1";
-function read() {
+export function read() {
   const blank: Data = { saved: [], reviews: {} };
   try {
     const raw = localStorage.getItem(key);
@@ -148,7 +148,7 @@ export function Discovery({ map }: { map: boolean }) {
   const [kind, setKind] = useState<string>(event?.type ?? "All");
   const [feature, setFeature] = useState("All");
   const [period, setPeriod] = useState("All dates");
-  const [only, setOnly] = useState(false);
+  const [only, setOnly] = useState(!map && query.has("saved"));
   const [review, setReview] = useState<Place>();
   const [message, say] = useState("");
   const [{ data, error }, update] = useState(read);
