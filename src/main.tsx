@@ -1,3 +1,4 @@
+import { Discovery } from "./discovery/Discovery";
 import { useLearning, type LearningStore } from "./learning/state";
 import { LearningSummary, Roadmap } from "./learning/Roadmap";
 import { Mentorship } from "./learning/Mentorship";
@@ -271,6 +272,8 @@ function App() {
           <main id="main" tabIndex={-1}>
             {id === "dashboard" ? (
               <Dashboard learning={learning} />
+            ) : id === "events" || id === "map" ? (
+              <Discovery key={id} map={id === "map"} />
             ) : id === "learning" ? (
               <Roadmap store={learning} />
             ) : id === "mentors" ? (

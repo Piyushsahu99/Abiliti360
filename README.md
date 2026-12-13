@@ -7,7 +7,7 @@
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-6-learning https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone --branch phase-7-discovery https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
 cd Abiliti360
 npm ci
 npm run dev
@@ -84,3 +84,11 @@ Open /learning from the dashboard. Choose Data analyst, Web developer, Accessibi
 Follow **Find a mentor** to /mentors, initially filtered by your chosen role. Pick a language and format, then request a fictional 30-minute slot in India time. Under **My sessions** you can cancel, simulate completion, select feedback or remove a finished record. This demo makes no calls, calendar bookings or external requests to mentors.
 
 Courses open on provider websites. Review their current cost and accessibility before joining. A participation statement, a course certificate and an optional paid verified credential are different outcomes. No credential is awarded by Abiliti360.
+
+## Phase 7 events and accessibility map
+
+Open /events and choose **Equipment camp**. Save an event and try **Saved only**. Follow its venue link to the matching place on /map. Dates are fictional and use Indian time. There is no registration or actual equipment distribution.
+
+On /map, choose Kanpur or Lucknow and filter by place type and access feature. Use the numbered buttons or the equivalent list. Distances on this sketch are fictional and measured from a demo central square. Never use the sketch for navigation. No location access is requested.
+
+Choose **Review access** to record availability or barriers. Reviews and bookmarks stay in this browser profile and can be edited or removed. Anyone sharing that profile can see them. Sample community reports do not reflect verified conditions.

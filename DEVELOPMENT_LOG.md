@@ -62,3 +62,13 @@ Created phase-6-learning from aac804d. Added src/learning for four career paths,
 Formatted with npx prettier --write and ran npm run build. The build passed with dependency directive warnings. Ran CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first run matched both the Discover mentors button and instructional text. Updated the test to select the button by role and repeated the suite. A separate Playwright check confirmed that all three results for Hindi and Text chat support both preferences. Reviewed desktop screenshots.
 
 Production build and browser tests passed. Checked 24 routes and ran 115 axe scans across five widths with no violations detected under the selected rules. Reviewed mobile and desktop captures. Real-device and manual screen reader testing remain outstanding.
+
+## Phase 7 · 13 December 2026
+
+Created phase-7-discovery from 5814e28. Added src/discovery, connected /events and /map in src/main.tsx, extended tests.mjs and updated README.md, docs/ARCHITECTURE.md and PROJECT_STATUS.md. No new dependencies or cloud resources.
+
+Ran npx prettier --write on changed source and tests, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The browser checks exercise event filtering, saved events after reload, direct venue focus, keyboard marker selection, structured reviews and deletion. The build emitted non-blocking dependency directive warnings.
+
+The initial run flagged marker names at all five widths. Added the visible marker number to each button's accessible name, then reran npm run build and CHROME_PATH=/tmp/chromium npm test. Separately checked the first event start at 10:00 IST on 2 January 2027 with a fixed browser clock. One event had started and nine remained upcoming. Inspected desktop and phone captures.
+
+Final build and browser suite passed across 24 routes. The 130 axe scans across five widths reported no violations under the selected rules. Manual screen reader and device testing remain pending.

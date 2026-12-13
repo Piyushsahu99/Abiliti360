@@ -42,3 +42,9 @@ The app shell shares useLearning across the dashboard, /learning and /mentors. s
 The browser stores the selected path, pace, per-path checklists and answers, and structured demo sessions under abiliti360.learning.v1. Do not reorder the catalogue, mentors or quiz choices without migrating the stored indices or changing the storage version. Invalid data falls back to defaults. The learner can remove individual sessions. Clearing that localStorage key and reloading resets all learning data. No account sync is available.
 
 A mentor match means a shared path. Additional filters match language and format. Slots are sample times on future calendar days in India. There is no real calendar, mentor verification, communications service or live captioning. No contact information is requested.
+
+## Phase 7 discovery
+
+The /events and /map routes share a static catalogue in src/discovery/catalog.ts. Each event links to its place by ID. The diagram uses percentage positions in a synthetic neighbourhood with a fixed origin. A distance-sorted list provides the same actions without the diagram. The app uses no geolocation, map tiles or external mapping API.
+
+The browser key abiliti360.discovery.v1 holds bookmark IDs and structured observations by venue. These IDs follow catalogue order. Preserve IDs when modifying the catalogue or migrate the storage key. Observations are kept separate from sample filters. Public sharing would require consent, moderation, source dates and verification.

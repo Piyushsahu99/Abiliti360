@@ -79,6 +79,8 @@ try {
       "jobs",
       "learning",
       "mentors",
+      "map",
+      "events",
       "settings",
     ]) {
       await p.goto(url + path);
@@ -263,6 +265,38 @@ try {
     await p.getByText("Save demo request").click();
     await p.getByText("Cancel request").click();
     await p.getByText(/No sessions saved/).waitFor();
+    await p.goto(url + "events");
+    await p.waitForSelector(".eventGrid article");
+    assert.equal(await p.locator(".eventGrid article").count(), 10);
+    await combo("Event type").selectOption("Equipment camp");
+    await check("events" + width);
+    await combo("City").selectOption("Lucknow");
+    await p.getByText("Save event", { exact: true }).click();
+    await p.reload();
+    await p.getByText("Saved only (1)").click();
+    assert.equal(await p.locator(".eventGrid article").count(), 1);
+    await p.getByText("Cedar Aid Centre").click();
+    await p.waitForSelector("#place-6:focus");
+    await combo("City").selectOption("Kanpur");
+    await p.waitForSelector("#place-0");
+    await check("places" + width);
+    await combo("Place type").selectOption("Hospital");
+    await combo("Venue access").selectOption("Lift");
+    assert.equal(await p.locator(".sketch button").count(), 1);
+    await p.locator(".sketch button").focus();
+    await p.keyboard.press("Enter");
+    await p.waitForSelector("#place-1:focus");
+    await p.getByText("Review access", { exact: true }).click();
+    await combo("Lift").selectOption("Blocked or missing");
+    await check("review" + width);
+    await p.getByText("Save review").click();
+    await p.goto(url + "map");
+    await p.getByText("Lift — Blocked or missing").waitFor();
+    await p.getByText("Remove review").click();
+    await p.goto(url + "events");
+    await p.getByText("Remove bookmark").click();
+    await p.getByText("Saved only (0)").click();
+    await p.getByText(/No matches. Clear filters/).waitFor();
     await p.evaluate(() => localStorage.removeItem("abiliti360.learning.v1"));
   }
   await p.clock.setFixedTime(new Date("2026-12-13T10:00:00+05:30"));
@@ -381,7 +415,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 115 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 130 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

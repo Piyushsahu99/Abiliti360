@@ -1,9 +1,9 @@
-# Phase 6 · Learning and mentorship · 13 December 2026
+# Phase 7 · Events and accessibility map · 13 December 2026
 
-Visit /learning to select a career path and weekly study time, try a three-question check and review missed topics. Each path includes five manual milestones, a project, interview preparation and links to external resources. Progress is stored separately per role in this browser.
+The local prototype now includes 10 fictional January 2027 activities and 12 sample places across Kanpur and Lucknow. Event bookmarks and access reviews are local to the browser. An interactive diagram and equivalent list support venue discovery. Step-free entrance, ramp, lift, toilet and parking are distinct filters.
 
-Visit /mentors to filter five fictional profiles and try a session request, cancellation, simulated completion and feedback. No mentor receives a message. No credential is issued. Clearing site data removes local progress and sessions.
+There is no live map, GPS, event registration, public review service or verified venue data. The educational and employment caveats in docs/RESOURCE_REVIEW.md still apply. No AWS or deployment changes.
 
-The prior education and employment source caveats still apply. See docs/RESOURCE_REVIEW.md. No backend, real accounts, cloud changes or public deployment. The proposed next phase covers events, camps and accessibility maps, pending approval.
+Proposed next phase pending approval is a Hindi and English guided search for equipment, support and resources using transparent local matching rules.
 
-Production build and browser tests passed. Checked 24 routes and ran 115 axe scans across five widths with no violations detected under the selected rules. Reviewed mobile and desktop captures. Real-device and manual screen reader testing remain outstanding.
+Final build and browser suite passed across 24 routes. The 130 axe scans across five widths reported no violations under the selected rules. Manual screen reader and device testing remain pending.
