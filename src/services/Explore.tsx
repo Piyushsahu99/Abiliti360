@@ -8,14 +8,25 @@ import "./services.css";
 const storageKey = "abiliti360.bookmarks.v1";
 const allIds = new Set([...events, ...resources].map((row) => row.id));
 function useBookmarks() {
-  const [saved, set] = useState<string[]>(() => {
+  function readSaved(): string[] {
     try {
       const raw = JSON.parse(localStorage.getItem(storageKey) || "[]");
       if (Array.isArray(raw))
         return [...new Set<string>(raw.filter((id) => allIds.has(id)))];
     } catch {}
     return [];
-  });
+  }
+  const [saved, set] = useState(readSaved);
+  useEffect(() => {
+    const sync = () => set(readSaved());
+    window.addEventListener("storage", sync);
+    window.addEventListener("bookmarks", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("bookmarks", sync);
+    };
+  }, []);
+
   const [message, say] = useState("");
   function toggle(id: string) {
     const next = saved.includes(id)
@@ -24,6 +35,7 @@ function useBookmarks() {
     set(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
+      window.dispatchEvent(new Event("bookmarks"));
       say(
         next.includes(id)
           ? "Saved in this browser."
@@ -159,7 +171,8 @@ export function Explore({ id, title }: { id: string; title: string }) {
         </div>
       )}
       <p role="status">
-        {rows.length + books.length} results. {message}
+        {rows.length + books.length}{" "}
+        {rows.length + books.length === 1 ? "result" : "results"}. {message}
       </p>
       {!rows.length && !books.length && (
         <p>
@@ -178,7 +191,7 @@ export function Explore({ id, title }: { id: string; title: string }) {
             {rows.map((e, i) => (
               <button
                 key={e.id}
-                aria-label={"Show " + e.place}
+                aria-label={String(i + 1) + ". Show " + e.place}
                 style={{ left: e.x + "%", top: e.y + "%" }}
                 onClick={() => {
                   change(to("map", e.id).split("?")[1], { replace: true });

@@ -1,3 +1,4 @@
+import { Help, Tools } from "./services/Help";
 import { Accounts } from "./services/Accounts";
 import { Explore } from "./services/Explore";
 import { useLearning, type LearningStore } from "./learning/state";
@@ -109,19 +110,22 @@ function Landing() {
             "travel",
             "scholarships",
             "rights",
+            "events",
+            "map",
+            "ai",
+            "tools",
           ]}
         />
       </section>
       <section className="wrap info" id="how">
         <div>
           <Sparkles />
-          <h2>How matching will work</h2>
+          <h2>Find a guide in two languages</h2>
           <p>
-            The Intelligent Support Engine is planned. For example, if you need
-            a wheelchair for a college visit, it will compare your dates and
-            area with lenders, volunteers and transport options. You’ll confirm
-            availability directly with providers.
+            Try “wheelchair” or “छात्रवृत्ति” to find reviewed guides. Check
+            details with the linked authority before applying.
           </p>
+          <Link to="/ai">Try AbilitiAI →</Link>
         </div>
         <div id="access">
           <CircleCheck />
@@ -138,7 +142,10 @@ function Landing() {
           <Brand />
           <div>
             <strong>Privacy</strong>
-            <p>Display preferences and demo activity stay in this browser.</p>
+            <p>
+              Preferences stay in this browser. Optional test accounts use a
+              local database.
+            </p>
           </div>
           <div>
             <strong>Safety</strong>
@@ -301,6 +308,10 @@ function App() {
                 id,
               ) ? (
               <Accounts key={id} title={title} id={id} />
+            ) : id === "ai" ? (
+              <Help />
+            ) : id === "tools" ? (
+              <Tools />
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>

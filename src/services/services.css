@@ -82,6 +82,25 @@
 .services button {
   white-space: normal;
 }
-.services fieldset{min-width:0}
-.services code{overflow-wrap:anywhere}
-.services .guide input:not([type=checkbox]),.services .guide select{display:block;width:100%;margin:.5rem 0}
+.services fieldset {
+  min-width: 0;
+}
+.services code {
+  overflow-wrap: anywhere;
+}
+.services .guide input:not([type="checkbox"]),
+.services .guide select {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+.services .guide,
+.services .finder {
+  padding: clamp(0.55rem, 3vw, 1.3rem);
+}
+.services input[type="file"] {
+  font-size: min(16px, 1rem);
+}
+.services textarea {
+  resize: vertical;
+}

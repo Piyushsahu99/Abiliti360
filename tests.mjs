@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { preview } from "vite";
 const server = await preview({
   build: { outDir: process.env.TEST_DIST || "dist" },
-  preview: { port: 4198, host: "127.0.0.1", strictPort: true },
+  preview: {
+    port: Number(process.env.TEST_PORT || 4198),
+    host: "127.0.0.1",
+    strictPort: true,
+  },
 });
 const url = server.resolvedUrls.local[0];
 let browser;
@@ -16,7 +20,9 @@ try {
   const errors = [];
   p.setDefaultTimeout(4500);
   p.on("pageerror", (e) => errors.push(e.message));
+  let scans = 0;
   async function check(name) {
+    scans++;
     await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
     const issues = await p.evaluate(async () =>
       (
@@ -92,6 +98,12 @@ try {
       "map",
       "saved",
       "notifications",
+      "ai",
+      "profile",
+      "caregivers",
+      "organizations",
+      "admin",
+      "tools",
       "settings",
     ]) {
       await p.goto(url + path);
@@ -111,7 +123,18 @@ try {
     await p.getByText("Reset preferences").click();
     await p.goto(url + "dashboard");
     await check("dashboard" + width);
-    for (const route of ["events", "map", "saved", "notifications"]) {
+    for (const route of [
+      "events",
+      "map",
+      "saved",
+      "notifications",
+      "ai",
+      "profile",
+      "caregivers",
+      "organizations",
+      "admin",
+      "tools",
+    ]) {
       await p.goto(url + route);
       await p.waitForSelector("h1");
       await check(route + width);
@@ -390,7 +413,9 @@ try {
   await visible("Demo restored.");
   await p.goto(url + "events");
   await p.getByLabel("Event type").selectOption("Workshop");
+  await p.waitForURL(/kind=Workshop/);
   await p.getByLabel("Host-listed access").selectOption("Lift");
+  await p.getByRole("status").filter({ hasText: "1 result" }).waitFor();
   assert.equal(await p.locator("article").count(), 1);
   await p
     .getByRole("button", { name: "Save Keyboard-first coding lab" })
@@ -398,7 +423,9 @@ try {
   await p.getByText("View venue", { exact: true }).click();
   await p.getByLabel("Show Orchard Studio").press("Enter");
   assert.equal(await p.evaluate(() => document.activeElement.id), "code");
-  await p.getByLabel("City", { exact: true }).selectOption("Lucknow");
+  await p
+    .getByRole("combobox", { name: "City", exact: true })
+    .selectOption("Lucknow");
   await p.getByText(/No matches/).waitFor();
   await p.goto(url + "saved");
   await p
@@ -408,6 +435,29 @@ try {
   await p.getByRole("button", { name: /Bookmark guide UDID/ }).click();
   await p.goto(url + "saved");
   await p.getByRole("button", { name: /Remove UDID/ }).click();
+  await p.goto(url + "ai");
+  await p.getByRole("searchbox").fill("छात्रवृत्ति");
+  await p
+    .getByRole("heading", { name: "Pre-matric scholarship", exact: true })
+    .waitFor();
+  await p.getByRole("searchbox").fill("xyzxyz");
+  await p.getByText(/No reviewed match/).waitFor();
+  await p.goto(url + "tools");
+  await p.getByLabel(/Open a UTF/).setInputFiles({
+    name: "sample.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("पढ़ना"),
+  });
+  await p.getByText("पढ़ना", { exact: true }).last().waitFor();
+  await p.getByRole("button", { name: "Clear text" }).click();
+  assert.equal(await p.getByRole("textbox").inputValue(), "");
+  await p.goto(url + "schemes");
+  await p.getByRole("button", { name: /Bookmark guide UDID/ }).click();
+  await p.getByRole("button", { name: /Bookmark guide UP Divyang/ }).click();
+  await p.getByRole("button", { name: /Remove bookmark UP Divyang/ }).waitFor();
+  await p.goto(url + "saved");
+  await p.locator("article").nth(1).waitFor();
+  assert.equal(await p.locator("article").count(), 2);
   const routes = await p
     .locator("aside a")
     .evaluateAll((links) => links.map((a) => [a.href, a.textContent]));
@@ -423,7 +473,8 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 135 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and axe scans",
+    scans,
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

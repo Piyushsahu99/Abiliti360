@@ -25,6 +25,7 @@
     "preview": "vite preview",
     "test": "node tests.mjs",
     "sandbox": "node server/local.mjs",
-    "test:service": "node --test server/*.test.mjs"
+    "test:service": "node --test server/*.test.mjs",
+    "test:sandbox": "node server/browser.mjs"
   }
 }

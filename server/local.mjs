@@ -3,7 +3,7 @@ import { preview } from "vite";
 import { service } from "./service.mjs";
 process.umask(0o077);
 mkdirSync(".sandbox", { recursive: true });
-const db = service(".sandbox/demo.sqlite");
+const db = service(process.env.A360_TEST_DB || ".sandbox/demo.sqlite");
 if (process.argv[2]) {
   const role = process.argv[2];
   if (!["admin", "organization"].includes(role))
@@ -13,6 +13,7 @@ if (process.argv[2]) {
 } else {
   const origin = "http://127.0.0.1:4200";
   const server = await preview({
+    build: { outDir: process.env.TEST_DIST || "dist" },
     preview: { host: "127.0.0.1", port: 4200, strictPort: true, cors: false },
     plugins: [
       {
@@ -53,15 +54,13 @@ if (process.argv[2]) {
                 );
               res.end(JSON.stringify(data));
             } catch (err) {
-              res
-                .writeHead(err.status || 400)
-                .end(
-                  JSON.stringify({
-                    error: err.status
-                      ? err.message
-                      : "Check the request and retry.",
-                  }),
-                );
+              res.writeHead(err.status || 400).end(
+                JSON.stringify({
+                  error: err.status
+                    ? err.message
+                    : "Check the request and retry.",
+                }),
+              );
             }
           });
         },
@@ -70,4 +69,5 @@ if (process.argv[2]) {
   });
   console.log("Local test accounts only:", origin);
   server.httpServer.once("close", db.close);
+  process.send?.("ready");
 }
