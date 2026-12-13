@@ -1,3 +1,4 @@
+import feed from "./feed.json";
 export type Source = [string, string];
 export type Campus = {
   id: string;
@@ -83,9 +84,66 @@ export type Channel = {
   sources: Source[];
   deadline?: string;
   reserved?: boolean;
+  imported?: string;
+  provider?: string;
 };
 
+type Batch = {
+  date: string;
+  items: { id: string; title: string; area: string; url: string }[];
+};
+export const imported: Channel[] = Object.entries(
+  feed as Record<string, Batch>,
+).flatMap(([provider, batch]) =>
+  batch.items.map((item): Channel => ({
+    id: item.id,
+    title: item.title,
+    provider,
+    imported: batch.date,
+    kind: provider === "Eyeway" ? "Disability employment" : "Employer listings",
+    area: provider + " · " + item.area,
+    description:
+      provider === "Eyeway"
+        ? "Disability-focused notice. Check the original recruitment advertisement for reservations, amendments and closing dates."
+        : "General opening. Confirm accommodations, eligibility and current availability with the employer.",
+    sources: [
+      [
+        provider === "Eyeway"
+          ? "Read Eyeway notice"
+          : "View on " + provider + " job board",
+        item.url,
+      ],
+    ],
+  })),
+);
 export const channels: Channel[] = [
+  {
+    id: "swaraj",
+    title: "SwarajAbility · Youth4Jobs",
+    kind: "Disability employment",
+    area: "India",
+    description:
+      "Search disability-inclusive jobs and job-linked training. Candidate sign-in may be required.",
+    sources: [
+      ["Candidate portal", "https://portal.swarajability.org/candidate-login"],
+      ["Youth4Jobs", "https://youth4jobs.org/"],
+    ],
+  },
+  {
+    id: "enable",
+    title: "EnAble India",
+    kind: "Disability employment",
+    area: "India",
+    description:
+      "Explore training and employment support for jobseekers with disabilities.",
+    sources: [
+      [
+        "Wage employment",
+        "https://www.enableindia.org/livelihood/wage-employment/",
+      ],
+    ],
+  },
+  ...imported,
   {
     id: "epi",
     title: "Graduate Apprentice",
@@ -264,4 +322,14 @@ export function deadlineLabel(iso: string, now = Date.now()) {
     timeZone: "Asia/Kolkata",
   }).format(end);
   return (now >= end ? "Deadline passed · " : "Apply by ") + date + " IST";
+}
+
+export function inFeed(c: Channel, now: number) {
+  const end =
+    c.provider === "Eyeway" &&
+    c.area.match(/Reported closing date (\d{4}-\d{2}-\d{2})$/);
+  return (
+    c.provider !== "Eyeway" ||
+    (!!end && now < Date.parse(end[1] + "T23:59:59.999+05:30"))
+  );
 }

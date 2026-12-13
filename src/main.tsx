@@ -1,3 +1,4 @@
+import { Support } from "./support/Support";
 import { Discovery } from "./discovery/Discovery";
 import { useLearning, type LearningStore } from "./learning/state";
 import { LearningSummary, Roadmap } from "./learning/Roadmap";
@@ -272,6 +273,8 @@ function App() {
           <main id="main" tabIndex={-1}>
             {id === "dashboard" ? (
               <Dashboard learning={learning} />
+            ) : id === "ai" ? (
+              <Support blocked={desk.board.blocked} />
             ) : id === "events" || id === "map" ? (
               <Discovery key={id} map={id === "map"} />
             ) : id === "learning" ? (

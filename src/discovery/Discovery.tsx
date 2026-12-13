@@ -139,8 +139,13 @@ function Diagram({
 export function Discovery({ map }: { map: boolean }) {
   const [query] = useSearchParams();
   const target = places.find((p) => String(p.id) === query.get("place"));
-  const [city, setCity] = useState(target?.city ?? (map ? cities[0] : "All"));
-  const [kind, setKind] = useState("All");
+  const event = !map
+    ? events.find((e) => String(e.id) === query.get("event"))
+    : undefined;
+  const [city, setCity] = useState(
+    event?.place.city ?? target?.city ?? (map ? cities[0] : "All"),
+  );
+  const [kind, setKind] = useState<string>(event?.type ?? "All");
   const [feature, setFeature] = useState("All");
   const [period, setPeriod] = useState("All dates");
   const [only, setOnly] = useState(false);

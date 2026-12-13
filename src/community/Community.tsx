@@ -297,7 +297,12 @@ export function Community({
 }) {
   const { board: b, save } = desk;
   const [modal, open] = useState(""),
-    [group, groupBy] = useState("All groups"),
+    [group, groupBy] = useState(
+      () =>
+        cities.find(
+          (c) => c === new URLSearchParams(window.location.search).get("city"),
+        ) ?? "All groups",
+    ),
     [kind, show] = useState("All posts"),
     [area, choose] = useState("All topics");
   const navigate = useNavigate(),

@@ -1,9 +1,9 @@
-# Phase 7 · Events and accessibility map · 13 December 2026
+# Phase 8 · AbilitiAI and job discovery · 13 December 2026
 
-The local prototype now includes 10 fictional January 2027 activities and 12 sample places across Kanpur and Lucknow. Event bookmarks and access reviews are local to the browser. An interactive diagram and equivalent list support venue discovery. Step-free entrance, ramp, lift, toilet and parking are distinct filters.
+Local matching on /ai accepts Hindi, English and Hinglish keywords. The /jobs index contains 26 imported records from three sources at refresh time, three curated dated notices and ten portal entries. Nine imported records had Remote in their location. Availability changes. No imported record has verified reserved status.
 
-There is no live map, GPS, event registration, public review service or verified venue data. The educational and employment caveats in docs/RESOURCE_REVIEW.md still apply. No AWS or deployment changes.
+The crawler is an operator-run refresh with a committed snapshot. Public deployment, scheduled ingestion, AWS, Bedrock, real equipment availability and public submissions remain outside this phase. See docs/RESOURCE_REVIEW.md for source limitations.
 
-Proposed next phase pending approval is a Hindi and English guided search for equipment, support and resources using transparent local matching rules.
+Production build, three offline crawler tests and the 24-route browser suite passed. The 145 axe scans across five widths detected no violations under the selected rules. Manual screen reader and real-device testing remain pending.
 
-Final build and browser suite passed across 24 routes. The 130 axe scans across five widths reported no violations under the selected rules. Manual screen reader and device testing remain pending.
+Proposed next phase pending approval is a local submission and review queue for employer and NGO opportunities with duplicate checks and expiry.

@@ -1,3 +1,4 @@
+import feed from "./src/opportunities/feed.json" with { type: "json" };
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { preview } from "vite";
@@ -79,6 +80,7 @@ try {
       "jobs",
       "learning",
       "mentors",
+      "ai",
       "map",
       "events",
       "settings",
@@ -179,12 +181,21 @@ try {
     await p.getByText(/₹4,105/).waitFor();
     await p.goto(url + "jobs");
     await p.waitForSelector(".job");
-    assert.equal(await p.locator(".job").count(), 11);
+    const total = await p.locator(".job").count();
     const sourceType = p.getByRole("combobox", { name: "Source type" });
+    await sourceType.selectOption("Imported listings");
+    const importedCount = await p.locator(".job").count();
+    assert.equal(total, 13 + importedCount);
+    assert.ok(
+      importedCount <= Object.values(feed).flatMap((x) => x.items).length,
+    );
+    await sourceType.selectOption("Disability employment");
+    await p.getByText("EnAble India", { exact: true }).waitFor();
+    await check("employment" + width);
     await sourceType.selectOption("Upcoming deadlines");
     await check("jobs" + width);
     await sourceType.selectOption("Career portals");
-    assert.equal(await p.locator(".job").count(), 8);
+    assert.equal(await p.locator(".job").count(), 10);
     await p
       .getByRole("combobox", { name: "Category" })
       .selectOption("Internships");
@@ -265,6 +276,24 @@ try {
     await p.getByText("Save demo request").click();
     await p.getByText("Cancel request").click();
     await p.getByText(/No sessions saved/).waitFor();
+    await p.goto(url + "ai");
+    await p.getByText("Kanpur mein wheelchair aur scheme").click();
+    await p.getByText("Folding wheelchair · Kanpur").waitFor();
+    await p.getByText("Government schemes", { exact: true }).last().waitFor();
+    await check("support" + width);
+    await p.getByText("हिन्दी", { exact: true }).click();
+    await p.getByText("लखनऊ में छड़ी").click();
+    await p.getByText("White cane · Lucknow").waitFor();
+    await check("hindi" + width);
+    await p.getByText("White cane · Lucknow").click();
+    await p.waitForSelector(".inventory article");
+    assert.equal(await p.locator(".inventory article").count(), 1);
+    await p.goto(url + "ai");
+    await p.locator(".support textarea").fill("मुझे नौकरी चाहिए");
+    await p.getByText("Find matches").click();
+    await p.getByText("Imported jobs", { exact: true }).click();
+    await p.waitForSelector(".opportunities");
+    assert.equal(await p.locator(".job").count(), importedCount);
     await p.goto(url + "events");
     await p.waitForSelector(".eventGrid article");
     assert.equal(await p.locator(".eventGrid article").count(), 10);
@@ -415,7 +444,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 130 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 145 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

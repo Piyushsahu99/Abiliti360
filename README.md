@@ -7,7 +7,7 @@
 Install Git and Node.js 24 with npm. Open a terminal in an empty parent folder.
 
 ```sh
-git clone --branch phase-7-discovery https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
+git clone --branch phase-8-support https://github.com/Piyushsahu99/Abiliti360.git Abiliti360
 cd Abiliti360
 npm ci
 npm run dev
@@ -92,3 +92,22 @@ Open /events and choose **Equipment camp**. Save an event and try **Saved only**
 On /map, choose Kanpur or Lucknow and filter by place type and access feature. Use the numbered buttons or the equivalent list. Distances on this sketch are fictional and measured from a demo central square. Never use the sketch for navigation. No location access is requested.
 
 Choose **Review access** to record availability or barriers. Reviews and bookmarks stay in this browser profile and can be edited or removed. Anyone sharing that profile can see them. Sample community reports do not reflect verified conditions.
+
+## Phase 8 · AbilitiAI and the jobs index
+
+Open /ai and try **Kanpur mein wheelchair aur scheme**, **Remote jobs** or **हिन्दी**. The assistant uses local keyword rules in English, Hindi and Hinglish. It may miss negations, unusual spelling or unrecognised cities. It does not store the query. Equipment, volunteer and event results remain fictional. Check scheme intake on official sites.
+
+Open /jobs. Under **Source type** choose **Disability employment** for specialised portals and relevant notices, **PwBD reservation** for reviewed notices with an explicit reservation, or **Imported listings** to search across indexed sources. Try “Remote”, “Twilio”, “Razorpay” or “Eyeway”. General jobs do not imply a reserved position or a specific accommodation. Check the original notice before applying. Tracking a role saves it only on your browser.
+
+### Refresh public listings
+
+The committed snapshot works offline. For a new snapshot, install Python 3.10+ on PATH as python and run the following from the project root. The first command uses the network and respects the listing site's crawl delay. It can take a few minutes.
+
+```sh
+npm run refresh:jobs
+python -B scripts/test_jobs.py
+git diff -- src/opportunities/feed.json
+npm run build
+```
+
+If your command is python3, run python3 scripts/jobs.py instead. Check the diff for unexpected removals, changed source terms and misleading titles. On a failed provider the refresh exits nonzero, keeps its previous snapshot and can still update successful providers. Check the per-card fetch dates. Rebuild after review. There is no background scheduler or automatic publication.

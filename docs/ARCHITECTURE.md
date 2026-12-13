@@ -48,3 +48,11 @@ A mentor match means a shared path. Additional filters match language and format
 The /events and /map routes share a static catalogue in src/discovery/catalog.ts. Each event links to its place by ID. The diagram uses percentage positions in a synthetic neighbourhood with a fixed origin. A distance-sorted list provides the same actions without the diagram. The app uses no geolocation, map tiles or external mapping API.
 
 The browser key abiliti360.discovery.v1 holds bookmark IDs and structured observations by venue. These IDs follow catalogue order. Preserve IDs when modifying the catalogue or migrate the storage key. Observations are kept separate from sample filters. Public sharing would require consent, moderation, source dates and verification.
+
+## Phase 8 · Support and jobs
+
+The assistant matches text in memory and links to existing pages using only catalogue IDs, selected cities, fixed search terms and filter flags. It does not send text to a language model. Only the support page has a Hindi UI switch. Blocked volunteer names are excluded.
+
+scripts/jobs.py uses the Python standard library and fixed HTTPS sources. It reads the public Eyeway jobs page and recent detail pages after robots checks, plus two public Greenhouse job boards. It rejects redirects and unrecognised job links. It persists only titles, area, source URL, a URL-derived ID and dates. No HTML bodies, contact lists, credentials or application submissions are collected. Each provider replaces its batch on success. The script writes a temporary file then replaces the snapshot. Exact URLs are deduplicated. Separate requisitions with identical titles remain distinct.
+
+The frontend consumes the snapshot at build time. Imported records cannot set the reserved flag. Older snapshots are labelled after seven days. Eyeway cards disappear after the reported closing day in India. Application tracker records remain removable if their source disappears. A new provider requires a terms and access review and a parser with offline tests.

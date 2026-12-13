@@ -32,3 +32,11 @@ Recheck amendments, current fee schedules and deadlines before publishing. No ex
 Course links and credential conditions are in src/learning/catalog.ts. Harvard CS50P distinguishes its own free certificate from an edX verified credential. OpenLearn participation statements are separate from professional qualifications. W3C Foundations has a free audit option and a paid verified certificate. Easy Checks and MDN guides are self-study materials. Recheck provider terms before publication. No course registrations were made.
 
 All five mentors, availability and session outcomes are examples. Language and meeting format reflect the fictional profiles. Real mentors and accessibility arrangements would require verification.
+
+## 13 December 2026 · Job sources
+
+- [Eyeway](https://www.eyeway.org.in/?q=jobs) supplies disability-focused notices. Checked [robots rules](https://www.eyeway.org.in/robots.txt). Only the first list page and its recent notices are considered. The index requires a readable closing date. Confirm dates against the employer notice and check for amendments.
+- [Greenhouse job board API](https://docs.greenhouse.io/job-board.html) supplies public metadata for [Twilio](https://job-boards.greenhouse.io/twilio) and [Razorpay](https://job-boards.greenhouse.io/razorpaysoftwareprivatelimited). The location filter covers India and selected city names. Some locations and employers will be missed. No reservation, deadline or accessibility guarantee is inferred.
+- [SwarajAbility](https://portal.swarajability.org/candidate-login), [Youth4Jobs](https://youth4jobs.org/) and [EnAble India](https://www.enableindia.org/livelihood/wage-employment/) are direct discovery links. No candidate account, login or partner feed is used.
+
+Recheck source terms and obtain any required permissions before public redistribution or scheduled ingestion.

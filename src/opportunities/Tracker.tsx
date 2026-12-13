@@ -13,7 +13,8 @@ function read() {
           x &&
           typeof x.id === "string" &&
           typeof x.role === "string" &&
-          channels.some((c) => c.id === x.source) &&
+          (channels.some((c) => c.id === x.source) ||
+            /^feed-[a-f0-9]{20}$/.test(x.source)) &&
           applicationSteps.includes(x.stage),
       )
     )
@@ -98,7 +99,13 @@ export function AddApplication({
             required
             name="role"
             maxLength={90}
-            defaultValue={entry.deadline ? entry.title : ""}
+            defaultValue={
+              entry.imported
+                ? (entry.title + " · " + entry.provider).slice(0, 90)
+                : entry.deadline
+                  ? entry.title
+                  : ""
+            }
             placeholder="Example · Research intern at ABC"
           />
         </label>
@@ -131,12 +138,14 @@ export function Tracker({ store }: { store: Store }) {
         </p>
       )}
       {store.list.map((t) => {
-        const source = channels.find((c) => c.id === t.source)!;
+        const source = channels.find((c) => c.id === t.source);
         return (
           <article className="guide record" key={t.id}>
             <h3>{t.role}</h3>
             <p>
-              {source.title} · {source.area}
+              {source
+                ? source.title + " · " + source.area
+                : "Listing no longer in the feed"}
             </p>
             <label>
               Stage for {t.role}
@@ -157,7 +166,7 @@ export function Tracker({ store }: { store: Store }) {
               </select>
             </label>
             <div className="opLine">
-              <a href={source.sources[0][1]}>Open source ↗</a>
+              {source && <a href={source.sources[0][1]}>Open source ↗</a>}
               <button
                 onClick={() =>
                   store.update(

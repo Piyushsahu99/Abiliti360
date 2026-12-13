@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import {
   campuses,
+  inFeed,
   channels,
   deadlineLabel,
   reviewDate,
@@ -22,7 +23,7 @@ import {
 import { AddApplication, Tracker, useTracker } from "./Tracker";
 import "../resources/directory.css";
 import "./opportunities.css";
-function Sources({ links }: { links: Source[] }) {
+function Sources({ links, date }: { links: Source[]; date?: string }) {
   return (
     <>
       <div className="opSources">
@@ -33,7 +34,11 @@ function Sources({ links }: { links: Source[] }) {
           </a>
         ))}
       </div>
-      <small>Sources reviewed {reviewDate}</small>
+      <small>
+        {date
+          ? "Fetched " + date + " · Verify before applying"
+          : "Sources reviewed " + reviewDate}
+      </small>
     </>
   );
 }
@@ -85,7 +90,17 @@ function Job({
     <article className="guide job">
       <div className="opLine">
         <strong>{c.kind}</strong>
-        <span>{c.deadline ? "Dated notice" : "Career portal"}</span>
+        <span>
+          {c.imported
+            ? now - Date.parse(c.imported) > 7 * 86400000
+              ? "Older snapshot"
+              : c.provider === "Eyeway"
+                ? "Check notice"
+                : "Deadline unverified"
+            : c.deadline
+              ? "Dated notice"
+              : "Career portal"}
+        </span>
       </div>
       <h2>{c.title}</h2>
       <p>{c.area}</p>
@@ -95,7 +110,7 @@ function Job({
         </p>
       )}
       <p>{c.description}</p>
-      <Sources links={c.sources} />
+      <Sources links={c.sources} date={c.imported} />
       {!expired && (
         <button
           className="secondary"
@@ -130,10 +145,17 @@ export function Opportunities({
   title: string;
   education: boolean;
 }) {
-  const [q, search] = useState(""),
+  const params = new URLSearchParams(location.search);
+  const [q, search] = useState(education ? "" : (params.get("role") ?? "")),
     [filter, choose] = useState("All"),
     [view, setView] = useState("Browse"),
-    [mode, kind] = useState("All sources");
+    [mode, kind] = useState(
+      params.has("focus")
+        ? "Disability employment"
+        : params.has("feed")
+          ? "Imported listings"
+          : "All sources",
+    );
   const store = useTracker();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -149,15 +171,20 @@ export function Opportunities({
   );
   const jobs = channels.filter(
     (c) =>
+      inFeed(c, now) &&
       (filter === "All" || filter === c.kind) &&
       match(c.title, c.area, c.description, c.kind) &&
       (mode === "All sources" ||
+        (mode === "Disability employment" &&
+          (c.kind === mode ||
+            (c.reserved && c.deadline && Date.parse(c.deadline) > now))) ||
+        (mode === "Imported listings" && c.imported) ||
         (mode === "PwBD reservation" &&
           c.reserved &&
           c.deadline &&
           Date.parse(c.deadline) > now) ||
         (mode === "Career portals"
-          ? !c.deadline
+          ? !c.deadline && !c.imported
           : c.deadline &&
             (mode === "Upcoming deadlines"
               ? Date.parse(c.deadline) > now
@@ -165,7 +192,12 @@ export function Opportunities({
   );
   // Show imminent deadlines before undated resources and older notices.
   function order(item: Channel) {
-    if (!item.deadline) return Number.MAX_SAFE_INTEGER;
+    if (!item.deadline)
+      return item.kind === "Disability employment"
+        ? Number.MAX_SAFE_INTEGER - 2
+        : item.imported
+          ? Number.MAX_SAFE_INTEGER
+          : Number.MAX_SAFE_INTEGER - 1;
     const end = Date.parse(item.deadline);
     return end > now ? end : Infinity;
   }
@@ -189,7 +221,7 @@ export function Opportunities({
       <p>
         {education
           ? "Check admission routes, fees and hostel access. Confirm room availability and current charges before travelling."
-          : "Dated notices have published deadlines. Career portals are places to search, not confirmed vacancies. Check for changes on the official site."}
+          : "Dated notices have published deadlines. Career portals are places to search, not confirmed vacancies. Imported listings are snapshots. Search by provider, city or role. Only the PwBD reservation filter requires an explicit reservation."}
       </p>
       {!education && (
         <>
@@ -268,6 +300,8 @@ export function Opportunities({
                   <select value={mode} onChange={(e) => kind(e.target.value)}>
                     {[
                       "All sources",
+                      "Disability employment",
+                      "Imported listings",
                       "Upcoming deadlines",
                       "PwBD reservation",
                       "Career portals",

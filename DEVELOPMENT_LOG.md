@@ -72,3 +72,13 @@ Ran npx prettier --write on changed source and tests, npm run build and CHROME_P
 The initial run flagged marker names at all five widths. Added the visible marker number to each button's accessible name, then reran npm run build and CHROME_PATH=/tmp/chromium npm test. Separately checked the first event start at 10:00 IST on 2 January 2027 with a fixed browser clock. One event had started and nine remained upcoming. Inspected desktop and phone captures.
 
 Final build and browser suite passed across 24 routes. The 130 axe scans across five widths reported no violations under the selected rules. Manual screen reader and device testing remain pending.
+
+## Phase 8 · 13 December 2026
+
+Created phase-8-support from e416172. Added src/support, scripts/jobs.py, scripts/test_jobs.py and src/opportunities/feed.json. Updated routes, filter links, employment directory and local tracker. No AWS resources or new external libraries were needed.
+
+Ran npm run refresh:jobs. The first Eyeway list import retained four recent notices. Cross-checking details revealed three past deadlines. The revised crawler reads detail pages with the published crawl delay and filters dates before importing. The final refresh collected one Eyeway notice, ten India roles from Twilio and fifteen from Razorpay. These counts describe the snapshot only.
+
+Fixed the equipment defaults initializer after TypeScript reported an object called as a function. Ran npx prettier --write, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The build passed with non-blocking dependency directive warnings. The 24 routes and 145 automated axe scans across five widths passed. Reviewed desktop, Hindi mobile and employer previews.
+
+Ran python -B scripts/test_jobs.py. Corrected escaped newlines in the mock robots file. Three offline tests passed including a simulated timeout preserving prior data. Separately tested nine remote results, imported application persistence, the ADIP link and hiding the Eyeway notice on 21 December with a simulated clock. No real applications or messages were sent.

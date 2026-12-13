@@ -134,7 +134,11 @@ function Request({
   );
 }
 export function Equipment() {
-  const [f, update] = useState(defaults),
+  const [f, update] = useState(() => {
+      const id = new URLSearchParams(location.search).get("item");
+      const x = catalog.find((v) => v.id === id);
+      return x ? { ...defaults, city: x.city, query: x.name } : defaults;
+    }),
     [selected, select] = useState<Listing>(),
     [tracking, track] = useState(false);
   const [tickets, set] = useState<Ticket[]>(),
