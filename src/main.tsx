@@ -1,3 +1,4 @@
+import { Accounts } from "./services/Accounts";
 import { Explore } from "./services/Explore";
 import { useLearning, type LearningStore } from "./learning/state";
 import { LearningSummary, Roadmap } from "./learning/Roadmap";
@@ -296,6 +297,10 @@ function App() {
               />
             ) : ["events", "map", "saved", "notifications"].includes(id) ? (
               <Explore key={id} id={id} title={title} />
+            ) : ["profile", "caregivers", "organizations", "admin"].includes(
+                id,
+              ) ? (
+              <Accounts key={id} title={title} id={id} />
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>

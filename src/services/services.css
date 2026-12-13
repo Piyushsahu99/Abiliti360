@@ -82,3 +82,6 @@
 .services button {
   white-space: normal;
 }
+.services fieldset{min-width:0}
+.services code{overflow-wrap:anywhere}
+.services .guide input:not([type=checkbox]),.services .guide select{display:block;width:100%;margin:.5rem 0}
