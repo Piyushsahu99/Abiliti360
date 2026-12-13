@@ -24,7 +24,6 @@ import {
   Compass,
   Sparkles,
   CircleCheck,
-  HeartHandshake,
 } from "lucide-react";
 import { groups, findItem } from "./modules";
 import { useSettings } from "./settings";
@@ -33,9 +32,7 @@ import "./style.css";
 function Brand() {
   return (
     <Link className="brand" to="/" aria-label="Abiliti360 home">
-      <span>
-        <HeartHandshake size={27} />
-      </span>
+      <img src="/favicon.svg?v=2" alt="" width="44" height="44" />
       Abiliti<b>360</b>
     </Link>
   );

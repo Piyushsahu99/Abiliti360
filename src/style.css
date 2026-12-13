@@ -103,7 +103,6 @@ footer a:hover {
 .secondary,
 button,
 .tile,
-.brand span,
 .badge {
   display: inline-flex;
   align-items: center;
@@ -122,13 +121,14 @@ footer a {
   color: var(--accent);
   font-style: normal;
 }
-.brand span {
-  background: var(--btn);
-  color: var(--on);
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 35%;
-  margin-right: 0.5rem;
+.brand img {
+  width: 1.84em;
+  height: 1.84em;
+  margin-right: 0.32em;
+  border-radius: 31.25%;
+}
+[data-theme="High contrast"] .brand img {
+  outline: 2px solid currentColor;
 }
 button,
 .primary,

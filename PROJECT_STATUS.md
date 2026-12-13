@@ -31,3 +31,7 @@ Eight external destinations needed review in the deployed revision. This branch 
 ## Next development phase
 
 Start with resource reliability and accessibility. Recheck the seven uncertain links, record a last-checked date and fallback for each source, and test a scholarship search and save task with keyboard and screen reader users. Track task completion and points of confusion. Review privacy, consent, roles and spending before moving any local demo records into a shared backend.
+
+## Visual identity
+
+The original Abiliti360 mark combines a person, the letter A and an orbit. The [SVG](public/favicon.svg) supplies the site logo and modern browser icon. The ICO fallback includes 16, 32, 48, 64 and 128 pixel versions.
