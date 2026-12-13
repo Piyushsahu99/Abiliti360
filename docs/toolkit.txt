@@ -1,0 +1,18 @@
+Added marketplace `agent-toolkit-for-aws` from https://github.com/aws/agent-toolkit-for-aws.git.
+Installed marketplace root: /workspace/scratch/c21291cff878/ability-codex/.tmp/marketplaces/agent-toolkit-for-aws
+Added plugin `aws-core` from marketplace `agent-toolkit-for-aws`.
+Installed plugin root: /workspace/scratch/c21291cff878/ability-codex/plugins/cache/agent-toolkit-for-aws/aws-core/1.4.0
+[plugins."aws-core@agent-toolkit-for-aws"]
+enabled = true
+430c98f8cf963c40da416409dae792117302b9df
+38837c007b7da897c8f87b6e5fddc9a0ae2149aeace2c375c3843be6e60ed1cd  SKILL.md
+SKILL.md:5:  my app or site on AWS, a React, Next.js, Nuxt, Astro, SvelteKit, Vue, Vite or static site, or a web app's
+SKILL.md:62:5. **The publishable key is for clients**: inline `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` at build for the browser's `createClient`. Whatever bypasses RLS stays server-side, never in `NEXT_PUBLIC_*`/`VITE_*`. Never commit `.secrets/`.
+SKILL.md:73:Apps, `amplify.jsonc`; routes, SPA; git|`core-app.md`; `core-routes.md`; `core-git.md`
+SKILL.md:98:- **Secrets:** keep them in Amplify Gen 3 secrets (`var set <NAME> --secret`), read at runtime; never in code, `NEXT_PUBLIC_*`/`VITE_*` variables or committed files (`.secrets/`, `.env*`). Only the publishable key reaches a browser.
+references/core-app.md:39:`--build-command`, `--install-command` and `--output-dir` can't be cleared: `""` or spaces fail with `--<flag> cannot be empty.` (exit 252) and change nothing. `--root-dir ""` clears the root directory. `--backend add` adds a backend ([backend-add.md](backend-add.md)).
+references/core-app.md:84:| `routes`, `spa_fallback` | Rewrites, redirects and a single-page app's fallback file: [Routes](core-routes.md) |
+references/core-routes.md:1:# Routes: Rewrites, Redirects, SPA Deep Links
+references/core-routes.md:3:`routes` in `amplify.jsonc`: no `status` is a rewrite, `301`/`302`/`307`/`308` a redirect, the first match wins. For a single-page app, set `"spa_fallback": "/index.html"`, never a `"/*"` route, which also answers the scripts and styles; redirect a whole domain with a domain redirect.
+references/core-routes.md:12:**A single-page app with client-side routing** (React Router, Vue Router): a direct visit or a reload on `/projects/42` returns a plain-text `Not Found` until the app has a fallback. Set `spa_fallback` at the top level of `amplify.jsonc`, beside `name` and `deploy`:
+references/core-routes.md:18:  "spa_fallback": "/index.html"

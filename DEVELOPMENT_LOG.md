@@ -1,0 +1,74 @@
+# Phase 1 · 12 December 2026
+
+## Environment and installation
+
+Checked GitHub permissions, git ls-remote, README, node -v (24.24.0), npm -v (11.21.3), npm ping and local CLI availability. Cloned main at 9dcb906. Created phase-1-foundation. No pre-existing app or AWS CLI found. Direct Git push dry run lacked terminal credentials. Use the authorized GitHub connector for source updates.
+
+Consulted [AWS Toolkit quick start](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/quick-start.html) and [Amplify agent guide](https://docs.aws.amazon.com/amplify/latest/userguide/deploy-with-ai-agents.html). Used the Codex plugin path, isolated from the user's local setup.
+
+```sh
+export CODEX_HOME="$(realpath ../ability-codex)"
+codex plugin marketplace add aws/agent-toolkit-for-aws
+codex plugin add aws-core@agent-toolkit-for-aws
+```
+
+The installation directory was created before setting the variable. [Actual output, enabled flag, marketplace revision, skill checksum and selected reference lines](docs/toolkit.txt). Read the available AWS Core Amplify guidance and inspected the newly installed aws-amplify/SKILL.md and references/core-routes.md. Applied its SPA fallback, build and output settings to amplify.jsonc. Tested local deep links in Vite. The isolated plugin was read directly from disk, without a new Codex session or AWS authentication. No account, billing or deployment verification.
+
+## Development and verification
+
+- Initialized package dependencies with npm install for React, React DOM, React Router DOM, Lucide React, TypeScript, React types, Tailwind CSS, its Vite plugin, Vite and axe-core. Added playwright-core and prettier as dev dependencies. Configured scripts and generated the lockfile.
+- Ran npm run dev, npm run build and npm run preview. An early build caught the missing stylesheet during development. Added styles and original SVG. Formatted with npx prettier --write src/* tests.mjs vite.config.ts index.html tsconfig.json package.json.
+- System Chromium launcher had no binary and npx playwright-core install chromium --only-shell returned HTTP 403. Used npm install --prefix ../runner @sparticuz/chromium outside the app and extracted the executable via its executablePath() method.
+- Final npm ci --offline, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test passed. Vite reported non-blocking use client directive warnings from React Router and Lucide. Reviewed desktop landing, dashboard and phone landing captures. CAPTURE=1 writes screenshots to the parent directory.
+
+## 13 December 2026
+
+Standardized the product name as Abiliti360, including the logo, document title, screen reader label, project metadata and local setup instructions. Renamed the assistant to AbilitiAI. The new local preference key starts with default settings. Added browser assertions for the header and tab title.
+
+## Phase 2 · 13 December 2026
+
+Branched phase-2-equipment from f0ccb21. Extracted the shared dialog, added the local catalogue and request tracker, updated privacy wording and documented demo limits. No new runtime dependencies.
+
+Ran npx prettier on the source and tests, npm run build, and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. An initial exact text selector for the city dropdown timed out. Switched to its accessible combobox role and checked that listing buttons include their visible text. Final build and suite passed with 30 axe scans, 24 routes and no reported violations. Inspected phone and desktop screenshots. Tested no matches, reset, city change, available-only and rental filters, three days at ₹45 per day, reload, acceptance, delivery, return and removal. These are browser simulations only.
+
+## Phase 3 · 13 December 2026
+
+Created phase-3-community from 8f5b4cc. Added src/community for shared board state, profiles, search filters, questions, requests and moderation. Connected the equipment empty state, added tests and updated README, architecture, roadmap and status. No new runtime dependencies.
+
+Ran npx prettier --write on changed TSX, TypeScript, CSS and test files, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. Build passed with existing dependency directive warnings. Browser checks included city opt-in, a reload, invitation withdrawal when hiding a city, resolving and deleting a post, contact rejection, replies, recognition, local moderation, volunteer registration and offer withdrawal. All 45 selected axe scans passed. Inspected desktop and mobile captures. These tests cover browser simulations only.
+
+## Phase 4 · 13 December 2026
+
+Created phase-4-resources from fc612d5. Added the typed resource catalogue, directory controls and official references. Connected four routes and homepage links. Recorded source conflicts and uncertainties in docs/RESOURCE_REVIEW.md. No new dependencies, AWS infrastructure or personal data collection.
+
+Ran npx prettier --write on changed frontend files and tests, npm run build and CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first 65-scan suite passed. Added a Hindi keyword assertion and a district fallback link. A text locator matched both the visible heading and the screen reader description, so the assertion now targets the heading role. Reviewed screenshots from desktop and mobile. The browser tests inspect the links in rendered HTML without sending applications or authenticating.
+
+The final CHROME_PATH=/tmp/chromium npm test run passed all 24 routes, catalogue checks and 65 automated axe scans across five screen widths, with no reported violations for selected rules. Manual assistive technology testing remains open.
+
+## Phase 5 · 13 December 2026
+
+Created phase-5-opportunities from 2edddb9. Reviewed campus admissions, housing, tuition, job notices and employer pages. The catalogue keeps source links beside each record. Added education and job filters, an application tracker, preparation guidance, deadline handling and browser tests. No dependencies, cloud resources or credentials were added.
+
+Ran npx prettier --write on src/opportunities, src/main.tsx and tests.mjs. Fixed a TypeScript object separator in the reservation metadata. The production build passed with dependency directive warnings. Ran CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first run passed. Reviewed phone and desktop captures, adjusted card layout and sorted notices by approaching deadline, then repeated build and browser checks.
+
+The tests cover five screen widths, larger text, city and source filters, storing and removing a sample role, changing the stage and reloading, and simulated clocks on 13 December 2026 and 1 January 2027 at the closing time. No employer applications were sent.
+
+Final production build and browser tests passed. All 24 routes and 90 automated axe scans across five widths completed with no detected violations of the selected rules. Manual screen reader and real-device testing remain outstanding.
+
+## Phase 6 · 13 December 2026
+
+Created phase-6-learning from aac804d. Added src/learning for four career paths, skills questions, resource links, self-reported progress and simulated mentoring. Connected the dashboard and routes in src/main.tsx. Updated documentation and tests.mjs. No dependency or AWS changes.
+
+Formatted with npx prettier --write and ran npm run build. The build passed with dependency directive warnings. Ran CHROME_PATH=/tmp/chromium CAPTURE=1 npm test. The first run matched both the Discover mentors button and instructional text. Updated the test to select the button by role and repeated the suite. A separate Playwright check confirmed that all three results for Hindi and Text chat support both preferences. Reviewed desktop screenshots.
+
+Production build and browser tests passed. Checked 24 routes and ran 115 axe scans across five widths with no violations detected under the selected rules. Reviewed mobile and desktop captures. Real-device and manual screen reader testing remain outstanding.
+
+## Integration review · 13 December 2026
+
+Started from phase-6-learning at 5814e28. Merged main at 964c826 into the integration branch, keeping the current documentation and official project name. Fixed narrow-screen landing navigation, duplicate settings controls, fragment scrolling and browser-launch cleanup from the foundation review. No force pushes or main changes.
+
+Built sample event search and venue diagrams, browser bookmarks and reminders, Hindi/English guide retrieval and plain-text reading. Added an opt-in loopback service using Node SQLite and generated credentials. Tested permission boundaries separately from the static demo.
+
+The initial browser run lost its preview output during a rebuild. Isolated the review build, corrected a filter timing assertion and a strict selector in the account test. Axe identified missing visible numbers in map button names. Added those numbers and reran the full suite.
+
+Verified npm ci, npm run build, npm run test:service, npm run test:sandbox and npm test with Chromium. The reviewed build and dist compared byte-for-byte equal. All 24 workspace routes and the missing route passed. Selected axe checks passed in 165 scans across five widths. The local sandbox browser check used two members, one organization and one administrator. See PROJECT_STATUS.md for limits.

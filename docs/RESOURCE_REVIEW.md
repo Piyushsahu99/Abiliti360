@@ -1,0 +1,34 @@
+# Resource review · 13 December 2026
+
+The editorial catalogue in src/resources/catalog.ts contains each guide’s source links and destination. The same entries power all four pages. The review date records when public guidance was checked. It does not confirm an open application window, successful login, benefit award or current stock.
+
+| Area | Evidence used and limits |
+| --- | --- |
+| Identity | DEPwD UDID project guide and Aadhaar notifications. Confirm age-specific documentation with the certifying authority. |
+| UP pension | The UP state notice and Ambedkar Nagar district agree on ₹46,080 rural and ₹56,460 urban. Hamirpur’s checklist reverses them. Use the state notice for ceilings and the district checklist for document examples only. Mau provides an English eligibility guide. The review browser could not access SSPY directly. Its URL comes from district guidance. |
+| ADIP | ARJUN provides eligibility, agency selection and evidence requirements. DEPwD lists approval through 31 March 2026. Current continuation could not be confirmed. |
+| Education | DEPwD student guides and the NSP student page cover separate pre-matric, post-matric and notified-institute support. IIT Kanpur’s orientation FAQ concerns tuition only. Verify the current academic session, programme, certificate and other charges with the institute. |
+| Skills | Use DEPwD training FAQs and PM-DAKSH. Individual course notices govern cut-off dates and prerequisites. |
+| Rail | South Central Railway eligibility guidance, Railway Board concession table, ID instructions and the RailMadad form. No discount or booking is guaranteed. |
+| Rights | RPwD Act section 3, CCPD jurisdiction and filing pages, DEPwD grievance guidance and NALSA legal aid criteria. Confirm the appropriate authority for each case. |
+
+Before changing a record, check the linked department page and relevant notice. Preserve any unresolved conflicts as visible warnings. Update the shared review date only after rechecking the full catalogue. Recheck all official destinations before publication. Automated tests validate domain patterns and structure, not external uptime.
+
+## Education and employment · 13 December 2026
+
+The direct links in src/opportunities/data.ts are grouped by institution and notice.
+
+- Dr. AITD separates diploma admission restrictions and campus hostel ramps from degree arrangements. A blanket fee waiver was not verified. Confirm current counselling and room availability.
+- DSMNRU 2026–27 UG prospectus lists first-semester Divyang amounts for B.Com and B.Com LLB (Hons.). Avoid extending those examples to other programmes or semesters. Its hostel description does not guarantee individual allocation.
+- IIT Kanpur admission, orientation and non-academic support pages describe the entrance route, tuition exemption and requests for campus mobility assistance.
+- UPSC 15/2026, vacancy 26121501212, lists a single category (a) reserved position among eight. The notice requires fresh applications and gives 1 January 2027 at 18:00 as the deadline.
+- TMC/AD/183/2026 and the EPIL notice dated 7 December 2026 are general recruitment and apprenticeship examples. No specific reservation is inferred from disability concessions or suitability. Check the TMC corrigendum and the EPIL discipline list.
+- PM-DAKSH, AICTE, NATS, NCS, UP Rojgaar Sangam, Amazon and Microsoft are discovery links. The NATS enrolment portal could not be reached directly during review. A government student manual is linked alongside it. No specific upcoming UP fair, private job or remote internship is promised.
+
+Recheck amendments, current fee schedules and deadlines before publishing. No external application was submitted.
+
+## Learning · 13 December 2026
+
+Course links and credential conditions are in src/learning/catalog.ts. Harvard CS50P distinguishes its own free certificate from an edX verified credential. OpenLearn participation statements are separate from professional qualifications. W3C Foundations has a free audit option and a paid verified certificate. Easy Checks and MDN guides are self-study materials. Recheck provider terms before publication. No course registrations were made.
+
+All five mentors, availability and session outcomes are examples. Language and meeting format reflect the fictional profiles. Real mentors and accessibility arrangements would require verification.
