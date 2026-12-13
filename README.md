@@ -1,4 +1,5 @@
 # Abiliti360
+An accessibility platform for all.
 
 **Empowering every ability.** A local accessibility platform prototype for the AWS Amplify Your Ideas competition, Social Good (#social-good).
 
