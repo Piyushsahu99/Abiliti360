@@ -17,6 +17,10 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | Simulations | Community posts, equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
 | Planned | Caregiver Support and Accessibility Tools are placeholder pages. Shared accounts, live inventory, provider verification, hosted AI and automatic refresh are future work. |
 
+## Private accounts under review
+
+The Phase 12 branch adds optional email accounts, verification, password reset, a private profile and self-deletion. Dashboard and Profile link to `/account`. Without AWS settings the app collects no credentials. The [account setup and test guide](docs/PRIVATE_ACCOUNTS.md) covers the proposed Cognito Lite pool, authenticated staff check, permissions, costs and [mobile preview](docs/account-mobile.png). No account backend has been provisioned. The public demo stays open to judges.
+
 ## AWS architecture and deployment
 
 GitHub feeds an **AWS Amplify Gen 3** app in `us-east-1`. Amplify builds the React and TypeScript frontend with Vite. It serves static files over HTTPS. React Router handles navigation and `spa_fallback` supports direct links. CloudWatch collects build logs and a 5% sample of production access requests. The application uses bundled catalogues and browser storage.
@@ -63,7 +67,7 @@ See the [feature walkthrough](docs/WALKTHROUGH.md) for equipment requests, commu
 
 Dates use Indian Standard Time. The default reminder window is seven days. A personal follow-up does not change an official deadline. Reminders appear only in the app. There is no email, push delivery or background service.
 
-Your nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. No account sign-in or cross-device sync is available.
+Your nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. These demo records remain separate from any private account. They do not sync across devices.
 
 ## Submit and review a sample opportunity
 
@@ -99,6 +103,7 @@ Review the changes and [source notes](docs/RESOURCE_REVIEW.md) before rebuilding
 npm run build
 npx playwright-core install chromium --only-shell
 npm test
+npm run test:auth
 python -B scripts/test_jobs.py
 python -B scripts/test_programmes.py
 npm run preview

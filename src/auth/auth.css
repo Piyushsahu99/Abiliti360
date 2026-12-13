@@ -1,0 +1,51 @@
+.private-account {
+  max-width: 40rem;
+}
+.account-panel {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--soft);
+  padding: clamp(0.75rem, 3vw, 1.6rem);
+  margin: 1rem 0;
+}
+.account-panel fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.account-panel h2 {
+  margin: 0;
+}
+.account-panel a {
+  text-decoration: underline;
+  font-weight: 600;
+}
+.account-panel label {
+  font-weight: 600;
+}
+.account-panel input:not([type="checkbox"]),
+.account-panel select {
+  display: block;
+  padding: 0.75rem;
+  margin-top: 0.35rem;
+  border-radius: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--text);
+  color: var(--ink);
+  background: var(--bg);
+}
+.account-panel input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: middle;
+}
+.account-panel button {
+  white-space: normal;
+  max-width: 100%;
+}
+.private-account [role="alert"]:not(:empty) {
+  border-left: 0.25rem solid currentColor;
+  padding: 0.75rem;
+}

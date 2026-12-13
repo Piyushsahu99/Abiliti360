@@ -1,0 +1,183 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Abiliti360 private accounts for one trusted site in us-east-1
+Parameters:
+  SiteOrigin:
+    Type: String
+    AllowedPattern: 'https://[a-z0-9.-]+'
+    Description: Exact trusted HTTPS origin without a trailing slash
+Resources:
+  Pool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolTier: LITE
+      UsernameAttributes: [email]
+      UsernameConfiguration: {CaseSensitive: false}
+      AutoVerifiedAttributes: [email]
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - {Name: verified_email, Priority: 1}
+      UserAttributeUpdateSettings:
+        AttributesRequireVerificationBeforeUpdate: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      Schema:
+        - Name: profile
+          AttributeDataType: String
+          Mutable: true
+          StringAttributeConstraints: {MaxLength: '1800'}
+        - Name: consent
+          AttributeDataType: String
+          Mutable: false
+          StringAttributeConstraints: {MaxLength: '32'}
+  WebClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Pool
+      GenerateSecret: false
+      EnableTokenRevocation: true
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      AccessTokenValidity: 10
+      IdTokenValidity: 10
+      RefreshTokenValidity: 1
+      TokenValidityUnits: {AccessToken: minutes, IdToken: minutes, RefreshToken: days}
+      ReadAttributes: [email, email_verified, 'custom:profile', 'custom:consent']
+      WriteAttributes: [email, 'custom:profile', 'custom:consent']
+  Caregiver:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: Caregiver}
+  Volunteer:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: Volunteer}
+  Mentor:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: Mentor}
+  EquipmentProvider:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: EquipmentProvider}
+  NGORepresentative:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: NGORepresentative}
+  Employer:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: Employer}
+  Moderator:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: Moderator}
+  Administrator:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: {UserPoolId: !Ref Pool, GroupName: Administrator}
+  StaffApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub '${AWS::StackName}-access'
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: [!Ref SiteOrigin]
+        AllowMethods: [GET]
+        AllowHeaders: [Authorization]
+  Authorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref StaffApi
+      Name: UserPool
+      AuthorizerType: JWT
+      IdentitySource: ['$request.header.Authorization']
+      JwtConfiguration:
+        Audience: [!Ref WebClient]
+        Issuer: !GetAtt Pool.ProviderURL
+  StaffExecution:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ReadCurrentMembership
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: cognito-idp:AdminListGroupsForUser
+                Resource: !GetAtt Pool.Arn
+  StaffCheck:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: !GetAtt StaffExecution.Arn
+      Runtime: nodejs22.x
+      Handler: index.handler
+      MemorySize: 128
+      Timeout: 8
+      Environment:
+        Variables:
+          POOL: !Ref Pool
+      Code:
+        ZipFile: |
+          const { CognitoIdentityProviderClient, GetUserCommand, AdminListGroupsForUserCommand } =
+            require('@aws-sdk/client-cognito-identity-provider')
+          const client = new CognitoIdentityProviderClient({})
+          function reply(statusCode, role) {
+            return { statusCode, headers: {'cache-control':'no-store','content-type':'application/json'}, body:JSON.stringify({role}) }
+          }
+          exports.handler = async event => {
+            const claims = event.requestContext?.authorizer?.jwt?.claims
+            const token = event.headers?.authorization?.match(/^Bearer (\S+)$/i)?.[1]
+            if (!token || !claims?.sub || claims.token_use !== 'access') return reply(401)
+            try {
+              const user = await client.send(new GetUserCommand({AccessToken:token}))
+              const attrs = Object.fromEntries(user.UserAttributes.map(a => [a.Name,a.Value]))
+              if (attrs.sub !== claims.sub || attrs.email_verified !== 'true') return reply(403)
+              const result = await client.send(new AdminListGroupsForUserCommand({
+                UserPoolId:process.env.POOL, Username:user.Username
+              }))
+              const role = ['Administrator','Moderator'].find(r => result.Groups.some(g => g.GroupName === r))
+              return role ? reply(200,role) : reply(403)
+            } catch (error) {
+              return reply(error.name === 'NotAuthorizedException' ? 401 : 503)
+            }
+          }
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref StaffApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt StaffCheck.Arn
+      PayloadFormatVersion: '2.0'
+  StaffRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref StaffApi
+      RouteKey: GET /staff
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Authorizer
+      AuthorizationScopes: [aws.cognito.signin.user.admin]
+      Target: !Sub 'integrations/${Integration}'
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref StaffCheck
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${StaffApi}/$default/GET/staff'
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [StaffRoute, Invoke]
+    Properties:
+      ApiId: !Ref StaffApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingBurstLimit: 5, ThrottlingRateLimit: 2}
+Outputs:
+  PoolId: {Value: !Ref Pool}
+  ClientId: {Value: !Ref WebClient}
+  StaffEndpoint: {Value: !GetAtt StaffApi.ApiEndpoint}
