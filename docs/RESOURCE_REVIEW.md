@@ -9,7 +9,7 @@ The editorial catalogue in src/resources/catalog.ts contains each guide’s sour
 | ADIP | ARJUN provides eligibility, agency selection and evidence requirements. DEPwD lists approval through 31 March 2026. Current continuation could not be confirmed. |
 | Education | DEPwD student guides and the NSP student page cover separate pre-matric, post-matric and notified-institute support. IIT Kanpur’s orientation FAQ concerns tuition only. Verify the current academic session, programme, certificate and other charges with the institute. |
 | Skills | Use DEPwD training FAQs and PM-DAKSH. Individual course notices govern cut-off dates and prerequisites. |
-| Rail | South Central Railway eligibility guidance, Railway Board concession table, ID instructions and the RailMadad form. No discount or booking is guaranteed. |
+| Rail | South Central Railway eligibility guidance and indicative fares in section 6, ID instructions and the RailMadad form. No discount or booking is guaranteed. The separate concession PDF returned 404 twice on 14 December 2026. See the [link audit](RELEASE_CHECKS.md#link-audit). |
 | Rights | RPwD Act section 3, CCPD jurisdiction and filing pages, DEPwD grievance guidance and NALSA legal aid criteria. Confirm the appropriate authority for each case. |
 
 Before changing a record, check the linked department page and relevant notice. Preserve any unresolved conflicts as visible warnings. Update the shared review date only after rechecking the full catalogue. Recheck all official destinations before publication. Automated tests validate domain patterns and structure, not external uptime.
