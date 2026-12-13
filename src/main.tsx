@@ -1,3 +1,4 @@
+import { Explore } from "./services/Explore";
 import { useLearning, type LearningStore } from "./learning/state";
 import { LearningSummary, Roadmap } from "./learning/Roadmap";
 import { Mentorship } from "./learning/Mentorship";
@@ -293,6 +294,8 @@ function App() {
                 education={id === "education"}
                 key={id}
               />
+            ) : ["events", "map", "saved", "notifications"].includes(id) ? (
+              <Explore key={id} id={id} title={title} />
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>

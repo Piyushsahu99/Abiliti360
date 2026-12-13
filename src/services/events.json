@@ -1,0 +1,74 @@
+[
+  {
+    "id": "walker",
+    "name": "Mobility aid fitting camp",
+    "kind": "Equipment camp",
+    "date": "2027-01-16T10:00:00+05:30",
+    "city": "Kanpur",
+    "place": "River Hall",
+    "x": 22,
+    "y": 30,
+    "access": ["Ramp", "Accessible toilet"],
+    "note": "A volunteer reported a steep path from the east gate. Ask about the west entrance."
+  },
+  {
+    "id": "code",
+    "name": "Keyboard-first coding lab",
+    "kind": "Workshop",
+    "date": "2027-01-23T14:00:00+05:30",
+    "city": "Kanpur",
+    "place": "Orchard Studio",
+    "x": 68,
+    "y": 65,
+    "access": ["Lift", "Captions"],
+    "note": "No community report yet. Confirm the lift is running before travel."
+  },
+  {
+    "id": "pitch",
+    "name": "Inclusive design challenge",
+    "kind": "Competition",
+    "date": "2027-02-03T11:00:00+05:30",
+    "city": "Lucknow",
+    "place": "Lakeside Lab",
+    "x": 31,
+    "y": 69,
+    "access": ["Ramp", "Captions"],
+    "note": "One visitor reported a quiet room. Ask the host to confirm."
+  },
+  {
+    "id": "cane",
+    "name": "White cane orientation camp",
+    "kind": "Equipment camp",
+    "date": "2027-02-12T09:30:00+05:30",
+    "city": "Lucknow",
+    "place": "Meadow Centre",
+    "x": 72,
+    "y": 22,
+    "access": ["Lift", "Accessible toilet"],
+    "note": "A visitor reported a lift outage. Current service is unknown."
+  },
+  {
+    "id": "read",
+    "name": "Accessible reading circle",
+    "kind": "Workshop",
+    "date": "2027-01-30T15:00:00+05:30",
+    "city": "Kanpur",
+    "place": "Garden Reading Room",
+    "x": 43,
+    "y": 51,
+    "access": ["Ramp", "Captions", "Accessible toilet"],
+    "note": "No community report yet. Ask the host about accessible seating."
+  },
+  {
+    "id": "art",
+    "name": "Tactile art challenge",
+    "kind": "Competition",
+    "date": "2027-02-20T11:00:00+05:30",
+    "city": "Kanpur",
+    "place": "Courtyard Hall",
+    "x": 80,
+    "y": 27,
+    "access": [],
+    "note": "No access information yet. Confirm facilities with the host."
+  }
+]

@@ -2,6 +2,7 @@ import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { preview } from "vite";
 const server = await preview({
+  build: { outDir: process.env.TEST_DIST || "dist" },
   preview: { port: 4198, host: "127.0.0.1", strictPort: true },
 });
 const url = server.resolvedUrls.local[0];
@@ -87,6 +88,10 @@ try {
       "jobs",
       "learning",
       "mentors",
+      "events",
+      "map",
+      "saved",
+      "notifications",
       "settings",
     ]) {
       await p.goto(url + path);
@@ -106,6 +111,12 @@ try {
     await p.getByText("Reset preferences").click();
     await p.goto(url + "dashboard");
     await check("dashboard" + width);
+    for (const route of ["events", "map", "saved", "notifications"]) {
+      await p.goto(url + route);
+      await p.waitForSelector("h1");
+      await check(route + width);
+    }
+    await p.goto(url + "dashboard");
     if (width < 800) {
       await p.getByLabel("Open navigation").click();
       await p
@@ -377,6 +388,26 @@ try {
   await click("Reset community demo");
   await click("Confirm reset");
   await visible("Demo restored.");
+  await p.goto(url + "events");
+  await p.getByLabel("Event type").selectOption("Workshop");
+  await p.getByLabel("Host-listed access").selectOption("Lift");
+  assert.equal(await p.locator("article").count(), 1);
+  await p
+    .getByRole("button", { name: "Save Keyboard-first coding lab" })
+    .click();
+  await p.getByText("View venue", { exact: true }).click();
+  await p.getByLabel("Show Orchard Studio").press("Enter");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "code");
+  await p.getByLabel("City", { exact: true }).selectOption("Lucknow");
+  await p.getByText(/No matches/).waitFor();
+  await p.goto(url + "saved");
+  await p
+    .getByRole("button", { name: "Remove Keyboard-first coding lab" })
+    .click();
+  await p.goto(url + "schemes");
+  await p.getByRole("button", { name: /Bookmark guide UDID/ }).click();
+  await p.goto(url + "saved");
+  await p.getByRole("button", { name: /Remove UDID/ }).click();
   const routes = await p
     .locator("aside a")
     .evaluateAll((links) => links.map((a) => [a.href, a.textContent]));
@@ -392,7 +423,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 115 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and 135 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);

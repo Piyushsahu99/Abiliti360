@@ -1,0 +1,84 @@
+.services {
+  max-width: 70rem;
+  margin: auto;
+  min-width: 0;
+}
+.services p {
+  margin: 0.85rem 0;
+  max-width: 68ch;
+}
+.services .guide {
+  margin-top: 1rem;
+}
+.services .actions {
+  margin: 1rem 0;
+}
+.services .plain {
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.services svg {
+  display: inline;
+  vertical-align: middle;
+}
+.services .diagram {
+  background:
+    linear-gradient(
+      25deg,
+      transparent 40%,
+      var(--line) 40% 43%,
+      transparent 43%
+    ),
+    linear-gradient(
+      100deg,
+      transparent 50%,
+      var(--line) 50% 55%,
+      transparent 55%
+    ),
+    var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  position: relative;
+  height: 17rem;
+}
+.diagram button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--on);
+  background: var(--btn);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  min-height: 0;
+  font-weight: bold;
+}
+.services .chosen,
+.services article:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.services input:not([type="checkbox"]),
+.services textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--text);
+  border-radius: 0.5rem;
+  color: var(--ink);
+  background: var(--bg);
+  padding: 0.7rem;
+}
+.services input[type="checkbox"] {
+  margin-right: 0.6rem;
+}
+.services label,
+.services select,
+.services button,
+.services a {
+  max-width: 100%;
+}
+.services button {
+  white-space: normal;
+}
