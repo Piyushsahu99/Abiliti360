@@ -428,10 +428,11 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           <h2>Delete account permanently</h2>
                           <p>
                             This removes your sign-in and private profile.
-                            Community submissions stay separate. Remove any
-                            unwanted submissions in Community → My activity
-                            before deleting your account. Local demo data stays
-                            in this browser.
+                            Equipment records and community submissions stay
+                            separate. Pause your listings and finish any active
+                            rentals first. Remove any unwanted submissions in
+                            Community → My activity before deleting your
+                            account. Local demo data stays in this browser.
                           </p>
                           <label>
                             Type DELETE to confirm

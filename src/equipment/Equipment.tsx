@@ -25,7 +25,7 @@ const defaults = {
 };
 const money = (amount: number) =>
   amount ? "₹" + amount.toLocaleString("en-IN") : "Free";
-function Art({ item }: { item: Listing }) {
+export function Art({ item }: { item: Pick<Listing, "shape"> }) {
   return (
     <div className={"art " + item.shape}>
       <svg aria-hidden="true" viewBox="0 0 160 136">

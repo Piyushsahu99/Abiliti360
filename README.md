@@ -16,8 +16,14 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | --- | --- |
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI matches local keywords in Hindi, Hinglish and English. |
-| Simulations | Guest community posts, equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
-| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Live inventory, provider verification, hosted AI and automatic refresh are future work. |
+| Simulations | Guest community posts, guest equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
+| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Provider verification, hosted AI and automatic refresh are future work. |
+
+## Equipment rentals
+
+Sign in and open [Equipment](https://abiliti360.amplify.app/equipment). Choose **List equipment** to offer one item for local pickup. A moderator must publish it from **Review queue**. Another member can request available dates for up to 30 days. Use **My listings** to approve pickup and record collection. Use **My requests** to request a return. The owner confirms receipt. Refresh to see changes by another member.
+
+The listed price is per day in INR. Zero means free. The app does not collect payments, verify physical condition or dispatch deliveries. See [rental service notes](docs/RENTALS.md).
 
 ## Account release and shared data
 
@@ -86,7 +92,7 @@ This is a single-browser demonstration. Anyone using the same browser profile ca
 
 - **Government index** reads public links from the Department of Empowerment of Persons with Disabilities. Programme pages do not establish current eligibility or open intake.
 - **Jobs index** reads public Eyeway notices and India-related roles from selected Greenhouse boards. Check dates, accommodations and reservations on the original source. General roles do not imply PwBD reservation.
-- **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The map, equipment inventory, local events and volunteers are fictional.
+- **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The map, guest equipment examples, local events and volunteers are fictional.
 - **AbilitiAI** uses local Hindi, English and Hinglish keyword rules. It can miss context. It does not send queries to a hosted model.
 
 ### Refresh the snapshots
@@ -108,6 +114,7 @@ npm run build
 npx playwright-core install chromium --only-shell
 npm test
 npm run test:auth
+npm run test:rentals
 python -B scripts/test_jobs.py
 python -B scripts/test_programmes.py
 npm run preview

@@ -194,6 +194,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const Rentals = lazy(() => import("./equipment/Rentals"));
 const MemberBoard = lazy(() => import("./community/MemberBoard"));
 const PrivateAccount = lazy(() => import("./auth/PrivateAccount"));
 
@@ -291,7 +292,13 @@ function App() {
             ) : id === "mentors" ? (
               <Mentorship store={learning} />
             ) : id === "equipment" ? (
-              <Equipment />
+              import.meta.env.VITE_COGNITO_POOL_ID ? (
+                <Suspense fallback={<p role="status">Opening marketplace…</p>}>
+                  <Rentals />
+                </Suspense>
+              ) : (
+                <Equipment />
+              )
             ) : id === "community" && import.meta.env.VITE_COGNITO_POOL_ID ? (
               <Suspense fallback={<p role="status">Opening community…</p>}>
                 <MemberBoard desk={desk} title={title} />

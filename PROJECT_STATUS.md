@@ -2,7 +2,11 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Community release
+## Equipment release
+
+Signed-in members use [equipment rentals](docs/RENTALS.md) with moderated listings, pickup approval, collection and return tracking. Guests use the fictional catalog. Payment and delivery services are outside the current release.
+
+## Earlier community release
 
 The signed-in dashboard reads the Cognito profile. Community uses a separate AppSync and DynamoDB stack for moderated questions, replies and reports. Equipment, volunteer matching and organisation approvals still use local examples. See [community setup](docs/SHARED_DATA.md).
 

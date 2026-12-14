@@ -27,6 +27,7 @@
     "test": "node tests.mjs",
     "refresh:jobs": "python scripts/jobs.py",
     "refresh:programmes": "python -B scripts/programmes.py",
+    "test:rentals": "python -B backend/test_rentals.py && node rental-tests.mjs",
     "test:auth": "node auth-tests.mjs"
   }
 }

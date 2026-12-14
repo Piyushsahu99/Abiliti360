@@ -1,0 +1,131 @@
+import { readFileSync } from "node:fs";
+const ref = (Ref) => ({ Ref }),
+  sub = (value) => ({ "Fn::Sub": value }),
+  arn = (name) => ({ "Fn::GetAtt": [name, "Arn"] });
+const resource = (Type, Properties) => ({ Type: "AWS::" + Type, Properties });
+const api = (type, props) =>
+  resource("ApiGatewayV2::" + type, { ApiId: ref("Api"), ...props });
+const Resources = {
+  Inventory: {
+    ...resource("DynamoDB::Table", {
+      BillingMode: "PAY_PER_REQUEST",
+      AttributeDefinitions: [{ AttributeName: "id", AttributeType: "S" }],
+      KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+    }),
+    DeletionPolicy: "Retain",
+    UpdateReplacePolicy: "Retain",
+  },
+  Api: resource("ApiGatewayV2::Api", {
+    Name: ref("AWS::StackName"),
+    ProtocolType: "HTTP",
+    CorsConfiguration: {
+      AllowOrigins: ["https://abiliti360.amplify.app"],
+      AllowMethods: ["POST"],
+      AllowHeaders: ["authorization", "content-type"],
+    },
+  }),
+  Auth: api("Authorizer", {
+    Name: "Members",
+    AuthorizerType: "JWT",
+    IdentitySource: ["$request.header.Authorization"],
+    JwtConfiguration: {
+      Audience: [ref("ClientId")],
+      Issuer: sub("https://cognito-idp.${AWS::Region}.amazonaws.com/${PoolId}"),
+    },
+  }),
+  Role: resource("IAM::Role", {
+    AssumeRolePolicyDocument: {
+      Version: "2012-10-17",
+      Statement: [
+        {
+          Effect: "Allow",
+          Principal: { Service: "lambda.amazonaws.com" },
+          Action: "sts:AssumeRole",
+        },
+      ],
+    },
+    Policies: [
+      {
+        PolicyName: "Equipment",
+        PolicyDocument: {
+          Version: "2012-10-17",
+          Statement: [
+            {
+              Effect: "Allow",
+              Action: ["dynamodb:Scan", "dynamodb:GetItem", "dynamodb:PutItem"],
+              Resource: arn("Inventory"),
+            },
+            {
+              Effect: "Allow",
+              Action: "cognito-idp:AdminListGroupsForUser",
+              Resource: sub(
+                "arn:${AWS::Partition}:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/${PoolId}",
+              ),
+            },
+          ],
+        },
+      },
+    ],
+  }),
+  Service: resource("Lambda::Function", {
+    Runtime: "python3.13",
+    Handler: "index.handler",
+    Timeout: 12,
+    MemorySize: 256,
+    Role: arn("Role"),
+    Environment: {
+      Variables: { TABLE: ref("Inventory"), POOL: ref("PoolId") },
+    },
+    Code: {
+      ZipFile: readFileSync(new URL("./rentals.py", import.meta.url), "utf8"),
+    },
+  }),
+  Integration: api("Integration", {
+    IntegrationType: "AWS_PROXY",
+    IntegrationUri: arn("Service"),
+    PayloadFormatVersion: "2.0",
+  }),
+  Route: api("Route", {
+    RouteKey: "POST /rentals",
+    AuthorizationType: "JWT",
+    AuthorizerId: ref("Auth"),
+    AuthorizationScopes: ["aws.cognito.signin.user.admin"],
+    Target: sub("integrations/${Integration}"),
+  }),
+  Invoke: resource("Lambda::Permission", {
+    Action: "lambda:InvokeFunction",
+    Principal: "apigateway.amazonaws.com",
+    FunctionName: ref("Service"),
+    SourceArn: sub(
+      "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/$default/POST/rentals",
+    ),
+  }),
+  Stage: {
+    ...api("Stage", {
+      StageName: "$default",
+      AutoDeploy: true,
+      DefaultRouteSettings: {
+        ThrottlingBurstLimit: 12,
+        ThrottlingRateLimit: 5,
+      },
+    }),
+    DependsOn: ["Invoke", "Route"],
+  },
+};
+console.log(
+  JSON.stringify({
+    AWSTemplateFormatVersion: "2010-09-09",
+    Parameters: {
+      PoolId: { Type: "String", AllowedPattern: "[a-z0-9-]+_[A-Za-z0-9]+" },
+      ClientId: { Type: "String", AllowedPattern: "[a-z0-9]+" },
+    },
+    Resources,
+    Outputs: {
+      RentalEndpoint: {
+        Value: sub(
+          "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/rentals",
+        ),
+      },
+    },
+  }),
+);

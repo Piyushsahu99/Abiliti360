@@ -1,0 +1,660 @@
+import { useState, useEffect, useRef, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import {
+  Plus,
+  MapPin,
+  RefreshCw,
+  PackageOpen,
+  CalendarDays,
+  ArrowRight,
+} from "lucide-react";
+import { useMemberProfile } from "../account/useMemberProfile";
+import { Equipment, Art } from "./Equipment";
+import {
+  type Item,
+  type Booking,
+  type Dates,
+  connected,
+  listings,
+  update,
+  RentalError,
+  categories,
+  amount,
+  today,
+  days,
+  formatDate,
+} from "./rentals";
+import "./rentals.css";
+
+type View = "Browse" | "My listings" | "My requests" | "Review queue";
+type Editor =
+  | { action: "create" }
+  | { action: "request"; item: Item; date: string }
+  | { action: "approve"; item: Item; booking: Booking };
+const range = ({ start, end }: Dates) =>
+  formatDate(start) + (end !== start ? " – " + formatDate(end) : "");
+const open = (b: Booking) =>
+  ["Pending", "Approved", "Collected", "Return requested"].includes(b.state);
+const messages: Record<string, string> = {
+  create: "Listing submitted for moderator review.",
+  request: "Request sent. The owner can now review your dates.",
+  publish: "Listing published.",
+  reject: "Listing rejected.",
+  approve: "Booking approved. The borrower can now see the pickup details.",
+  decline: "Request declined.",
+  collect: "Collection recorded.",
+  return: "Return requested. The owner will confirm receipt.",
+  confirm: "Return confirmed. The item is available again.",
+  cancel: "Booking cancelled.",
+  pause: "Listing paused. Existing bookings are still visible.",
+  resume: "Listing is available again.",
+};
+
+function ListingForm({
+  editor,
+  busy,
+  save,
+  cancel,
+}: {
+  editor: Editor;
+  busy: boolean;
+  save: (data: object) => void;
+  cancel: () => void;
+}) {
+  const item = editor.action === "create" ? null : editor.item;
+  const min = item && item.start > today() ? item.start : today();
+  const initial =
+    editor.action === "request" && editor.date ? editor.date : min;
+  const [start, setStart] = useState(initial),
+    [end, setEnd] = useState(initial);
+  const length = days({ start, end });
+  const conflict = item?.reserved.some((d) => start <= d.end && end >= d.start);
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    if (editor.action === "create")
+      save({ ...fields, rate: Number(fields.rate) });
+    else if (editor.action === "approve")
+      save({
+        id: editor.item.id,
+        booking: editor.booking.id,
+        pickup: fields.pickup,
+      });
+    else save({ id: editor.item.id, start, end });
+  }
+  return (
+    <form className="rental-form panel" onSubmit={submit}>
+      <h2>
+        {editor.action === "create"
+          ? "List equipment"
+          : editor.action === "approve"
+            ? "Approve pickup"
+            : "Request equipment"}
+      </h2>
+      {item && (
+        <p>
+          {item.title} · {item.area}, {item.city} ·{" "}
+          {item.rate ? amount(item.rate) + " per day" : "Free"}
+        </p>
+      )}
+      <fieldset disabled={busy}>
+        {editor.action === "create" && (
+          <>
+            <p>
+              List one item at a time. Use a neighbourhood, never a home
+              address. Leave out phone numbers, links and personal details.
+            </p>
+            <label>
+              Listing title
+              <input
+                name="title"
+                placeholder="Folding wheelchair"
+                maxLength={80}
+                required
+              />
+            </label>
+            <div className="rent-pair">
+              <label>
+                Category
+                <select name="shape">
+                  {Object.entries(categories).map(([key, text]) => (
+                    <option value={key} key={key}>
+                      {text}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Condition
+                <select name="condition">
+                  {["Good", "Like new", "New", "Used"].map((text) => (
+                    <option key={text}>{text}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                City
+                <input
+                  required
+                  maxLength={60}
+                  name="city"
+                  placeholder="Kanpur"
+                />
+              </label>
+              <label>
+                Neighbourhood
+                <input
+                  required
+                  name="area"
+                  maxLength={60}
+                  placeholder="Civil Lines"
+                />
+              </label>
+            </div>
+            <label>
+              Daily price in ₹ (0 for free)
+              <input
+                type="number"
+                name="rate"
+                required
+                min={0}
+                max={10000}
+                defaultValue={0}
+              />
+            </label>
+          </>
+        )}
+        {editor.action === "approve" ? (
+          <>
+            <p>
+              {range(editor.booking)} · Total{" "}
+              {amount(editor.item.rate * days(editor.booking))}
+            </p>
+            <label>
+              Public pickup point and time
+              <input
+                required
+                maxLength={160}
+                name="pickup"
+                placeholder="Main library entrance, 10 am IST"
+              />
+            </label>
+            <p>
+              Only the approved borrower sees this. Use a public place and agree
+              on a return time. Overlapping pending requests will be declined.
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="rent-pair">
+              <label>
+                {item ? "Start date" : "Available from"}
+                <input
+                  name="start"
+                  type="date"
+                  min={min}
+                  max={item?.end}
+                  value={start}
+                  required
+                  onChange={(e) => {
+                    setStart(e.target.value);
+                    if (end < e.target.value) setEnd(e.target.value);
+                  }}
+                />
+              </label>
+              <label>
+                {item ? "End date" : "Available until"}
+                <input
+                  name="end"
+                  type="date"
+                  min={start || min}
+                  max={item?.end}
+                  value={end}
+                  required
+                  onChange={(e) => setEnd(e.target.value)}
+                />
+              </label>
+            </div>
+            {item ? (
+              <>
+                <p>
+                  Choose up to 30 days within {range(item)}. Both dates count.
+                  Pickup only.
+                </p>
+                {conflict ? (
+                  <p role="alert">
+                    Already booked on these dates. Choose another range.
+                  </p>
+                ) : length > 30 ? (
+                  <p role="alert">Choose 30 days or fewer.</p>
+                ) : (
+                  length > 0 && (
+                    <strong>
+                      {length} {length === 1 ? "day" : "days"} · Total{" "}
+                      {amount(length * item.rate)}
+                    </strong>
+                  )
+                )}
+                {item.reserved.length > 0 && (
+                  <p>Booked dates · {item.reserved.map(range).join(", ")}</p>
+                )}
+              </>
+            ) : (
+              <p>
+                Use dates within the next year. A moderator reviews your listing
+                before it appears.
+              </p>
+            )}
+          </>
+        )}
+        <div className="actions">
+          <button
+            className="primary"
+            disabled={editor.action === "request" && (conflict || length > 30)}
+          >
+            {editor.action === "create"
+              ? "Submit listing"
+              : editor.action === "approve"
+                ? "Confirm approval"
+                : "Send request"}
+          </button>
+          <button className="secondary" type="button" onClick={cancel}>
+            Cancel
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
+function Marketplace({ staff }: { staff: boolean }) {
+  const [items, setItems] = useState<Item[]>([]),
+    [view, setView] = useState<View>("Browse"),
+    [editor, setEditor] = useState<Editor | null>(null);
+  const [query, setQuery] = useState(""),
+    [category, setCategory] = useState(""),
+    [free, setFree] = useState(false),
+    [date, setDate] = useState("");
+  const [busy, setBusy] = useState(true),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const result = useRef<HTMLDivElement>(null);
+  const editorTop = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (editor) editorTop.current?.focus();
+  }, [editor]);
+  useEffect(() => {
+    if (notice || error) result.current?.scrollIntoView({ block: "nearest" });
+  }, [notice, error]);
+  async function refresh() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      setItems(await listings());
+    } catch {
+      setError("Could not load equipment. Try Refresh or sign in again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    void refresh();
+  }, []);
+  function edit(value: Editor | null) {
+    setEditor(value);
+    setNotice("");
+    setError("");
+  }
+  async function act(action: string, data: object) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const item = await update({ ...data, action });
+      setItems((old) => [item, ...old.filter((row) => row.id !== item.id)]);
+      if (action === "create") setView("My listings");
+      if (action === "request") setView("My requests");
+      setEditor(null);
+      setNotice(messages[action]);
+    } catch (e) {
+      setError(
+        e instanceof RentalError
+          ? e.message
+          : "Could not confirm the change. Refresh and check before retrying.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  const views: View[] = ["Browse", "My requests", "My listings"];
+  if (staff) views.push("Review queue");
+  const visible = items.filter((i) => {
+    if (view === "My requests") return !i.mine && i.bookings.length > 0;
+    if (view === "My listings") return i.mine;
+    if (view === "Review queue") return i.status === "In review";
+    return (
+      i.status === "Listed" &&
+      i.end >= today() &&
+      (!category || i.shape === category) &&
+      (!free || !i.rate) &&
+      (!date ||
+        (i.start <= date &&
+          date <= i.end &&
+          !i.reserved.some((r) => r.start <= date && date <= r.end))) &&
+      [i.title, i.city, i.area, categories[i.shape]]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase())
+    );
+  });
+  function button(i: Item, action: string, text: string, b?: Booking) {
+    return (
+      <button
+        className="secondary"
+        disabled={busy}
+        onClick={() => void act(action, { id: i.id, booking: b?.id })}
+      >
+        {text}
+      </button>
+    );
+  }
+  function ticket(i: Item, b: Booking) {
+    return (
+      <section className="rental-ticket" key={b.id}>
+        <div className="row">
+          <strong>Request {b.id.slice(0, 6)}</strong>
+          <span className="badge">{b.state}</span>
+        </div>
+        <p>
+          {range(b)} · {amount(days(b) * i.rate)}
+        </p>
+        {b.pickup && <p>Pickup · {b.pickup}</p>}
+        {b.state === "Approved" && (
+          <p>
+            Match the request number at pickup. The owner records collection.
+          </p>
+        )}
+        {b.state === "Pending" && b.start < today() && (
+          <p>
+            Start date passed.{" "}
+            {i.mine ? "Decline this request." : "Cancel and choose new dates."}
+          </p>
+        )}
+        <div className="row">
+          {i.mine && b.state === "Pending" && (
+            <>
+              {i.status === "Listed" && b.start >= today() && (
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={() =>
+                    edit({ action: "approve", item: i, booking: b })
+                  }
+                >
+                  Approve
+                </button>
+              )}
+              {button(i, "decline", "Decline", b)}
+            </>
+          )}
+          {i.mine &&
+            b.state === "Approved" &&
+            b.start <= today() &&
+            b.end >= today() &&
+            button(i, "collect", "Mark collected", b)}
+          {((!i.mine && b.state === "Pending") || b.state === "Approved") &&
+            button(i, "cancel", "Cancel booking", b)}
+          {!i.mine &&
+            b.state === "Collected" &&
+            button(i, "return", "Request return", b)}
+          {i.mine &&
+            ["Collected", "Return requested"].includes(b.state) &&
+            button(i, "confirm", "Confirm return", b)}
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="market rentals">
+      <div className="rental-intro">
+        <div>
+          <span className="badge">Member marketplace</span>
+          <h1>Assistive equipment</h1>
+          <p>Borrow near you or lend an item to someone in your community.</p>
+        </div>
+        {!editor && (
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={() => edit({ action: "create" })}
+          >
+            <Plus size={18} />
+            List equipment
+          </button>
+        )}
+      </div>
+      <p className="rent-note">
+        Pickup only. Check condition and suitability before accepting. No online
+        payments or delivery.
+      </p>
+      {editor ? (
+        <div ref={editorTop} tabIndex={-1}>
+          <ListingForm
+            editor={editor}
+            busy={busy}
+            save={(data) => void act(editor.action, data)}
+            cancel={() => edit(null)}
+          />
+        </div>
+      ) : (
+        <>
+          <nav className="row" aria-label="Equipment marketplace">
+            {views.map((v) => (
+              <button
+                className={v === view ? "primary" : "secondary"}
+                key={v}
+                aria-pressed={v === view}
+                disabled={busy}
+                onClick={() => {
+                  setView(v);
+                  edit(null);
+                }}
+              >
+                {v}
+              </button>
+            ))}
+            <button className="secondary" onClick={refresh} disabled={busy}>
+              <RefreshCw size={17} />
+              Refresh
+            </button>
+          </nav>
+          {view === "Browse" && (
+            <div className="filters">
+              <label className="search">
+                Search by item or city
+                <input
+                  type="search"
+                  value={query}
+                  placeholder="Wheelchair, Kanpur…"
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
+              <details className="rent-options">
+                <summary>
+                  More filters{(category || date || free) && " · active"}
+                </summary>
+                <div className="rent-pair">
+                  <label>
+                    Category
+                    <select
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                    >
+                      <option value="">All categories</option>
+                      {Object.entries(categories).map(([key, text]) => (
+                        <option key={key} value={key}>
+                          {text}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Available on
+                    <input
+                      type="date"
+                      min={today()}
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                    />
+                  </label>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={free}
+                      onChange={(e) => setFree(e.target.checked)}
+                    />
+                    Free only
+                  </label>
+                </div>
+                <button
+                  className="reset"
+                  onClick={() => {
+                    setDate("");
+                    setFree(false);
+                    setCategory("");
+                    setQuery("");
+                  }}
+                >
+                  Reset filters
+                </button>
+              </details>
+            </div>
+          )}
+        </>
+      )}
+      <div ref={result}>
+        <div role="status">{busy ? "Updating equipment…" : notice}</div>
+        {error && <p role="alert">{error}</p>}
+      </div>
+      {!editor && !busy && !error && !visible.length && (
+        <div className="panel rent-empty">
+          <PackageOpen size={40} />
+          <h2>
+            {view === "Browse"
+              ? "No matching equipment"
+              : view === "My listings"
+                ? "No listings yet"
+                : view === "Review queue"
+                  ? "No listings awaiting review"
+                  : "No requests yet"}
+          </h2>
+          <p>
+            {view === "Browse"
+              ? "Try different filters or list equipment you can share."
+              : view === "My listings"
+                ? "Choose List equipment to get started."
+                : view === "My requests"
+                  ? "Choose an item in Browse to request dates."
+                  : "New submissions will appear here."}
+          </p>
+        </div>
+      )}
+      {!editor && (
+        <div className="inventory">
+          {visible.map((i) => (
+            <article key={i.id}>
+              <Art item={i} />
+              <div className="summary">
+                <div className="row">
+                  <span className="badge">{i.status}</span>
+                  <strong>
+                    {amount(i.rate)}
+                    {i.rate ? "/day" : ""}
+                  </strong>
+                </div>
+                <h2>{i.title}</h2>
+                <p>
+                  {categories[i.shape]} · {i.condition}
+                </p>
+                <p>
+                  <MapPin size={16} />
+                  {i.area}, {i.city}
+                </p>
+                <p>
+                  <CalendarDays size={16} />
+                  {range(i)}
+                </p>
+                {view === "Browse" &&
+                  (i.mine ? (
+                    <span>Your listing</span>
+                  ) : i.bookings.some(open) ? (
+                    <button
+                      className="secondary"
+                      onClick={() => setView("My requests")}
+                    >
+                      View my request
+                    </button>
+                  ) : (
+                    <button
+                      className="primary"
+                      disabled={busy}
+                      onClick={() => edit({ action: "request", item: i, date })}
+                    >
+                      Request dates <ArrowRight size={17} />
+                    </button>
+                  ))}
+                {view === "My listings" &&
+                  i.status === "Listed" &&
+                  button(i, "pause", "Pause listing")}
+                {view === "My listings" &&
+                  i.status === "Paused" &&
+                  button(i, "resume", "Resume listing")}
+                {view === "Review queue" && (
+                  <div className="row">
+                    {button(i, "publish", "Publish")}
+                    {button(i, "reject", "Reject")}
+                  </div>
+                )}
+                {(view === "My listings" || view === "My requests") &&
+                  i.bookings.map((b) => ticket(i, b))}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+export default function Rentals() {
+  const user = useMemberProfile(connected);
+  if (user === "loading") return <p role="status">Opening marketplace…</p>;
+  if (user === "unavailable")
+    return (
+      <p role="alert">
+        Unable to load your account. <Link to="/account">Check sign-in</Link>
+      </p>
+    );
+  if (user === "guest")
+    return (
+      <>
+        {connected && (
+          <p className="thread">
+            <Link className="primary" to="/account">
+              Sign in for real listings
+            </Link>{" "}
+            The examples below are for practice only.
+          </p>
+        )}
+        <Equipment />
+      </>
+    );
+  return (
+    <Marketplace
+      staff={user.groups.some(
+        (g) => g === "Moderator" || g === "Administrator",
+      )}
+    />
+  );
+}
