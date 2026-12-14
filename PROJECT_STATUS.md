@@ -8,7 +8,7 @@ Signed-in members use [equipment rentals](docs/RENTALS.md) with moderated listin
 
 ## Earlier community release
 
-The signed-in dashboard reads the Cognito profile. Community uses a separate AppSync and DynamoDB stack for moderated questions, replies and reports. Equipment, volunteer matching and organisation approvals still use local examples. See [community setup](docs/SHARED_DATA.md).
+The signed-in dashboard reads the Cognito profile. Community uses a separate AppSync and DynamoDB stack for moderated questions, replies and reports. Signed-in equipment rentals and volunteer matching use separate API Gateway, Lambda and DynamoDB stacks. Organisation approvals still use local examples. See [community setup](docs/SHARED_DATA.md).
 
 ## Earlier Phase 13 draft
 

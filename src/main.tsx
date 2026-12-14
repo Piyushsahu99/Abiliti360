@@ -22,6 +22,8 @@ import {
   Menu,
   Accessibility,
   CircleUserRound,
+  Bell,
+  HandHeart,
   Sparkles,
   CircleCheck,
 } from "lucide-react";
@@ -29,6 +31,7 @@ import { groups, findItem } from "./modules";
 import { useSettings } from "./settings";
 import "./style.css";
 import "./refresh.css";
+import "./experience.css";
 
 function Brand() {
   return (
@@ -67,7 +70,7 @@ function Landing() {
           <div className="intro">
             <div className="eyebrow">
               <span />
-              Empowering every ability
+              Disability support across India
             </div>
             <h1>
               Find support.
@@ -75,21 +78,22 @@ function Landing() {
               <em>Build your future.</em>
             </h1>
             <p>
-              Explore assistive equipment, inclusive opportunities and community
-              support for people with disabilities across India.
+              Borrow equipment, find a volunteer nearby and explore inclusive
+              jobs and scholarships in one place.
             </p>
             <div className="actions">
               <Link className="primary" to="/dashboard">
                 Explore dashboard <ArrowRight size={19} />
               </Link>
-              <Link className="secondary" to="/account?mode=register">
-                Create account
+              <Link className="secondary" to="/assistance">
+                <HandHeart size={19} />
+                Request help
               </Link>
             </div>
           </div>
           <img
-            src="/park.svg"
-            alt="Two friends chatting in a city park, one using a wheelchair and the other carrying a backpack."
+            src="/campus.webp"
+            alt="Two students, one using a wheelchair, plan their route on campus."
           />
         </div>
       </section>
@@ -102,6 +106,7 @@ function Landing() {
         <Cards
           ids={[
             "equipment",
+            "volunteers",
             "community",
             "education",
             "jobs",
@@ -109,18 +114,18 @@ function Landing() {
             "travel",
             "scholarships",
             "rights",
+            "assistance",
           ]}
         />
       </section>
       <section className="wrap info" id="how">
         <div>
           <Sparkles />
-          <h2>How matching will work</h2>
+          <h2>Find a volunteer</h2>
           <p>
-            The Intelligent Support Engine is planned. For example, if you need
-            a wheelchair for a college visit, it will compare your dates and
-            area with lenders, volunteers and transport options. You’ll confirm
-            availability directly with providers.
+            Choose a city, support category, date and time. Matching volunteers
+            can accept. Coordinate in private and confirm when the task is
+            complete.
           </p>
         </div>
         <div id="access">
@@ -143,8 +148,8 @@ function Landing() {
           <div>
             <strong>Safety</strong>
             <p>
-              This demo cannot arrange assistance. Confirm availability and
-              suitability before use.
+              Volunteer help is for planned tasks. Availability and identity are
+              not guaranteed.
             </p>
           </div>
           <a href="https://github.com/Piyushsahu99/Abiliti360/issues">
@@ -194,6 +199,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const Network = lazy(() => import("./network/Network"));
 const Rentals = lazy(() => import("./equipment/Rentals"));
 const MemberBoard = lazy(() => import("./community/MemberBoard"));
 const PrivateAccount = lazy(() => import("./auth/PrivateAccount"));
@@ -244,8 +250,8 @@ function App() {
           {!id && (
             <nav aria-label="Main">
               <a href="#resources">Resources</a>
-              <a href="#how">How it works</a>
-              <a href="#access">Our approach</a>
+              <Link to="/volunteers">Volunteer</Link>
+              <Link to="/community">Community</Link>
             </nav>
           )}
           <button
@@ -256,6 +262,20 @@ function App() {
             <Accessibility size={21} />
             <span>Accessibility</span>
           </button>
+          {!id && (
+            <Link className="join-link" to="/account?mode=register">
+              Create account
+            </Link>
+          )}
+          {id && !privateRoute && (
+            <Link
+              className="alert-link"
+              aria-label="View notifications"
+              to="/notifications"
+            >
+              <Bell size={20} />
+            </Link>
+          )}
           <Link
             className="primary account-entry"
             to={privateRoute ? "/dashboard" : "/account"}
@@ -280,7 +300,15 @@ function App() {
             ) : id === "dashboard" ? (
               <Dashboard learning={learning} />
             ) : ["profile", "saved", "notifications"].includes(id) ? (
-              <Account key={id} title={title} page={id} />
+              <>
+                <Account key={id} title={title} page={id} />
+                {id === "notifications" &&
+                  import.meta.env.VITE_COGNITO_POOL_ID && (
+                    <Suspense fallback={null}>
+                      <Network mode="notifications" />
+                    </Suspense>
+                  )}
+              </>
             ) : ["opportunities", "organizations", "admin"].includes(id) ? (
               <Hub key={id} page={id} title={title} />
             ) : id === "ai" ? (
@@ -302,6 +330,13 @@ function App() {
             ) : id === "community" && import.meta.env.VITE_COGNITO_POOL_ID ? (
               <Suspense fallback={<p role="status">Opening community…</p>}>
                 <MemberBoard desk={desk} title={title} />
+              </Suspense>
+            ) : (id === "volunteers" || id === "assistance") &&
+              import.meta.env.VITE_COGNITO_POOL_ID ? (
+              <Suspense
+                fallback={<p role="status">Opening support network…</p>}
+              >
+                <Network key={id} mode={id} />
               </Suspense>
             ) : ["assistance", "community", "volunteers"].includes(id) ? (
               <Community key={id} desk={desk} title={title} page={id} />

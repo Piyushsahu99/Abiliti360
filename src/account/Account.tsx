@@ -286,7 +286,13 @@ export function Account({ page, title }: { page: string; title: string }) {
         {isDashboard && (
           <>
             <p>Explore opportunities, get support or ask the community.</p>
-            <img src="/park.svg" alt="" />
+            <div className="welcome-links">
+              <Link className="primary" to="/assistance">
+                Request help <ArrowUpRight size={18} />
+              </Link>
+              <Link to="/volunteers">Volunteer nearby</Link>
+            </div>
+            <img src="/campus.webp" alt="" />
           </>
         )}
       </div>

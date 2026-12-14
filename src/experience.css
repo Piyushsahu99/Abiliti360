@@ -1,0 +1,282 @@
+:root:not([data-theme="Dark"]):not([data-theme="High contrast"]) {
+  --ink: #112e35;
+  --text: #405960;
+  --soft: #e6f6f0;
+  --btn: #006e60;
+  --accent: #006657;
+  --wash: #f6f8f6;
+  --line: #d6e3df;
+}
+:root {
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+}
+header .wrap {
+  min-height: 4.6rem;
+  max-width: 88rem;
+}
+header a.join-link {
+  font-size: 0.96rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+header .alert-link {
+  display: grid;
+  place-items: center;
+  height: 2.8rem;
+  width: 2.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+header .account-entry,
+.hero .primary,
+.hero .secondary,
+.welcome-links .primary {
+  border-radius: 3rem;
+}
+header .account-entry {
+  padding: 0.65rem 1.25rem;
+}
+.hero {
+  background: var(--bg);
+  padding: clamp(1rem, 2.5vw, 2.5rem) 0 0;
+}
+.hero .wrap {
+  width: min(94%, 88rem);
+  grid-template-columns: 1fr 1.04fr;
+  background: #103f42;
+  color: white;
+  border-radius: clamp(1rem, 2vw, 2rem);
+  overflow: hidden;
+}
+.hero .intro {
+  padding: clamp(2rem, 4vw, 4.5rem);
+}
+.hero .intro h1 {
+  font-size: clamp(2.5rem, 4.45vw, 4.6rem);
+  line-height: 1.09;
+  font-weight: 750;
+}
+.hero .intro p {
+  color: #def0ed;
+  font-size: 1.08rem;
+}
+.hero .eyebrow {
+  color: #a3eed7;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.hero .intro em,
+.auth-shell .entry-art em {
+  color: #ffda87;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+.hero .wrap > img {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  object-fit: cover;
+  align-self: stretch;
+  margin: 0;
+}
+.hero .intro .primary,
+.accountView .welcome-links .primary {
+  background: #ffcf70;
+  color: #173034;
+  border-color: #ffcf70;
+}
+.hero .secondary {
+  background: transparent;
+  color: #fff;
+  border-color: #92bbb5;
+}
+.wrap.blockarea {
+  width: min(92%, 84rem);
+  padding: clamp(2rem, 4vw, 4rem) 0;
+}
+.blockarea .cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.card .tile {
+  border-radius: 50%;
+}
+.card h3 {
+  letter-spacing: -0.025em;
+}
+.card {
+  box-shadow: var(--lift);
+}
+.auth-shell .entry-art {
+  background: #103f42;
+  color: white;
+  justify-content: space-between;
+  padding: 0;
+  gap: 0;
+}
+.entry-art .eyebrow {
+  margin: 2.2rem 2.4rem 1rem;
+  color: #a3eed7;
+}
+.auth-shell .entry-art h2 {
+  margin: 0 2.4rem 1rem;
+}
+.entry-art p {
+  color: #e0f5ed;
+  margin: 0 2.4rem 1.8rem;
+}
+.entry-art img {
+  max-height: none;
+  object-fit: cover;
+  flex: 1;
+  min-height: 14rem;
+}
+.entry-form .primary {
+  border-radius: 2rem;
+}
+.shell .accountView .welcome-banner {
+  padding: clamp(1.4rem, 3.2vw, 2.8rem) 44% clamp(1.4rem, 3.2vw, 2.8rem)
+    clamp(1.4rem, 3.2vw, 2.8rem);
+  color: white;
+  background: #103f42;
+}
+.welcome-banner .badge {
+  color: #cdf4e7;
+  background: transparent;
+  border: 1px solid #80b9ac;
+}
+.welcome-banner p {
+  color: #e2f4ef;
+}
+.welcome-banner img {
+  inset: 0 0 0 auto;
+  width: 41%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+.welcome-links {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  flex-wrap: wrap;
+  margin-top: 1.35rem;
+}
+.accountView .welcome-links a:not(.primary) {
+  color: #fff;
+  min-height: 2.8rem;
+  display: flex;
+  align-items: center;
+}
+.shell aside {
+  background: var(--bg);
+}
+.shell aside summary {
+  letter-spacing: -0.01em;
+}
+.shell aside details a[aria-current] {
+  color: var(--on);
+  background: var(--btn);
+  box-shadow: none;
+}
+.shell aside details a:not([aria-current]) svg {
+  color: var(--accent);
+}
+.shell:not(.auth-shell) > main {
+  padding: clamp(1rem, 2.6vw, 2.75rem);
+}
+@container (max-width:42rem) {
+  .shell .accountView .welcome-banner {
+    padding: 1.25rem;
+  }
+  .welcome-banner img {
+    display: none;
+  }
+  .welcome-links {
+    gap: 0.7rem;
+  }
+}
+@media (max-width: 68rem) {
+  header .join-link {
+    display: none;
+  }
+  .hero .wrap {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 52rem) {
+  .hero .wrap {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .hero .wrap > img {
+    height: clamp(10rem, 55vw, 22rem);
+    object-position: 50% 36%;
+    min-height: 0;
+  }
+  .hero .intro {
+    width: 100%;
+    padding: 1.5rem;
+  }
+  .hero .intro h1 {
+    font-size: clamp(2.25rem, 8vw, 3.2rem);
+    margin: 0.8rem 0;
+  }
+  .hero .intro p {
+    font-size: 1rem;
+  }
+  .hero .intro .actions {
+    gap: 0.65rem;
+    margin-top: 1.1rem;
+  }
+  .hero .intro .actions a {
+    padding-inline: 0.9rem;
+    min-height: 2.85rem;
+  }
+  header .account-entry {
+    padding: 0.5rem 0.75rem;
+  }
+  .shell:not(.auth-shell) > main {
+    padding: 1rem;
+  }
+  .auth-shell .entry-layout:before {
+    content: "";
+    display: block;
+    height: clamp(7rem, 42vw, 12rem);
+    background: url(/campus.webp) 50% 35% / cover;
+  }
+  .auth-shell main {
+    display: block;
+  }
+}
+@media (max-width: 28rem) {
+  header .alert-link {
+    display: none;
+  }
+  .hero .intro .actions a {
+    width: 100%;
+  }
+  .hero .intro {
+    padding: 1.25rem;
+  }
+}
+[data-theme="High contrast"]
+  :is(
+    .hero .wrap,
+    .shell .accountView .welcome-banner,
+    .net-hero,
+    .auth-shell .entry-art
+  ) {
+  background: black;
+  border: 1px solid white;
+}
+[data-theme="High contrast"]
+  :is(
+    .hero .intro .primary,
+    .accountView .welcome-links .primary,
+    .net-hero .primary
+  ) {
+  color: black;
+  background: yellow;
+}
