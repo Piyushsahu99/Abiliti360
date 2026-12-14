@@ -38,7 +38,7 @@ export async function current() {
   const groups = session.tokens.accessToken.payload["cognito:groups"];
   return {
     email: attrs.email,
-    profile: readProfile(attrs["custom:profile"]),
+    profile: readProfile(attrs["custom:memberProfile"]),
     groups: Array.isArray(groups)
       ? groups.filter((g): g is string => typeof g === "string")
       : [],
@@ -74,7 +74,7 @@ export async function login(username: string, password: string) {
 }
 export const save = (profile: Profile) =>
   updateUserAttributes({
-    userAttributes: { "custom:profile": JSON.stringify(profile) },
+    userAttributes: { "custom:memberProfile": JSON.stringify(profile) },
   });
 export { signOut, deleteUser };
 

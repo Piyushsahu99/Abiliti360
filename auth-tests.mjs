@@ -16,6 +16,12 @@ assert.equal(profile.reading, "Use this device’s settings");
 
 // Exercise the exact inline Lambda locally with fake SDK responses.
 const template = readFileSync("infrastructure/accounts.yaml", "utf8");
+// Cognito reserves "profile" as a standard attribute. Keep the custom
+// attribute distinct and make both the template and SDK use the same name.
+assert.match(template, /- Name: memberProfile\s/);
+assert.match(template, /ReadAttributes: .*'custom:memberProfile'/);
+assert.match(template, /WriteAttributes: .*'custom:memberProfile'/);
+assert.doesNotMatch(template, /'custom:profile'/);
 const handlerSource = template
   .split("ZipFile: |\n")[1]
   .split("\n  Integration:")[0];
@@ -249,6 +255,7 @@ try {
   await field("City").fill("Kanpur");
   await click("Save private profile");
   await p.getByText("Private profile saved.").waitFor();
+  assert(attributes.some(({ Name }) => Name === "custom:memberProfile"));
   await p.reload();
   await button("Sign out").waitFor();
   assert.equal(await field("City").inputValue(), "Kanpur");

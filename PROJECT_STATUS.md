@@ -4,11 +4,11 @@
 
 ## Phase 12 review
 
-Production deployment of [PR #6](https://github.com/Piyushsahu99/Abiliti360/pull/6) succeeded at [c562d53](https://github.com/Piyushsahu99/Abiliti360/commit/c562d53b92548b362502859dfd0376f4b0c776f8). The seven external links under review still returned two 403s and five 503s from the test network. Verify provider access manually.
+Production deployment of [PR #6](https://github.com/Piyushsahu99/Abiliti360/pull/6) succeeded at [c562d53](https://github.com/Piyushsahu99/Abiliti360/commit/c562d53b92548b362502859dfd0376f4b0c776f8). The [logo release](https://github.com/Piyushsahu99/Abiliti360/pull/7) then deployed at [a320c60](https://github.com/Piyushsahu99/Abiliti360/commit/a320c6021ac1b16adff300b0058e126e47988880). The production SVG and ICO matched the new assets with and without version parameters. The seven external links under review still returned two 403s and five 503s from the test network. Verify provider access manually.
 
 This branch adds [private accounts and a staff check](docs/PRIVATE_ACCOUNTS.md). The public demo works with no account settings. Initial keyboard focus now leaves the skip link first in the tab order. TypeScript, production build, 25 public route checks, 175 public axe scans, six offline crawler tests, five simulated account axe scans, eight disconnected route scans and CloudFormation lint passed locally. Simulated tests exercised signup, invalid and valid verification codes, password reset, profile persistence, sign-out, deletion and role denial.
 
-**Pending approval** for isolated infrastructure. No real email, cross-user isolation, token refresh or AWS enforcement test has run. Shared data, real community operations, marketplace reservations and scheduled collection remain later phases.
+**Isolated AWS test complete with gaps.** The approved test stack reached CREATE_COMPLETE. Two browser sessions saved different private profiles and retrieved their own records after reload. The staff endpoint returned 401 anonymously, 403 for a member, 200 for a moderator and 403 after removal during the same session. Self-deletion worked. Verification and reset emails arrived, but real code submission and automatic token refresh still need checks. See [test evidence](docs/PRIVATE_ACCOUNTS.md#isolated-aws-results). Production authentication remains disabled pending review. Shared data, real community operations, marketplace reservations and scheduled collection remain later phases.
 
 ## Earlier frontend audit
 

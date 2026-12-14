@@ -26,3 +26,7 @@ Preview deployments also consume resources. The sample percentage is for log del
 3. Compare **Budgets → Actual spend** with **Credits → Amount remaining** privately. Use the final bill when available. Append the date, scope and assumptions without publishing account numbers, credit IDs, customer data or screenshots of billing pages.
 
 [AWS Amplify pricing](https://aws.amazon.com/amplify/pricing/) · [Allowances and separate charges](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html) · [CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/)
+
+## Isolated authentication test
+
+On 14 December 2026, the Phase 12 test stack reached CREATE_COMPLETE in us-east-1. The cost budgets still showed $0.00 of monthly spending after the tests. An itemised cost for these resources is unavailable. The [test estimate](PRIVATE_ACCOUNTS.md#cost-and-verification) is under $0.01 per month for the stated request volume and eligible Cognito allowance, before ancillary expenses. The approved sandbox remains provisioned. Production and shared previews have no account settings.

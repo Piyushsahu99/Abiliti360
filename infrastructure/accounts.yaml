@@ -28,7 +28,7 @@ Resources:
           RequireNumbers: true
           RequireSymbols: true
       Schema:
-        - Name: profile
+        - Name: memberProfile
           AttributeDataType: String
           Mutable: true
           StringAttributeConstraints: {MaxLength: '1800'}
@@ -48,8 +48,8 @@ Resources:
       IdTokenValidity: 10
       RefreshTokenValidity: 1
       TokenValidityUnits: {AccessToken: minutes, IdToken: minutes, RefreshToken: days}
-      ReadAttributes: [email, email_verified, 'custom:profile', 'custom:consent']
-      WriteAttributes: [email, 'custom:profile', 'custom:consent']
+      ReadAttributes: [email, email_verified, 'custom:memberProfile', 'custom:consent']
+      WriteAttributes: [email, 'custom:memberProfile', 'custom:consent']
   Caregiver:
     Type: AWS::Cognito::UserPoolGroup
     Properties: {UserPoolId: !Ref Pool, GroupName: Caregiver}
