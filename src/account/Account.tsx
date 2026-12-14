@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bell, Bookmark, Settings } from "lucide-react";
+import {
+  Bell,
+  Bookmark,
+  Settings,
+  GraduationCap,
+  BriefcaseBusiness,
+  Accessibility,
+  MessagesSquare,
+  ArrowUpRight,
+} from "lucide-react";
 import { directory, kinds, today, type Card } from "../hub";
 import { resources } from "../resources/catalog";
 import { channels, deadlineLabel } from "../opportunities/data";
@@ -9,8 +18,9 @@ import { read as readEvents } from "../discovery/Discovery";
 import { events } from "../discovery/catalog";
 import { Save, cities, guideUrl, useAccount, windows } from "./store";
 import "./account.css";
+import { useMemberProfile } from "./useMemberProfile";
 
-function Profile() {
+function Profile({ signedIn }: { signedIn: boolean }) {
   const { data, update } = useAccount();
   return (
     <form
@@ -20,25 +30,29 @@ function Profile() {
         const form = new FormData(e.currentTarget);
         update(
           {
-            name: String(form.get("nickname")).trim(),
+            ...(signedIn ? {} : { name: String(form.get("nickname")).trim() }),
             city: String(form.get("city")),
             topics: form.getAll("topics").map(String),
             days: Number(form.get("days")),
           },
-          "Profile saved on this device.",
+          signedIn
+            ? "Preferences saved on this device."
+            : "Profile saved on this device.",
         );
       }}
     >
       <div className="choices">
-        <label>
-          Nickname (optional)
-          <input
-            name="nickname"
-            maxLength={36}
-            defaultValue={data.name}
-            autoComplete="off"
-          />
-        </label>
+        {!signedIn && (
+          <label>
+            Nickname (optional)
+            <input
+              name="nickname"
+              maxLength={36}
+              defaultValue={data.name}
+              autoComplete="off"
+            />
+          </label>
+        )}
         <label>
           Preferred location
           <select name="city" defaultValue={data.city}>
@@ -79,7 +93,7 @@ function Profile() {
         appear. Reminders appear in the app when you open it.
       </p>
       <button type="submit" className="primary">
-        Save profile
+        {signedIn ? "Save device preferences" : "Save profile"}
       </button>
     </form>
   );
@@ -231,6 +245,10 @@ export function Account({ page, title }: { page: string; title: string }) {
   }, [page, say]);
   const { saved, bookmarked, notices, unread, picks, local } = usePlan(now);
   const isDashboard = page === "dashboard";
+  const member = useMemberProfile(isDashboard || page === "profile");
+  const signedIn = typeof member === "object";
+  const profile = signedIn ? member.profile : null;
+  const displayName = member === "guest" ? data.name : profile?.nickname;
   const total = saved.length + bookmarked.length;
   function setDate(url: string, date: string) {
     update(
@@ -243,22 +261,98 @@ export function Account({ page, title }: { page: string; title: string }) {
   }
   return (
     <div className="directory accountView">
-      <span className="badge">On this device</span>
-      <h1>
-        {isDashboard
-          ? data.name
-            ? "Welcome, " + data.name + "!"
-            : "Your dashboard"
-          : title}
-      </h1>
+      <div className={isDashboard ? "welcome-banner" : ""}>
+        {member === "loading" ? (
+          <span role="status">Loading profile…</span>
+        ) : member === "unavailable" ? (
+          <p role="alert">
+            Could not load your private profile.{" "}
+            <Link to="/account">Check your account</Link>
+          </p>
+        ) : (
+          <span className="badge">
+            {signedIn ? "Signed in" : "On this device"}
+          </span>
+        )}
+        <h1>
+          {isDashboard
+            ? displayName
+              ? "Welcome, " + displayName + "!"
+              : "Your dashboard"
+            : signedIn
+              ? "Your profile"
+              : title}
+        </h1>
+        {isDashboard && (
+          <>
+            <p>Explore opportunities, get support or ask the community.</p>
+            <img src="/park.svg" alt="" />
+          </>
+        )}
+      </div>
+      {isDashboard && (
+        <nav aria-label="Quick access" className="launchers">
+          {(
+            [
+              ["jobs", "Jobs", BriefcaseBusiness],
+              ["scholarships", "Scholarships", GraduationCap],
+              ["equipment", "Equipment", Accessibility],
+              ["community", "Community", MessagesSquare],
+            ] as const
+          ).map(([path, label, Icon]) => (
+            <Link key={path} to={"/" + path}>
+              <span className="tile">
+                <Icon size={22} />
+              </span>
+              {label}
+              <ArrowUpRight size={17} />
+            </Link>
+          ))}
+        </nav>
+      )}
+      {signedIn && (
+        <section className="guide">
+          <h2>
+            {isDashboard
+              ? "Private profile"
+              : profile?.nickname || "Private profile"}
+          </h2>
+          {profile ? (
+            <>
+              <p>
+                {[profile.city, profile.region, profile.language]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {profile.education && (
+                <p>
+                  <strong>Education interests</strong> · {profile.education}
+                </p>
+              )}
+              {profile.career && (
+                <p>
+                  <strong>Career interests</strong> · {profile.career}
+                </p>
+              )}
+            </>
+          ) : (
+            <p>Add a display name to personalise your dashboard.</p>
+          )}
+          <Link to="/account">
+            {profile ? "Edit private profile" : "Set up private profile"}
+          </Link>
+        </section>
+      )}
       <div className="actions">
         {!isDashboard && <Link to="/dashboard">Dashboard</Link>}
         {page !== "profile" && (
           <Link to="/profile">
             <Settings size={17} />{" "}
-            {data.name || data.topics.length
-              ? "Edit profile"
-              : "Set preferences"}
+            {signedIn
+              ? "Device preferences"
+              : data.name || data.topics.length
+                ? "Edit profile"
+                : "Set preferences"}
           </Link>
         )}
         {page !== "saved" && (
@@ -279,17 +373,32 @@ export function Account({ page, title }: { page: string; title: string }) {
         </p>
       )}
       <div role="status">{message}</div>
-      {page === "profile" && (
+      {page === "profile" && (signedIn || member === "guest") && (
         <>
-          <p>
-            Use a nickname and avoid private information. Anyone sharing this
-            browser profile can see your choices.
-          </p>
-          <Profile />
+          {signedIn ? (
+            <>
+              <h2>Device preferences</h2>
+              <p>
+                These filters and reminders apply to everyone using this
+                browser. They do not change your private profile.
+              </p>
+            </>
+          ) : (
+            <p>
+              Use a nickname and avoid private information. Anyone sharing this
+              browser profile can see your choices.
+            </p>
+          )}
+          <Profile signedIn={signedIn} />
         </>
       )}
       {isDashboard && (
         <>
+          {signedIn && (
+            <p>
+              Saved items, reminders and listing filters stay on this device.
+            </p>
+          )}
           <section className="guide">
             <div className="guideTop">
               <strong>Coming up</strong>

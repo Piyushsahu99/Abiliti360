@@ -2,6 +2,16 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
+## Community release
+
+The signed-in dashboard reads the Cognito profile. Community uses a separate AppSync and DynamoDB stack for moderated questions, replies and reports. Equipment, volunteer matching and organisation approvals still use local examples. See [community setup](docs/SHARED_DATA.md).
+
+## Earlier Phase 13 draft
+
+[PR #8](https://github.com/Piyushsahu99/Abiliti360/pull/8) merged into main and Amplify deployed cf2c7c5. The account screen is disconnected in production. The separate Cognito test stack remains provisioned with zero test users at cleanup. The us-east-1 inventory showed no AppSync APIs or DynamoDB tables.
+
+The [shared data proposal](docs/SHARED_DATA.md) covers 23 models. Local policy tests, GraphQL schema validation with AWS scalar declarations, the AppSync base ESLint rules and CloudFormation lint passed. Live shared-data permissions, migration and frontend integration remain pending.
+
 ## Phase 12 review
 
 Production deployment of [PR #6](https://github.com/Piyushsahu99/Abiliti360/pull/6) succeeded at [c562d53](https://github.com/Piyushsahu99/Abiliti360/commit/c562d53b92548b362502859dfd0376f4b0c776f8). The [logo release](https://github.com/Piyushsahu99/Abiliti360/pull/7) then deployed at [a320c60](https://github.com/Piyushsahu99/Abiliti360/commit/a320c6021ac1b16adff300b0058e126e47988880). The production SVG and ICO matched the new assets with and without version parameters. The seven external links under review still returned two 403s and five 503s from the test network. Verify provider access manually.

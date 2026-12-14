@@ -21,13 +21,14 @@ import {
   ChevronDown,
   Menu,
   Accessibility,
-  Compass,
+  CircleUserRound,
   Sparkles,
   CircleCheck,
 } from "lucide-react";
 import { groups, findItem } from "./modules";
 import { useSettings } from "./settings";
 import "./style.css";
+import "./refresh.css";
 
 function Brand() {
   return (
@@ -81,10 +82,9 @@ function Landing() {
               <Link className="primary" to="/dashboard">
                 Explore dashboard <ArrowRight size={19} />
               </Link>
-              <a className="secondary" href="#resources">
-                <Compass size={20} />
-                Browse resources
-              </a>
+              <Link className="secondary" to="/account?mode=register">
+                Create account
+              </Link>
             </div>
           </div>
           <img
@@ -194,6 +194,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const MemberBoard = lazy(() => import("./community/MemberBoard"));
 const PrivateAccount = lazy(() => import("./auth/PrivateAccount"));
 
 function App() {
@@ -254,17 +255,19 @@ function App() {
             <Accessibility size={21} />
             <span>Accessibility</span>
           </button>
-          {!id && (
-            <Link className="primary" to="/dashboard">
-              Get started <ArrowRight size={18} />
-            </Link>
-          )}
+          <Link
+            className="primary account-entry"
+            to={privateRoute ? "/dashboard" : "/account"}
+          >
+            <CircleUserRound size={19} />
+            {privateRoute ? "Dashboard" : id ? "Account" : "Sign in"}
+          </Link>
         </div>
       </header>
       {!id ? (
         <Landing />
       ) : (
-        <div className="shell">
+        <div className={privateRoute ? "shell auth-shell" : "shell"}>
           <aside>
             <Navigation id={id} />
           </aside>
@@ -289,6 +292,10 @@ function App() {
               <Mentorship store={learning} />
             ) : id === "equipment" ? (
               <Equipment />
+            ) : id === "community" && import.meta.env.VITE_COGNITO_POOL_ID ? (
+              <Suspense fallback={<p role="status">Opening community…</p>}>
+                <MemberBoard desk={desk} title={title} />
+              </Suspense>
             ) : ["assistance", "community", "volunteers"].includes(id) ? (
               <Community key={id} desk={desk} title={title} page={id} />
             ) : ["schemes", "scholarships", "rights", "travel"].includes(id) ? (

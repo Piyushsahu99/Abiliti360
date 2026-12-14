@@ -92,6 +92,9 @@ const server = await createServer({
   define: {
     "import.meta.env.VITE_COGNITO_POOL_ID":
       JSON.stringify("us-east-1_TestOnly"),
+    "import.meta.env.VITE_COMMUNITY_API": JSON.stringify(
+      "https://testonly.appsync-api.us-east-1.amazonaws.com/graphql",
+    ),
     "import.meta.env.VITE_COGNITO_CLIENT_ID": JSON.stringify("testonly"),
     "import.meta.env.VITE_STAFF_API": JSON.stringify(
       "https://testonly.execute-api.us-east-1.amazonaws.com",
@@ -126,6 +129,7 @@ try {
     Buffer.from(
       JSON.stringify({
         sub: "subject",
+        "cognito:groups": ["Moderator"],
         username: "self",
         "cognito:username": "self",
         token_use,
@@ -138,9 +142,46 @@ try {
     { Name: "email", Value: email },
     { Name: "email_verified", Value: "true" },
   ];
+  const failures = ["InvalidPasswordException", "CodeDeliveryFailureException"];
+  const entries = [];
+  let serial = 0;
   await p.route("**/*", async (route) => {
     const request = route.request();
     if (request.url().startsWith(base)) return route.continue();
+    if (
+      request.url() ===
+      "https://testonly.appsync-api.us-east-1.amazonaws.com/graphql"
+    ) {
+      assert.equal(request.headers().authorization, jwt("id"));
+      const { query, variables: v } = request.postDataJSON();
+      const op = query.match(/result:(\w+)/)[1];
+      let result;
+      if (op.startsWith("create")) {
+        result = {
+          id: String(++serial),
+          kind: op.slice(6),
+          state: "pending",
+          created: new Date().toISOString(),
+          data: JSON.stringify(v.data),
+        };
+        entries.push(result);
+      } else if (op === "decide" || op === "removeMine") {
+        result = entries.find((e) => e.id === v.id);
+        if (op === "removeMine") entries.splice(entries.indexOf(result), 1);
+        else result.state = v.approve ? "published" : "rejected";
+      } else {
+        result = {
+          items: entries.filter(
+            (e) =>
+              e.kind === v.kind &&
+              (op === "mine" ||
+                e.state === (op === "queue" ? "pending" : "published")),
+          ),
+          nextToken: null,
+        };
+      }
+      return route.fulfill({ json: { data: { result } } });
+    }
     if (
       request.url() ===
       "https://testonly.execute-api.us-east-1.amazonaws.com/staff"
@@ -156,6 +197,12 @@ try {
     calls.push(op);
     let json = {};
     if (op === "SignUp") {
+      const failure = failures.shift();
+      if (failure)
+        return route.fulfill({
+          status: 400,
+          json: { __type: failure, message: "Test only" },
+        });
       await new Promise((resolve) => setTimeout(resolve, 350));
       json = { UserConfirmed: false, UserSub: "subject" };
     }
@@ -217,6 +264,9 @@ try {
     await click("Sign in");
     await button("Save private profile").waitFor();
   }
+  await p.goto(base + "dashboard");
+  await p.getByText("On this device", { exact: true }).first().waitFor();
+  assert(!(await p.locator("main").innerText()).includes("Member Example"));
   await p.goto(base + "account");
   await button("Sign in").waitFor();
   await p.keyboard.press("Tab");
@@ -236,6 +286,15 @@ try {
   await click("Create account");
   assert(!calls.includes("SignUp"));
   await p.getByRole("checkbox").check();
+  await field("New password").fill("TestOnly123456");
+  await click("Create account");
+  await p.getByText(/Add a symbol/).waitFor();
+  assert(!calls.includes("SignUp"));
+  await field("New password").fill(password);
+  await click("Create account");
+  await p.getByText(/Use at least 12 characters with an uppercase/).waitFor();
+  await click("Create account");
+  await p.getByText(/We could not send the email code/).waitFor();
   await check();
   await click("Create account");
   await p.getByText("Please wait…").waitFor();
@@ -251,10 +310,36 @@ try {
   await click("Reset password");
   await login();
   await check();
-  await field("Display name").fill("Guest");
+  await field("Display name").fill("Member Example");
   await field("City").fill("Kanpur");
   await click("Save private profile");
-  await p.getByText("Private profile saved.").waitFor();
+  const confirmation = p.getByText("Private profile saved.");
+  await confirmation.waitFor();
+  await p.waitForFunction(() =>
+    Array.from(document.querySelectorAll("[role=status]")).some(
+      (el) =>
+        el.textContent === "Private profile saved." &&
+        el.getBoundingClientRect().bottom <= innerHeight &&
+        el.getBoundingClientRect().top >= 0,
+    ),
+  );
+  await p.getByText("View my dashboard").click();
+  await p.getByText("Welcome, Member Example!").waitFor();
+  await p.getByText("Kanpur", { exact: true }).waitFor();
+  await check();
+  await p.getByText("Device preferences", { exact: true }).click();
+  await p.getByRole("heading", { name: "Member Example" }).waitFor();
+  assert.equal(await p.getByLabel("Nickname").count(), 0);
+  await click("Save device preferences");
+  await p.getByText("Preferences saved on this device.").waitFor();
+  assert(
+    !(await p.evaluate(() =>
+      JSON.stringify(localStorage).includes("Member Example"),
+    )),
+  );
+  await check();
+  await p.getByText("Edit private profile", { exact: true }).click();
+  await button("Sign out").waitFor();
   assert(attributes.some(({ Name }) => Name === "custom:memberProfile"));
   await p.reload();
   await button("Sign out").waitFor();
@@ -264,10 +349,43 @@ try {
       JSON.stringify(localStorage).includes("CognitoIdentityServiceProvider"),
     )),
   );
+  await p.goto(base + "community");
+  await p.getByText("Start the conversation").waitFor();
+  await click("Ask a question");
+  await field("Question").fill("Is there step-free access?");
+  await field("Details").fill("Looking for a campus entrance.");
+  await check();
+  await click("Submit for review");
+  await p.getByText("pending", { exact: true }).waitFor();
+  await click("Review queue");
+  await click("Approve");
+  await click("Discussion");
+  await click("Add a reply");
+  await field("Your reply").fill("Use the north gate.");
+  await click("Submit for review");
+  await click("Review queue");
+  await click("Approve");
+  await click("Discussion");
+  await p.getByText("Use the north gate.").waitFor();
+  await check();
+  await click("Report reply");
+  await field("Reason for report").fill("Information has changed");
+  await click("Send report");
+  await click("Review queue");
+  await click("Mark reviewed");
+  await click("My activity");
+  await button("Remove").first().click();
+  await click("Confirm removal");
+  await p.getByText("Removed from your activity.").waitFor();
+  assert.equal(entries.length, 2);
+  await p.goto(base + "account");
   await p.getByText("Check staff access").click();
   await p.getByText("Staff access denied").waitFor();
   await click("Sign out");
   await button("Sign in").waitFor();
+  await p.goto(base + "dashboard");
+  await p.getByText("On this device", { exact: true }).first().waitFor();
+  assert(!(await p.locator("main").innerText()).includes("Member Example"));
   await p.goto(base + "account");
   await button("Sign in").waitFor();
   await p.setViewportSize({ width: 1280, height: 820 });
@@ -291,7 +409,7 @@ try {
   console.log(
     "Browser with mocked Cognito passed",
     calls.join(", "),
-    "5 axe scans, no unexpected console errors",
+    "9 axe scans, no unexpected console errors",
   );
 } catch (e) {
   for (const page of b.contexts().flatMap((c) => c.pages()))
