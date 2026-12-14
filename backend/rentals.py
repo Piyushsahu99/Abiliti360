@@ -1,0 +1,188 @@
+"""One conditional write per listing serialises concurrent approvals."""
+from datetime import date, datetime, timedelta, timezone
+import json
+import re
+import uuid
+import os
+
+IST = timezone(timedelta(hours=5, minutes=30))
+BLOCKING = ("Approved", "Collected", "Return requested")
+ACTIVE = ("Pending",) + BLOCKING
+SHAPES = ("chair", "walker", "cane", "crutch", "ramp", "hearing", "stretcher")
+
+
+class Rejected(Exception):
+    pass
+
+
+def check(rule, reason="This action is unavailable. Refresh the list and try again."):
+    if not rule:
+        raise Rejected(reason)
+
+
+def field(data, key, limit):
+    value = data.get(key)
+    check(isinstance(value, str) and 0 < len(value.strip()) <= limit,
+          "Complete all required fields.")
+    check(not re.search(r"@|https?:|www\.|(?:\d[\s().+-]*){7}", value, re.I),
+          "Leave out contact details and links.")
+    return value.strip()
+
+
+def period(data, today, maximum):
+    try:
+        start, end = (date.fromisoformat(data[k]) for k in ("start", "end"))
+    except (TypeError, KeyError, ValueError):
+        raise Rejected("Choose valid start and end dates.")
+    check(today <= start <= end <= today + timedelta(days=365) and
+          (end-start).days < maximum, f"Select up to {maximum} days within the next year.")
+    return dict(start=start.isoformat(), end=end.isoformat())
+
+
+def overlap(a, b):
+    return a["start"] <= b["end"] and b["start"] <= a["end"]
+
+
+def change(item, data, sub, staff, today):
+    action = data.get("action")
+    if action == "create":
+        rate = data.get("rate")
+        check(type(rate) is int and 0 <= rate <= 10000, "Enter a daily price from ₹0 to ₹10,000.")
+        check(data.get("shape") in SHAPES and data.get("condition") in ("New", "Like new", "Good", "Used"))
+        return dict(id=str(uuid.uuid4()), owner=sub, status="In review",
+                    title=field(data, "title", 80), city=field(data, "city", 60),
+                    area=field(data, "area", 60), shape=data["shape"], condition=data["condition"],
+                    rate=rate, bookings=[], **period(data, today, 366))
+    check(item is not None)
+    own = item["owner"] == sub
+    bookings = item["bookings"]
+    if action in ("publish", "reject"):
+        check(staff and item["status"] == "In review")
+        item["status"] = "Listed" if action == "publish" else "Rejected"
+    elif action in ("pause", "resume"):
+        check(own and item["status"] == ("Listed" if action == "pause" else "Paused"))
+        item["status"] = "Paused" if action == "pause" else "Listed"
+    elif action == "request":
+        check(not own and item["status"] == "Listed")
+        dates = period(data, today, 30)
+        check(item["start"] <= dates["start"] and dates["end"] <= item["end"],
+              "Choose dates within the listing window.")
+        check(len(bookings) < 200, "This listing has reached its booking limit.")
+        check(not any(b["borrower"] == sub and b["state"] in ACTIVE for b in bookings),
+              "You already have an active request for this item.")
+        check(not any(b["state"] in BLOCKING and overlap(b, dates) for b in bookings),
+              "Those dates are already booked.")
+        bookings.append(dict(id=str(uuid.uuid4()), borrower=sub, state="Pending", **dates))
+    else:
+        b = next((b for b in bookings if b["id"] == data.get("booking")), None)
+        check(b is not None)
+        borrower = b["borrower"] == sub
+        state = b["state"]
+        if action == "approve":
+            check(own and state == "Pending" and item["status"] == "Listed")
+            check(b["start"] >= today.isoformat(), "The requested start date has passed.")
+            check(not any(x["state"] in BLOCKING and overlap(x, b) for x in bookings),
+                  "Those dates are already booked.")
+            b.update(state="Approved", pickup=field(data, "pickup", 160))
+            for other in bookings:
+                if other["state"] == "Pending" and overlap(other, b):
+                    other["state"] = "Declined"
+        elif action == "decline":
+            check(own and state == "Pending")
+            b["state"] = "Declined"
+        elif action == "cancel":
+            check((borrower and state in ("Pending", "Approved")) or (own and state == "Approved"))
+            b["state"] = "Cancelled"
+        elif action == "collect":
+            check(own and state == "Approved" and b["start"] <= today.isoformat() <= b["end"])
+            check(not any(x["state"] in ("Collected", "Return requested") for x in bookings),
+                  "Confirm return of the previous rental first.")
+            b["state"] = "Collected"
+        elif action == "return":
+            check(borrower and state == "Collected")
+            b["state"] = "Return requested"
+        elif action == "confirm":
+            check(own and state in ("Collected", "Return requested"))
+            b["state"] = "Returned"
+        else:
+            raise Rejected("Unknown action.")
+        if b["state"] not in ACTIVE:
+            b.pop("pickup", None)
+    return item
+
+
+def visible(item, sub, staff):
+    own = item["owner"] == sub
+    requests = [{k: v for k, v in b.items() if k != "borrower"}
+                for b in item["bookings"] if own or b["borrower"] == sub]
+    if not (own or requests or item["status"] == "Listed" or
+            (staff and item["status"] == "In review")):
+        return None
+    result = {k: v for k, v in item.items() if k not in ("owner", "version", "bookings")}
+    result.update(mine=own, bookings=requests,
+                  reserved=[dict(start=b["start"], end=b["end"]) for b in item["bookings"]
+                            if b["state"] in BLOCKING])
+    return result
+
+
+def transact(table, data, sub, staff, today):
+    if data.get("action") == "list":
+        params = dict(Limit=25, ConsistentRead=True)
+        if data.get("cursor"):
+            params["ExclusiveStartKey"] = dict(id=str(uuid.UUID(str(data["cursor"]))))
+        page = table.scan(**params)
+        return dict(items=list(filter(None, (visible(i, sub, staff) for i in page["Items"]))),
+                    cursor=page.get("LastEvaluatedKey", {}).get("id"))
+    before = None
+    if data.get("action") != "create":
+        key = data.get("id")
+        check(isinstance(key, str) and len(key) == 36)
+        before = table.get_item(Key={"id": key}, ConsistentRead=True).get("Item")
+    item = change(before, data, sub, staff, today)
+    version = item.get("version", 0)
+    item["version"] = version + 1
+    params = dict(ConditionExpression="attribute_not_exists(id)")
+    if before:
+        params = dict(ConditionExpression="#v = :old", ExpressionAttributeNames={"#v": "version"},
+                      ExpressionAttributeValues={":old": version})
+    table.put_item(Item=item, **params)
+    return dict(item=visible(item, sub, staff))
+
+
+def reply(code, body):
+    return dict(statusCode=code, headers={"content-type":"application/json","cache-control":"no-store"},
+                body=json.dumps(body, default=int))
+
+
+def handler(event, context):
+    import boto3
+    from botocore.exceptions import ClientError
+    claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
+    token = event.get("headers", {}).get("authorization", "").split()
+    if not claims.get("sub") or claims.get("token_use") != "access" or len(token) != 2 or token[0].lower() != "bearer":
+        return reply(401, {"error":"Sign in again."})
+    try:
+        data = json.loads(event.get("body") or "{}")
+        check(isinstance(data, dict))
+        cognito = boto3.client("cognito-idp")
+        user = cognito.get_user(AccessToken=token[1])
+        attrs = {a["Name"]: a["Value"] for a in user["UserAttributes"]}
+        if attrs.get("sub") != claims["sub"] or attrs.get("email_verified") != "true":
+            return reply(403, {"error":"Verify your email before using rentals."})
+        staff = False
+        if data.get("action") in ("publish", "reject", "list"):
+            groups = cognito.admin_list_groups_for_user(UserPoolId=os.environ["POOL"], Username=user["Username"])
+            staff = any(g["GroupName"] in ("Moderator","Administrator") for g in groups["Groups"])
+        table = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+        return reply(200, transact(table, data, claims["sub"], staff, datetime.now(IST).date()))
+    except Rejected as error:
+        return reply(400, {"error":str(error)})
+    except (TypeError, ValueError):
+        return reply(400, {"error":"Check your entries."})
+    except ClientError as error:
+        code = error.response["Error"]["Code"]
+        if code == "ConditionalCheckFailedException":
+            return reply(409, {"error":"This item has changed. Refresh before retrying."})
+        if code == "NotAuthorizedException":
+            return reply(401, {"error":"Sign in again."})
+        return reply(503, {"error":"Service unavailable. Refresh to check the latest status."})

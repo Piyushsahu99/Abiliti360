@@ -1,0 +1,166 @@
+.rentals {
+  max-width: 74rem;
+  margin: auto;
+}
+.rental-intro {
+  background: linear-gradient(
+    115deg,
+    var(--soft),
+    color-mix(in srgb, var(--soft), #43bda7 18%)
+  );
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  padding: clamp(1.2rem, 3vw, 2.4rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.rentals .rent-note {
+  margin: 1rem 0 1.5rem;
+  font-size: 0.94rem;
+}
+.rentals nav.row {
+  justify-content: flex-start;
+  gap: 0.7rem;
+}
+.rentals .inventory {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+}
+.rentals .inventory article {
+  box-shadow: var(--lift);
+}
+.rentals .summary {
+  gap: 0.6rem;
+}
+.rentals .summary p {
+  flex-wrap: wrap;
+  margin: 0;
+}
+.rentals .summary button {
+  margin-top: 0.4rem;
+}
+.rental-ticket {
+  padding: 1rem;
+  margin-top: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--soft);
+}
+.rental-ticket .row {
+  margin-block: 0.5rem;
+}
+.rental-form {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.rental-form fieldset,
+.rental-form label {
+  min-width: 0;
+}
+.rental-form h2,
+.rental-form label {
+  margin-bottom: 1rem;
+}
+.rent-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 1rem;
+}
+.rentals .rent-empty {
+  text-align: center;
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+  padding-block: 2.5rem;
+}
+.rent-empty svg {
+  color: var(--accent);
+}
+.rentals .filters .check {
+  grid-column: auto;
+}
+.rentals button:disabled {
+  cursor: wait;
+}
+.rentals .filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.rentals .filters .search {
+  grid-column: auto;
+}
+.rentals button {
+  max-width: 100%;
+}
+@container (width < 28rem) {
+  .rentals nav.row button,
+  .rentals .row button {
+    width: 100%;
+  }
+  .rentals .summary,
+  .rentals .rental-ticket {
+    padding: 0.8rem;
+  }
+}
+.rentals .filters {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.65rem;
+}
+.rent-options summary {
+  color: var(--accent);
+  text-decoration: underline;
+  min-height: 3rem;
+}
+.rent-options[open] {
+  grid-column: 1/-1;
+}
+.rent-options[open] summary {
+  padding-left: 0;
+}
+.rentals .rent-options .check {
+  align-self: end;
+}
+.rentals .rent-options .reset {
+  font-weight: 600;
+}
+.rentals input {
+  max-width: 100%;
+}
+@container (width < 39rem) {
+  .rentals .filters {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+    gap: 0.25rem;
+  }
+  .rent-options summary {
+    padding: 0.25rem 0;
+    min-height: 2.7rem;
+  }
+  .rentals nav.row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .rentals nav.row button {
+    font-size: 0.92rem;
+    padding: 0.55rem 0.25rem;
+  }
+  .rentals .rent-note {
+    font-size: 0.86rem;
+    margin: 0.8rem 0;
+  }
+  .rentals .rental-intro p {
+    display: none;
+  }
+  .rentals .rental-intro h1 {
+    margin-bottom: 0;
+  }
+}
+@container (width < 17rem) {
+  .rentals nav.row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
