@@ -16,12 +16,14 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | --- | --- |
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI matches local keywords in Hindi, Hinglish and English. |
-| Simulations | Community posts, equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
-| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Production accounts, live inventory, provider verification, hosted AI and automatic refresh are future work. |
+| Simulations | Guest community posts, equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
+| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Live inventory, provider verification, hosted AI and automatic refresh are future work. |
 
-## Private accounts under review
+## Account release and shared data
 
-The Phase 12 branch adds optional email accounts, verification, password reset, a private profile and self-deletion. Dashboard and Profile link to `/account`. Without AWS settings the app collects no credentials. The [account setup and test guide](docs/PRIVATE_ACCOUNTS.md) covers the isolated Cognito Lite test pool, authenticated staff check, permissions, costs and [mobile preview](docs/account-mobile.png). The test stack is live in us-east-1. Production and shared PR previews are disconnected from it. The public demo stays open to judges.
+The Phase 12 release includes optional email accounts, verification, password reset, a private profile and self-deletion. Dashboard and Profile link to `/account`. Without AWS settings the app collects no credentials. The [account setup and test guide](docs/PRIVATE_ACCOUNTS.md) covers the isolated Cognito Lite test pool, authenticated staff check, permissions, costs and [mobile preview](docs/account-mobile.png). The test stack is live in us-east-1. Production and shared PR previews are disconnected from it. The public demo stays open to judges.
+
+The [Phase 13 proposal](docs/SHARED_DATA.md) generates an AppSync schema and DynamoDB stack locally. Run `node backend/test.mjs` to check permissions and request construction. Production uses the community subset for questions, replies and reports. Signed-in members can post from /community. A moderator approves questions and replies before other members can see them.
 
 ## AWS architecture and deployment
 
@@ -33,7 +35,7 @@ GitHub feeds an **AWS Amplify Gen 3** app in `us-east-1`. Amplify builds the Rea
 
 The **AWS Agent Toolkit** marketplace supplied AWS Core 1.4.0 and its **aws-amplify** skill. The build used the skill's Gen 3 configuration and routing guidance to choose the output folder and SPA fallback. [Installation, checksum and usage evidence](docs/AMPLIFY_SKILL_EVIDENCE.md) connects the original setup to the deployed result.
 
-**Estimated cost** is $0/month on Amplify Basic if CloudWatch usage fits the remaining free allowance. **Observed spending** on 14 December 2026 was $0.00 month to date in AWS Budgets at account level, including a view excluding credits. This reading can lag. The exact plan and an app-specific bill remain unconfirmed. See [cost assumptions and checks](docs/COST_TRACKING.md).
+Hosting, Cognito, AppSync, CloudWatch and DynamoDB charges depend on usage and available allowances. **Observed spending** on 14 December 2026 was $0.00 month to date in AWS Budgets at account level, including a view excluding credits. This reading can lag. The exact plan and an app-specific bill remain unconfirmed. See [cost assumptions and checks](docs/COST_TRACKING.md).
 
 ## Run locally
 
@@ -69,7 +71,7 @@ See the [feature walkthrough](docs/WALKTHROUGH.md) for equipment requests, commu
 
 Dates use Indian Standard Time. The default reminder window is seven days. A personal follow-up does not change an official deadline. Reminders appear only in the app. There is no email, push delivery or background service.
 
-Your nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. These demo records remain separate from any private account. They do not sync across devices.
+Your guest nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. These demo records remain separate from any private account. They do not sync across devices.
 
 ## Submit and review a sample opportunity
 
@@ -78,7 +80,7 @@ Your nickname, interests, saved items and read status live in this browser profi
 3. In Opportunity Hub, set **Listing source** to **Local demo**. The default view excludes local submissions and fictional events.
 4. Try **Unpublish** or **Remove submission**. Expired entries disappear after the closing day in India. The portal also lets you delete expired local records.
 
-This is a single-browser demonstration. Anyone using the same browser profile can review entries. There is no authenticated administrator, public posting or shared database. Use fictional details and avoid uploading or entering sensitive information.
+This is a single-browser demonstration. Anyone using the same browser profile can review entries. This opportunity workflow is independent of the authenticated community. Use fictional details and avoid uploading or entering sensitive information.
 
 ## How the data works
 
