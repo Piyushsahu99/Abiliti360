@@ -17,7 +17,11 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI matches local keywords in Hindi, Hinglish and English. |
 | Simulations | Community posts, equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
-| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Shared accounts, live inventory, provider verification, hosted AI and automatic refresh are future work. |
+| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Production accounts, live inventory, provider verification, hosted AI and automatic refresh are future work. |
+
+## Private accounts under review
+
+The Phase 12 branch adds optional email accounts, verification, password reset, a private profile and self-deletion. Dashboard and Profile link to `/account`. Without AWS settings the app collects no credentials. The [account setup and test guide](docs/PRIVATE_ACCOUNTS.md) covers the isolated Cognito Lite test pool, authenticated staff check, permissions, costs and [mobile preview](docs/account-mobile.png). The test stack is live in us-east-1. Production and shared PR previews are disconnected from it. The public demo stays open to judges.
 
 ## AWS architecture and deployment
 
@@ -65,7 +69,7 @@ See the [feature walkthrough](docs/WALKTHROUGH.md) for equipment requests, commu
 
 Dates use Indian Standard Time. The default reminder window is seven days. A personal follow-up does not change an official deadline. Reminders appear only in the app. There is no email, push delivery or background service.
 
-Your nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. No account sign-in or cross-device sync is available.
+Your nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. These demo records remain separate from any private account. They do not sync across devices.
 
 ## Submit and review a sample opportunity
 
@@ -101,6 +105,7 @@ Review the changes and [source notes](docs/RESOURCE_REVIEW.md) before rebuilding
 npm run build
 npx playwright-core install chromium --only-shell
 npm test
+npm run test:auth
 python -B scripts/test_jobs.py
 python -B scripts/test_programmes.py
 npm run preview

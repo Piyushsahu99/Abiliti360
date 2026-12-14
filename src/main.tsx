@@ -12,7 +12,7 @@ import { Community } from "./community/Community";
 import { useBoard } from "./community/model";
 import { Dialog } from "./Dialog";
 import { Equipment } from "./equipment/Equipment";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, useLocation } from "react-router-dom";
 import {
@@ -194,6 +194,8 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const PrivateAccount = lazy(() => import("./auth/PrivateAccount"));
+
 function App() {
   const desk = useBoard();
   const learning = useLearning();
@@ -203,10 +205,21 @@ function App() {
     settings = useSettings();
   const [modal, show] = useState(""),
     close = () => show("");
-  const title = id ? item?.[1] || "Page not found" : "Empowering every ability";
+  const previousPath = useRef(pathname);
+  const privateRoute = id === "account" || id === "staff";
+  const title = privateRoute
+    ? id === "staff"
+      ? "Staff access"
+      : "Private account"
+    : id
+      ? item?.[1] || "Page not found"
+      : "Empowering every ability";
   useEffect(() => {
     document.title = title + " | Abiliti360";
-    document.getElementById("main")?.focus({ preventScroll: true });
+    if (previousPath.current !== pathname) {
+      document.getElementById("main")?.focus({ preventScroll: true });
+      previousPath.current = pathname;
+    }
     if (!location.hash) window.scrollTo(0, 0);
   }, [pathname, title]);
   return (
@@ -256,7 +269,11 @@ function App() {
             <Navigation id={id} />
           </aside>
           <main id="main" tabIndex={-1}>
-            {id === "dashboard" ? (
+            {privateRoute ? (
+              <Suspense fallback={<p role="status">Loading account…</p>}>
+                <PrivateAccount key={id} staff={id === "staff"} />
+              </Suspense>
+            ) : id === "dashboard" ? (
               <Dashboard learning={learning} />
             ) : ["profile", "saved", "notifications"].includes(id) ? (
               <Account key={id} title={title} page={id} />
@@ -300,6 +317,13 @@ function App() {
                   Back to dashboard
                 </Link>
               </>
+            )}
+            {(id === "profile" || id === "dashboard") && (
+              <p className="mt-6">
+                <Link className="secondary" to="/account">
+                  Private account
+                </Link>
+              </p>
             )}
           </main>
         </div>

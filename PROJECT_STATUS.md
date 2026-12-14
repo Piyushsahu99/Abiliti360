@@ -2,7 +2,15 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Reviewed release
+## Phase 12 review
+
+Production deployment of [PR #6](https://github.com/Piyushsahu99/Abiliti360/pull/6) succeeded at [c562d53](https://github.com/Piyushsahu99/Abiliti360/commit/c562d53b92548b362502859dfd0376f4b0c776f8). The [logo release](https://github.com/Piyushsahu99/Abiliti360/pull/7) then deployed at [a320c60](https://github.com/Piyushsahu99/Abiliti360/commit/a320c6021ac1b16adff300b0058e126e47988880). The production SVG and ICO matched the new assets with and without version parameters. The seven external links under review still returned two 403s and five 503s from the test network. Verify provider access manually.
+
+This branch adds [private accounts and a staff check](docs/PRIVATE_ACCOUNTS.md). The public demo works with no account settings. Initial keyboard focus now leaves the skip link first in the tab order. TypeScript, production build, 25 public route checks, 175 public axe scans, six offline crawler tests, five simulated account axe scans, eight disconnected route scans and CloudFormation lint passed locally. Simulated tests exercised signup, invalid and valid verification codes, password reset, profile persistence, sign-out, deletion and role denial.
+
+**Isolated AWS test complete with gaps.** The approved test stack reached CREATE_COMPLETE. Two browser sessions saved different private profiles and retrieved their own records after reload. The staff endpoint returned 401 anonymously, 403 for a member, 200 for a moderator and 403 after removal during the same session. Self-deletion worked. Verification and reset emails arrived, but real code submission and automatic token refresh still need checks. See [test evidence](docs/PRIVATE_ACCOUNTS.md#isolated-aws-results). Production authentication remains disabled pending review. Shared data, real community operations, marketplace reservations and scheduled collection remain later phases.
+
+## Earlier frontend audit
 
 AWS Amplify Gen 3 served [bb4f33e](https://github.com/Piyushsahu99/Abiliti360/commit/bb4f33eeade05e26f5b581d4fce0338b1414ebfd) from `main` in `us-east-1`. The production alias routed all traffic to the successful build. Both favicon URLs served images. A fresh desktop browser reached the landing page and all 25 internal pages with no login, including direct visits and reloads.
 
@@ -28,7 +36,7 @@ Eight external destinations needed review in the deployed revision. This branch 
 - Verify a public demo under three minutes on an allowed host. Mention the competition aloud, start the video description with `#AWSAmplifyCompetition` and use materials with permission.
 - Verify a Builder Center article of at least 500 words with the problem, build, insight, community tip, lessons, what to change, costs, category and links to the live app, repository and video. No published video, article or submission was verified in this review.
 
-## Next development phase
+## Additional follow-up
 
 Start with resource reliability and accessibility. Recheck the seven uncertain links, record a last-checked date and fallback for each source, and test a scholarship search and save task with keyboard and screen reader users. Track task completion and points of confusion. Review privacy, consent, roles and spending before moving any local demo records into a shared backend.
 
