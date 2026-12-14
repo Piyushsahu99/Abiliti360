@@ -2,7 +2,7 @@
 
 # Abiliti360
 
-**Find assistive equipment, disability support and career opportunities in India.** Abiliti360 brings public programme links, job notices and accessible learning resources into one searchable web app. The prototype also lets you try equipment requests, volunteer matching and organisation submissions with fictional data.
+**Find assistive equipment, disability support and career opportunities in India.** Abiliti360 brings public programme links, job notices and accessible learning resources into one searchable web app. Signed-in members can arrange equipment loans and request planned assistance from local volunteers.
 
 **[Open Abiliti360 on AWS Amplify](https://abiliti360.amplify.app/)** · [Dashboard](https://abiliti360.amplify.app/dashboard) · [Review the test evidence](docs/RELEASE_CHECKS.md)
 
@@ -16,7 +16,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | --- | --- |
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI matches local keywords in Hindi, Hinglish and English. |
-| Simulations | Guest community posts, guest equipment availability, volunteer offers, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
+| Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
 | Planned | Caregiver Support and Accessibility Tools are placeholder pages. Provider verification, hosted AI and automatic refresh are future work. |
 
 ## Equipment rentals
@@ -92,7 +92,7 @@ This is a single-browser demonstration. Anyone using the same browser profile ca
 
 - **Government index** reads public links from the Department of Empowerment of Persons with Disabilities. Programme pages do not establish current eligibility or open intake.
 - **Jobs index** reads public Eyeway notices and India-related roles from selected Greenhouse boards. Check dates, accommodations and reservations on the original source. General roles do not imply PwBD reservation.
-- **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The map, guest equipment examples, local events and volunteers are fictional.
+- **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The map, guest equipment examples, local events and offline volunteer examples are fictional.
 - **AbilitiAI** uses local Hindi, English and Hinglish keyword rules. It can miss context. It does not send queries to a hosted model.
 
 ### Refresh the snapshots
@@ -135,3 +135,11 @@ The app uses React, TypeScript, React Router, Tailwind CSS and Vite. The local b
 - [Report an issue](https://github.com/Piyushsahu99/Abiliti360/issues) without personal details or health records.
 
 [MIT license](LICENSE) · External content remains subject to its providers’ terms.
+
+## Volunteer network
+
+Sign in at `/account`. Use `/volunteers` to register an alias and availability. A different Moderator or Administrator can review applications in the Review queue. Approval does not establish identity or background checks. Use `/assistance` for planned, non-emergency requests up to 60 days ahead. Matches require the same city and category and compatible time slots. Availability is not guaranteed.
+
+An accepted pair can coordinate privately. Messages are cleared on cancellation or confirmed completion. Ratings are available once per completed request. Use Refresh to see changes. The assistance section in `/notifications` shows the latest status per item separately from device reminders. There is no push delivery. Pause a profile and close requests before account deletion. Separate network records are retained.
+
+Run `npm run test:network` with Python and Chromium available (set CHROME_PATH if needed). The browser suite uses simulated accounts and an in-memory table. Generate the separate CloudFormation template with `node backend/rental-stack.mjs --network`. Use the network stack only for this template. The web app uses the production endpoint for the production pool. Set VITE_NETWORK_API for a different API Gateway endpoint and configure its origin. The current service scans the table per list request. Add indexed queries and pagination before scaling up.

@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+const network = process.argv.includes("--network");
+const path = network ? "network" : "rentals";
 const ref = (Ref) => ({ Ref }),
   sub = (value) => ({ "Fn::Sub": value }),
   arn = (name) => ({ "Fn::GetAtt": [name, "Arn"] });
@@ -46,7 +48,7 @@ const Resources = {
     },
     Policies: [
       {
-        PolicyName: "Equipment",
+        PolicyName: network ? "VolunteerNetwork" : "Equipment",
         PolicyDocument: {
           Version: "2012-10-17",
           Statement: [
@@ -77,7 +79,10 @@ const Resources = {
       Variables: { TABLE: ref("Inventory"), POOL: ref("PoolId") },
     },
     Code: {
-      ZipFile: readFileSync(new URL("./rentals.py", import.meta.url), "utf8"),
+      ZipFile: readFileSync(
+        new URL("./" + path + ".py", import.meta.url),
+        "utf8",
+      ),
     },
   }),
   Integration: api("Integration", {
@@ -86,7 +91,7 @@ const Resources = {
     PayloadFormatVersion: "2.0",
   }),
   Route: api("Route", {
-    RouteKey: "POST /rentals",
+    RouteKey: "POST /" + path,
     AuthorizationType: "JWT",
     AuthorizerId: ref("Auth"),
     AuthorizationScopes: ["aws.cognito.signin.user.admin"],
@@ -97,7 +102,8 @@ const Resources = {
     Principal: "apigateway.amazonaws.com",
     FunctionName: ref("Service"),
     SourceArn: sub(
-      "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/$default/POST/rentals",
+      "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/$default/POST/" +
+        path,
     ),
   }),
   Stage: {
@@ -121,9 +127,9 @@ console.log(
     },
     Resources,
     Outputs: {
-      RentalEndpoint: {
+      [network ? "NetworkEndpoint" : "RentalEndpoint"]: {
         Value: sub(
-          "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/rentals",
+          "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/" + path,
         ),
       },
     },

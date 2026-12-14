@@ -190,7 +190,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           <p>
             Ask the community, discover scholarships and find support near you.
           </p>
-          <img src="/park.svg" alt="" />
+          <img src="/campus.webp" alt="" />
         </div>
       )}
       <div className="entry-form">
@@ -428,11 +428,13 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           <h2>Delete account permanently</h2>
                           <p>
                             This removes your sign-in and private profile.
-                            Equipment records and community submissions stay
-                            separate. Pause your listings and finish any active
-                            rentals first. Remove any unwanted submissions in
-                            Community → My activity before deleting your
-                            account. Local demo data stays in this browser.
+                            Volunteer profiles, assistance history, equipment
+                            records and community submissions stay separate.
+                            Pause volunteering and listings, close assistance
+                            requests and finish any active rentals first. Remove
+                            any unwanted submissions in Community → My activity
+                            before deleting your account. Local demo data stays
+                            in this browser.
                           </p>
                           <label>
                             Type DELETE to confirm
@@ -523,6 +525,10 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             <div role="alert">{error}</div>
                           </div>
                           <Link to="/dashboard">View my dashboard</Link>
+                          <div className="actions">
+                            <Link to="/assistance">Request assistance</Link>
+                            <Link to="/volunteers">Volunteer network</Link>
+                          </div>
                           <div className="actions">
                             <Link to="/staff">Check staff access</Link>
                             <button
