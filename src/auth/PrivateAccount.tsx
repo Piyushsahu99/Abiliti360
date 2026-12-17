@@ -427,16 +427,18 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                         <>
                           <h2>Delete account permanently</h2>
                           <p>
-                            This removes your sign-in and private profile.
+                            This removes your sign-in and private profile. Close
+                            your organization in the Organization Portal first.
                             Volunteer profiles, assistance history, equipment
-                            records, event listings, venue reports and community
-                            submissions stay separate. Remove events and reports
-                            under My submissions before deletion. Pause
-                            volunteering and listings, close assistance requests
-                            and finish any active rentals first. Remove any
-                            unwanted submissions in Community → My activity
-                            before deleting your account. Local demo data stays
-                            in this browser.
+                            records, organization listings, event listings,
+                            venue reports and community submissions stay
+                            separate. Remove events and reports under My
+                            submissions before deletion. Pause volunteering and
+                            listings, close assistance requests and finish any
+                            active rentals first. Remove any unwanted
+                            submissions in Community → My activity before
+                            deleting your account. Local demo data stays in this
+                            browser.
                           </p>
                           <label>
                             Type DELETE to confirm

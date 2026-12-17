@@ -199,6 +199,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const Portal = lazy(() => import("./hub/Portal"));
 const LocalDiscovery = lazy(() => import("./discovery/Local"));
 const Network = lazy(() => import("./network/Network"));
 const Rentals = lazy(() => import("./equipment/Rentals"));
@@ -311,7 +312,13 @@ function App() {
                   )}
               </>
             ) : ["opportunities", "organizations", "admin"].includes(id) ? (
-              <Hub key={id} page={id} title={title} />
+              import.meta.env.VITE_COGNITO_POOL_ID && id !== "opportunities" ? (
+                <Suspense fallback={<p>Loading portal…</p>}>
+                  <Portal key={id} admin={id === "admin"} />
+                </Suspense>
+              ) : (
+                <Hub key={id} page={id} title={title} />
+              )
             ) : id === "ai" ? (
               <Support blocked={desk.board.blocked} />
             ) : id === "events" || id === "map" ? (
