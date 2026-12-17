@@ -199,6 +199,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const LocalDiscovery = lazy(() => import("./discovery/Local"));
 const Network = lazy(() => import("./network/Network"));
 const Rentals = lazy(() => import("./equipment/Rentals"));
 const MemberBoard = lazy(() => import("./community/MemberBoard"));
@@ -314,7 +315,13 @@ function App() {
             ) : id === "ai" ? (
               <Support blocked={desk.board.blocked} />
             ) : id === "events" || id === "map" ? (
-              <Discovery key={id} map={id === "map"} />
+              import.meta.env.VITE_COGNITO_POOL_ID ? (
+                <Suspense fallback={<p>Loading…</p>}>
+                  <LocalDiscovery key={id} map={id === "map"} />
+                </Suspense>
+              ) : (
+                <Discovery key={id} map={id === "map"} />
+              )
             ) : id === "learning" ? (
               <Roadmap store={learning} />
             ) : id === "mentors" ? (

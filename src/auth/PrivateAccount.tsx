@@ -429,10 +429,12 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           <p>
                             This removes your sign-in and private profile.
                             Volunteer profiles, assistance history, equipment
-                            records and community submissions stay separate.
-                            Pause volunteering and listings, close assistance
-                            requests and finish any active rentals first. Remove
-                            any unwanted submissions in Community → My activity
+                            records, event listings, venue reports and community
+                            submissions stay separate. Remove events and reports
+                            under My submissions before deletion. Pause
+                            volunteering and listings, close assistance requests
+                            and finish any active rentals first. Remove any
+                            unwanted submissions in Community → My activity
                             before deleting your account. Local demo data stays
                             in this browser.
                           </p>
