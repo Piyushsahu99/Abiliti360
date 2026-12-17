@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Search, ArrowUpRight } from "lucide-react";
+import { Plan } from "./Plan";
+import { rank } from "./guide";
+import { Search, ArrowUpRight, Sparkles, LockKeyhole } from "lucide-react";
 import { catalog } from "../equipment/catalog";
 import { events } from "../discovery/catalog";
 import { people } from "../community/model";
@@ -209,29 +211,44 @@ export function Support({ blocked }: { blocked: string[] }) {
     [query, set] = useState(""),
     [sent, submit] = useState("");
   const t = (a: string, b: string) => (hi ? b : a);
+  const result = useRef<HTMLDivElement>(null);
+  function find(value: string) {
+    if (!value.trim()) return;
+    submit(value.trim());
+    requestAnimationFrame(() => {
+      result.current?.focus({ preventScroll: true });
+      result.current?.scrollIntoView({ block: "start" });
+    });
+  }
   const list = sent ? match(sent, hi, blocked) : [];
+  const ids = sent ? rank(sent) : [];
   return (
     <div className="support" lang={hi ? "hi" : "en"}>
-      <div className="actions">
-        <span className="badge">
-          {t("Local keyword search", "स्थानीय शब्द खोज")}
-        </span>
-        <button className="secondary" onClick={() => language(!hi)}>
-          {hi ? "English" : "हिन्दी"}
-        </button>
+      <div className="ai-banner">
+        <div className="actions">
+          <div className="ai-label">
+            <Sparkles size={21} />
+            <h1>AbilitiAI</h1>
+          </div>
+          <button className="secondary" onClick={() => language(!hi)}>
+            {hi ? "English" : "हिन्दी"}
+          </button>
+        </div>
+        <h2 className="ai-question">
+          {t("What can we help you find?", "आप क्या खोजना चाहते हैं?")}
+        </h2>
+        <p>
+          {t(
+            "Ask in English, Hindi or Hinglish for a guide to funding, work, travel and daily support.",
+            "पढ़ाई, नौकरी, यात्रा और रोज़मर्रा की सहायता के लिए हिन्दी, हिंग्लिश या अंग्रेज़ी में पूछें।",
+          )}
+        </p>
       </div>
-      <h1>AbilitiAI</h1>
-      <p>
-        {t(
-          "Describe your needs in Hindi, Hinglish or English. This preview uses simple rules and can miss context. It does not store or send your query.",
-          "हिन्दी, हिंग्लिश या अंग्रेज़ी में लिखें। यह शब्दों पर आधारित खोज है और संदर्भ छूट सकता है। आपकी खोज सहेजी या भेजी नहीं जाती।",
-        )}
-      </p>
       <form
         className="helpBox"
         onSubmit={(e) => {
           e.preventDefault();
-          submit(query.trim());
+          find(query);
         }}
       >
         <label>
@@ -244,7 +261,10 @@ export function Support({ blocked }: { blocked: string[] }) {
               set(e.target.value);
               submit("");
             }}
-            placeholder={t("Try wheelchair in Kanpur", "जैसे कानपुर में व्हीलचेयर")}
+            placeholder={t(
+              "Try “I need help with college fees”",
+              "जैसे मुझे पढ़ाई के लिए आर्थिक मदद चाहिए",
+            )}
           />
         </label>
         <div className="actions">
@@ -263,11 +283,27 @@ export function Support({ blocked }: { blocked: string[] }) {
             {t("Clear", "हटाएँ")}
           </button>
         </div>
+        <p className="ai-local">
+          <LockKeyhole size={15} />
+          {t(
+            "Matches stay on this device. Leave out names, phone numbers and IDs.",
+            "खोज इसी डिवाइस पर रहती है। नाम, फ़ोन या पहचान नंबर न लिखें।",
+          )}
+        </p>
       </form>
+      <h2 className="ai-try">{t("Try a question", "ये सवाल आज़माएँ")}</h2>
       <div className="actions">
         {(hi
-          ? ["कानपुर में व्हीलचेयर और योजना", "नौकरी और रोज़गार", "लखनऊ में छड़ी"]
+          ? [
+              "पढ़ाई के लिए आर्थिक मदद",
+              "यूडीआईडी कार्ड कैसे बनवाएँ?",
+              "कानपुर में व्हीलचेयर और योजना",
+              "नौकरी और रोज़गार",
+              "लखनऊ में छड़ी",
+            ]
           : [
+              "Help with college fees",
+              "How do I get a UDID card?",
               "Kanpur mein wheelchair aur scheme",
               "Remote jobs",
               "Lucknow white cane",
@@ -278,34 +314,49 @@ export function Support({ blocked }: { blocked: string[] }) {
             key={x}
             onClick={() => {
               set(x);
-              submit(x);
+              find(x);
             }}
           >
             {x}
           </button>
         ))}
       </div>
-      <h2 role="status">
-        {sent
-          ? list.length
-            ? list.length + t(" suggested matches", " सुझाव")
-            : t(
-                "No matches. Try a topic above.",
-                "मिलान नहीं मिला। ऊपर का विकल्प चुनें।",
+      <div tabIndex={-1} ref={result}>
+        <div role="status" className="sr-only">
+          {sent
+            ? t(
+                ids.length + " guides, " + list.length + " related results",
+                ids.length + " गाइड, " + list.length + " अन्य परिणाम",
               )
-          : ""}
-      </h2>
-      {list.map((x) => (
-        <article key={x.title + x.to} className="helpBox">
-          {x.demo && <strong>{t("Fictional demo", "काल्पनिक उदाहरण")}</strong>}
-          <h3>
-            <Link to={x.to}>
-              {x.title} <ArrowUpRight size={18} />
-            </Link>
-          </h3>
-          <p>{x.why}</p>
-        </article>
-      ))}
+            : ""}
+        </div>
+        {ids.length > 0 && <Plan ids={ids} hi={hi} />}
+        {sent && (list.length > 0 || !ids.length) && (
+          <h2>
+            {sent
+              ? list.length
+                ? t("Related results", "अन्य परिणाम")
+                : ids.length
+                  ? ""
+                  : t(
+                      "No matches. Try a topic above.",
+                      "मिलान नहीं मिला। ऊपर का विकल्प चुनें।",
+                    )
+              : ""}
+          </h2>
+        )}
+        {list.map((x) => (
+          <article key={x.title + x.to} className="helpBox">
+            {x.demo && <strong>{t("Fictional demo", "काल्पनिक उदाहरण")}</strong>}
+            <h3>
+              <Link to={x.to}>
+                {x.title} <ArrowUpRight size={18} />
+              </Link>
+            </h3>
+            <p>{x.why}</p>
+          </article>
+        ))}
+      </div>{" "}
     </div>
   );
 }

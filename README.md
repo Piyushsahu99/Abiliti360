@@ -15,7 +15,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | Available today | Scope |
 | --- | --- |
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
-| Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI matches local keywords in Hindi, Hinglish and English. |
+| Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
 | Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
 | Planned | Caregiver Support and Accessibility Tools are placeholder pages. Provider verification, hosted AI and automatic refresh are future work. |
 
@@ -93,7 +93,7 @@ This is a single-browser demonstration. Anyone using the same browser profile ca
 - **Government index** reads public links from the Department of Empowerment of Persons with Disabilities. Programme pages do not establish current eligibility or open intake.
 - **Jobs index** reads public Eyeway notices and India-related roles from selected Greenhouse boards. Check dates, accommodations and reservations on the original source. General roles do not imply PwBD reservation.
 - **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The map, guest equipment examples, local events and offline volunteer examples are fictional.
-- **AbilitiAI** uses local Hindi, English and Hinglish keyword rules. It can miss context. It does not send queries to a hosted model.
+- **AbilitiAI** ranks Hindi, English and Hinglish examples using weighted character trigrams and word matches. It displays up to three bilingual guides and links from the directory. It can miss context. Queries stay in the browser. Cloud generation is disabled. Run `node guide-tests.mjs` on Node 24 to test routing and source references.
 
 ### Refresh the snapshots
 
