@@ -1,3 +1,4 @@
+import { usePortal, type Org, type Post } from "./portal";
 import { Save } from "../account/store";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -54,7 +55,22 @@ export function Hub({ page, title }: { page: string; title: string }) {
     browse = !review && !submit;
   const active = rows.filter((r) => r.until >= today(now));
   const base = directory(now);
-  const cards: Card[] = [
+  const portal = usePortal(browse);
+  const cards: (Card & { org?: Org; post?: Post })[] = [
+    ...(portal.board?.rows || [])
+      .filter((o) => o.status === "Approved")
+      .flatMap((org) =>
+        org.listings
+          .filter((x) => x.status === "Approved" && x.until >= today(now))
+          .map((post) => ({
+            ...post,
+            org,
+            post,
+            details: post.details + " · Through " + post.until + " IST",
+            provider: org.name + " · " + org.city,
+            source: "Member organizations",
+          })),
+      ),
     ...active
       .filter((r) => r.status === "Approved")
       .map((r) => ({
@@ -105,6 +121,18 @@ export function Hub({ page, title }: { page: string; title: string }) {
           ? "Search jobs, schemes, education and events. Check dates and access with each provider. Directory links do not confirm open registration."
           : "Use fictional submissions only. Anyone using this browser can review them. No identity checks, public posts or external messages."}
       </p>
+      {browse && typeof portal.member === "object" && (
+        <div className="guideTop">
+          <button
+            disabled={portal.busy}
+            onClick={() => void portal.act("list")}
+          >
+            Refresh member listings
+          </button>
+          <span role="status">{portal.busy ? "Updating…" : portal.notice}</span>
+          <span role="alert">{portal.error}</span>
+        </div>
+      )}
       {failed && (
         <p role="alert">
           Local records could not be read. Changes disabled to protect existing
@@ -243,6 +271,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                 >
                   {[
                     "All real sources",
+                    ...(portal.board ? ["Member organizations"] : []),
                     "Government index",
                     "Jobs index",
                     "Directory",
@@ -273,12 +302,37 @@ export function Hub({ page, title }: { page: string; title: string }) {
           )}
           <div className="guideGrid">
             {matches.slice(0, limit).map((item) => (
-              <article className="guide" key={item.url}>
+              <article className="guide" key={item.post?.id || item.url}>
                 <Listing item={item} />
+                {item.org && !item.org.mine && (
+                  <details>
+                    <summary>Report listing</summary>
+                    <form
+                      className="choices"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void portal.act("report", item.org, item.post, {
+                          reason: new FormData(e.currentTarget).get("reason"),
+                        });
+                      }}
+                    >
+                      <label>
+                        Reason
+                        <select name="reason">
+                          <option>Incorrect details</option>
+                          <option>Suspicious link</option>
+                          <option>Access issue</option>
+                        </select>
+                      </label>
+                      <button className="primary" disabled={portal.busy}>
+                        Send report
+                      </button>
+                    </form>
+                  </details>
+                )}
                 {item.source !== "Fictional event" &&
-                  item.source !== "Local demo" && (
-                    <Save url={item.url} title={item.title} />
-                  )}
+                  item.source !== "Local demo" &&
+                  !item.org && <Save url={item.url} title={item.title} />}
               </article>
             ))}
           </div>

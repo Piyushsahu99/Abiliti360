@@ -30,6 +30,7 @@
     "test:rentals": "python -B backend/test_rentals.py && node rental-tests.mjs",
     "test:auth": "node auth-tests.mjs",
     "test:network": "python -B backend/test_network.py && node network-tests.mjs",
-    "test:discovery": "python -B backend/test_discovery.py && node discovery-tests.mjs"
+    "test:discovery": "python -B backend/test_discovery.py && node discovery-tests.mjs",
+    "test:portal": "python -B backend/test_organizations.py && node portal-tests.mjs"
   }
 }

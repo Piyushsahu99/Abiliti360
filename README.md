@@ -16,7 +16,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | --- | --- |
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
-| Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, guest event examples, sample venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
+| Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, guest event examples, sample venue reports and offline organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
 | Planned | Caregiver Support and Accessibility Tools are placeholder pages. Provider verification, hosted AI and automatic refresh are future work. |
 
 ## Equipment rentals
@@ -79,7 +79,13 @@ Dates use Indian Standard Time. The default reminder window is seven days. A per
 
 Your guest nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. These demo records remain separate from any private account. They do not sync across devices.
 
-## Submit and review a sample opportunity
+## Publish a member opportunity
+
+Sign in and open /organizations to submit one organisation profile. A different Moderator or Administrator must review it at /admin. Once approved, submit a listing with a deadline and an HTTPS link on the same host. Staff review each listing separately. Signed-in members can find approved, unexpired listings in /opportunities and report issues. Review does not prove affiliation. Applications happen on the external website.
+
+Withdraw listings or close the organisation before deleting your account. These records are separate from Cognito. The service uses the production pool mapping or VITE_ORG_API for a separate deployment. Generate the stack with `node backend/rental-stack.mjs --organizations`. Run `npm run test:portal` with Python and Chromium for simulated role checks. The service scans the table on refresh and is intended for a small pilot.
+
+## Submit and review a sample opportunity without the organisation API
 
 1. In [Organization Portal](http://localhost:5173/organizations), choose NGO or employer. Use fictional details, a link such as https://example.org/sprint and a future closing day.
 2. Open [Administration](http://localhost:5173/admin). Inspect the details and choose **Reject** or complete the checklist and choose **Approve locally**.
