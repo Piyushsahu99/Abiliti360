@@ -48,3 +48,142 @@
 .support a svg {
   display: inline;
 }
+.support {
+  max-width: 56rem;
+}
+.ai-banner {
+  background: #103e40;
+  color: white;
+  border-radius: 1.6rem;
+  padding: clamp(1rem, 4vw, 2.6rem);
+  padding-bottom: 3.9rem;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ai-banner:before {
+  content: "";
+  position: absolute;
+  inset: -7rem -9rem auto auto;
+  width: 27rem;
+  height: 27rem;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 17px,
+    #7be4cc22 18px 19px
+  );
+  border-radius: 100%;
+}
+.ai-label,
+.support .ai-local {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ai-label {
+  color: #ffdc91;
+  font-weight: 750;
+  font-size: 1.2rem;
+}
+.ai-banner .secondary {
+  background: #103e40;
+  color: white;
+  border-color: #93c9bd;
+  border-radius: 2rem;
+}
+.support .ai-label h1 {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  letter-spacing: normal;
+}
+.support .ai-banner .ai-question {
+  color: white;
+  font-size: clamp(1.75rem, 4vw, 2.8rem);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  margin: 1.5rem 0 0.8rem;
+}
+.ai-banner p {
+  color: #e2f4ef;
+  max-width: 50ch;
+}
+.support form.helpBox {
+  position: relative;
+  margin: -2.5rem clamp(0.45rem, 2vw, 1.6rem) 1.75rem;
+  box-shadow: 0 10px 30px #0e453b0d;
+  border-radius: 1.3rem;
+}
+.support form textarea {
+  margin: 0.7rem 0 1rem;
+  background: var(--wash);
+  color: var(--ink);
+  min-height: 6.5rem;
+  border-color: var(--text);
+}
+.support .ai-local {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.ai-local svg {
+  flex: none;
+}
+.support .ai-try {
+  font-size: 1rem;
+  margin-bottom: 0.7rem;
+}
+.ai-try + .actions .secondary {
+  text-align: start;
+  border-radius: 1.5rem;
+  font-weight: 550;
+  color: var(--accent);
+}
+.ai-plan article {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.ai-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 800;
+  width: 2rem;
+  height: 2rem;
+}
+.ai-plan p {
+  margin: 0.5rem 0;
+}
+.ai-plan .actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+}
+[data-theme="High contrast"] .ai-banner {
+  background: black;
+  border: 1px solid white;
+}
+[data-theme="High contrast"] .ai-banner:before {
+  display: none;
+}
+[data-theme="Dark"] .support textarea,
+[data-theme="High contrast"] .support textarea {
+  background: var(--bg);
+}
+@media (max-width: 480px) {
+  .ai-plan article {
+    display: block;
+  }
+  .ai-num {
+    margin-bottom: 0.5rem;
+  }
+  .support .ai-banner .actions {
+    gap: 0.3rem;
+  }
+}
