@@ -16,7 +16,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | --- | --- |
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
-| Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, events, venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
+| Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, guest event examples, sample venue reports and organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
 | Planned | Caregiver Support and Accessibility Tools are placeholder pages. Provider verification, hosted AI and automatic refresh are future work. |
 
 ## Equipment rentals
@@ -92,7 +92,7 @@ This is a single-browser demonstration. Anyone using the same browser profile ca
 
 - **Government index** reads public links from the Department of Empowerment of Persons with Disabilities. Programme pages do not establish current eligibility or open intake.
 - **Jobs index** reads public Eyeway notices and India-related roles from selected Greenhouse boards. Check dates, accommodations and reservations on the original source. General roles do not imply PwBD reservation.
-- **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The map, guest equipment examples, local events and offline volunteer examples are fictional.
+- **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The neighbourhood sketch, guest equipment and event examples, and offline volunteer examples are fictional.
 - **AbilitiAI** ranks Hindi, English and Hinglish examples using weighted character trigrams and word matches. It displays up to three bilingual guides and links from the directory. It can miss context. Queries stay in the browser. Cloud generation is disabled. Run `node guide-tests.mjs` on Node 24 to test routing and source references.
 
 ### Refresh the snapshots
@@ -143,3 +143,11 @@ Sign in at `/account`. Use `/volunteers` to register an alias and availability. 
 An accepted pair can coordinate privately. Messages are cleared on cancellation or confirmed completion. Ratings are available once per completed request. Use Refresh to see changes. The assistance section in `/notifications` shows the latest status per item separately from device reminders. There is no push delivery. Pause a profile and close requests before account deletion. Separate network records are retained.
 
 Run `npm run test:network` with Python and Chromium available (set CHROME_PATH if needed). The browser suite uses simulated accounts and an in-memory table. Generate the separate CloudFormation template with `node backend/rental-stack.mjs --network`. Use the network stack only for this template. The web app uses the production endpoint for the production pool. Set VITE_NETWORK_API for a different API Gateway endpoint and configure its origin. The current service scans the table per list request. Add indexed queries and pagination before scaling up.
+
+## Member events and accessibility reports
+
+Sign in at /account, then visit /events or /map. Members can submit public venue information with five access indicators. A different Moderator or Administrator reviews each submission before publication to signed-in members. Use Refresh to load updates. Contributors can remove submissions and staff can remove published entries. Account deletion does not remove listings. Removed items retain a minimal ownership and version record.
+
+The venue link sends the public venue, locality and city to Google Maps for a search. It does not verify an entrance or route. Confirm access with the organiser. Event times use IST and listings remain in Browse through the event date. There is no ticket booking. The fictional examples remain separate.
+
+Run `npm run test:discovery` with Python and CHROME_PATH. Generate the separate stack with `node backend/rental-stack.mjs --discovery`. The production endpoint is scoped to the production pool in the client. Other environments need VITE_DISCOVERY_API and a matching allowed origin. The initial service scans the table on refresh. Add indexed pagination before high-volume use.

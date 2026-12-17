@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 const network = process.argv.includes("--network");
-const path = network ? "network" : "rentals";
+const discovery = process.argv.includes("--discovery");
+const path = discovery ? "discovery" : network ? "network" : "rentals";
 const ref = (Ref) => ({ Ref }),
   sub = (value) => ({ "Fn::Sub": value }),
   arn = (name) => ({ "Fn::GetAtt": [name, "Arn"] });
@@ -48,7 +49,11 @@ const Resources = {
     },
     Policies: [
       {
-        PolicyName: network ? "VolunteerNetwork" : "Equipment",
+        PolicyName: discovery
+          ? "LocalDiscovery"
+          : network
+            ? "VolunteerNetwork"
+            : "Equipment",
         PolicyDocument: {
           Version: "2012-10-17",
           Statement: [
@@ -127,7 +132,11 @@ console.log(
     },
     Resources,
     Outputs: {
-      [network ? "NetworkEndpoint" : "RentalEndpoint"]: {
+      [discovery
+        ? "DiscoveryEndpoint"
+        : network
+          ? "NetworkEndpoint"
+          : "RentalEndpoint"]: {
         Value: sub(
           "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/" + path,
         ),
