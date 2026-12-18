@@ -142,6 +142,9 @@ function Landing({ search }: { search: () => void }) {
             motion. Your choices stay in this browser.
           </p>
           <Link to="/settings">Adjust accessibility settings →</Link>
+          <p>
+            <Link to="/tools">Try the text reader and quick messages →</Link>
+          </p>
         </div>
       </section>
       <footer>
@@ -205,6 +208,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const AccessTools = lazy(() => import("./AccessTools"));
 const Caregivers = lazy(() => import("./Caregivers"));
 const Portal = lazy(() => import("./hub/Portal"));
 const LocalDiscovery = lazy(() => import("./discovery/Local"));
@@ -386,6 +390,10 @@ function App() {
                 education={id === "education"}
                 key={id}
               />
+            ) : id === "tools" ? (
+              <Suspense fallback={<p role="status">Loading tools…</p>}>
+                <AccessTools />
+              </Suspense>
             ) : id === "settings" ? (
               <>
                 <h1>{title}</h1>
@@ -431,7 +439,12 @@ function App() {
           ) : modal === "Search services" ? (
             <Finder close={close} />
           ) : (
-            settings
+            <>
+              {settings}
+              <Link className="secondary" to="/tools" onClick={close}>
+                Text reader and quick messages
+              </Link>
+            </>
           )}
         </Dialog>
       )}

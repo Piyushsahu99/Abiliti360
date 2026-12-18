@@ -33,7 +33,7 @@ AWS Amplify Gen 3 served [bb4f33e](https://github.com/Piyushsahu99/Abiliti360/co
 | Source discovery | Search and filter public guides, colleges, career resources and travel links. Opportunity Hub combines a manual snapshot of 11 government pages, job feeds and directory entries. Imported job data covers Eyeway, Twilio and Razorpay. Provider availability and deadlines change. |
 | Personal features | Dashboard, saved items, reminders, application stages, preferences and learning progress stay in the current browser profile. Clearing site data removes them. AbilitiAI ranks local examples and links to bilingual guides. |
 | Fictional trials | Try help requests, equipment, event listings, venue access, mentor sessions and moderation. Anyone using this browser can access its local demo records. No public posting, payment, booking, real identity verification or authenticated admin access. |
-| Planned screens | Accessibility Tools shows a description only. |
+| Accessibility Tools | Large-print messages, Hindi and English phrases and text reading with an installed local voice. |
 
 ## Release findings
 

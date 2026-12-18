@@ -152,7 +152,7 @@ export const groups: [string, Item[]][] = [
         "tools",
         "Accessibility Tools",
         Wrench,
-        "Explore speech, reading and document tools.",
+        "Read text aloud or show large messages in Hindi and English.",
       ],
     ],
   ],
