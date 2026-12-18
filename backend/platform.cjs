@@ -269,6 +269,68 @@ exports.handler = async (event) => {
   } catch {
     return reply(400, {});
   }
+  if (!body || typeof body.action !== "string" || event.body.length > 16000)
+    return reply(400, {});
+  if (body.action.startsWith("trust")) {
+    const trust = require("./trust.cjs");
+    const credentials = process.env.DIGILOCKER_SECRET
+      ? async () => {
+          const {
+            SecretsManagerClient,
+            GetSecretValueCommand,
+          } = require("@aws-sdk/client-secrets-manager");
+          const secret = await new SecretsManagerClient({}).send(
+            new GetSecretValueCommand({
+              SecretId: process.env.DIGILOCKER_SECRET,
+            }),
+          );
+          const data = JSON.parse(secret.SecretString);
+          if (!data.client_id || !data.client_secret) throw Error();
+          return data;
+        }
+      : null;
+    const batch = async (community, keys) => {
+      const name = community ? process.env.COMMUNITY : table;
+      const data = await client.send(
+        new db.BatchGetItemCommand({
+          RequestItems: {
+            [name]: {
+              Keys: keys.map((k) => marshall(k)),
+              ConsistentRead: true,
+              ...(community
+                ? {
+                    ProjectionExpression: "#id,#kind,#o,#s",
+                    ExpressionAttributeNames: {
+                      "#id": "id",
+                      "#kind": "kind",
+                      "#o": "owner",
+                      "#s": "state",
+                    },
+                  }
+                : {}),
+            },
+          },
+        }),
+      );
+      return (data.Responses?.[name] || []).map((row) => unmarshall(row));
+    };
+    try {
+      const [status, data] = await trust(body, user, {
+        get,
+        put,
+        batch,
+        hash,
+        now: now(),
+        credentials,
+      });
+      return reply(status, data);
+    } catch (e) {
+      return reply(
+        e.name === "ConditionalCheckFailedException" ? 409 : 503,
+        {},
+      );
+    }
+  }
   if (typeof body?.action === "string" && body.action.startsWith("practice")) {
     const practice = require("./practice.cjs");
     async function remove(id, revision) {

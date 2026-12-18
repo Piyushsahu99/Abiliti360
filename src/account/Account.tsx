@@ -1,3 +1,4 @@
+import { Trust } from "../auth/Trust";
 import { useCopy } from "../copy";
 import { useLang, names } from "../language";
 import { Inbox, useUpdates, PrioritySummary } from "./Updates";
@@ -341,6 +342,7 @@ export function Account({ page, title }: { page: string; title: string }) {
           ))}
         </nav>
       )}
+      {signedIn && page === "profile" && <Trust />}
       {signedIn && (
         <section className="guide">
           <h2>

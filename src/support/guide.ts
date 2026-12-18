@@ -2,6 +2,17 @@
 // differences across transliterated Hindi and English without sending queries out.
 export const topics = [
   [
+    "trust",
+    "digilocker|digi locker|verified member|verify my profile|profile verification|community badge|डिजिलॉकर|डिजी लॉकर|प्रोफ़ाइल सत्यापन|बैज|profile verify kaise kare",
+    "Verify your profile",
+    "प्रोफ़ाइल सत्यापित करें",
+    "Sign in and open Profile verification. Check available methods. After verification, choose Show my community badge to display it on questions and replies. Never send an OTP or ID number in chat.",
+    "लॉग इन करके प्रोफ़ाइल सत्यापन खोलें। उपलब्ध तरीके देखें। जाँच के बाद सवालों और जवाबों पर बैज दिखाने के लिए कम्युनिटी बैज दिखाएँ चुनें। चैट में ओटीपी या पहचान संख्या न भेजें।",
+    "/profile",
+    "",
+    "",
+  ],
+  [
     "fund",
     "scholarship|scholarships|scholarship form|college fees|fees|tuition fees|financial aid for students|study grant|fees bharne ke paise|padhai ka kharcha|padhai ke liye paise|chatravriti|छात्रवृत्ति|फीस भरने|पढ़ाई के लिए आर्थिक मदद|स्कॉलरशिप|शिक्षा के लिए पैसे",
     "Find study funding",

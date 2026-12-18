@@ -278,6 +278,15 @@ export function Support({ blocked }: { blocked: string[] }) {
     : new URLSearchParams(location.search).get("guide") === "cards";
   const answer = cards
     ? cardSteps(hi)
+        .filter(
+          (_, i) =>
+            !sent ||
+            i ===
+              (/rail|train|concession|रेल|ट्रेन|रियायत/i.test(sent) ||
+              ids[0] === "rail"
+                ? 1
+                : 0),
+        )
         .map((r) => r.slice(0, 2).join(". "))
         .join(" ")
     : sent

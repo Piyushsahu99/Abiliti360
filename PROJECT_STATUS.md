@@ -4,7 +4,7 @@
 
 ## Voice and document review
 
-The assistant supports speech input where available, typed queries, spoken guide summaries, profile preferences, card guidance and optional external searches. Verification is a private staff attestation after an in-person original document check. No automated issuer API, face matching, government eligibility decision or payout is implemented. Do not use the private status alone to authorize a benefit.
+The assistant supports speech input where available, typed queries, spoken guide summaries, profile preferences, card guidance and optional external searches. Members with an active in-person attestation may opt in to a generic community badge from /profile. The DigiLocker account check is gated on partner credentials. No automated issuer API, face matching, government eligibility decision or payout is implemented. Do not use the private status alone to authorize a benefit.
 
 ## AWS access blocker
 

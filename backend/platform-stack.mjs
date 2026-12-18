@@ -32,6 +32,15 @@ fn.Code.ZipFile = fn.Code.ZipFile.replace(
     )[0] +
     ")",
 );
+fn.Code.ZipFile = fn.Code.ZipFile.replace(
+  'require("./trust.cjs")',
+  () =>
+    "(" +
+    readFileSync(new URL("./trust.cjs", import.meta.url), "utf8").split(
+      "module.exports",
+    )[0] +
+    ")",
+);
 const policy = r.Role.Properties.Policies[0];
 policy.PolicyName = "PlatformUpdates";
 policy.PolicyDocument.Statement[0].Action.push("dynamodb:DeleteItem");
@@ -57,6 +66,22 @@ policy.PolicyDocument.Statement.push({
   Action: "dynamodb:Scan",
   Resource: arns,
 });
+policy.PolicyDocument.Statement.push({
+  Effect: "Allow",
+  Action: "dynamodb:BatchGetItem",
+  Resource: [{ "Fn::GetAtt": ["Inventory", "Arn"] }, arns[3]],
+});
+if (process.argv.includes("--digilocker")) {
+  fn.Environment.Variables.DIGILOCKER_SECRET = "abiliti360/digilocker";
+  policy.PolicyDocument.Statement.push({
+    Effect: "Allow",
+    Action: "secretsmanager:GetSecretValue",
+    Resource: {
+      "Fn::Sub":
+        "arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:abiliti360/digilocker-??????",
+    },
+  });
+}
 r.Tick = {
   Type: "AWS::Events::Rule",
   Properties: {
