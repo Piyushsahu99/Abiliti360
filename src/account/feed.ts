@@ -61,42 +61,95 @@ async function tasks() {
 }
 async function rentals() {
   const today = equipment.today();
-  return (await equipment.listings()).flatMap((i) => {
-    const results: Row[] = [];
-    if (i.mine && ["Listed", "Rejected"].includes(i.status))
-      results.push(
+  type Gift = {
+    id: string;
+    title: string;
+    status: string;
+    mine: boolean;
+    revision: number;
+  };
+  type Page = {
+    items: Pick<
+      equipment.Item,
+      "id" | "title" | "status" | "mine" | "bookings"
+    >[];
+    donations?: Gift[];
+    cursor: string | null;
+  };
+  const items: Page["items"] = [],
+    gifts: Row[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: Page = await equipment.api({
+      action: "list",
+      activity: true,
+      cursor,
+    });
+    items.push(...page.items);
+    for (const d of page.donations || []) {
+      const urgent = d.mine
+        ? d.status === "Proposed"
+        : ["Submitted", "Confirmed", "Inspection"].includes(d.status);
+      const detail =
+        d.status === "Proposed"
+          ? d.mine
+            ? "Review pickup proposal"
+            : "Waiting for donor confirmation"
+          : d.status === "Confirmed"
+            ? "Pickup confirmed"
+            : d.status === "Released free"
+              ? "Released for free lending"
+              : d.status;
+      gifts.push(
         row(
-          i.id + i.status,
-          i.title,
-          "Your listing · " + i.status,
-          "/equipment",
-        ),
-      );
-    for (const b of i.bookings) {
-      const status =
-        b.state === "Collected" ? "Return · " + due(b.end, today) : b.state;
-      const urgent =
-        (i.mine && ["Pending", "Return requested"].includes(b.state)) ||
-        (b.state === "Collected" && b.end <= today);
-      results.push(
-        row(
-          b.id + status,
-          i.title,
-          (i.mine ? "Lending" : "Borrowing") +
-            " · " +
-            status +
-            " · " +
-            b.start +
-            " – " +
-            b.end,
-          "/equipment",
+          "gift:" + d.id + ":" + d.status + ":" + d.revision,
+          d.title,
+          "Second Life · " + detail,
+          "/donate#gift-" + d.id,
           urgent,
-          b.state === "Returned" ? (i.mine ? "lend" : "borrow") : undefined,
         ),
       );
     }
-    return results;
-  });
+    cursor = page.cursor;
+  } while (cursor);
+  return gifts.concat(
+    items.flatMap((i) => {
+      const results: Row[] = [];
+      if (i.mine && ["Listed", "Rejected"].includes(i.status))
+        results.push(
+          row(
+            i.id + i.status,
+            i.title,
+            "Your listing · " + i.status,
+            "/equipment",
+          ),
+        );
+      for (const b of i.bookings) {
+        const status =
+          b.state === "Collected" ? "Return · " + due(b.end, today) : b.state;
+        const urgent =
+          (i.mine && ["Pending", "Return requested"].includes(b.state)) ||
+          (b.state === "Collected" && b.end <= today);
+        results.push(
+          row(
+            b.id + status,
+            i.title,
+            (i.mine ? "Lending" : "Borrowing") +
+              " · " +
+              status +
+              " · " +
+              b.start +
+              " – " +
+              b.end,
+            "/equipment",
+            urgent,
+            b.state === "Returned" ? (i.mine ? "lend" : "borrow") : undefined,
+          ),
+        );
+      }
+      return results;
+    }),
+  );
 }
 async function discussions() {
   async function entries(view: "mine" | "shared", kind: "Post" | "Comment") {

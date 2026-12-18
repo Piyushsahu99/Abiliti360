@@ -378,6 +378,7 @@ const messages: Record<string, string> = {
   "More filters": "और फ़िल्टर",
   "All categories": "सभी श्रेणियाँ",
   "Available on": "उपलब्धता की तारीख",
+  "Donated equipment only": "केवल दान किए गए उपकरण",
   "Free only": "केवल मुफ़्त",
   "Your listing": "आपका विज्ञापन",
   "View my request": "मेरा अनुरोध देखें",

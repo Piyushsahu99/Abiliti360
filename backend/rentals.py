@@ -242,7 +242,31 @@ def transact(table, data, sub, staff, today):
         params = dict(Limit=25, ConsistentRead=True)
         if data.get("cursor"):
             params["ExclusiveStartKey"] = dict(id=str(uuid.UUID(str(data["cursor"]))))
+        activity = data["action"] == "list" and data.get("activity") is True
+        if activity:
+            fields = ("id", "owner", "status", "bookings", "title", "kind", "donor", "version")
+            names = {"#"+name: name for name in fields}
+            params.update(ProjectionExpression=", ".join(names), ExpressionAttributeNames=names)
         page = table.scan(**params)
+        if activity:
+            updates, rentals = [], []
+            for item in page["Items"]:
+                own = item["owner"] == sub
+                if item.get("donor") == sub:
+                    updates.append(dict(id=item["id"], title=item["title"], mine=True,
+                                        status="Released free", revision=0))
+                if item.get("kind") == "donate" and (own or staff):
+                    updates.append(dict(id=item["id"], title=item["title"], mine=own,
+                                        status=item["status"], revision=int(item["version"])))
+                if item.get("kind"):
+                    continue
+                bookings = [{k: b[k] for k in ("id","state","start","end")}
+                            for b in item["bookings"] if own or b["borrower"] == sub]
+                if own or bookings:
+                    rentals.append(dict(id=item["id"], title=item["title"], mine=own,
+                                        status=item["status"], bookings=bookings))
+            return dict(items=rentals, donations=updates,
+                        cursor=page.get("LastEvaluatedKey", {}).get("id"))
         return dict(items=list(filter(None, (visible(i, sub, staff, data["action"]=="offers") for i in page["Items"]))),
                     cursor=page.get("LastEvaluatedKey", {}).get("id"))
     before = None
