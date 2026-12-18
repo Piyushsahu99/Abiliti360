@@ -1,4 +1,4 @@
-import { PracticeSummary } from "./explore/Progress";
+import { PracticeGate, PracticeSummary } from "./explore/Progress";
 import { useCopy } from "./copy";
 import { Language, useLang, names, desc } from "./language";
 import { AccountProvider } from "./account/store";
@@ -236,7 +236,9 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     <>
       <Account page="dashboard" title="Dashboard" />
       <LearningSummary store={learning} />
-      <PracticeSummary />
+      <PracticeGate>
+        <PracticeSummary />
+      </PracticeGate>
       <h2>{t("Quick links", "महत्वपूर्ण लिंक")}</h2>
       <p>{t("Explore equipment and upcoming services", "उपकरण और सेवाएँ देखें")}</p>
       <Cards
@@ -408,7 +410,13 @@ function App() {
               <Suspense
                 fallback={<p role="status">{t("Loading…", "लोड हो रहा है…")}</p>}
               >
-                <Explore key={id} page={id} />
+                {id === "games" || id === "academy" ? (
+                  <PracticeGate key={id}>
+                    <Explore page={id} />
+                  </PracticeGate>
+                ) : (
+                  <Explore key={id} page={id} />
+                )}
               </Suspense>
             ) : id === "match" || id === "impact" ? (
               <Suspense

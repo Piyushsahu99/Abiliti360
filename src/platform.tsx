@@ -10,14 +10,25 @@ export const connected =
     endpoint,
   );
 type Stats = { time: number; totals: Record<string, number> };
+export class PlatformError extends Error {
+  constructor(public status: number) {
+    super("Platform request failed");
+  }
+}
 export async function platformCall(
   action: string,
   address?: string,
   extra: Record<string, unknown> = {},
+  expectedOwner?: string,
 ) {
   const { fetchAuthSession } = await import("aws-amplify/auth");
   const token = (await fetchAuthSession()).tokens?.accessToken;
-  if (!connected || !token) throw Error();
+  if (
+    !connected ||
+    !token ||
+    (expectedOwner && token.payload.sub !== expectedOwner)
+  )
+    throw Error();
   const r = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -29,7 +40,7 @@ export async function platformCall(
     redirect: "error",
     signal: AbortSignal.timeout(12000),
   });
-  if (!r.ok) throw Error();
+  if (!r.ok) throw new PlatformError(r.status);
   return r.json();
 }
 export function PlatformStats({ stamp }: { stamp: number }) {
@@ -176,6 +187,33 @@ export function PushControl() {
       lock(false);
     }
   }
+  async function remoteTest() {
+    lock(true);
+    say("");
+    try {
+      const sub = await existing();
+      if (!sub) throw Error();
+      const result = await platformCall("testPush", sub.endpoint);
+      if (!result.accepted) throw Error();
+      say(
+        t(
+          "Push service accepted the test. Look for an Abiliti360 alert within a minute. Delivery is unconfirmed.",
+          "पुश सेवा ने अनुरोध स्वीकार किया। एक मिनट में Abiliti360 की सूचना देखें। डिलीवरी की पुष्टि बाकी है।",
+        ),
+      );
+    } catch (e) {
+      say(
+        e instanceof PlatformError && e.status === 429
+          ? t("Wait one minute between tests.", "दो परीक्षणों के बीच एक मिनट रुकें।")
+          : t(
+              "Unable to send. Check permissions or enable alerts again.",
+              "भेज नहीं पाए। अनुमति जाँचें या सूचनाएँ फिर चालू करें।",
+            ),
+      );
+    } finally {
+      lock(false);
+    }
+  }
   async function change() {
     lock(true);
     say("");
@@ -260,6 +298,16 @@ export function PushControl() {
                 ? t("Turn off alerts", "सूचनाएँ बंद करें")
                 : t("Enable background alerts", "सूचनाएँ चालू करें")}
             </button>
+            {active && (
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={remoteTest}
+              >
+                {t("Send test from AWS", "AWS से परीक्षण सूचना भेजें")}
+              </button>
+            )}
             {active && (
               <button
                 type="button"
