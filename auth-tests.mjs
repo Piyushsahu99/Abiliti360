@@ -323,6 +323,21 @@ try {
         el.getBoundingClientRect().top >= 0,
     ),
   );
+  await click("हिन्दी इंटरफ़ेस");
+  assert.equal(await field("दिखने वाला नाम").inputValue(), "Member Example");
+  await p
+    .getByRole("combobox", { name: "पढ़ने का पसंदीदा तरीका", exact: true })
+    .selectOption({ label: "बड़े अक्षर" });
+  await click("निजी प्रोफ़ाइल सहेजें");
+  await p.getByText("निजी प्रोफ़ाइल सहेजी गई।").waitFor();
+  await check();
+  await click("English interface");
+  assert.equal(
+    await p
+      .getByRole("combobox", { name: "Preferred reading mode", exact: true })
+      .inputValue(),
+    "Larger text",
+  );
   await p.getByText("View my dashboard").click();
   await p.getByText("Welcome, Member Example!").waitFor();
   await p.getByText("Kanpur", { exact: true }).waitFor();

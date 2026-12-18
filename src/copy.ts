@@ -1,5 +1,42 @@
 import { useLang } from "./language";
 const messages: Record<string, string> = {
+  "Display name": "दिखने वाला नाम",
+  "Preferred language": "पसंदीदा भाषा",
+  "State or region": "राज्य या क्षेत्र",
+  "Education interests": "पढ़ाई में रुचि",
+  "Career interests": "करियर में रुचि",
+  "Use this device’s settings": "इस डिवाइस की सेटिंग इस्तेमाल करें",
+  "High contrast": "ज़्यादा कंट्रास्ट",
+  "Larger text": "बड़े अक्षर",
+  "Reduced motion": "कम ऐनिमेशन",
+  "Session expired. Please sign in again.": "सत्र समाप्त हुआ। फिर से लॉग इन करें।",
+  "Check your code or request a new one.": "कोड जाँचें या नया कोड माँगें।",
+  "Please wait before trying again.": "दोबारा कोशिश करने से पहले थोड़ा इंतज़ार करें।",
+  "Use at least 12 characters with an uppercase letter, a lowercase letter, a number and a symbol such as ! or @.":
+    "कम से कम 12 अक्षरों का पासवर्ड रखें। इसमें अंग्रेज़ी का एक बड़ा और एक छोटा अक्षर, एक अंक और ! या @ जैसा चिह्न शामिल करें।",
+  "We could not send the email code. Check your address and request another code later.":
+    "कोड भेज नहीं पाए। ईमेल पता जाँचें और थोड़ी देर बाद नया कोड माँगें।",
+  "Could not reach the account service. Check your connection and try again.":
+    "खाता सेवा से संपर्क नहीं हुआ। इंटरनेट जाँचें और फिर कोशिश करें।",
+  "Could not complete this step. Check your details and connection, then try again.":
+    "यह चरण पूरा नहीं हुआ। अपनी जानकारी और इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।",
+  "Add a symbol such as ! or @ to your password.":
+    "पासवर्ड में ! या @ जैसा चिह्न जोड़ें।",
+  "Type DELETE to confirm.": "पुष्टि के लिए DELETE लिखें।",
+  "Your account was deleted. Local demo data stays in this browser.":
+    "खाता हटा दिया गया है। स्थानीय डेमो डेटा इस ब्राउज़र में रहेगा।",
+  "Enter a display name and keep your entries short.":
+    "दिखने वाला नाम लिखें और बाकी जानकारी संक्षेप में दें।",
+  "Private profile saved.": "निजी प्रोफ़ाइल सहेजी गई।",
+  "Check your email for a verification code.": "सत्यापन कोड के लिए ईमेल देखें।",
+  "Email verified. Sign in to continue.":
+    "ईमेल सत्यापित हो गया। आगे बढ़ने के लिए लॉग इन करें।",
+  "If your account is eligible, check your email for a reset code.":
+    "अगर खाता पात्र है तो रीसेट कोड के लिए ईमेल देखें।",
+  "Password updated. Sign in again.": "पासवर्ड बदल गया। फिर से लॉग इन करें।",
+  "Verify your email before signing in.": "लॉग इन से पहले ईमेल सत्यापित करें।",
+  "Check your email for a new code.": "नए कोड के लिए ईमेल देखें।",
+  "Signed out.": "लॉग आउट हो गया।",
   All: "सभी",
   Priority: "प्राथमिकता",
   Equipment: "उपकरण",

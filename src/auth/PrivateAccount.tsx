@@ -256,9 +256,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
             {!editing && (
               <>
                 <p role="status">
-                  {busy ? t("Please wait…", "कृपया प्रतीक्षा करें…") : notice}
+                  {busy ? t("Please wait…", "कृपया प्रतीक्षा करें…") : copy(notice)}
                 </p>
-                <p role="alert">{error}</p>
+                <p role="alert">{copy(error)}</p>
               </>
             )}
             {!user && busy && !email ? null : (
@@ -524,7 +524,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           {(Object.keys(fields) as (keyof typeof fields)[]).map(
                             (key) => (
                               <label key={key}>
-                                {fields[key]}
+                                {copy(fields[key])}
                                 <input
                                   name={key}
                                   required={key === "nickname"}
@@ -541,7 +541,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                               defaultValue={user.profile?.reading}
                             >
                               {reading.map((value) => (
-                                <option key={value}>{value}</option>
+                                <option key={value} value={value}>
+                                  {copy(value)}
+                                </option>
                               ))}
                             </select>
                           </label>
@@ -571,9 +573,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             <div role="status">
                               {busy
                                 ? t("Please wait…", "कृपया प्रतीक्षा करें…")
-                                : notice}
+                                : copy(notice)}
                             </div>
-                            <div role="alert">{error}</div>
+                            <div role="alert">{copy(error)}</div>
                           </div>
                           <Link to="/dashboard">
                             {copy("View my dashboard")}

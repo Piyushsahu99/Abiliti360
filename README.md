@@ -168,7 +168,7 @@ Run npm run test:care with Python and CHROME_PATH set to Chromium. Generate the 
 
 ## Account notifications
 
-The dashboard and /notifications refresh on entry and every two minutes while visible. Refresh updates checks immediately. The header combines device reminders with the last available account count. A direct visit to another page may initially show only device reminders. The inbox shows the latest available state, so short-lived changes between checks may not appear. For optional background alerts, sign in, open /notifications and choose Enable background alerts on a private device. Turning alerts off removes the subscription. Signing out attempts to unsubscribe before ending the session. Browser site settings can also block delivery.
+The dashboard and /notifications refresh on entry and every two minutes while visible. Refresh updates checks immediately. The header combines device reminders with the last available account count. A direct visit to another page may initially show only device reminders. The inbox shows the latest available state, so short-lived changes between checks may not appear. For optional background alerts, sign in, open /notifications and choose Enable background alerts on a private device. Choose **Test on this device** to request a local notification without waiting for the next check. This checks browser display only. Remote delivery needs a separate test. Turning alerts off removes the subscription. Signing out attempts to unsubscribe before ending the session. Browser site settings can also block delivery.
 
 ### Platform totals and browser alerts
 
