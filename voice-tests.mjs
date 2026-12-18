@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+const server = await preview({
+  preview: { host: "127.0.0.1", port: 4297, strictPort: true },
+});
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+  args: ["--no-sandbox"],
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 320, height: 850 } });
+  p.setDefaultTimeout(6500);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() {
+        window.rec = this;
+      }
+      abort() {
+        window.aborted = true;
+      }
+    };
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        cancel() {
+          window.cancelled = true;
+        },
+        speak(u) {
+          window.answer = u;
+        },
+      },
+    });
+  });
+  await p.goto(server.resolvedUrls.local[0]);
+  await p.getByRole("link", { name: "Voice assistant", exact: true }).click();
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await click("Ask by voice");
+  await p.evaluate(() =>
+    window.rec.onresult({ results: [[{ transcript: "railway concession" }]] }),
+  );
+  await p.getByText("Card application help", { exact: true }).waitFor();
+  assert.match(
+    await p.evaluate(() => window.answer.text),
+    /Indian Railways|concession card/,
+  );
+  await p.keyboard.press("Escape");
+  assert(await p.evaluate(() => window.cancelled));
+  await p.locator(".support").getByText("हिन्दी", { exact: true }).click();
+  await click("बोलकर पूछें");
+  assert.equal(await p.evaluate(() => window.rec.lang), "hi-IN");
+  await p.evaluate(() =>
+    window.rec.onresult({ results: [[{ transcript: "मुझे नौकरी चाहिए" }]] }),
+  );
+  await p.waitForFunction(() => window.answer?.lang === "hi-IN");
+  assert.match(await p.evaluate(() => window.answer.text), /नौकर|रोज़गार/);
+  await click("पढ़ना रोकें");
+  await click("बोलकर पूछें");
+  await p.evaluate(() => window.rec.onerror({ error: "not-allowed" }));
+  await p.getByText(/माइक की अनुमति दें/).waitFor();
+  await p.locator(".support textarea").fill("यूडीआईडी");
+  await click("खोजें");
+  await p.getByText("कार्ड आवेदन सहायता").waitFor();
+  await click("जवाब सुनें");
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+    false,
+  );
+  await p.locator("summary").filter({ hasText: "वेब पर खोजें" }).click();
+  assert.equal(
+    new URL(
+      await p.locator(".webOption a").getAttribute("href"),
+    ).searchParams.get("q"),
+    "यूडीआईडी",
+  );
+  await p.locator(".support textarea").fill("reference 123456789");
+  await click("खोजें");
+  assert.equal(await p.locator(".webOption").count(), 0);
+  assert.deepEqual(errors, []);
+  console.log(
+    "English and Hindi voice, speech playback, Escape, denied permission, typed fallback and card steps passed",
+  );
+} finally {
+  await browser.close();
+  await server.close();
+}

@@ -1,5 +1,6 @@
+import { Verification } from "./Verification";
 import { useCopy } from "../copy";
-import { disconnect } from "../platform";
+import { disconnect, connected, platformCall } from "../platform";
 import { useLang } from "../language";
 import Horizon from "../Horizon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -124,6 +125,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           if (data.get("confirm") !== "DELETE")
             return setError("Type DELETE to confirm.");
           await disconnect().catch(() => {});
+          if (connected) await platformCall("identityRemove").catch(() => {});
           await auth.deleteUser();
           setUser(null);
           setRole(null);
@@ -138,6 +140,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           JSON.stringify({
             ...Object.fromEntries(data),
             reminders: data.has("reminders"),
+            autoRead: data.has("autoRead"),
           }),
         );
         if (!profile || JSON.stringify(profile).length > 1800)
@@ -470,6 +473,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                                 : copy("Staff access denied")}
                             </h2>
                           )}
+                          {role && <Verification staff />}
                           <Link to="/account">{copy("Return to account")}</Link>
                         </>
                       ) : removing ? (
@@ -566,6 +570,57 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                               "Allow future opportunity reminders. No messages are sent today.",
                             )}
                           </label>
+                          <fieldset className="identityBox">
+                            <legend>
+                              {t("Voice assistant", "आवाज़ सहायक")}
+                            </legend>
+                            <label>
+                              {t("Speech language", "आवाज़ की भाषा")}
+                              <select
+                                name="voiceLanguage"
+                                defaultValue={
+                                  user.profile?.voiceLanguage || "auto"
+                                }
+                              >
+                                <option value="auto">
+                                  {t("Follow interface", "इंटरफ़ेस के अनुसार")}
+                                </option>
+                                <option value="hi">हिन्दी</option>
+                                <option value="en">English</option>
+                              </select>
+                            </label>
+                            <label>
+                              {t("Reading speed", "पढ़ने की गति")}
+                              <select
+                                name="voiceRate"
+                                defaultValue={
+                                  user.profile?.voiceRate || "normal"
+                                }
+                              >
+                                <option value="slow">
+                                  {t("Slow", "धीमी")}
+                                </option>
+                                <option value="normal">
+                                  {t("Normal", "सामान्य")}
+                                </option>
+                                <option value="fast">{t("Fast", "तेज़")}</option>
+                              </select>
+                            </label>
+                            <label>
+                              <input
+                                type="checkbox"
+                                name="autoRead"
+                                defaultChecked={user.profile?.autoRead}
+                              />{" "}
+                              {t(
+                                "Read typed search results aloud too",
+                                "टाइप की हुई खोज के जवाब भी सुनाएँ",
+                              )}
+                            </label>
+                            <Link to="/ai">
+                              {t("Open voice assistant", "आवाज़ सहायक खोलें")}
+                            </Link>
+                          </fieldset>
                           <button className="primary">
                             {copy("Save private profile")}
                           </button>
@@ -577,6 +632,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             </div>
                             <div role="alert">{copy(error)}</div>
                           </div>
+                          <Verification />
                           <Link to="/dashboard">
                             {copy("View my dashboard")}
                           </Link>

@@ -259,6 +259,28 @@ exports.handler = async (event) => {
   } catch {
     return reply(400, {});
   }
+  if (typeof body?.action === "string" && body.action.startsWith("identity")) {
+    const review = require("./identity.cjs");
+    const groups = String(claims["cognito:groups"] || "").split(/[,\s"\[\]]+/);
+    try {
+      const response = await review(
+        body,
+        user,
+        groups,
+        get,
+        put,
+        now(),
+        hash,
+        () => crypto.randomBytes(16).toString("hex"),
+      );
+      return reply(response.status, response.data);
+    } catch (e) {
+      return reply(
+        e.name === "ConditionalCheckFailedException" ? 409 : 503,
+        {},
+      );
+    }
+  }
   if (body?.action === "stats") {
     const stats = await get("stats");
     return reply(200, stats ? { time: stats.time, totals: stats.totals } : {});

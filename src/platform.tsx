@@ -5,12 +5,16 @@ const endpoint =
   (import.meta.env.VITE_COGNITO_POOL_ID === "us-east-1_GwVTRpTcl"
     ? "https://nc2qfe0trg.execute-api.us-east-1.amazonaws.com/platform"
     : "");
-const connected =
+export const connected =
   /^https:\/\/[a-z0-9]+\.execute-api\.us-east-1\.amazonaws\.com\/platform$/.test(
     endpoint,
   );
 type Stats = { time: number; totals: Record<string, number> };
-async function call(action: string, address?: string) {
+export async function platformCall(
+  action: string,
+  address?: string,
+  extra: Record<string, unknown> = {},
+) {
   const { fetchAuthSession } = await import("aws-amplify/auth");
   const token = (await fetchAuthSession()).tokens?.accessToken;
   if (!connected || !token) throw Error();
@@ -20,7 +24,7 @@ async function call(action: string, address?: string) {
       Authorization: "Bearer " + token.toString(),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ action, endpoint: address }),
+    body: JSON.stringify({ ...extra, action, endpoint: address }),
     cache: "no-store",
     redirect: "error",
     signal: AbortSignal.timeout(12000),
@@ -35,7 +39,7 @@ export function PlatformStats({ stamp }: { stamp: number }) {
   useEffect(() => {
     let current = true;
     if (connected)
-      call("stats")
+      platformCall("stats")
         .then((s) => {
           if (current) {
             show(s);
@@ -125,7 +129,7 @@ export async function disconnect() {
   if (!sub) return;
   const address = sub.endpoint;
   await sub.unsubscribe();
-  await call("unsubscribe", address);
+  await platformCall("unsubscribe", address);
 }
 export function PushControl() {
   const { t } = useLang();
@@ -136,7 +140,7 @@ export function PushControl() {
     if (!connected || !supported()) return;
     existing()
       .then(async (sub) => {
-        if (sub) set((await call("status", sub.endpoint)).enabled);
+        if (sub) set((await platformCall("status", sub.endpoint)).enabled);
       })
       .catch(() => say(t("Unable to check alerts.", "सूचना स्थिति नहीं मिली।")))
       .finally(() => lock(false));
@@ -196,7 +200,7 @@ export function PushControl() {
         );
         return;
       }
-      const { key } = await call("key");
+      const { key } = await platformCall("key");
       await navigator.serviceWorker.register("/updates-sw.js");
       const reg = await navigator.serviceWorker.ready;
       const old = await reg.pushManager.getSubscription();
@@ -210,7 +214,7 @@ export function PushControl() {
         applicationServerKey,
       });
       try {
-        await call("subscribe", sub.endpoint);
+        await platformCall("subscribe", sub.endpoint);
       } catch {
         await sub.unsubscribe();
         throw Error();
