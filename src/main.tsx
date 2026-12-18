@@ -81,6 +81,17 @@ function Landing({
   onMember: (value: boolean) => void;
 }) {
   const { t } = useLang();
+  useEffect(() => {
+    const section = location.hash.slice(1);
+    if (
+      ["resources", "feedback", "about", "access", "contact"].includes(section)
+    ) {
+      const frame = requestAnimationFrame(() =>
+        document.getElementById(section)?.scrollIntoView({ block: "start" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+  }, []);
   const featured = [
     [
       "equipment",
