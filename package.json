@@ -31,6 +31,7 @@
     "test:auth": "node auth-tests.mjs",
     "test:network": "python -B backend/test_network.py && node network-tests.mjs",
     "test:discovery": "python -B backend/test_discovery.py && node discovery-tests.mjs",
+    "test:care": "python -B backend/test_caregivers.py && node care-tests.mjs",
     "test:portal": "python -B backend/test_organizations.py && node portal-tests.mjs"
   }
 }

@@ -291,6 +291,7 @@ export function Account({ page, title }: { page: string; title: string }) {
                 Request help <ArrowUpRight size={18} />
               </Link>
               <Link to="/volunteers">Volunteer nearby</Link>
+              <Link to="/caregivers">Caregiver Support</Link>
             </div>
             <img src="/campus.webp" alt="" />
           </>

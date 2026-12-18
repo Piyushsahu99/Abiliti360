@@ -2,13 +2,16 @@ import { readFileSync } from "node:fs";
 const network = process.argv.includes("--network");
 const discovery = process.argv.includes("--discovery");
 const organizations = process.argv.includes("--organizations");
-const path = organizations
-  ? "organizations"
-  : discovery
-    ? "discovery"
-    : network
-      ? "network"
-      : "rentals";
+const care = process.argv.includes("--caregivers");
+const path = care
+  ? "caregivers"
+  : organizations
+    ? "organizations"
+    : discovery
+      ? "discovery"
+      : network
+        ? "network"
+        : "rentals";
 const ref = (Ref) => ({ Ref }),
   sub = (value) => ({ "Fn::Sub": value }),
   arn = (name) => ({ "Fn::GetAtt": [name, "Arn"] });
@@ -132,6 +135,15 @@ const Resources = {
     DependsOn: ["Invoke", "Route"],
   },
 };
+if (care) {
+  Resources.Inventory.Properties.TimeToLiveSpecification = {
+    AttributeName: "expires",
+    Enabled: true,
+  };
+  const policy = Resources.Role.Properties.Policies[0];
+  policy.PolicyName = "CaregiverBoard";
+  policy.PolicyDocument.Statement.pop();
+}
 console.log(
   JSON.stringify({
     AWSTemplateFormatVersion: "2010-09-09",
@@ -141,13 +153,15 @@ console.log(
     },
     Resources,
     Outputs: {
-      [organizations
-        ? "OrganizationEndpoint"
-        : discovery
-          ? "DiscoveryEndpoint"
-          : network
-            ? "NetworkEndpoint"
-            : "RentalEndpoint"]: {
+      [care
+        ? "CaregiverEndpoint"
+        : organizations
+          ? "OrganizationEndpoint"
+          : discovery
+            ? "DiscoveryEndpoint"
+            : network
+              ? "NetworkEndpoint"
+              : "RentalEndpoint"]: {
         Value: sub(
           "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/" + path,
         ),
