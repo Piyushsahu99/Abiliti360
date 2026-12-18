@@ -121,6 +121,10 @@ function Landing({ search }: { search: () => void }) {
         </div>
         <Cards
           ids={[
+            "chat",
+            "academy",
+            "guides",
+            "games",
             "equipment",
             "volunteers",
             "community",
@@ -233,10 +237,22 @@ function Dashboard({ learning }: { learning: LearningStore }) {
       <LearningSummary store={learning} />
       <h2>{t("Quick links", "महत्वपूर्ण लिंक")}</h2>
       <p>{t("Explore equipment and upcoming services", "उपकरण और सेवाएँ देखें")}</p>
-      <Cards ids={["equipment", "assistance", "jobs", "events"]} />
+      <Cards
+        ids={[
+          "chat",
+          "academy",
+          "guides",
+          "games",
+          "equipment",
+          "assistance",
+          "jobs",
+          "events",
+        ]}
+      />
     </>
   );
 }
+const Explore = lazy(() => import("./explore/Explore"));
 const Matches = lazy(() => import("./Matches"));
 const AccessTools = lazy(() => import("./AccessTools"));
 const Caregivers = lazy(() => import("./Caregivers"));
@@ -385,6 +401,12 @@ function App() {
             {privateRoute ? (
               <Suspense fallback={<p role="status">Loading account…</p>}>
                 <PrivateAccount key={id} staff={id === "staff"} />
+              </Suspense>
+            ) : ["chat", "academy", "guides", "games"].includes(id) ? (
+              <Suspense
+                fallback={<p role="status">{t("Loading…", "लोड हो रहा है…")}</p>}
+              >
+                <Explore key={id} page={id} />
               </Suspense>
             ) : id === "match" || id === "impact" ? (
               <Suspense

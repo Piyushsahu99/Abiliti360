@@ -35,6 +35,10 @@ export function Language({ children }: { children: ReactNode }) {
   );
 }
 export const names: Record<string, string> = {
+  chat: "सहायता चैट",
+  academy: "सांकेतिक भाषा और ब्रेल",
+  guides: "संसाधन पुस्तकालय",
+  games: "सीखने के खेल",
   Home: "मुख्य पृष्ठ",
   "Support and mobility": "सहायता और यात्रा",
   "Education and career": "शिक्षा और करियर",
@@ -70,6 +74,10 @@ export const names: Record<string, string> = {
   admin: "प्रशासन",
 };
 export const desc: Record<string, string> = {
+  chat: "बोलकर या लिखकर सवाल पूछें और स्वयंसेवक खोजें।",
+  academy: "भारतीय सांकेतिक भाषा के वीडियो देखें और ब्रेल सीखें।",
+  guides: "सरकारी वेबसाइट, नौकरी, योजना के लेख और एआई साधन खोजें।",
+  games: "बिना समय सीमा के ब्रेल और याददाश्त के खेल खेलें।",
   equipment: "व्हीलचेयर, छड़ी और अन्य उपकरण किराए पर लें।",
   volunteers: "अपने आसपास के लोगों की मदद करें।",
   community: "सवाल पूछें और अपने अनुभव साझा करें।",

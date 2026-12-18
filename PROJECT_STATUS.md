@@ -71,3 +71,7 @@ Start with resource reliability and accessibility. Recheck the seven uncertain l
 ## Visual identity
 
 The original Abiliti360 mark combines a person, the letter A and an orbit. The [SVG](public/favicon.svg) supplies the site logo and modern browser icon. The ICO fallback includes 16, 32, 48, 64 and 128 pixel versions.
+
+## Learning and support release
+
+The new chat, academy, library and games work without sign-in. Article sources link to the official provider. No new AWS services or model access are required for this release. Check playback with the target browser and test audio with real screen readers and speech voices.

@@ -1,4 +1,7 @@
 import {
+  Gamepad2,
+  Library,
+  BookOpenCheck,
   LayoutDashboard,
   Compass,
   ChartNoAxesColumnIncreasing,
@@ -33,6 +36,30 @@ export const groups: [string, Item[]][] = [
     "Home",
     [
       ["dashboard", "Dashboard", LayoutDashboard, "Your support overview"],
+      [
+        "chat",
+        "Support chat",
+        MessagesSquare,
+        "Ask a question by voice or text and find human support.",
+      ],
+      [
+        "academy",
+        "Sign language & Braille",
+        BookOpenCheck,
+        "Watch Indian Sign Language lessons and practise the Braille alphabet.",
+      ],
+      [
+        "guides",
+        "Resource library",
+        Library,
+        "Find government websites, jobs and scheme articles, and AI tools.",
+      ],
+      [
+        "games",
+        "Learning games",
+        Gamepad2,
+        "Play Braille and memory games without a timer.",
+      ],
       [
         "match",
         "Scheme & job finder",

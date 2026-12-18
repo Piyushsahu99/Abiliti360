@@ -49,6 +49,27 @@ function match(raw: string, hi: boolean, blocked: string[]) {
     "Sample cities are Kanpur and Lucknow.",
     "डेमो शहर कानपुर और लखनऊ हैं।",
   );
+  if (/brai?ll?e|sign language|\bisl\b|ब्रेल|सांकेतिक/.test(q))
+    add(
+      t("Sign language & Braille", "सांकेतिक भाषा और ब्रेल"),
+      t(
+        "Watch videos or practise dot patterns.",
+        "वीडियो देखें या बिंदुओं का अभ्यास करें।",
+      ),
+      "/academy",
+    );
+  if (/games?|quiz|खेल/.test(q))
+    add(
+      t("Learning games", "सीखने के खेल"),
+      t("Try two untimed challenges.", "बिना समय सीमा के दो खेल खेलें।"),
+      "/games",
+    );
+  if (/government sites|websites|ai tools|blog|वेबसाइट|ब्लॉग|एआई/.test(q))
+    add(
+      t("Resource library", "संसाधन पुस्तकालय"),
+      t("Explore portals, articles and AI tools.", "पोर्टल, लेख और एआई साधन देखें।"),
+      "/guides",
+    );
   if (work) {
     add(
       t("Disability employment", "दिव्यांगजनों के लिए रोज़गार"),
@@ -365,6 +386,9 @@ export function Support({ blocked }: { blocked: string[] }) {
       >
         {t("UDID and railway card help", "यूडीआईडी और रेलवे कार्ड सहायता")}
       </Link>
+      <p>
+        <Link to="/chat">{t("Ask the support chatbot", "सहायता चैट में पूछें")}</Link>
+      </p>
       <h2 className="ai-try">{t("Try a question", "ये सवाल आज़माएँ")}</h2>
       <div className="actions">
         {(hi

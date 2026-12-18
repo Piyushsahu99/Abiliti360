@@ -5,6 +5,11 @@ import { ArrowUpRight, Search } from "lucide-react";
 import { items } from "./modules";
 
 const aliases: Record<string, string> = {
+  chat: "chatbot support help human bot सहायता चैट",
+  academy: "isl sign language video braille braile learning ब्रेल वीडियो संकेत",
+  guides:
+    "government websites pwd portals blogs jobs schemes ai tools articles सरकारी वेबसाइट ब्लॉग एआई",
+  games: "game quiz memory braille खेल ब्रेल",
   tools: "speak read aloud speech hindi show message text आवाज हिन्दी",
   equipment: "wheelchair walker hearing aid crutches cane mobility",
   caregivers: "family carer shared checklist",
