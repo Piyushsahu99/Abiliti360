@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { usePortal, type Org, type Post } from "./portal";
 import { Save } from "../account/store";
 import { useEffect, useState } from "react";
@@ -15,6 +16,8 @@ import {
 } from "./index";
 import "./hub.css";
 function Listing({ item }: { item: Card }) {
+  const copy = useCopy();
+
   return (
     <>
       <div className="guideTop">
@@ -25,16 +28,20 @@ function Listing({ item }: { item: Card }) {
       <p>{item.provider}</p>
       <p>{item.details}</p>
       {item.url.startsWith("/") ? (
-        <Link to={item.url}>Explore {item.title} →</Link>
+        <Link to={item.url}>
+          {copy("Explore")} {item.title} →
+        </Link>
       ) : (
         <a href={item.url} rel="noreferrer">
-          Visit {new URL(item.url).hostname} ↗
+          {copy("Visit")} {new URL(item.url).hostname} ↗
         </a>
       )}
     </>
   );
 }
 export function Hub({ page, title }: { page: string; title: string }) {
+  const copy = useCopy();
+
   const [{ rows, failed }, set] = useState(load);
   const [message, say] = useState("");
   const [now, clock] = useState(Date.now);
@@ -106,20 +113,26 @@ export function Hub({ page, title }: { page: string; title: string }) {
       <div className="guideTop">
         <span className="badge">
           {browse
-            ? "India · Source directory"
-            : "Local demo · No account access"}
+            ? copy("India · Source directory")
+            : copy("Local demo · No account access")}
         </span>
         {page !== "opportunities" && (
-          <Link to="/opportunities">Opportunity Hub</Link>
+          <Link to="/opportunities">{copy("Opportunity Hub")}</Link>
         )}
-        {!submit && <Link to="/organizations">Submit an opportunity</Link>}
-        {!review && <Link to="/admin">Review queue</Link>}
+        {!submit && (
+          <Link to="/organizations">{copy("Submit an opportunity")}</Link>
+        )}
+        {!review && <Link to="/admin">{copy("Review queue")}</Link>}
       </div>
       <h1>{title}</h1>
       <p>
         {browse
-          ? "Search jobs, schemes, education and events. Check dates and access with each provider. Directory links do not confirm open registration."
-          : "Use fictional submissions only. Anyone using this browser can review them. No identity checks, public posts or external messages."}
+          ? copy(
+              "Search jobs, schemes, education and events. Check dates and access with each provider. Directory links do not confirm open registration.",
+            )
+          : copy(
+              "Use fictional submissions only. Anyone using this browser can review them. No identity checks, public posts or external messages.",
+            )}
       </p>
       {browse && typeof portal.member === "object" && (
         <div className="guideTop">
@@ -127,16 +140,19 @@ export function Hub({ page, title }: { page: string; title: string }) {
             disabled={portal.busy}
             onClick={() => void portal.act("list")}
           >
-            Refresh member listings
+            {copy("Refresh member listings")}
           </button>
-          <span role="status">{portal.busy ? "Updating…" : portal.notice}</span>
+          <span role="status">
+            {portal.busy ? copy("Updating…") : portal.notice}
+          </span>
           <span role="alert">{portal.error}</span>
         </div>
       )}
       {failed && (
         <p role="alert">
-          Local records could not be read. Changes disabled to protect existing
-          records.
+          {copy(
+            "Local records could not be read. Changes disabled to protect existing records.",
+          )}
         </p>
       )}
       {submit && (
@@ -177,22 +193,22 @@ export function Hub({ page, title }: { page: string; title: string }) {
         >
           <div className="choices">
             <label>
-              Organisation type
+              {copy("Organisation type")}
               <select name="owner">
                 <option>NGO</option>
                 <option>Employer</option>
               </select>
             </label>
             <label>
-              Organisation name
+              {copy("Organisation name")}
               <input name="provider" required maxLength={90} />
             </label>
             <label>
-              Opportunity title
+              {copy("Opportunity title")}
               <input name="title" required maxLength={130} />
             </label>
             <label>
-              Category
+              {copy("Category")}
               <select name="category">
                 {kinds.map((k) => (
                   <option key={k}>{k}</option>
@@ -200,7 +216,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
               </select>
             </label>
             <label>
-              Source URL
+              {copy("Source URL")}
               <input
                 name="url"
                 required
@@ -210,7 +226,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
               />
             </label>
             <label>
-              Closing day (IST)
+              {copy("Closing day (IST)")}
               <input
                 name="until"
                 type="date"
@@ -221,11 +237,11 @@ export function Hub({ page, title }: { page: string; title: string }) {
             </label>
           </div>
           <label>
-            Location, eligibility and access arrangements
+            {copy("Location, eligibility and access arrangements")}
             <textarea name="details" required maxLength={350} />
           </label>
           <button className="primary" disabled={failed}>
-            Submit for review
+            {copy("Submit for review")}
           </button>
         </form>
       )}
@@ -235,7 +251,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
           <section className="finder" aria-label="Opportunity filters">
             <div className="choices">
               <label>
-                Search opportunities
+                {copy("Search opportunities")}
                 <input
                   type="search"
                   value={term}
@@ -247,7 +263,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                 />
               </label>
               <label>
-                Opportunity category
+                {copy("Opportunity category")}
                 <select
                   value={category}
                   onChange={(e) => {
@@ -261,7 +277,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                 </select>
               </label>
               <label>
-                Listing source
+                {copy("Listing source")}
                 <select
                   value={source}
                   onChange={(e) => {
@@ -284,7 +300,9 @@ export function Hub({ page, title }: { page: string; title: string }) {
               </label>
             </div>
             <div className="guideTop">
-              <strong role="status">{matches.length} results</strong>
+              <strong role="status">
+                {matches.length} {copy("results")}
+              </strong>
               <button
                 onClick={() => {
                   choose("All");
@@ -293,12 +311,12 @@ export function Hub({ page, title }: { page: string; title: string }) {
                   expand(8);
                 }}
               >
-                Clear filters
+                {copy("Clear filters")}
               </button>
             </div>
           </section>
           {!matches.length && (
-            <p>No matches. Try another category or source.</p>
+            <p>{copy("No matches. Try another category or source.")}</p>
           )}
           <div className="guideGrid">
             {matches.slice(0, limit).map((item) => (
@@ -306,7 +324,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                 <Listing item={item} />
                 {item.org && !item.org.mine && (
                   <details>
-                    <summary>Report listing</summary>
+                    <summary>{copy("Report listing")}</summary>
                     <form
                       className="choices"
                       onSubmit={(e) => {
@@ -317,7 +335,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                       }}
                     >
                       <label>
-                        Reason
+                        {copy("Reason")}
                         <select name="reason">
                           <option>Incorrect details</option>
                           <option>Suspicious link</option>
@@ -325,7 +343,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                         </select>
                       </label>
                       <button className="primary" disabled={portal.busy}>
-                        Send report
+                        {copy("Send report")}
                       </button>
                     </form>
                   </details>
@@ -338,26 +356,31 @@ export function Hub({ page, title }: { page: string; title: string }) {
           </div>
           {limit < matches.length && (
             <button onClick={() => expand(limit + 8)}>
-              Show more opportunities
+              {copy("Show more opportunities")}
             </button>
           )}
         </>
       ) : (
         <>
-          <h2>{review ? "Review submissions" : "Your local submissions"}</h2>
+          <h2>
+            {review
+              ? copy("Review submissions")
+              : copy("Your local submissions")}
+          </h2>
           {review && (
             <p>
-              Check the source, dates and access details. Approved submissions
-              appear only under Local demo in the hub.
+              {copy(
+                "Check the source, dates and access details. Approved submissions appear only under Local demo in the hub.",
+              )}
             </p>
           )}
-          {!active.length && <p>No current submissions.</p>}
+          {!active.length && <p>{copy("No current submissions.")}</p>}
           <div className="guideGrid">
             {active.map((item) => (
               <article key={item.id} className="guide">
                 <Listing item={item} />
                 <p>
-                  {item.owner} · Through {item.until} IST ·{" "}
+                  {item.owner} {copy("· Through")} {item.until} IST ·{" "}
                   <strong>{item.status}</strong>
                 </p>
                 {review && item.status === "Pending" && (
@@ -373,10 +396,12 @@ export function Hub({ page, title }: { page: string; title: string }) {
                     }}
                   >
                     <label>
-                      <input type="checkbox" required /> I checked the source,
-                      dates and access details
+                      <input type="checkbox" required />{" "}
+                      {copy("I checked the source, dates and access details")}
                     </label>
-                    <button className="primary">Approve locally</button>
+                    <button className="primary">
+                      {copy("Approve locally")}
+                    </button>
                   </form>
                 )}
                 {review && item.status !== "Rejected" && (
@@ -390,7 +415,9 @@ export function Hub({ page, title }: { page: string; title: string }) {
                       )
                     }
                   >
-                    {item.status === "Pending" ? "Reject" : "Unpublish"}
+                    {item.status === "Pending"
+                      ? copy("Reject")
+                      : copy("Unpublish")}
                   </button>
                 )}
                 {submit && (
@@ -402,18 +429,21 @@ export function Hub({ page, title }: { page: string; title: string }) {
                       )
                     }
                   >
-                    Remove submission
+                    {copy("Remove submission")}
                   </button>
                 )}
               </article>
             ))}
           </div>
           {review && (
-            <Link to="/opportunities?demo">View approved demo listings →</Link>
+            <Link to="/opportunities?demo">
+              {copy("View approved demo listings →")}
+            </Link>
           )}
           {rows.length > active.length && (
             <button onClick={() => save(active, "Expired records deleted.")}>
-              Delete expired records ({rows.length - active.length})
+              {copy("Delete expired records (")}
+              {rows.length - active.length})
             </button>
           )}
         </>

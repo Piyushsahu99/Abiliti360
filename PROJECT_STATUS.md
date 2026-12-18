@@ -8,7 +8,9 @@
 
 ## Personalisation and impact
 
-The scheme and job finder, Hindi interface for core journeys and personal impact dashboard use the existing catalogue and signed-in services. The impact view counts completed support requests, returned equipment, published replies and completed tasks on active boards. These counts are personal, not platform-wide estimates. Full Hindi coverage of secondary workflows, source content and error messages remains open.
+The scheme and job finder, Hindi interface for core journeys and personal impact dashboard use the existing catalogue and signed-in services. The impact view counts completed support requests, returned equipment, published replies and completed tasks on active boards. Signed-in members also see separate platform totals refreshed every 15 minutes. Hindi labels now cover additional account, community, equipment, opportunity and support screens. Some dynamic messages and original source content remain in English.
+
+The platform stack provides opt-in browser alerts. Automated tests cover the subscription controls with a simulated browser push service. Delivery to a real device still needs verification. Device-only reminders stay in the app.
 
 ## Equipment release
 

@@ -1,3 +1,5 @@
+import { useCopy } from "../copy";
+import { disconnect } from "../platform";
 import { useLang } from "../language";
 import Horizon from "../Horizon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -17,6 +19,8 @@ const labels = {
 type Step = keyof typeof labels;
 
 export default function PrivateAccount({ staff }: { staff: boolean }) {
+  const copy = useCopy();
+
   const { t } = useLang();
 
   const [step, setStep] = useState<Step>(() =>
@@ -119,6 +123,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
         if (removing) {
           if (data.get("confirm") !== "DELETE")
             return setError("Type DELETE to confirm.");
+          await disconnect().catch(() => {});
           await auth.deleteUser();
           setUser(null);
           setRole(null);
@@ -239,11 +244,11 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
         )}
         {!auth.enabled ? (
           <div className="account-panel">
-            <h2>Accounts are not connected yet</h2>
+            <h2>{copy("Accounts are not connected yet")}</h2>
             <p>
-              This preview has no sign-in service. Your{" "}
-              <Link to="/profile">demo profile</Link> stays in this browser. No
-              credentials are needed.
+              {copy("This preview has no sign-in service. Your")}{" "}
+              <Link to="/profile">{copy("demo profile")}</Link>{" "}
+              {copy("stays in this browser. No credentials are needed.")}
             </p>
           </div>
         ) : (
@@ -429,19 +434,22 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                               });
                             }}
                           >
-                            Send another code
+                            {copy("Send another code")}
                           </button>
                         )}
                       </div>
                     </>
                   ) : (
                     <>
-                      <p>Signed in as {user.email}</p>
+                      <p>
+                        {copy("Signed in as")} {user.email}
+                      </p>
                       <button
                         className="secondary"
                         type="button"
                         onClick={() =>
                           void run(async () => {
+                            await disconnect().catch(() => {});
                             await auth.signOut();
                             setUser(null);
                             setRole(null);
@@ -459,31 +467,21 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             <h2>
                               {role
                                 ? role + " access confirmed"
-                                : "Staff access denied"}
+                                : copy("Staff access denied")}
                             </h2>
                           )}
-                          <Link to="/account">Return to account</Link>
+                          <Link to="/account">{copy("Return to account")}</Link>
                         </>
                       ) : removing ? (
                         <>
-                          <h2>Delete account permanently</h2>
+                          <h2>{copy("Delete account permanently")}</h2>
                           <p>
-                            This removes your sign-in and private profile. Close
-                            your organization in the Organization Portal first.
-                            End sharing in Caregiver Support before deletion.
-                            Volunteer profiles, assistance history, equipment
-                            records, organization listings, event listings,
-                            venue reports and community submissions stay
-                            separate. Remove events and reports under My
-                            submissions before deletion. Pause volunteering and
-                            listings, close assistance requests and finish any
-                            active rentals first. Remove any unwanted
-                            submissions in Community → My activity before
-                            deleting your account. Local demo data stays in this
-                            browser.
+                            {copy(
+                              "This removes your sign-in and private profile. Close your organization in the Organization Portal first. End sharing in Caregiver Support before deletion. Volunteer profiles, assistance history, equipment records, organization listings, event listings, venue reports and community submissions stay separate. Remove events and reports under My submissions before deletion. Pause volunteering and listings, close assistance requests and finish any active rentals first. Remove any unwanted submissions in Community → My activity before deleting your account. Local demo data stays in this browser.",
+                            )}
                           </p>
                           <label>
-                            Type DELETE to confirm
+                            {copy("Type DELETE to confirm")}
                             <input
                               name="confirm"
                               required
@@ -492,7 +490,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             />
                           </label>
                           <button className="primary">
-                            Permanently delete account
+                            {copy("Permanently delete account")}
                           </button>
                           <button
                             type="button"
@@ -502,26 +500,26 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                               setError("");
                             }}
                           >
-                            Cancel
+                            {copy("Cancel")}
                           </button>
                         </>
                       ) : (
                         <>
                           <h2>
                             {user.profile
-                              ? "Edit private profile"
-                              : "Set up your private profile"}
+                              ? copy("Edit private profile")
+                              : copy("Set up your private profile")}
                           </h2>
                           <p>
-                            Community member
+                            {copy("Community member")}
                             {user.groups.length
                               ? " · " + user.groups.join(" · ")
                               : ""}
                           </p>
                           <p>
-                            Only a display name is required. Use an alias. Leave
-                            out addresses, medical information and identity
-                            documents.
+                            {copy(
+                              "Only a display name is required. Use an alias. Leave out addresses, medical information and identity documents.",
+                            )}
                           </p>
                           {(Object.keys(fields) as (keyof typeof fields)[]).map(
                             (key) => (
@@ -537,7 +535,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             ),
                           )}
                           <label>
-                            Preferred reading mode
+                            {copy("Preferred reading mode")}
                             <select
                               name="reading"
                               defaultValue={user.profile?.reading}
@@ -548,9 +546,13 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             </select>
                           </label>
                           <p>
-                            This saves a preference. Change this device’s
-                            appearance under{" "}
-                            <Link to="/settings">Accessibility settings</Link>.
+                            {copy(
+                              "This saves a preference. Change this device’s appearance under",
+                            )}{" "}
+                            <Link to="/settings">
+                              {copy("Accessibility settings")}
+                            </Link>
+                            .
                           </p>
                           <label>
                             <input
@@ -558,11 +560,12 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                               name="reminders"
                               defaultChecked={user.profile?.reminders}
                             />{" "}
-                            Allow future opportunity reminders. No messages are
-                            sent today.
+                            {copy(
+                              "Allow future opportunity reminders. No messages are sent today.",
+                            )}
                           </label>
                           <button className="primary">
-                            Save private profile
+                            {copy("Save private profile")}
                           </button>
                           <div ref={feedback}>
                             <div role="status">
@@ -572,13 +575,21 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             </div>
                             <div role="alert">{error}</div>
                           </div>
-                          <Link to="/dashboard">View my dashboard</Link>
+                          <Link to="/dashboard">
+                            {copy("View my dashboard")}
+                          </Link>
                           <div className="actions">
-                            <Link to="/assistance">Request assistance</Link>
-                            <Link to="/volunteers">Volunteer network</Link>
+                            <Link to="/assistance">
+                              {copy("Request assistance")}
+                            </Link>
+                            <Link to="/volunteers">
+                              {copy("Volunteer network")}
+                            </Link>
                           </div>
                           <div className="actions">
-                            <Link to="/staff">Check staff access</Link>
+                            <Link to="/staff">
+                              {copy("Check staff access")}
+                            </Link>
                             <button
                               type="button"
                               className="secondary"
@@ -588,7 +599,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                                 heading.current?.focus();
                               }}
                             >
-                              Delete account
+                              {copy("Delete account")}
                             </button>
                           </div>
                         </>
@@ -605,7 +616,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                 disabled={busy}
                 onClick={() => void run(restore)}
               >
-                Check session again
+                {copy("Check session again")}
               </button>
             )}
           </>

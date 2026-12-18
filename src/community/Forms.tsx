@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState } from "react";
 import { cities, topics, safe, type Desk, type Post } from "./model";
 export function Choice({
@@ -35,6 +36,8 @@ export function Compose({
   topicHint: string;
   done: () => void;
 }) {
+  const copy = useCopy();
+
   const [city, setCity] = useState(
     cities.includes(cityHint) ? cityHint : cities[0],
   );
@@ -75,12 +78,13 @@ export function Compose({
       }}
     >
       <p>
-        Use fictional details only. Leave out names, contact details, exact
-        locations and medical information.
+        {copy(
+          "Use fictional details only. Leave out names, contact details, exact locations and medical information.",
+        )}
       </p>
       <Choice label="Topic" options={topics} value={topic} change={setTopic} />
       <label>
-        {help ? "What help do you need?" : "Your question"}
+        {help ? copy("What help do you need?") : copy("Your question")}
         <input
           required
           name="title"
@@ -93,7 +97,7 @@ export function Compose({
         />
       </label>
       <label>
-        Details
+        {copy("Details")}
         <textarea
           required
           name="body"
@@ -112,7 +116,7 @@ export function Compose({
           checked={share}
           onChange={(e) => allow(e.target.checked)}
         />
-        Show my city in the demo group
+        {copy("Show my city in the demo group")}
       </label>
       {share ? (
         <Choice
@@ -122,21 +126,26 @@ export function Compose({
           change={setCity}
         />
       ) : (
-        <p>City hidden. Your post will appear in the general group.</p>
+        <p>
+          {copy("City hidden. Your post will appear in the general group.")}
+        </p>
       )}
       {error && (
         <p role="alert">
-          Fill in both fields without phone numbers, email addresses or web
-          links.
+          {copy(
+            "Fill in both fields without phone numbers, email addresses or web links.",
+          )}
         </p>
       )}
       <button className="primary">
-        {help ? "Save help request" : "Post question"}
+        {help ? copy("Save help request") : copy("Post question")}
       </button>
     </form>
   );
 }
 export function Register({ desk, done }: { desk: Desk; done: () => void }) {
+  const copy = useCopy();
+
   const p = desk.board.profile;
   const [city, place] = useState(p?.city || cities[0]),
     [topic, choose] = useState(p?.topic || topics[0]),
@@ -154,8 +163,9 @@ export function Register({ desk, done }: { desk: Desk; done: () => void }) {
       }}
     >
       <p>
-        Try volunteering under the alias “You”. No identity check or real
-        registration takes place.
+        {copy(
+          "Try volunteering under the alias “You”. No identity check or real registration takes place.",
+        )}
       </p>
       <Choice
         label="Volunteer city"
@@ -177,9 +187,9 @@ export function Register({ desk, done }: { desk: Desk; done: () => void }) {
       />
       <label className="consent">
         <input type="checkbox" required />
-        Include my city and availability in this tab’s demo profile.
+        {copy("Include my city and availability in this tab’s demo profile.")}
       </label>
-      <button className="primary">Save volunteer profile</button>
+      <button className="primary">{copy("Save volunteer profile")}</button>
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -31,6 +32,8 @@ function Thread({
   desk: Desk;
   register: () => void;
 }) {
+  const copy = useCopy();
+
   const { board: b, patch, save } = desk;
   const [reply, type] = useState(""),
     [invalid, warn] = useState(false),
@@ -48,12 +51,16 @@ function Thread({
           {p.author}
         </span>
         <span className={"tag " + (p.help ? "help" : "")}>
-          {p.closed ? "Resolved" : p.help ? "Help request" : "Question"}
+          {p.closed
+            ? copy("Resolved")
+            : p.help
+              ? copy("Help request")
+              : copy("Question")}
         </span>
         <span>{p.topic}</span>
         <span className="place">
           <MapPin size={15} />
-          {p.city || "General"}
+          {p.city || copy("General")}
         </span>
       </div>
       <h2>{p.title}</h2>
@@ -65,24 +72,24 @@ function Thread({
               <p>
                 {own
                   ? "Demo invitation to " + p.offer
-                  : "You offered help in this demo."}
+                  : copy("You offered help in this demo.")}
               </p>
               <button
                 onClick={() =>
                   patch(p, { offer: undefined }, "Demo action withdrawn.")
                 }
               >
-                Withdraw {own ? "invitation" : "offer"}
+                {copy("Withdraw")} {own ? copy("invitation") : copy("offer")}
               </button>
             </>
           ) : own ? (
             !p.city ? (
-              <p>City hidden. Local matching is off.</p>
+              <p>{copy("City hidden. Local matching is off.")}</p>
             ) : matches.length ? (
               matches.map((v) => (
                 <div className="line" key={v.name}>
                   <span>
-                    {v.name} · {v.when} · Same city and topic
+                    {v.name} · {v.when} {copy("· Same city and topic")}
                   </span>
                   <button
                     onClick={() =>
@@ -93,12 +100,12 @@ function Thread({
                       )
                     }
                   >
-                    Simulate invite
+                    {copy("Simulate invite")}
                   </button>
                 </div>
               ))
             ) : (
-              <p>No volunteers match this city and topic yet.</p>
+              <p>{copy("No volunteers match this city and topic yet.")}</p>
             )
           ) : (
             <button
@@ -113,7 +120,7 @@ function Thread({
               }
             >
               <HandHeart size={18} />
-              {b.profile ? "Offer help" : "Register to offer help"}
+              {b.profile ? copy("Offer help") : copy("Register to offer help")}
             </button>
           )}
         </div>
@@ -141,7 +148,7 @@ function Thread({
                 }
               >
                 <ThumbsUp size={16} />
-                {r.thanks ? "Helpful · 1" : "Mark helpful"}
+                {r.thanks ? copy("Helpful · 1") : copy("Mark helpful")}
               </button>
             ) : (
               <button
@@ -153,7 +160,7 @@ function Thread({
                   )
                 }
               >
-                Delete reply
+                {copy("Delete reply")}
               </button>
             )}
           </div>
@@ -162,7 +169,7 @@ function Thread({
       {!p.closed && (
         <details>
           <summary>
-            <MessagesSquare size={17} /> Add a reply
+            <MessagesSquare size={17} /> {copy("Add a reply")}
           </summary>
           <form
             className="boardForm"
@@ -184,7 +191,7 @@ function Thread({
             }}
           >
             <label>
-              Your reply
+              {copy("Your reply")}
               <textarea
                 maxLength={350}
                 required
@@ -195,10 +202,10 @@ function Thread({
             </label>
             {invalid && (
               <p role="alert">
-                Enter a reply without contact details or links.
+                {copy("Enter a reply without contact details or links.")}
               </p>
             )}
-            <button className="primary">Post reply</button>
+            <button className="primary">{copy("Post reply")}</button>
           </form>
         </details>
       )}
@@ -214,7 +221,7 @@ function Thread({
                 )
               }
             >
-              {p.closed ? "Reopen" : "Mark resolved"}
+              {p.closed ? copy("Reopen") : copy("Mark resolved")}
             </button>
             {p.city && (
               <button
@@ -226,7 +233,7 @@ function Thread({
                   )
                 }
               >
-                Hide city
+                {copy("Hide city")}
               </button>
             )}
             <button
@@ -237,12 +244,12 @@ function Thread({
                 )
               }
             >
-              Delete post
+              {copy("Delete post")}
             </button>
           </>
         ) : (
           <>
-            <button onClick={() => flag(true)}>Report</button>
+            <button onClick={() => flag(true)}>{copy("Report")}</button>
             <button
               onClick={() =>
                 save(
@@ -251,7 +258,7 @@ function Thread({
                 )
               }
             >
-              Block {p.author}
+              {copy("Block")} {p.author}
             </button>
           </>
         )}
@@ -270,16 +277,18 @@ function Thread({
               flag(false);
             }}
           >
-            <p>Hide this example locally. Review it under Moderation.</p>
+            <p>
+              {copy("Hide this example locally. Review it under Moderation.")}
+            </p>
             <label>
-              Reason
+              {copy("Reason")}
               <select name="reason">
                 <option>Privacy concern</option>
                 <option>Spam</option>
                 <option>Harassment</option>
               </select>
             </label>
-            <button className="primary">Hide post</button>
+            <button className="primary">{copy("Hide post")}</button>
           </form>
         </Dialog>
       )}
@@ -295,6 +304,8 @@ export function Community({
   page: string;
   title: string;
 }) {
+  const copy = useCopy();
+
   const { board: b, save } = desk;
   const [modal, open] = useState(""),
     [group, groupBy] = useState(
@@ -336,51 +347,54 @@ export function Community({
   return (
     <div className="community">
       <div className="line">
-        <span className="badge">Local demo · Fictional profiles</span>
+        <span className="badge">{copy("Local demo · Fictional profiles")}</span>
         <button className="plain" onClick={() => open("Moderation")}>
           <Shield size={17} />
-          Moderation
+          {copy("Moderation")}
         </button>
       </div>
       <h1>{title}</h1>
       <p>
-        Use sample details only. Activity stays in this tab. No messages or
-        emergency requests are sent.
+        {copy(
+          "Use sample details only. Activity stays in this tab. No messages or emergency requests are sent.",
+        )}
       </p>
       <nav aria-label="Community tools" className="line links">
         {!feed && (
           <Link className="secondary" to="/community">
             <MessagesSquare size={18} />
-            Community
+            {copy("Community")}
           </Link>
         )}
         {feed && (
           <button className="primary" onClick={() => open("Ask a question")}>
             <Plus size={18} />
-            Ask a question
+            {copy("Ask a question")}
           </button>
         )}
         {!help && (
           <Link className="secondary" to="/assistance" state={{ city: group }}>
             <HandHeart size={18} />
-            Request help
+            {copy("Request help")}
           </Link>
         )}
         {(feed || help) && (
           <Link className="secondary" to="/volunteers">
             <Users size={18} />
-            Find volunteers
+            {copy("Find volunteers")}
           </Link>
         )}
         {!feed && !help && (
           <button className="primary" onClick={register}>
-            {b.profile ? "Edit profile" : "Become a volunteer"}
+            {b.profile ? copy("Edit profile") : copy("Become a volunteer")}
           </button>
         )}
       </nav>
       {desk.failed && (
         <p role="alert">
-          Tab storage unavailable or invalid. Changes may be lost on reload.
+          {copy(
+            "Tab storage unavailable or invalid. Changes may be lost on reload.",
+          )}
         </p>
       )}
       <p role="status">{desk.notice}</p>
@@ -388,8 +402,8 @@ export function Community({
         <section className="thread">
           <h2>
             {fromMarket
-              ? "Ask about equipment"
-              : "Describe the support you need"}
+              ? copy("Ask about equipment")
+              : copy("Describe the support you need")}
           </h2>
           <Compose
             help
@@ -403,7 +417,7 @@ export function Community({
         <>
           {!feed && b.profile && (
             <section className="thread">
-              <h2>Your demo profile</h2>
+              <h2>{copy("Your demo profile")}</h2>
               <p>
                 {b.profile.city} · {b.profile.topic} · {b.profile.when}
               </p>
@@ -421,7 +435,7 @@ export function Community({
                   );
                 }}
               >
-                Remove profile and offers
+                {copy("Remove profile and offers")}
               </button>
             </section>
           )}
@@ -474,13 +488,13 @@ export function Community({
                   <p>
                     {v.city} · {v.when}
                   </p>
-                  <p>Unverified demo volunteer</p>
+                  <p>{copy("Unverified demo volunteer")}</p>
                   <Link
                     to="/assistance"
                     state={{ city: v.city, topic: v.topic }}
                     className="secondary"
                   >
-                    Request {v.topic.toLowerCase()} help
+                    {copy("Request")} {v.topic.toLowerCase()} {copy("help")}
                   </Link>
                 </article>
               ))}
@@ -488,7 +502,7 @@ export function Community({
           )}
           {!(feed ? shown : volunteers).length && (
             <p className="thread">
-              No matches. Try a different group or filter.
+              {copy("No matches. Try a different group or filter.")}
             </p>
           )}
         </>
@@ -512,10 +526,13 @@ export function Community({
           ) : (
             <>
               <p>
-                Local moderation only. Hidden posts and blocked authors can be
-                restored here.
+                {copy(
+                  "Local moderation only. Hidden posts and blocked authors can be restored here.",
+                )}
               </p>
-              {!hidden.length && !b.blocked.length && <p>Nothing hidden.</p>}
+              {!hidden.length && !b.blocked.length && (
+                <p>{copy("Nothing hidden.")}</p>
+              )}
               {hidden.map((p) => (
                 <div key={p.id}>
                   <p>
@@ -527,7 +544,7 @@ export function Community({
                       desk.patch(p, { hidden: undefined }, "Post restored.")
                     }
                   >
-                    Restore post
+                    {copy("Restore post")}
                   </button>
                 </div>
               ))}
@@ -542,14 +559,15 @@ export function Community({
                     )
                   }
                 >
-                  Unblock {name}
+                  {copy("Unblock")} {name}
                 </button>
               ))}
               <details>
-                <summary>Reset community demo</summary>
+                <summary>{copy("Reset community demo")}</summary>
                 <p>
-                  Clear your posts, replies, profile and moderation changes in
-                  this tab.
+                  {copy(
+                    "Clear your posts, replies, profile and moderation changes in this tab.",
+                  )}
                 </p>
                 <button
                   className="secondary"
@@ -558,7 +576,7 @@ export function Community({
                     close();
                   }}
                 >
-                  Confirm reset
+                  {copy("Confirm reset")}
                 </button>
               </details>
             </>

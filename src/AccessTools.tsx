@@ -1,3 +1,4 @@
+import { useCopy } from "./copy";
 import { useLang } from "./language";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -32,6 +33,8 @@ const phrases = [
 ] as const;
 
 export default function AccessTools() {
+  const copy = useCopy();
+
   const { hi, t } = useLang();
   const [hindi, select] = useState(hi),
     [text, write] = useState(""),
@@ -220,8 +223,8 @@ export default function AccessTools() {
             </label>
           ) : (
             <p>
-              No local {hindi ? "Hindi" : "English"} voice available. You can
-              still show large text.
+              {copy("No local")} {hindi ? "Hindi" : "English"}{" "}
+              {copy("voice available. You can still show large text.")}
             </p>
           )}
           <div className="kitLang">

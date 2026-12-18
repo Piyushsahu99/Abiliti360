@@ -1,3 +1,4 @@
+import { PlatformStats } from "./platform";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -65,6 +66,7 @@ function Impact() {
   ];
   return (
     <section className="localBox">
+      {snapshot && <PlatformStats stamp={snapshot.time} />}
       <h2>{t("Your activity", "आपकी गतिविधि")}</h2>
       <p>
         {t(

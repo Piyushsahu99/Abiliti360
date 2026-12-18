@@ -75,7 +75,7 @@ See the [feature walkthrough](docs/WALKTHROUGH.md) for equipment requests, commu
 2. Open [Saved Resources](http://localhost:5173/saved) to revisit a listing or set a personal follow-up date. Event bookmarks appear here too. Use **Manage event bookmark** to change one.
 3. Open [Notifications](http://localhost:5173/notifications) to check saved deadlines, personal dates, upcoming demo events and dated jobs you shortlisted or are preparing for. Mark individual reminders or the whole list as read.
 
-Dates use Indian Standard Time. The default reminder window is seven days. A personal follow-up does not change an official deadline. Reminders appear only in the app. There is no email, push delivery or background service.
+Dates use Indian Standard Time. The default reminder window is seven days. A personal follow-up does not change an official deadline. These device reminders stay in the app. Optional account alerts are separate.
 
 Your guest nickname, interests, saved items and read status live in this browser profile. Other people using it can see them. Clearing site data removes them. These demo records remain separate from any private account. They do not sync across devices.
 
@@ -146,7 +146,7 @@ The app uses React, TypeScript, React Router, Tailwind CSS and Vite. The local b
 
 Sign in at `/account`. Use `/volunteers` to register an alias and availability. A different Moderator or Administrator can review applications in the Review queue. Approval does not establish identity or background checks. Use `/assistance` for planned, non-emergency requests up to 60 days ahead. Matches require the same city and category and compatible time slots. Availability is not guaranteed.
 
-An accepted pair can coordinate privately. Messages are cleared on cancellation or confirmed completion. Ratings are available once per completed request. Use Refresh to see changes. The assistance section in `/notifications` shows the latest status per item separately from device reminders. There is no push delivery. Pause a profile and close requests before account deletion. Separate network records are retained.
+An accepted pair can coordinate privately. Messages are cleared on cancellation or confirmed completion. Ratings are available once per completed request. Use Refresh to see changes. The assistance section in `/notifications` shows the latest status per item separately from device reminders. Members can opt into generic account alerts. Pause a profile and close requests before account deletion. Separate network records are retained.
 
 Run `npm run test:network` with Python and Chromium available (set CHROME_PATH if needed). The browser suite uses simulated accounts and an in-memory table. Generate the separate CloudFormation template with `node backend/rental-stack.mjs --network`. Use the network stack only for this template. The web app uses the production endpoint for the production pool. Set VITE_NETWORK_API for a different API Gateway endpoint and configure its origin. The current service scans the table per list request. Add indexed queries and pagination before scaling up.
 
@@ -162,13 +162,23 @@ Run `npm run test:discovery` with Python and CHROME_PATH. Generate the separate 
 
 Two verified members can coordinate at /caregivers. The owner creates a one-time invite. The caregiver joins and privately sends the return code back to the owner. Verify the sender before completing pairing within 30 minutes of invitation. If a code is lost, cancel and start again. Never share sign-in codes.
 
-The owner can schedule up to 30 tasks from preset categories. Both participants can update completion. Dates use IST. Refresh for changes. Sharing lasts 90 days from confirmation. Either person can clear the shared board. End sharing before deleting an account. This is separate from profile data and does not provide medical monitoring, push reminders or delegated login.
+The owner can schedule up to 30 tasks from preset categories. Both participants can update completion. Dates use IST. Refresh for changes. Sharing lasts 90 days from confirmation. Either person can clear the shared board. End sharing before deleting an account. This is separate from profile data and does not provide medical monitoring, guaranteed reminders or delegated login.
 
 Run npm run test:care with Python and CHROME_PATH set to Chromium. Generate the dedicated stack with node backend/rental-stack.mjs --caregivers. Alternate builds can set VITE_CARE_API. Invites and return codes are stored as hashes. The API excludes expired boards immediately and DynamoDB TTL handles later cleanup. The pilot scans the table on refresh and pairing. Index these lookups before scaling.
 
 ## Account notifications
 
-The dashboard and /notifications refresh on entry and every two minutes while visible. Refresh updates checks immediately. The header combines device reminders with the last available account count. A direct visit to another page may initially show only device reminders. The inbox shows the latest available state, so short-lived changes between checks may not appear. There are no background push messages.
+The dashboard and /notifications refresh on entry and every two minutes while visible. Refresh updates checks immediately. The header combines device reminders with the last available account count. A direct visit to another page may initially show only device reminders. The inbox shows the latest available state, so short-lived changes between checks may not appear. For optional background alerts, sign in, open /notifications and choose Enable background alerts on a private device. Turning alerts off removes the subscription. Signing out attempts to unsubscribe before ending the session. Browser site settings can also block delivery.
+
+### Platform totals and browser alerts
+
+The signed-in /impact page separates personal records from totals across accounts. Counts represent current completed requests, returned loans, published replies and completed tasks on unexpired boards. They can decrease after record changes or expiry.
+
+EventBridge triggers the platform Lambda every 15 minutes. The first check after subscribing records a baseline. Later changes to tracked account activity can send an empty Web Push message. The worker displays a generic bilingual notification and opens /notifications when tapped. No private content is included. One browser per account is supported for up to 90 days. Permission, browser support and connectivity affect delivery. Brief changes between checks can be missed.
+
+Generate the CloudFormation template with `node backend/platform-stack.mjs`. Use the Cognito pool and client IDs and existing NETWORK, RENTALS, CARE, COMMUNITY and ORGANIZATIONS table names in us-east-1. Set VITE_PLATFORM_API to the Endpoint output for a separate deployment and review its allowed origins. The production pool uses the deployed endpoint by default. The private signing key stays in the backend table. Keep table access restricted. Scheduled scans can incur AWS usage charges. Monitor duration and read capacity as records grow and replace scans with incremental updates before scaling.
+
+Run `npm run test:updates` for signature checks, totals, member isolation, simulated push subscriptions and inbox accessibility. For real-device verification, enable alerts, wait for a baseline, then change a tracked record from a second session. After the next check, tap the alert and verify it opens the inbox. Disable alerts after testing.
 
 Priority includes pending caregiver confirmation, tasks due today or overdue, equipment requests for lenders, due returns and selected volunteer updates. Opening a link takes you to the relevant service. Updates come from the existing signed-in APIs. Reads can incur AWS usage and should be monitored before scaling beyond the pilot. A failed service is excluded from counts and identified in the inbox.
 

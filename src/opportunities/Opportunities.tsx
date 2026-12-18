@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useLang, hindiFilter, names } from "../language";
 import { Save } from "../account/store";
 import { useEffect, useState } from "react";
@@ -45,6 +46,8 @@ function Sources({ links, date }: { links: Source[]; date?: string }) {
   );
 }
 function College({ c }: { c: Campus }) {
+  const copy = useCopy();
+
   return (
     <article className="guide school">
       <div className="opLine">
@@ -58,21 +61,23 @@ function College({ c }: { c: Campus }) {
       </div>
       <h2>{c.title}</h2>
       <p>{c.name}</p>
-      <h3>Courses</h3>
+      <h3>{copy("Courses")}</h3>
       <p>{c.courses}</p>
       <details>
         <summary>
-          Admission, fees and access{" "}
-          <span className="sr-only">for {c.title}</span>
+          {copy("Admission, fees and access")}{" "}
+          <span className="sr-only">
+            {copy("for")} {c.title}
+          </span>
           <ChevronDown size={18} />
         </summary>
-        <h3>How to apply</h3>
+        <h3>{copy("How to apply")}</h3>
         <p>{c.admission}</p>
-        <h3>Fees and exemptions</h3>
+        <h3>{copy("Fees and exemptions")}</h3>
         <p>{c.fees}</p>
-        <h3>Campus and hostel access</h3>
+        <h3>{copy("Campus and hostel access")}</h3>
         <p>{c.access}</p>
-        <h3>Official sources</h3>
+        <h3>{copy("Official sources")}</h3>
         <Sources links={c.sources} />
       </details>
     </article>
@@ -87,6 +92,8 @@ function Job({
   now: number;
   track: () => void;
 }) {
+  const copy = useCopy();
+
   const expired = c.deadline && now >= Date.parse(c.deadline);
   return (
     <article className="guide job">
@@ -95,13 +102,13 @@ function Job({
         <span>
           {c.imported
             ? now - Date.parse(c.imported) > 7 * 86400000
-              ? "Older snapshot"
+              ? copy("Older snapshot")
               : c.provider === "Eyeway"
-                ? "Check notice"
-                : "Deadline unverified"
+                ? copy("Check notice")
+                : copy("Deadline unverified")
             : c.deadline
-              ? "Dated notice"
-              : "Career portal"}
+              ? copy("Dated notice")
+              : copy("Career portal")}
         </span>
       </div>
       <h2>{c.title}</h2>
@@ -121,7 +128,7 @@ function Job({
           onClick={track}
         >
           <ClipboardList size={18} />
-          Track application
+          {copy("Track application")}
         </button>
       )}
     </article>
@@ -148,6 +155,8 @@ export function Opportunities({
   title: string;
   education: boolean;
 }) {
+  const copy = useCopy();
+
   const { t } = useLang();
   const params = new URLSearchParams(location.search);
   const [q, search] = useState(education ? "" : (params.get("role") ?? "")),
@@ -215,10 +224,11 @@ export function Opportunities({
     <div className="directory opportunities">
       <div className="opLine">
         <span className="badge">
-          {education ? "Campus guide" : "Career guide"}
+          {education ? copy("Campus guide") : copy("Career guide")}
         </span>
         <Link to={education ? "/scholarships" : "/education"}>
-          {education ? "Compare scholarships" : "Explore colleges"} →
+          {education ? copy("Compare scholarships") : copy("Explore colleges")}{" "}
+          →
         </Link>
       </div>
       <h1>{t(title, names[education ? "education" : "jobs"])}</h1>
@@ -229,8 +239,12 @@ export function Opportunities({
       ) : null}
       <p>
         {education
-          ? "Check admission routes, fees and hostel access. Confirm room availability and current charges before travelling."
-          : "Dated notices have published deadlines. Career portals are places to search, not confirmed vacancies. Imported listings are snapshots. Search by provider, city or role. Only the PwBD reservation filter requires an explicit reservation."}
+          ? copy(
+              "Check admission routes, fees and hostel access. Confirm room availability and current charges before travelling.",
+            )
+          : copy(
+              "Dated notices have published deadlines. Career portals are places to search, not confirmed vacancies. Imported listings are snapshots. Search by provider, city or role. Only the PwBD reservation filter requires an explicit reservation.",
+            )}
       </p>
       {!education && (
         <>
@@ -253,8 +267,9 @@ export function Opportunities({
           </div>
           {store.error && (
             <p role="alert">
-              Browser storage unavailable or unreadable. Tracker changes last
-              only on this page.
+              {copy(
+                "Browser storage unavailable or unreadable. Tracker changes last only on this page.",
+              )}
             </p>
           )}
           <p role="status">{store.message}</p>
@@ -264,7 +279,7 @@ export function Opportunities({
         <Tracker store={store} />
       ) : view === "Preparation" ? (
         <section className="prep">
-          <h2>Prepare for a role</h2>
+          <h2>{copy("Prepare for a role")}</h2>
           {prompts.map(([name, body]) => (
             <article className="guide" key={name}>
               <FileText />
@@ -330,7 +345,7 @@ export function Opportunities({
             </div>
             <div className="guideTop">
               <strong role="status">
-                {count} {count === 1 ? "result" : "results"}
+                {count} {count === 1 ? copy("result") : copy("results")}
               </strong>
               <button
                 onClick={() => {
@@ -345,7 +360,9 @@ export function Opportunities({
           </section>
           {count === 0 ? (
             <p className="guide">
-              No matches. Try a different keyword or clear the filters.
+              {copy(
+                "No matches. Try a different keyword or clear the filters.",
+              )}
             </p>
           ) : (
             <div className="guideGrid">
@@ -363,13 +380,15 @@ export function Opportunities({
           )}
           {education && (
             <div className="guide visit">
-              <h2>Before a campus visit</h2>
+              <h2>{copy("Before a campus visit")}</h2>
               <p>
-                Ask about the route from the gate to your department, accessible
-                toilets, lifts, lab benches and evacuation support. Confirm
-                hostel access separately.
+                {copy(
+                  "Ask about the route from the gate to your department, accessible toilets, lifts, lab benches and evacuation support. Confirm hostel access separately.",
+                )}
               </p>
-              <Link to="/assistance">Try a demo support request →</Link>
+              <Link to="/assistance">
+                {copy("Try a demo support request →")}
+              </Link>
             </div>
           )}
         </>

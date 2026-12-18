@@ -1,0 +1,227 @@
+import { useState, useEffect } from "react";
+import { useLang } from "./language";
+const endpoint =
+  import.meta.env.VITE_PLATFORM_API ||
+  (import.meta.env.VITE_COGNITO_POOL_ID === "us-east-1_GwVTRpTcl"
+    ? "https://nc2qfe0trg.execute-api.us-east-1.amazonaws.com/platform"
+    : "");
+const connected =
+  /^https:\/\/[a-z0-9]+\.execute-api\.us-east-1\.amazonaws\.com\/platform$/.test(
+    endpoint,
+  );
+type Stats = { time: number; totals: Record<string, number> };
+async function call(action: string, address?: string) {
+  const { fetchAuthSession } = await import("aws-amplify/auth");
+  const token = (await fetchAuthSession()).tokens?.accessToken;
+  if (!connected || !token) throw Error();
+  const r = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token.toString(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ action, endpoint: address }),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!r.ok) throw Error();
+  return r.json();
+}
+export function PlatformStats({ stamp }: { stamp: number }) {
+  const { t } = useLang();
+  const [stats, show] = useState<Stats>(),
+    [error, fail] = useState(false);
+  useEffect(() => {
+    let current = true;
+    if (connected)
+      call("stats")
+        .then((s) => {
+          if (current) {
+            show(s);
+            fail(false);
+          }
+        })
+        .catch(() => {
+          if (current) fail(true);
+        });
+    return () => {
+      current = false;
+    };
+  }, [stamp]);
+  if (!connected) return null;
+  return (
+    <section>
+      <h2>{t("Across Abiliti360", "पूरे प्लेटफ़ॉर्म पर")}</h2>
+      {error ? (
+        <p role="alert">
+          {t(
+            "Totals unavailable. Try refreshing.",
+            "आँकड़े नहीं मिले। फिर प्रयास करें।",
+          )}
+        </p>
+      ) : stats?.totals ? (
+        <>
+          <p>
+            {t(
+              "Current records across member accounts. These counts describe activities, not unique people.",
+              "सदस्यों के वर्तमान रिकॉर्ड। ये गतिविधियों की संख्या हैं, अलग-अलग लोगों की नहीं।",
+            )}
+          </p>
+          <div className="metrics">
+            {[
+              [
+                "help",
+                "Completed assistance requests",
+                "पूरे हुए सहायता अनुरोध",
+                "assistance",
+              ],
+              [
+                "returned",
+                "Completed equipment loans",
+                "पूरे हुए उपकरण ऋण",
+                "equipment",
+              ],
+              [
+                "tasks",
+                "Completed tasks on active boards",
+                "सक्रिय बोर्ड के पूरे काम",
+                "caregivers",
+              ],
+              ["replies", "Published replies", "प्रकाशित जवाब", "community"],
+            ].map(([key, en, hi, path]) => (
+              <a key={key} href={"/" + path}>
+                <strong>{stats.totals[key] ?? "—"}</strong>
+                {t(en, hi)}
+              </a>
+            ))}
+          </div>
+          <p>
+            {t("Updated", "अंतिम अपडेट")}{" "}
+            {new Date(stats.time * 1000).toLocaleString("en-IN", {
+              timeZone: "Asia/Kolkata",
+            })}{" "}
+            IST
+          </p>
+        </>
+      ) : (
+        <p>{t("Waiting for the next snapshot.", "अगले अपडेट की प्रतीक्षा है।")}</p>
+      )}
+    </section>
+  );
+}
+const supported = () =>
+  window.isSecureContext &&
+  "serviceWorker" in navigator &&
+  "Notification" in window &&
+  "PushManager" in window;
+async function existing() {
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  return registration?.pushManager.getSubscription();
+}
+export async function disconnect() {
+  if (!supported() || !connected) return;
+  const sub = await existing();
+  if (!sub) return;
+  const address = sub.endpoint;
+  await sub.unsubscribe();
+  await call("unsubscribe", address);
+}
+export function PushControl() {
+  const { t } = useLang();
+  const [active, set] = useState(false),
+    [busy, lock] = useState(true),
+    [feedback, say] = useState("");
+  useEffect(() => {
+    if (!connected || !supported()) return;
+    existing()
+      .then(async (sub) => {
+        if (sub) set((await call("status", sub.endpoint)).enabled);
+      })
+      .catch(() => say(t("Unable to check alerts.", "सूचना स्थिति नहीं मिली।")))
+      .finally(() => lock(false));
+  }, []);
+  async function change() {
+    lock(true);
+    say("");
+    try {
+      if (active) {
+        await disconnect();
+        set(false);
+        return;
+      }
+      if ((await Notification.requestPermission()) !== "granted") {
+        say(
+          t(
+            "Allow notifications in browser settings first.",
+            "पहले ब्राउज़र सेटिंग्स में अनुमति दें।",
+          ),
+        );
+        return;
+      }
+      const { key } = await call("key");
+      await navigator.serviceWorker.register("/updates-sw.js");
+      const reg = await navigator.serviceWorker.ready;
+      const old = await reg.pushManager.getSubscription();
+      if (old) await old.unsubscribe();
+      const applicationServerKey = Uint8Array.from(
+        atob(key.replace(/-/g, "+").replace(/_/g, "/")),
+        (c) => c.charCodeAt(0),
+      );
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey,
+      });
+      try {
+        await call("subscribe", sub.endpoint);
+      } catch {
+        await sub.unsubscribe();
+        throw Error();
+      }
+      set(true);
+    } catch {
+      say(
+        t(
+          "Could not update notifications. Check permissions and retry.",
+          "अनुमति जाँचें और फिर प्रयास करें।",
+        ),
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  if (!connected) return null;
+  return (
+    <section className="guide">
+      <h3>{t("Background alerts", "बैकग्राउंड सूचनाएँ")}</h3>
+      {supported() ? (
+        <>
+          <p>
+            {t(
+              "Get a generic alert for account changes after the first 15-minute check. One browser per account for up to 90 days. Enabling saves this browser’s push address. Avoid shared devices. Signing out stops alerts here.",
+              "पहली 15 मिनट की जाँच के बाद खाते में बदलाव की सामान्य सूचना मिलेगी। एक खाते के एक ब्राउज़र का पुश पता अधिकतम 90 दिन सहेजा जाएगा। साझा डिवाइस पर चालू न करें। लॉग आउट पर सूचनाएँ रुकेंगी।",
+            )}
+          </p>
+          <button
+            className="secondary"
+            aria-pressed={active}
+            disabled={busy}
+            onClick={change}
+          >
+            {active
+              ? t("Turn off alerts", "सूचनाएँ बंद करें")
+              : t("Enable background alerts", "सूचनाएँ चालू करें")}
+          </button>
+        </>
+      ) : (
+        <p>
+          {t(
+            "This browser does not support web push.",
+            "यह ब्राउज़र पुश सूचनाएँ नहीं भेज सकता।",
+          )}
+        </p>
+      )}
+      <p role="status">{feedback}</p>
+    </section>
+  );
+}

@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useLang } from "../language";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
@@ -89,6 +90,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={state}>{children}</Context.Provider>;
 }
 export function Save({ url, title }: { url: string; title: string }) {
+  const copy = useCopy();
+
   const { t } = useLang();
   const { data, toggle, failed, message } = useAccount();
   const saved = data.saved.some((m) => m.url === url);
@@ -109,7 +112,7 @@ export function Save({ url, title }: { url: string; title: string }) {
         {saved ? t("Saved", "सहेजा गया") : t("Save", "सहेजें")}
       </button>
       {failed || message.startsWith("Could not") ? (
-        <small>Storage unavailable. Changes paused.</small>
+        <small>{copy("Storage unavailable. Changes paused.")}</small>
       ) : null}
     </div>
   );

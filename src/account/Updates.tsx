@@ -1,3 +1,5 @@
+import { useCopy } from "../copy";
+import { PushControl } from "../platform";
 import {
   createContext,
   useContext,
@@ -175,6 +177,8 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
 }
 export const useUpdates = () => useContext(Context)!;
 export function Inbox() {
+  const copy = useCopy();
+
   const { snapshot, busy, message, error, refresh, mark, count } = useUpdates();
   const [filter, choose] = useState(
       useLocation().search === "?priority" ? "Priority" : "All",
@@ -198,26 +202,29 @@ export function Inbox() {
   const assistance = rows.filter((n) => n.source === "Assistance" && n.unread);
   const rest = rows.filter((n) => n.source !== "Assistance" && n.unread);
   if (!snapshot && !error)
-    return busy ? <p role="status">Checking account updates…</p> : null;
+    return busy ? (
+      <p role="status">{copy("Checking account updates…")}</p>
+    ) : null;
   return (
-    <section className="inbox" aria-label="Account updates">
+    <section className="inbox" aria-label={copy("Account updates")}>
       <div className="inboxTop">
         <h2>
           <BellRing size={22} aria-hidden />
-          Account updates
+          {copy("Account updates")}
         </h2>
         <button className="secondary" disabled={busy} onClick={refresh}>
           <RefreshCw size={17} aria-hidden />
-          Refresh updates
+          {copy("Refresh updates")}
         </button>
       </div>
+      {snapshot && <PushControl />}
       <p role="status">
         {busy
-          ? "Checking updates…"
-          : message ||
+          ? copy("Checking updates…")
+          : copy(message || "") ||
             (snapshot
               ? count +
-                " unread · Checked at " +
+                copy(" unread · Checked at ") +
                 new Date(snapshot.time).toLocaleTimeString("en-IN", {
                   timeZone: "Asia/Kolkata",
                 }) +
@@ -229,18 +236,18 @@ export function Inbox() {
         <>
           {!!snapshot.failed.length && (
             <p role="alert">
-              Could not load {snapshot.failed.join(", ")}. Counts exclude those
-              updates.
+              {copy("Could not load")} {snapshot.failed.join(", ")}
+              {copy(". Counts exclude those updates.")}
             </p>
           )}
           <p>
-            Checks every two minutes while this page or your dashboard is
-            visible. Assistance read status syncs with your account. Other read
-            marks stay on this device.
+            {copy(
+              "Checks every two minutes while this page or your dashboard is visible. Assistance read status syncs with your account. Other read marks stay on this device.",
+            )}
           </p>
           <div className="inboxTools">
             <label>
-              Show updates
+              {copy("Show updates")}
               <select
                 value={filter}
                 onChange={(e) => {
@@ -258,7 +265,9 @@ export function Inbox() {
                     ? [filter]
                     : []),
                 ].map((f) => (
-                  <option key={f}>{f}</option>
+                  <option key={f} value={f}>
+                    {copy(f)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -268,7 +277,7 @@ export function Inbox() {
                 disabled={busy}
                 onClick={() => mark(assistance.map((n) => n.id))}
               >
-                Mark assistance updates read
+                {copy("Mark assistance updates read")}
               </button>
             )}
             {!!rest.length && (
@@ -277,30 +286,31 @@ export function Inbox() {
                 disabled={busy}
                 onClick={() => mark(rest.map((n) => n.id))}
               >
-                Mark other updates read
+                {copy("Mark other updates read")}
               </button>
             )}
           </div>
           {!matched.length && (
             <p>
               {filter === "All"
-                ? "No account updates to show."
-                : "No updates match this filter."}
+                ? copy("No account updates to show.")
+                : copy("No updates match this filter.")}
             </p>
           )}
           {matched.slice(0, limit).map((n) => (
             <article key={n.id} className={n.unread ? "fresh" : ""}>
               <div>
                 <strong>
-                  {n.source} · {n.unread ? "Unread" : "Read"}
-                  {n.urgent ? " · Priority" : ""}
+                  {copy(n.source)} · {n.unread ? copy("Unread") : copy("Read")}
+                  {n.urgent ? copy(" · Priority") : ""}
                 </strong>
                 <h3>{n.title}</h3>
                 <p>{n.detail}</p>
               </div>
               <div className="inboxTools">
                 <Link to={n.path}>
-                  Open {n.path.slice(1)} <ArrowUpRight size={16} aria-hidden />
+                  {copy("Open")} {n.path.slice(1)}{" "}
+                  <ArrowUpRight size={16} aria-hidden />
                 </Link>
                 {n.source !== "Assistance" && (
                   <button
@@ -308,7 +318,7 @@ export function Inbox() {
                     disabled={busy}
                     onClick={() => mark([n.id], !n.unread)}
                   >
-                    {n.unread ? "Mark as read" : "Mark as unread"}
+                    {n.unread ? copy("Mark as read") : copy("Mark as unread")}
                   </button>
                 )}
               </div>
@@ -316,7 +326,7 @@ export function Inbox() {
           ))}
           {matched.length > limit && (
             <button className="secondary" onClick={() => more(limit + 8)}>
-              Show more updates
+              {copy("Show more updates")}
             </button>
           )}
         </>
@@ -326,6 +336,8 @@ export function Inbox() {
 }
 
 export function PrioritySummary() {
+  const copy = useCopy();
+
   const { snapshot, error } = useUpdates();
   const pending = snapshot?.rows.filter((n) => n.urgent && n.unread) || [];
   if (!pending.length && !error && !snapshot?.failed.length) return null;
@@ -336,8 +348,8 @@ export function PrioritySummary() {
         {pending.length > 0 && (
           <>
             <strong>
-              {pending.length} priority{" "}
-              {pending.length === 1 ? "update" : "updates"}
+              {pending.length} {copy("priority")}{" "}
+              {pending.length === 1 ? copy("update") : copy("updates")}
             </strong>
             <p>
               {pending[0].title} · {pending[0].detail}
@@ -345,11 +357,13 @@ export function PrioritySummary() {
           </>
         )}
         {(error || !!snapshot?.failed.length) && (
-          <p>Some updates could not be checked.</p>
+          <p>{copy("Some updates could not be checked.")}</p>
         )}
       </div>
       <Link to={pending.length ? "/notifications?priority" : "/notifications"}>
-        {pending.length ? "Review priority updates" : "Check notifications"}{" "}
+        {pending.length
+          ? copy("Review priority updates")
+          : copy("Check notifications")}{" "}
         <ArrowUpRight aria-hidden size={17} />
       </Link>
     </div>

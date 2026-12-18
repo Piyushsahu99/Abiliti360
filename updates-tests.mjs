@@ -6,6 +6,9 @@ const url = "https://testonly.execute-api.us-east-1.amazonaws.com/caregivers";
 const server = await createServer({
   server: { host: "127.0.0.1", port: 4241, strictPort: true },
   define: {
+    "import.meta.env.VITE_PLATFORM_API": JSON.stringify(
+      url.replace("caregivers", "platform"),
+    ),
     "import.meta.env.VITE_COGNITO_POOL_ID":
       JSON.stringify("us-east-1_TestOnly"),
     "import.meta.env.VITE_COGNITO_CLIENT_ID": JSON.stringify("testonly"),
@@ -29,7 +32,8 @@ const browser = await chromium.launch({
 });
 let complete = false,
   fail = false;
-const errors = [];
+const errors = [],
+  actions = [];
 async function actor(sub, width) {
   const p = await browser.newPage({ viewport: { width, height: 880 } });
   p.setDefaultTimeout(8000);
@@ -49,10 +53,51 @@ async function actor(sub, width) {
       }),
     ).toString("base64url") +
     ".test";
+  await p.addInitScript(() => {
+    window.Notification = { requestPermission: async () => "granted" };
+    window.PushManager = class {};
+    let subscription;
+    const reg = {
+      pushManager: {
+        getSubscription: async () => subscription,
+        subscribe: async () =>
+          (subscription = {
+            endpoint: "https://fcm.googleapis.com/fcm/send/sample",
+            unsubscribe: async () => {
+              subscription = null;
+              return true;
+            },
+          }),
+      },
+    };
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: {
+        getRegistration: async () => reg,
+        register: async () => reg,
+        ready: Promise.resolve(reg),
+      },
+    });
+  });
   await p.route("**/*", async (route) => {
     const r = route.request();
     if (r.url().startsWith(base)) return route.continue();
 
+    if (r.url() === url.replace("caregivers", "platform")) {
+      const data = r.postDataJSON();
+      assert.match(r.headers().authorization, /^Bearer /);
+      if (data.action === "stats")
+        return route.fulfill({
+          json: {
+            time: now,
+            totals: { help: 4, tasks: 7, replies: 2, returned: 3 },
+          },
+        });
+      if (data.action === "key")
+        return route.fulfill({ json: { key: "BAAA" } });
+      assert.equal(data.endpoint, "https://fcm.googleapis.com/fcm/send/sample");
+      actions.push(data.action);
+      return route.fulfill({ json: {} });
+    }
     if (r.url() === url)
       return route.fulfill({
         json: {
@@ -196,6 +241,10 @@ try {
   await p.getByText("Review priority updates").click();
   await show("Plan transport");
   await show("Walker");
+  await click("Enable background alerts");
+  await click("Turn off alerts");
+  await show("Enable background alerts");
+  assert.deepEqual(actions, ["subscribe", "unsubscribe"]);
   await check();
   await p.getByLabel("Show updates").selectOption("All");
   await show("New reply to Accessible route?");
@@ -229,15 +278,28 @@ try {
     )),
   );
   await p.goto(base + "impact");
-  await p.locator(".metrics").waitFor();
+  await p.locator(".metrics").first().getByText("7", { exact: true }).waitFor();
   assert.equal(
-    await p.locator(".metrics a[href='/caregivers'] strong").textContent(),
+    await p
+      .locator(".metrics a[href='/caregivers'] strong")
+      .last()
+      .textContent(),
     "1",
   );
   assert.equal(
-    await p.locator(".metrics a[href='/volunteers'] strong").textContent(),
+    await p
+      .locator(".metrics a[href='/volunteers'] strong")
+      .last()
+      .textContent(),
     "Unavailable",
   );
+  await check();
+  await p.evaluate(() => localStorage.setItem("abiliti360.language", "hi"));
+  await p.goto(base + "notifications");
+  await show("सूचनाएँ चालू करें");
+  await show("सूचनाएँ फिर जाँचें");
+  await p.getByLabel("सूचनाएँ दिखाएँ").selectOption({ label: "अपठित" });
+  assert.equal(await p.getByLabel("सूचनाएँ दिखाएँ").inputValue(), "Unread");
   await check();
   assert.deepEqual(errors, []);
   console.log(
