@@ -1,0 +1,82 @@
+.kitLang,
+.kitLine {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.kitLine {
+  justify-content: space-between;
+}
+.kitPanels,
+.phrases {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+.kitPanels > section {
+  min-width: 0;
+}
+.kitPanels h2 {
+  font-size: 1.55rem;
+}
+.kitPanels .localBox {
+  margin: 0;
+}
+.phrases {
+  margin-top: 1rem;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.phrases button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: start;
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+  color: var(--ink);
+  font-weight: 650;
+}
+.phrases button:hover,
+.phrases button:focus-visible {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.phrases svg {
+  color: var(--accent);
+}
+.accessKit textarea {
+  resize: vertical;
+  font-weight: 400;
+}
+dialog:has(.bigMessage) {
+  width: min(95%, 62rem);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.bigMessage {
+  color: var(--ink);
+  font-size: clamp(2rem, 6vw, 5rem);
+  line-height: 1.35;
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 1.6rem 0;
+}
+.readerJump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 1rem;
+  color: var(--accent);
+  text-decoration: underline;
+}
+@media (min-width: 86rem) {
+  .readerJump {
+    display: none;
+  }
+}

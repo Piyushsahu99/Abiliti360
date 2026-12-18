@@ -17,7 +17,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
 | Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, guest event examples, sample venue reports and offline organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
-| Planned | Accessibility Tools is a placeholder page. Provider verification, hosted AI and scheduled job collection are future work. |
+| Planned | Provider verification, hosted AI and scheduled job collection are future work. |
 
 ## Equipment rentals
 
@@ -175,3 +175,9 @@ Priority includes pending caregiver confirmation, tasks due today or overdue, eq
 Assistance read status uses the existing server timestamp. For other account updates the browser keeps up to 2,000 hashed read identifiers per account. Clearing browser data resets those marks. Calendar downloads create independent copies of preset tasks and request a 9 am local reminder. Import and alarm support depend on the calendar. Delete imported copies separately.
 
 Run npm run test:updates, npm run test:network and npm run test:care for simulated browser checks.
+
+## Accessibility Tools
+
+Open /tools or use the accessibility settings dialog. Choose English or Hindi and tap a preset message to show it in large type. Type or paste up to 3,000 characters for a custom message or local speech. The language selector does not translate text. The app does not persist or upload reader text. A compatible device voice is required for audio. Large text works independently.
+
+Run npm run test:tools to check the display, voice fallback and simulated local playback. Confirm audio quality separately on target devices.

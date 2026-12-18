@@ -4,6 +4,7 @@ import { ArrowUpRight, Search } from "lucide-react";
 import { items } from "./modules";
 
 const aliases: Record<string, string> = {
+  tools: "speak read aloud speech hindi show message text आवाज हिन्दी",
   equipment: "wheelchair walker hearing aid crutches cane mobility",
   caregivers: "family carer shared checklist",
   jobs: "employment work career internship naukri",
@@ -21,12 +22,10 @@ export default function Finder({ close }: { close: () => void }) {
     input.current?.focus();
   }, []);
   const terms = query.trim().toLowerCase().split(/\s+/);
-  const matches = items.filter(
-    ([id, name, , desc]) =>
-      id !== "tools" &&
-      terms.every((term) =>
-        [name, desc, aliases[id]].join(" ").toLowerCase().includes(term),
-      ),
+  const matches = items.filter(([id, name, , desc]) =>
+    terms.every((term) =>
+      [name, desc, aliases[id]].join(" ").toLowerCase().includes(term),
+    ),
   );
   return (
     <div className="finder">
