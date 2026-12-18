@@ -141,6 +141,37 @@ export function PushControl() {
       .catch(() => say(t("Unable to check alerts.", "सूचना स्थिति नहीं मिली।")))
       .finally(() => lock(false));
   }, []);
+  async function preview() {
+    lock(true);
+    say("");
+    try {
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      if (!reg || Notification.permission !== "granted") throw Error();
+      await reg.showNotification("Abiliti360", {
+        body: t(
+          "Test notification from this device.",
+          "इस डिवाइस की परीक्षण सूचना।",
+        ),
+        tag: "abiliti360-test",
+        icon: "/favicon.ico",
+      });
+      say(
+        t(
+          "Local test requested. If nothing appears, check system notification settings. This tests only this device.",
+          "इस डिवाइस पर परीक्षण सूचना भेजी गई। अगर कुछ न दिखे तो सिस्टम की सूचना सेटिंग जाँचें। यह केवल डिवाइस की जाँच है।",
+        ),
+      );
+    } catch {
+      say(
+        t(
+          "Test unavailable. Check browser permissions and enable alerts again.",
+          "परीक्षण नहीं हुआ। ब्राउज़र की अनुमति जाँचकर सूचनाएँ फिर चालू करें।",
+        ),
+      );
+    } finally {
+      lock(false);
+    }
+  }
   async function change() {
     lock(true);
     say("");
@@ -148,6 +179,12 @@ export function PushControl() {
       if (active) {
         await disconnect();
         set(false);
+        say(
+          t(
+            "Alerts turned off on this device.",
+            "इस डिवाइस पर सूचनाएँ बंद हो गई हैं।",
+          ),
+        );
         return;
       }
       if ((await Notification.requestPermission()) !== "granted") {
@@ -179,6 +216,12 @@ export function PushControl() {
         throw Error();
       }
       set(true);
+      say(
+        t(
+          "Alerts enabled. The first check sets a baseline. Later changes can trigger an alert.",
+          "सूचनाएँ चालू हैं। पहली जाँच के बाद होने वाले बदलावों की सूचना मिल सकती है।",
+        ),
+      );
     } catch {
       say(
         t(
@@ -202,16 +245,28 @@ export function PushControl() {
               "पहली 15 मिनट की जाँच के बाद खाते में बदलाव की सामान्य सूचना मिलेगी। एक खाते के एक ब्राउज़र का पुश पता अधिकतम 90 दिन सहेजा जाएगा। साझा डिवाइस पर चालू न करें। लॉग आउट पर सूचनाएँ रुकेंगी।",
             )}
           </p>
-          <button
-            className="secondary"
-            aria-pressed={active}
-            disabled={busy}
-            onClick={change}
-          >
-            {active
-              ? t("Turn off alerts", "सूचनाएँ बंद करें")
-              : t("Enable background alerts", "सूचनाएँ चालू करें")}
-          </button>
+          <div className="actions">
+            <button
+              className="secondary"
+              aria-pressed={active}
+              disabled={busy}
+              onClick={change}
+            >
+              {active
+                ? t("Turn off alerts", "सूचनाएँ बंद करें")
+                : t("Enable background alerts", "सूचनाएँ चालू करें")}
+            </button>
+            {active && (
+              <button
+                type="button"
+                disabled={busy}
+                className="secondary"
+                onClick={preview}
+              >
+                {t("Test on this device", "इस डिवाइस पर जाँचें")}
+              </button>
+            )}
+          </div>
         </>
       ) : (
         <p>

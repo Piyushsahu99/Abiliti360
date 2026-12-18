@@ -54,10 +54,16 @@ async function actor(sub, width) {
     ).toString("base64url") +
     ".test";
   await p.addInitScript(() => {
-    window.Notification = { requestPermission: async () => "granted" };
+    window.Notification = {
+      permission: "granted",
+      requestPermission: async () => window.Notification.permission,
+    };
     window.PushManager = class {};
     let subscription;
     const reg = {
+      showNotification: async (title, options) => {
+        window.lastTest = { title, ...options };
+      },
       pushManager: {
         getSubscription: async () => subscription,
         subscribe: async () =>
@@ -242,8 +248,21 @@ try {
   await show("Plan transport");
   await show("Walker");
   await click("Enable background alerts");
+  await click("Test on this device");
+  await p.getByText(/Local test requested/).waitFor();
+  assert.deepEqual(await p.evaluate(() => window.lastTest), {
+    title: "Abiliti360",
+    body: "Test notification from this device.",
+    tag: "abiliti360-test",
+    icon: "/favicon.ico",
+  });
+  await check();
   await click("Turn off alerts");
   await show("Enable background alerts");
+  assert.equal(await p.getByText("Test on this device").count(), 0);
+  await p.evaluate(() => (window.Notification.permission = "denied"));
+  await click("Enable background alerts");
+  await show("Allow notifications in browser settings first.");
   assert.deepEqual(actions, ["subscribe", "unsubscribe"]);
   await check();
   await p.getByLabel("Show updates").selectOption("All");
