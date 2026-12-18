@@ -17,7 +17,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
 | Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, guest event examples, sample venue reports and offline organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
-| Planned | Accessibility Tools is a placeholder page. Provider verification, hosted AI and automatic refresh are future work. |
+| Planned | Accessibility Tools is a placeholder page. Provider verification, hosted AI and scheduled job collection are future work. |
 
 ## Equipment rentals
 
@@ -165,3 +165,13 @@ Two verified members can coordinate at /caregivers. The owner creates a one-time
 The owner can schedule up to 30 tasks from preset categories. Both participants can update completion. Dates use IST. Refresh for changes. Sharing lasts 90 days from confirmation. Either person can clear the shared board. End sharing before deleting an account. This is separate from profile data and does not provide medical monitoring, push reminders or delegated login.
 
 Run npm run test:care with Python and CHROME_PATH set to Chromium. Generate the dedicated stack with node backend/rental-stack.mjs --caregivers. Alternate builds can set VITE_CARE_API. Invites and return codes are stored as hashes. The API excludes expired boards immediately and DynamoDB TTL handles later cleanup. The pilot scans the table on refresh and pairing. Index these lookups before scaling.
+
+## Account notifications
+
+The dashboard and /notifications refresh on entry and every two minutes while visible. Refresh updates checks immediately. The header combines device reminders with the last available account count. A direct visit to another page may initially show only device reminders. The inbox shows the latest available state, so short-lived changes between checks may not appear. There are no background push messages.
+
+Priority includes pending caregiver confirmation, tasks due today or overdue, equipment requests for lenders, due returns and selected volunteer updates. Opening a link takes you to the relevant service. Updates come from the existing signed-in APIs. Reads can incur AWS usage and should be monitored before scaling beyond the pilot. A failed service is excluded from counts and identified in the inbox.
+
+Assistance read status uses the existing server timestamp. For other account updates the browser keeps up to 2,000 hashed read identifiers per account. Clearing browser data resets those marks. Calendar downloads create independent copies of preset tasks and request a 9 am local reminder. Import and alarm support depend on the calendar. Delete imported copies separately.
+
+Run npm run test:updates, npm run test:network and npm run test:care for simulated browser checks.

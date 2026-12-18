@@ -1,3 +1,4 @@
+import { Inbox, useUpdates, PrioritySummary } from "./Updates";
 import Horizon from "../Horizon";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -115,7 +116,7 @@ type Alert = {
   when: number;
   url: string;
 };
-function usePlan(now: number) {
+export function usePlan(now: number) {
   const { data } = useAccount();
   const cards = directory(now).filter((c) => c.source !== "Fictional event");
   const byUrl = new Map(cards.map((c) => [c.url, c]));
@@ -245,6 +246,7 @@ export function Account({ page, title }: { page: string; title: string }) {
     return () => clearInterval(timer);
   }, [page, say]);
   const { saved, bookmarked, notices, unread, picks, local } = usePlan(now);
+  const live = useUpdates();
   const isDashboard = page === "dashboard";
   const member = useMemberProfile(isDashboard || page === "profile");
   const signedIn = typeof member === "object";
@@ -370,10 +372,12 @@ export function Account({ page, title }: { page: string; title: string }) {
         )}
         {page !== "notifications" && (
           <Link to="/notifications">
-            <Bell size={17} /> Notifications ({unread.length} unread)
+            <Bell size={17} /> Notifications ({unread.length + live.count}{" "}
+            unread)
           </Link>
         )}
       </div>
+      {isDashboard && <PrioritySummary />}
       {failed && (
         <p role="alert">
           Could not read your saved profile. Changes are paused to protect
@@ -530,6 +534,8 @@ export function Account({ page, title }: { page: string; title: string }) {
       )}
       {page === "notifications" && (
         <>
+          <Inbox />
+          <h2>Device reminders</h2>
           <p>
             In-app reminders for saved dates, demo events and applications being
             prepared. All times are in India. No email or push messages are
@@ -542,11 +548,13 @@ export function Account({ page, title }: { page: string; title: string }) {
                 onClick={() =>
                   update(
                     { read: notices.map((n) => n.id) },
-                    "All notifications marked read.",
+                    "Device reminders marked read.",
                   )
                 }
               >
-                Mark all as read
+                {live.snapshot
+                  ? "Mark device reminders read"
+                  : "Mark all as read"}
               </button>
             )}
           </div>

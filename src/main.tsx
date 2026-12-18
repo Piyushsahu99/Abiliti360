@@ -1,5 +1,6 @@
 import { AccountProvider } from "./account/store";
-import { Account } from "./account/Account";
+import { UpdateProvider, useUpdates } from "./account/Updates";
+import { Account, usePlan } from "./account/Account";
 import { Hub } from "./hub/Hub";
 import { Support } from "./support/Support";
 import { Discovery } from "./discovery/Discovery";
@@ -212,6 +213,24 @@ const Rentals = lazy(() => import("./equipment/Rentals"));
 const MemberBoard = lazy(() => import("./community/MemberBoard"));
 const PrivateAccount = lazy(() => import("./auth/PrivateAccount"));
 
+function NotificationBell() {
+  const [now, set] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => set(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const total = usePlan(now).unread.length + useUpdates().count;
+  return (
+    <Link
+      className="alert-link"
+      aria-label={"View notifications, " + total + " unread"}
+      to="/notifications"
+    >
+      <Bell size={20} />
+      {total > 0 && <strong>{total > 99 ? "99+" : total}</strong>}
+    </Link>
+  );
+}
 function App() {
   const desk = useBoard();
   const learning = useLearning();
@@ -284,15 +303,7 @@ function App() {
               Create account
             </Link>
           )}
-          {id && !privateRoute && (
-            <Link
-              className="alert-link"
-              aria-label="View notifications"
-              to="/notifications"
-            >
-              <Bell size={20} />
-            </Link>
-          )}
+          {id && !privateRoute && <NotificationBell />}
           <Link
             className="primary account-entry"
             to={privateRoute ? "/dashboard" : "/account"}
@@ -323,12 +334,6 @@ function App() {
             ) : ["profile", "saved", "notifications"].includes(id) ? (
               <>
                 <Account key={id} title={title} page={id} />
-                {id === "notifications" &&
-                  import.meta.env.VITE_COGNITO_POOL_ID && (
-                    <Suspense fallback={null}>
-                      <Network mode="notifications" />
-                    </Suspense>
-                  )}
               </>
             ) : ["opportunities", "organizations", "admin"].includes(id) ? (
               import.meta.env.VITE_COGNITO_POOL_ID && id !== "opportunities" ? (
@@ -436,7 +441,9 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <AccountProvider>
-      <App />
+      <UpdateProvider>
+        <App />
+      </UpdateProvider>
     </AccountProvider>
   </BrowserRouter>,
 );

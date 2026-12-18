@@ -1,3 +1,4 @@
+import { CalendarTask } from "./CalendarTask";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -12,45 +13,8 @@ import "./discovery/local.css";
 import "./discovery/discovery.css";
 import "./care.css";
 
-type Board = {
-  id: string;
-  label: string;
-  version: number;
-  owner: boolean;
-  expires: number;
-  state: "Invite" | "Confirm" | "Active";
-  tasks: { key: string; title: string; due: string; done: boolean }[];
-};
-type Result = { today: string; boards: Board[]; code?: string };
-const endpoint =
-  import.meta.env.VITE_CARE_API ||
-  (import.meta.env.VITE_COGNITO_POOL_ID === "us-east-1_GwVTRpTcl"
-    ? "https://hy8a4v25qg.execute-api.us-east-1.amazonaws.com/caregivers"
-    : "");
-const configured =
-  /^https:\/\/[a-z0-9]+\.execute-api\.us-east-1\.amazonaws\.com\/caregivers$/.test(
-    endpoint,
-  );
-class Problem extends Error {}
-async function request(action: string, fields: object): Promise<Result> {
-  const { fetchAuthSession } = await import("aws-amplify/auth");
-  const token = (await fetchAuthSession()).tokens?.accessToken;
-  if (!token || !configured) throw new Problem("Sign in again to continue.");
-  const r = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + token.toString(),
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ ...fields, action }),
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(16000),
-  });
-  const data = await r.json();
-  if (!r.ok) throw new Problem(data.error || "Refresh or sign in again.");
-  return data;
-}
+import { configured, Problem, request } from "./careApi";
+type Result = Awaited<ReturnType<typeof request>>;
 const day = (n: number) =>
   new Date(n * 1000 + 19800000).toISOString().slice(0, 10);
 export default function Caregivers() {
@@ -250,6 +214,13 @@ export default function Caregivers() {
                         {count} of {b.tasks.length} complete
                       </strong>
                     </div>
+                    {b.tasks.some((t) => !t.done && t.due >= result.today) && (
+                      <p>
+                        Import the .ics file into your calendar. It requests a 9
+                        am local alert. Check calendar settings. This copy stays
+                        after changes or disconnection.
+                      </p>
+                    )}
                     {b.tasks.map((t) => (
                       <div className="careRow task" key={t.key}>
                         <label>
@@ -271,6 +242,9 @@ export default function Caregivers() {
                               : ""}
                           {t.due}
                         </span>
+                        {!t.done && t.due >= result.today && (
+                          <CalendarTask task={t} />
+                        )}
                         {b.owner && (
                           <button
                             disabled={busy}
