@@ -60,7 +60,34 @@ try {
   await check("chat");
   await click("Clear chat");
   assert.equal(await main.locator(".exSent").count(), 0);
+  await p.addInitScript(() => {
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    Object.defineProperty(window, "speechSynthesis", {
+      value: {
+        speak(msg) {
+          window.spoken = msg.text;
+        },
+        cancel() {
+          window.spoken = "";
+        },
+      },
+    });
+  });
   await visit("academy");
+  await click("Listen Greetings in ISL");
+  assert.match(await p.evaluate(() => window.spoken), /Pause after a greeting/);
+  await p.keyboard.press("Escape");
+  await button("Listen Greetings in ISL").waitFor();
+  assert.equal(await p.evaluate(() => window.spoken), "");
+  await click("Listen Greetings in ISL");
+  await click("Listen ISL alphabet");
+  await button("Stop reading ISL alphabet").waitFor();
+  assert.match(await p.evaluate(() => window.spoken), /Practise the first/);
+  await click("Stop reading ISL alphabet");
   await check("academy");
   assert.equal(outside.length, 0);
   await click("Play Greetings in ISL");
@@ -68,6 +95,20 @@ try {
     await main.locator("iframe").getAttribute("src"),
     /youtube-nocookie.com\/embed\/U66xltPxeGw/,
   );
+  const lesson = main.getByRole("checkbox", {
+    name: /Mark complete Greetings/,
+  });
+  assert(!(await lesson.isChecked()));
+  await lesson.check();
+  await visit("dashboard");
+  await main.getByText("Lessons · 1/6").waitFor();
+  await check("practice summary");
+  await main.getByRole("link", { name: /Next lesson/ }).click();
+  await p.waitForSelector("#lesson-1:focus");
+  assert.equal(await main.locator("iframe").count(), 0);
+  await p.reload();
+  await lesson.waitFor();
+  assert(await lesson.isChecked());
   await click("Braille");
   await main.getByLabel(/English letters only/).fill("abz");
   await click("z 3");
@@ -88,21 +129,44 @@ try {
   await visit("games");
   for (let i = 1; i <= 5; i++) {
     await main.locator(".exBox .exRow button").first().click();
+    if (i === 2) {
+      const saved = await main.getByRole("status").innerText();
+      await visit("dashboard");
+      await main.getByRole("link", { name: /Resume question 2/ }).click();
+      await main.getByText(saved, { exact: true }).waitFor();
+      assert(await main.locator(".exBox .exRow button").first().isDisabled());
+    }
     await check("quiz" + i);
     await click(i === 5 ? "Play again" : "Next question");
   }
   await click("Word echo");
+  await main.getByText(/Word echo · 3/).waitFor();
   for (let i = 0; i < 5; i++) {
     const words = (await main.getByRole("status").innerText()).split(" · ");
     assert.equal(words.length, 3 + i);
     await click("Hide and repeat");
     for (const w of words) await click(w);
-    if (i < 4) await click("Next level");
+    if (i === 0) {
+      await visit("dashboard");
+      await main.getByRole("link", { name: /Play level 2/ }).click();
+      await main.getByText(/Word echo · 4/).waitFor();
+    } else if (i < 4) await click("Next level");
   }
   await main.getByText("All five levels complete!").waitFor();
   await check("memory");
+  await visit("dashboard");
+  await main.getByText("Highest level cleared · 5/5").waitFor();
+  await main.getByText(/Best score · [0-5]\/5/).waitFor();
+  await click("Reset lesson and game progress");
+  await click("Keep progress");
+  await main.getByText("Lessons · 1/6").waitFor();
+  await click("Reset lesson and game progress");
+  await click("Yes, clear practice");
+  await main.getByText("Lessons · 0/6").waitFor();
+  await main.getByText("Best score · —").waitFor();
   await p.getByLabel("हिन्दी इंटरफ़ेस").click();
   for (const page of [
+    "dashboard",
     "academy?topic=braille",
     "guides?tab=blog",
     "games",
@@ -117,7 +181,7 @@ try {
     outside.every((url) => url.startsWith("https://www.youtube-nocookie.com/")),
   );
   console.log(
-    "Support, privacy, opt-in video, Braille, articles, prompt, games and Hindi 200% passed",
+    "Support, lesson audio controls, completion, quiz and level resume, reset and Hindi 200% passed",
   );
 } finally {
   await browser.close();

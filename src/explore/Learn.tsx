@@ -1,3 +1,4 @@
+import { usePractice, savePractice } from "./Progress";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PlayCircle, ExternalLink, RotateCcw } from "lucide-react";
@@ -52,13 +53,27 @@ const patterns =
   "1 12 14 145 15 124 1245 125 24 245 13 123 134 1345 135 1234 12345 1235 234 2345 136 1236 2456 1346 13456 1356".split(
     " ",
   );
-function Listen({ text }: { text: string }) {
+function Listen({ text, label }: { text: string; label?: string }) {
   const { hi, t } = useLang();
-  const [failed, fail] = useState(false);
+  const [state, set] = useState<"idle" | "reading" | "failed">("idle");
   const active = useRef<SpeechSynthesisUtterance | null>(null);
+  function stop() {
+    if (active.current) {
+      active.current = null;
+      window.speechSynthesis.cancel();
+      set("idle");
+    }
+  }
   useEffect(() => {
-    fail(false);
+    set("idle");
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") stop();
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("practice-stop", stop);
     return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("practice-stop", stop);
       if (active.current) {
         active.current = null;
         window.speechSynthesis.cancel();
@@ -66,35 +81,40 @@ function Listen({ text }: { text: string }) {
     };
   }, [text, hi]);
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return null;
+  function read() {
+    if (active.current) {
+      stop();
+      return;
+    }
+    window.dispatchEvent(new Event("practice-stop"));
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = hi ? "hi-IN" : "en-IN";
+    msg.rate = 0.8;
+    active.current = msg;
+    function finish(result: "idle" | "failed") {
+      if (active.current === msg) {
+        active.current = null;
+        set(result);
+      }
+    }
+    msg.onend = () => finish("idle");
+    msg.onerror = () => finish("failed");
+    set("reading");
+    try {
+      window.speechSynthesis.speak(msg);
+    } catch {
+      finish("failed");
+    }
+  }
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          if (active.current) {
-            active.current = null;
-            window.speechSynthesis.cancel();
-          }
-          const msg = new SpeechSynthesisUtterance(text);
-          active.current = msg;
-          msg.lang = hi ? "hi-IN" : "en-IN";
-          msg.rate = 0.8;
-          msg.onend = () => {
-            if (active.current === msg) active.current = null;
-          };
-          msg.onerror = () => {
-            if (active.current === msg) {
-              active.current = null;
-              fail(true);
-            }
-          };
-          fail(false);
-          window.speechSynthesis.speak(msg);
-        }}
-      >
-        {t("Listen", "सुनें")}
+      <button type="button" onClick={read}>
+        {state === "reading"
+          ? t("Stop reading", "पढ़ना रोकें")
+          : t("Listen", "सुनें")}
+        {label && <span className="sr-only"> {label}</span>}
       </button>
-      {failed && (
+      {state === "failed" && (
         <p role="alert">
           {t(
             "Audio unavailable. Use your screen reader.",
@@ -203,6 +223,15 @@ export function Academy() {
   const [params, change] = useSearchParams();
   const braille = params.get("topic") === "braille";
   const [playing, play] = useState("");
+  const { data, temporary } = usePractice();
+  const target = params.get("lesson");
+  useEffect(() => {
+    if (target && /^[0-5]$/.test(target)) {
+      const el = document.getElementById("lesson-" + target);
+      el?.focus();
+      el?.scrollIntoView({ block: "center" });
+    }
+  }, [target, braille]);
   return (
     <>
       <div className="exRow">
@@ -244,24 +273,31 @@ export function Academy() {
           "पाठ चलाने पर ही YouTube लोड होगा। वीडियो न चले तो सीधा लिंक खोलें।",
         )}
       </p>
+      <p role="status">
+        {t("Lessons completed", "पूरे हुए पाठ")} · {data.done.length}/6 ·{" "}
+        {temporary
+          ? t("Temporary progress", "अस्थायी प्रगति")
+          : t("In this browser", "इस ब्राउज़र में")}
+      </p>
       <div className="exGrid">
         {videos
           .slice(braille ? 3 : 0, braille ? 6 : 3)
           .map(([id, en, hi, task, taskHi], i) => (
-            <article className="exBox" key={id}>
+            <article
+              className={playing === id ? "exBox lessonActive" : "exBox"}
+              key={id}
+            >
               <span className="exLabel">
                 {t("Lesson", "पाठ")} 0{i + 1}
               </span>
-              <h3>{t(en, hi)}</h3>
+              <h3 tabIndex={-1} id={"lesson-" + (i + (braille ? 3 : 0))}>
+                {t(en, hi)}
+              </h3>
               <p>{t(task, taskHi)}</p>
-              {playing === id && (
-                <iframe
-                  title={t(en, hi)}
-                  src={"https://www.youtube-nocookie.com/embed/" + id}
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              )}
+              <Listen
+                label={t(en, hi)}
+                text={t(en, hi) + ". " + t(task, taskHi)}
+              />
               <div className="exRow">
                 <button
                   aria-expanded={playing === id}
@@ -271,7 +307,10 @@ export function Academy() {
                       playing === id ? "बंद करें " : "चलाएँ ",
                     ) + t(en, hi)
                   }
-                  onClick={() => play(playing === id ? "" : id)}
+                  onClick={() => {
+                    window.dispatchEvent(new Event("practice-stop"));
+                    play(playing === id ? "" : id);
+                  }}
                 >
                   <PlayCircle size={18} />
                   {playing === id ? t("Close", "बंद करें") : t("Play", "चलाएँ")}
@@ -280,6 +319,36 @@ export function Academy() {
                   YouTube <ExternalLink size={15} />
                 </a>
               </div>
+              {playing === id && (
+                <iframe
+                  key={id}
+                  tabIndex={0}
+                  title={t(en, hi)}
+                  src={"https://www.youtube-nocookie.com/embed/" + id}
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              )}
+              <label className="lessonCheck">
+                <input
+                  type="checkbox"
+                  checked={data.done.includes(
+                    videos.findIndex((v) => v[0] === id),
+                  )}
+                  onChange={(e) => {
+                    const index = videos.findIndex((v) => v[0] === id),
+                      checked = e.target.checked;
+                    savePractice((s) => ({
+                      ...s,
+                      done: checked
+                        ? [...new Set([...s.done, index])]
+                        : s.done.filter((v) => v !== index),
+                    }));
+                  }}
+                />{" "}
+                {t("Mark complete", "पूरा चिह्नित करें")}
+                <span className="sr-only"> {t(en, hi)}</span>
+              </label>
             </article>
           ))}
       </div>
@@ -301,10 +370,15 @@ const quiz = () =>
   }));
 function Quiz() {
   const { t } = useLang();
-  const [rounds, reset] = useState(quiz),
-    [round, go] = useState(0),
-    [answer, pick] = useState(-1),
-    [score, count] = useState(0);
+  const { data } = usePractice();
+  const [fresh, reset] = useState(quiz);
+  const { rounds, round, answer, score } = data.quiz ?? {
+    rounds: fresh,
+    round: 0,
+    answer: -1,
+    score: 0,
+  };
+
   const q = rounds[round],
     key = q.options[q.correct],
     dots = patterns[alphabet.indexOf(key)];
@@ -336,8 +410,12 @@ function Quiz() {
             aria-pressed={answer === i}
             disabled={answer >= 0}
             onClick={() => {
-              pick(i);
-              if (i === q.correct) count(score + 1);
+              const value = score + Number(i === q.correct);
+              savePractice((s) => ({
+                ...s,
+                best: round === 4 ? Math.max(s.best ?? 0, value) : s.best,
+                quiz: { rounds, round, answer: i, score: value },
+              }));
               requestAnimationFrame(() => next.current?.focus());
             }}
           >
@@ -359,10 +437,12 @@ function Quiz() {
           onClick={() => {
             if (round === 4) {
               reset(quiz());
-              go(0);
-              count(0);
-            } else go(round + 1);
-            pick(-1);
+              savePractice((s) => ({ ...s, quiz: undefined }));
+            } else
+              savePractice((s) => ({
+                ...s,
+                quiz: { rounds, round: round + 1, score, answer: -1 },
+              }));
             title.current?.focus();
           }}
         >
@@ -387,7 +467,8 @@ function Echo() {
     t("Moon", "चाँद"),
     t("Wind", "हवा"),
   ];
-  const [seq, set] = useState(() => sequence(3)),
+  const { data } = usePractice();
+  const [seq, set] = useState(() => sequence(data.nextLevel + 2)),
     [stage, mode] = useState<"show" | "repeat" | "won" | "miss">("show"),
     [pos, step] = useState(0);
   const line = seq.map((i) => labels[i]).join(" · ");
@@ -430,8 +511,14 @@ function Echo() {
               key={i}
               onClick={() => {
                 if (seq[pos] !== i) mode("miss");
-                else if (pos + 1 === seq.length) mode("won");
-                else step(pos + 1);
+                else if (pos + 1 === seq.length) {
+                  mode("won");
+                  savePractice((s) => ({
+                    ...s,
+                    level: Math.max(s.level, seq.length - 2),
+                    nextLevel: seq.length === 7 ? 1 : seq.length - 1,
+                  }));
+                } else step(pos + 1);
               }}
             >
               {l}
@@ -470,7 +557,12 @@ function Echo() {
 }
 export function Games() {
   const { t } = useLang(),
-    [echo, switchTo] = useState(false);
+    [params, change] = useSearchParams();
+  const echo = params.get("game") === "echo";
+  const { temporary, data } = usePractice();
+  function switchTo(e: boolean) {
+    change(e ? { game: "echo" } : {});
+  }
   return (
     <>
       <div className="exRow">
@@ -481,7 +573,24 @@ export function Games() {
           {t("Word echo", "शब्द दोहराएँ")}
         </button>
       </div>
+      <p>
+        {temporary
+          ? t("Progress is temporary.", "प्रगति अस्थायी है।")
+          : t("In this browser", "इस ब्राउज़र में")}{" "}
+        ·{" "}
+        {echo
+          ? t("Highest level cleared", "सबसे ऊँचा पूरा स्तर") +
+            " " +
+            data.level +
+            "/5"
+          : t("Best score", "सर्वश्रेष्ठ अंक") +
+            " " +
+            (data.best === null ? "—" : data.best + "/5")}
+      </p>
       {echo ? <Echo /> : <Quiz />}
+      <Link to="/dashboard">
+        {t("View practice progress", "अभ्यास की प्रगति देखें")}
+      </Link>
     </>
   );
 }
