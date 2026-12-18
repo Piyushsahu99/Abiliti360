@@ -1,3 +1,7 @@
+import {
+  clearPracticeSession,
+  deletePracticeAccount,
+} from "../explore/Progress";
 import { Verification } from "./Verification";
 import { useCopy } from "../copy";
 import { disconnect, connected, platformCall } from "../platform";
@@ -124,6 +128,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
         if (removing) {
           if (data.get("confirm") !== "DELETE")
             return setError("Type DELETE to confirm.");
+          if (connected) await deletePracticeAccount();
           await disconnect().catch(() => {});
           if (connected) await platformCall("identityRemove").catch(() => {});
           await auth.deleteUser();
@@ -454,6 +459,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           void run(async () => {
                             await disconnect().catch(() => {});
                             await auth.signOut();
+                            clearPracticeSession();
                             setUser(null);
                             setRole(null);
                             setRemoving(false);

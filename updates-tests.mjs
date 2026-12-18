@@ -35,6 +35,8 @@ let complete = false,
   fail = false;
 const errors = [],
   actions = [];
+const practiceRecords = new Map();
+let unavailable = false;
 async function actor(sub, width) {
   const p = await browser.newPage({ viewport: { width, height: 880 } });
   p.setDefaultTimeout(8000);
@@ -97,6 +99,31 @@ async function actor(sub, width) {
     if (r.url() === url.replace("caregivers", "platform")) {
       const data = r.postDataJSON();
       assert.match(r.headers().authorization, /^Bearer /);
+      if (data.action === "practiceDelete") {
+        practiceRecords.delete(sub);
+        return route.fulfill({ json: {} });
+      }
+      if (data.action === "practiceGet")
+        return route.fulfill({
+          json: practiceRecords.get(sub) || { revision: null },
+        });
+      if (data.action === "practiceSave") {
+        if (unavailable) return route.fulfill({ status: 503, json: {} });
+        const old = practiceRecords.get(sub);
+        if ((old?.revision ?? null) !== data.revision)
+          return route.fulfill({ status: 409, json: {} });
+        const revision = String(Number(old?.revision || 0) + 1);
+        practiceRecords.set(sub, { data: data.data, revision });
+        return route.fulfill({ json: { revision } });
+      }
+      if (data.action === "testPush") {
+        assert.equal(
+          data.endpoint,
+          "https://fcm.googleapis.com/fcm/send/sample",
+        );
+        actions.push(data.action);
+        return route.fulfill({ json: { accepted: true } });
+      }
       if (data.action === "identityStatus" || data.action === "identityRemove")
         return route.fulfill({ json: { verified: false } });
       if (data.action === "identityApprove") {
@@ -280,6 +307,48 @@ try {
   await show("Not verified");
   await p.goto(base + "dashboard");
   await show("2 priority updates");
+  await click("Start fresh on my account");
+  await show("Saved to your account");
+  await check();
+  await p.goto(base + "academy");
+  const first = p.getByRole("checkbox", { name: /Mark complete Greetings/ });
+  await first.check();
+  await show("Saved to your account");
+  assert.deepEqual(practiceRecords.get("reader").data.done, [0]);
+  assert.equal(
+    await p.evaluate(() => localStorage.getItem("abiliti360.practice.v1")),
+    null,
+  );
+  const second = await actor("reader", 390);
+  await second.p.goto(base + "dashboard");
+  await second.show("Lessons · 1/6");
+  await second.p.goto(base + "academy");
+  await second.p
+    .getByRole("checkbox", { name: /Mark complete ISL alphabet/ })
+    .check();
+  await second.show("Saved to your account");
+  await first.uncheck();
+  await p.getByText(/Another device changed/).waitFor();
+  await click("Discard unsaved edits and reload");
+  await show("Saved to your account");
+  assert(await first.isChecked());
+  unavailable = true;
+  await first.uncheck();
+  await p.getByText(/Progress could not sync/).waitFor();
+  unavailable = false;
+  await click("Retry sync");
+  await show("Saved to your account");
+  assert.deepEqual(practiceRecords.get("reader").data.done, [1]);
+  await second.p.close();
+  await p.goto(base + "dashboard");
+  await show("Saved to your account");
+  await click("Reset lesson and game progress");
+  await click("Delete account copy and stop sync");
+  await show("Start fresh on my account");
+  assert(!practiceRecords.has("reader"));
+  await click("Start fresh on my account");
+  await show("Saved to your account");
+  await show("2 priority updates");
   await p.getByText("Review priority updates").click();
   await show("Plan transport");
   await show("Walker");
@@ -293,13 +362,15 @@ try {
     icon: "/favicon.ico",
   });
   await check();
+  await click("Send test from AWS");
+  await p.getByText(/Push service accepted the test/).waitFor();
   await click("Turn off alerts");
   await show("Enable background alerts");
   assert.equal(await p.getByText("Test on this device").count(), 0);
   await p.evaluate(() => (window.Notification.permission = "denied"));
   await click("Enable background alerts");
   await show("Allow notifications in browser settings first.");
-  assert.deepEqual(actions, ["subscribe", "unsubscribe"]);
+  assert.deepEqual(actions, ["subscribe", "testPush", "unsubscribe"]);
   await check();
   await p.getByLabel("Show updates").selectOption("All");
   await show("New reply to Accessible route?");
@@ -357,6 +428,9 @@ try {
   assert.equal(await p.getByLabel("सूचनाएँ दिखाएँ").inputValue(), "Unread");
   await check();
   const mod = await actor("staff", 390);
+  await mod.p.goto(base + "dashboard");
+  await mod.show("Lessons · 0/6");
+  await mod.show("Start fresh on my account");
   await mod.p.goto(base + "staff");
   await mod.field("Member’s Abiliti360 review code", "aabb ccdd eeff 0011");
   await mod.field(

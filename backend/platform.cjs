@@ -177,7 +177,17 @@ exports.handler = async (event) => {
     for (const [s, fields] of Object.entries(sources))
       data[s] = await scan(process.env[s.toUpperCase()], fields);
     const { totals, digest } = summary(data, now());
-    const subscriptions = (await scan(table)).filter(
+    const subscriptions = (
+      await scan(table, [
+        "id",
+        "endpoint",
+        "user",
+        "expires",
+        "digest",
+        "revision",
+        "testedAt",
+      ])
+    ).filter(
       (s) =>
         s.id.startsWith("sub:") && s.expires > now() && endpoint(s.endpoint),
     );
@@ -259,6 +269,31 @@ exports.handler = async (event) => {
   } catch {
     return reply(400, {});
   }
+  if (typeof body?.action === "string" && body.action.startsWith("practice")) {
+    const practice = require("./practice.cjs");
+    async function remove(id, revision) {
+      await client.send(
+        new db.DeleteItemCommand({
+          TableName: table,
+          Key: marshall({ id }),
+          ConditionExpression: "revision = :r",
+          ExpressionAttributeValues: marshall({ ":r": revision }),
+        }),
+      );
+    }
+    try {
+      return reply(
+        ...(await practice(body, user, get, put, remove, () =>
+          crypto.randomUUID(),
+        )),
+      );
+    } catch (e) {
+      return reply(
+        e.name === "ConditionalCheckFailedException" ? 409 : 503,
+        {},
+      );
+    }
+  }
   if (typeof body?.action === "string" && body.action.startsWith("identity")) {
     const review = require("./identity.cjs");
     const groups = String(claims["cognito:groups"] || "").split(/[,\s"\[\]]+/);
@@ -301,6 +336,37 @@ exports.handler = async (event) => {
     return reply(200, { expires });
   }
   const current = await get(id);
+  if (body.action === "testPush") {
+    if (
+      !current ||
+      current.endpoint !== body.endpoint ||
+      current.expires <= now()
+    )
+      return reply(403, {});
+    if (current.testedAt > now() - 60) return reply(429, {});
+    try {
+      await put(
+        { ...current, testedAt: now(), revision: crypto.randomUUID() },
+        {
+          ConditionExpression: "revision = :r",
+          ExpressionAttributeValues: marshall({ ":r": current.revision }),
+        },
+      );
+      const response = await fetch(current.endpoint, {
+        method: "POST",
+        redirect: "error",
+        headers: {
+          Authorization: authorization(current.endpoint, await signing()),
+          TTL: "60",
+          "Content-Length": "0",
+        },
+        signal: AbortSignal.timeout(4500),
+      });
+      return response.ok ? reply(200, { accepted: true }) : reply(502, {});
+    } catch {
+      return reply(503, {});
+    }
+  }
   if (body.action === "status")
     return reply(200, {
       enabled: current?.endpoint === body.endpoint && current.expires > now(),

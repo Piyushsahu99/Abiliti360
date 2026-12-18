@@ -223,7 +223,7 @@ export function Academy() {
   const [params, change] = useSearchParams();
   const braille = params.get("topic") === "braille";
   const [playing, play] = useState("");
-  const { data, temporary } = usePractice();
+  const { data, temporary, revision } = usePractice();
   const target = params.get("lesson");
   useEffect(() => {
     if (target && /^[0-5]$/.test(target)) {
@@ -275,9 +275,11 @@ export function Academy() {
       </p>
       <p role="status">
         {t("Lessons completed", "पूरे हुए पाठ")} · {data.done.length}/6 ·{" "}
-        {temporary
-          ? t("Temporary progress", "अस्थायी प्रगति")
-          : t("In this browser", "इस ब्राउज़र में")}
+        {revision
+          ? t("Account progress", "खाते की प्रगति")
+          : temporary
+            ? t("Temporary progress", "अस्थायी प्रगति")
+            : t("In this browser", "इस ब्राउज़र में")}
       </p>
       <div className="exGrid">
         {videos
@@ -559,7 +561,7 @@ export function Games() {
   const { t } = useLang(),
     [params, change] = useSearchParams();
   const echo = params.get("game") === "echo";
-  const { temporary, data } = usePractice();
+  const { temporary, data, revision } = usePractice();
   function switchTo(e: boolean) {
     change(e ? { game: "echo" } : {});
   }
@@ -574,9 +576,11 @@ export function Games() {
         </button>
       </div>
       <p>
-        {temporary
-          ? t("Progress is temporary.", "प्रगति अस्थायी है।")
-          : t("In this browser", "इस ब्राउज़र में")}{" "}
+        {revision
+          ? t("Account progress", "खाते की प्रगति")
+          : temporary
+            ? t("Progress is temporary.", "प्रगति अस्थायी है।")
+            : t("In this browser", "इस ब्राउज़र में")}{" "}
         ·{" "}
         {echo
           ? t("Highest level cleared", "सबसे ऊँचा पूरा स्तर") +
