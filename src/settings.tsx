@@ -1,3 +1,4 @@
+import { useLang } from "./language";
 import { useEffect, useState } from "react";
 const options = {
   theme: ["Light", "Dark", "High contrast"],
@@ -21,6 +22,16 @@ const defaults = {
 };
 const key = "abiliti360.reading.v1";
 export function useSettings() {
+  const { t } = useLang();
+  const modes: Record<string, string> = {
+    Light: "हल्का",
+    Dark: "गहरा",
+    "High contrast": "उच्च कंट्रास्ट",
+    Standard: "सामान्य",
+    Spacious: "ज़्यादा दूरी",
+    System: "सिस्टम",
+    Reduced: "कम",
+  };
   const [prefs, set] = useState(() => {
     const result = { ...defaults };
     try {
@@ -47,23 +58,36 @@ export function useSettings() {
       <p role="status">
         {failed
           ? "Storage unavailable. Changes apply to this page only."
-          : "Changes are saved automatically in this browser."}
+          : t(
+              "Changes are saved automatically in this browser.",
+              "बदलाव इस ब्राउज़र में अपने आप सहेजे जाते हैं।",
+            )}
       </p>
       {keys.map((k) => (
         <label key={k}>
-          {labels[k]}
+          {t(
+            labels[k],
+            {
+              theme: "रंग",
+              size: "अक्षर का आकार",
+              layout: "पढ़ने का लेआउट",
+              motion: "गति",
+            }[k],
+          )}
           <select
             value={prefs[k]}
             onChange={(e) => set({ ...prefs, [k]: e.target.value })}
           >
             {options[k].map((v) => (
-              <option key={v}>{v}</option>
+              <option key={v} value={v}>
+                {t(v, modes[v] || v)}
+              </option>
             ))}
           </select>
         </label>
       ))}
       <button className="secondary" onClick={() => set(defaults)}>
-        Reset preferences
+        {t("Reset preferences", "मूल सेटिंग्स लौटाएँ")}
       </button>
     </div>
   );

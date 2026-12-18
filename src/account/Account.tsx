@@ -1,3 +1,4 @@
+import { useLang, names } from "../language";
 import { Inbox, useUpdates, PrioritySummary } from "./Updates";
 import Horizon from "../Horizon";
 import { useEffect, useState } from "react";
@@ -247,6 +248,7 @@ export function Account({ page, title }: { page: string; title: string }) {
   }, [page, say]);
   const { saved, bookmarked, notices, unread, picks, local } = usePlan(now);
   const live = useUpdates();
+  const { t } = useLang();
   const isDashboard = page === "dashboard";
   const member = useMemberProfile(isDashboard || page === "profile");
   const signedIn = typeof member === "object";
@@ -274,27 +276,36 @@ export function Account({ page, title }: { page: string; title: string }) {
           </p>
         ) : (
           <span className="badge">
-            {signedIn ? "Signed in" : "On this device"}
+            {signedIn
+              ? t("Signed in", "लॉग इन")
+              : t("On this device", "इस डिवाइस पर")}
           </span>
         )}
         <h1>
           {isDashboard
             ? displayName
-              ? "Welcome, " + displayName + "!"
-              : "Your dashboard"
+              ? t("Welcome, ", "स्वागत है, ") + displayName + "!"
+              : t("Your dashboard", "आपका डैशबोर्ड")
             : signedIn
-              ? "Your profile"
+              ? t("Your profile", "आपकी प्रोफ़ाइल")
               : title}
         </h1>
         {isDashboard && (
           <>
-            <p>Find support, share tasks or offer your time.</p>
+            <p>
+              {t(
+                "Find support, share tasks or offer your time.",
+                "मदद पाएँ, काम बाँटें या अपना समय दें।",
+              )}
+            </p>
             <div className="welcome-links">
               <Link className="primary" to="/assistance">
-                Request help <ArrowUpRight size={18} />
+                {t("Request help", "मदद माँगें")} <ArrowUpRight size={18} />
               </Link>
-              <Link to="/volunteers">Volunteer nearby</Link>
-              <Link to="/caregivers">Caregiver Support</Link>
+              <Link to="/volunteers">{t("Volunteer nearby", "स्वयंसेवा करें")}</Link>
+              <Link to="/caregivers">
+                {t("Caregiver Support", "देखभाल में मदद")}
+              </Link>
             </div>
             <Horizon />
           </>
@@ -314,7 +325,7 @@ export function Account({ page, title }: { page: string; title: string }) {
               <span className="tile">
                 <Icon size={22} />
               </span>
-              {label}
+              {t(label, names[path])}
               <ArrowUpRight size={17} />
             </Link>
           ))}
@@ -324,8 +335,8 @@ export function Account({ page, title }: { page: string; title: string }) {
         <section className="guide">
           <h2>
             {isDashboard
-              ? "Private profile"
-              : profile?.nickname || "Private profile"}
+              ? t("Private profile", "निजी प्रोफ़ाइल")
+              : profile?.nickname || t("Private profile", "निजी प्रोफ़ाइल")}
           </h2>
           {profile ? (
             <>
@@ -336,12 +347,14 @@ export function Account({ page, title }: { page: string; title: string }) {
               </p>
               {profile.education && (
                 <p>
-                  <strong>Education interests</strong> · {profile.education}
+                  <strong>{t("Education interests", "शिक्षा में रुचि")}</strong> ·{" "}
+                  {profile.education}
                 </p>
               )}
               {profile.career && (
                 <p>
-                  <strong>Career interests</strong> · {profile.career}
+                  <strong>{t("Career interests", "करियर में रुचि")}</strong> ·{" "}
+                  {profile.career}
                 </p>
               )}
             </>
@@ -349,31 +362,43 @@ export function Account({ page, title }: { page: string; title: string }) {
             <p>Add a display name to personalise your dashboard.</p>
           )}
           <Link to="/account">
-            {profile ? "Edit private profile" : "Set up private profile"}
+            {profile
+              ? t("Edit private profile", "निजी प्रोफ़ाइल बदलें")
+              : t("Set up private profile", "निजी प्रोफ़ाइल बनाएँ")}
           </Link>
         </section>
       )}
       <div className="actions">
-        {!isDashboard && <Link to="/dashboard">Dashboard</Link>}
+        {isDashboard && (
+          <>
+            <Link to="/match">
+              {t("Scheme & job finder", "योजना और नौकरी खोजें")}
+            </Link>
+            <Link to="/impact">{t("My impact", "मेरा योगदान")}</Link>
+          </>
+        )}
+        {!isDashboard && (
+          <Link to="/dashboard">{t("Dashboard", "डैशबोर्ड")}</Link>
+        )}
         {page !== "profile" && (
           <Link to="/profile">
             <Settings size={17} />{" "}
             {signedIn
-              ? "Device preferences"
+              ? t("Device preferences", "डिवाइस की पसंद")
               : data.name || data.topics.length
-                ? "Edit profile"
-                : "Set preferences"}
+                ? t("Edit profile", "प्रोफ़ाइल बदलें")
+                : t("Set preferences", "पसंद चुनें")}
           </Link>
         )}
         {page !== "saved" && (
           <Link to="/saved">
-            <Bookmark size={17} /> Saved ({total})
+            <Bookmark size={17} /> {t("Saved", "सहेजे गए")} ({total})
           </Link>
         )}
         {page !== "notifications" && (
           <Link to="/notifications">
-            <Bell size={17} /> Notifications ({unread.length + live.count}{" "}
-            unread)
+            <Bell size={17} /> {t("Notifications", "सूचनाएँ")} (
+            {unread.length + live.count} {t("unread", "अपठित")})
           </Link>
         )}
       </div>
@@ -408,13 +433,18 @@ export function Account({ page, title }: { page: string; title: string }) {
         <>
           {signedIn && (
             <p>
-              Saved items, reminders and listing filters stay on this device.
+              {t(
+                "Saved items, reminders and listing filters stay on this device.",
+                "सहेजी गई सामग्री, रिमाइंडर और फ़िल्टर इस डिवाइस पर रहते हैं।",
+              )}
             </p>
           )}
           <section className="guide">
             <div className="guideTop">
-              <strong>Coming up</strong>
-              <span>Next {data.days} days · IST</span>
+              <strong>{t("Coming up", "आने वाली तारीखें")}</strong>
+              <span>
+                {t("Next", "अगले")} {data.days} {t("days", "दिन")} · IST
+              </span>
             </div>
             {notices
               .filter((n) => n.when > now)
@@ -426,16 +456,20 @@ export function Account({ page, title }: { page: string; title: string }) {
               ))}
             {!notices.some((n) => n.when > now) && (
               <p>
-                No reminders in this window. Save a dated listing or add a
-                follow-up in Saved Resources.
+                {t(
+                  "No reminders in this window. Save a dated listing or add a follow-up in Saved Resources.",
+                  "इस अवधि के लिए कोई रिमाइंडर नहीं है। सहेजे गए संसाधनों में तारीख जोड़ें।",
+                )}
               </p>
             )}
-            <Link to="/opportunities">Browse Opportunity Hub →</Link>
+            <Link to="/opportunities">
+              {t("Browse Opportunity Hub \u2192", "सभी अवसर देखें →")}
+            </Link>
           </section>
           <h2>
             {data.topics.length
-              ? "Based on your interests"
-              : "Explore opportunities"}
+              ? t("Based on your interests", "आपकी रुचि के अनुसार")
+              : t("Explore opportunities", "अवसर खोजें")}
           </h2>
           {!picks.length && (
             <p>

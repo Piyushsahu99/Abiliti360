@@ -370,7 +370,7 @@ try {
     await p.getByText("Folding wheelchair · Kanpur").waitFor();
     await p.getByText("Government schemes", { exact: true }).last().waitFor();
     await check("support" + width);
-    await p.getByText("हिन्दी", { exact: true }).click();
+    await p.locator(".support").getByText("हिन्दी", { exact: true }).click();
     await p.getByText("लखनऊ में छड़ी").click();
     await p.getByText("White cane · Lucknow").waitFor();
     await check("hindi" + width);
@@ -540,7 +540,7 @@ try {
   const routes = await p
     .locator("aside a")
     .evaluateAll((links) => links.map((a) => [a.href, a.textContent]));
-  assert.equal(routes.length, 25);
+  assert.equal(routes.length, 27);
   for (const [href, title] of routes) {
     await p.goto(href);
     await p.waitForSelector("h1");

@@ -15,6 +15,7 @@ type Snapshot = {
   rows: Update[];
   seen: string;
   failed: string[];
+  available: string[];
   account: string;
   time: number;
 };
@@ -27,7 +28,10 @@ function useFeed() {
     [error, warn] = useState(""),
     [tick, reload] = useState(0);
   const writing = useRef(false);
-  const active = pathname === "/dashboard" || pathname === "/notifications";
+  const active =
+    pathname === "/impact" ||
+    pathname === "/dashboard" ||
+    pathname === "/notifications";
   const privatePage = ["/account", "/staff", "/"].includes(pathname);
   useEffect(() => {
     let disposed = false,

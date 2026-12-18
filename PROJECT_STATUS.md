@@ -1,6 +1,14 @@
-# Abiliti360 · 14 December 2026
+# Abiliti360 · 18 December 2026
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
+
+## Pending by request
+
+- [ ] Amazon Bedrock integration for AbilitiAI. Keep hosted inference disabled until the project owner resumes this work. The earlier Nova Lite playground returned ValidationException (Operation not allowed). The cause remains unconfirmed. Keep local matching available.
+
+## Personalisation and impact
+
+The scheme and job finder, Hindi interface for core journeys and personal impact dashboard use the existing catalogue and signed-in services. The impact view counts completed support requests, returned equipment, published replies and completed tasks on active boards. These counts are personal, not platform-wide estimates. Full Hindi coverage of secondary workflows, source content and error messages remains open.
 
 ## Equipment release
 

@@ -1,3 +1,4 @@
+import { useLang, names, desc } from "./language";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Search } from "lucide-react";
@@ -15,6 +16,7 @@ const aliases: Record<string, string> = {
   settings: "font size text dark contrast",
 };
 export default function Finder({ close }: { close: () => void }) {
+  const { t } = useLang();
   const [query, change] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const first = useRef<HTMLAnchorElement>(null);
@@ -24,7 +26,10 @@ export default function Finder({ close }: { close: () => void }) {
   const terms = query.trim().toLowerCase().split(/\s+/);
   const matches = items.filter(([id, name, , desc]) =>
     terms.every((term) =>
-      [name, desc, aliases[id]].join(" ").toLowerCase().includes(term),
+      [name, desc, aliases[id], names[id]]
+        .join(" ")
+        .toLowerCase()
+        .includes(term),
     ),
   );
   return (
@@ -42,8 +47,11 @@ export default function Finder({ close }: { close: () => void }) {
             )
               first.current?.click();
           }}
-          aria-label="Find a service"
-          placeholder="Try wheelchair, jobs or travel"
+          aria-label={t("Find a service", "सेवा खोजें")}
+          placeholder={t(
+            "Try wheelchair, jobs or travel",
+            "योजना, नौकरी या यात्रा",
+          )}
           value={query}
           onChange={(e) => change(e.target.value)}
         />
@@ -51,9 +59,12 @@ export default function Finder({ close }: { close: () => void }) {
       <p role="status">
         {matches.length
           ? matches.length === 1
-            ? "1 service"
-            : matches.length + " services"
-          : "No matches. Try another word or clear your search."}
+            ? t("1 service", "1 सेवा")
+            : matches.length + t(" services", " सेवाएँ")
+          : t(
+              "No matches. Try another word or clear your search.",
+              "कोई परिणाम नहीं। दूसरा शब्द आज़माएँ।",
+            )}
       </p>
       {matches.map(([id, name, Icon, description], index) => (
         <Link
@@ -64,8 +75,8 @@ export default function Finder({ close }: { close: () => void }) {
         >
           <Icon aria-hidden />
           <span>
-            <strong>{name}</strong>
-            <small>{description}</small>
+            <strong>{t(name, names[id])}</strong>
+            <small>{t(description, desc[id] || names[id])}</small>
           </span>
           <ArrowUpRight size={18} aria-hidden />
         </Link>

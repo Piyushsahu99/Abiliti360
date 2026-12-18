@@ -228,6 +228,17 @@ try {
       JSON.stringify(localStorage).includes("Plan transport"),
     )),
   );
+  await p.goto(base + "impact");
+  await p.locator(".metrics").waitFor();
+  assert.equal(
+    await p.locator(".metrics a[href='/caregivers'] strong").textContent(),
+    "1",
+  );
+  assert.equal(
+    await p.locator(".metrics a[href='/volunteers'] strong").textContent(),
+    "Unavailable",
+  );
+  await check();
   assert.deepEqual(errors, []);
   console.log(
     "Priority, community replies, task changes, read persistence, partial failure and axe checks passed",

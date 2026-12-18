@@ -1,3 +1,4 @@
+import { useLang, hindiFilter, names } from "../language";
 import { Save, guideUrl } from "../account/store";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -47,6 +48,7 @@ const aliases: Record<string, string> = {
 };
 const normalized = (s: string) => s.toLowerCase().replace(/[\s–-]/g, "");
 function Guide({ entry: r }: { entry: Resource }) {
+  const { t } = useLang();
   const Icon = icons[r.category];
   return (
     <article className="guide">
@@ -54,7 +56,7 @@ function Guide({ entry: r }: { entry: Resource }) {
         <span className="tile">
           <Icon aria-hidden="true" />
         </span>
-        <strong>{r.category}</strong>
+        <strong>{t(r.category, hindiFilter(r.category))}</strong>
         <span>{r.region || "India"}</span>
       </div>
       <h2>{r.title}</h2>
@@ -63,24 +65,25 @@ function Guide({ entry: r }: { entry: Resource }) {
       {r.warning && <p className="caution">{r.warning}</p>}
       <details>
         <summary>
-          Eligibility and steps<span className="sr-only"> for {r.title}</span>
+          {t("Eligibility and steps", "पात्रता और प्रक्रिया")}
+          <span className="sr-only"> for {r.title}</span>
           <ChevronDown size={18} />
         </summary>
-        <h3>Who can use it</h3>
+        <h3>{t("Who can use it", "कौन लाभ ले सकता है")}</h3>
         <p>{r.eligibility}</p>
-        <h3>What to prepare</h3>
+        <h3>{t("What to prepare", "ज़रूरी दस्तावेज़")}</h3>
         <ul>
           {r.documents.map((d) => (
             <li key={d}>{d}</li>
           ))}
         </ul>
-        <h3>How to proceed</h3>
+        <h3>{t("How to proceed", "आवेदन कैसे करें")}</h3>
         <ol>
           {r.steps.map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ol>
-        <h3>Official sources</h3>
+        <h3>{t("Official sources", "आधिकारिक स्रोत")}</h3>
         {r.sources.map(([label, url]) => (
           <a key={url} href={url}>
             {label}
@@ -109,18 +112,22 @@ function Menu({
   value: string;
   change: (next: string) => void;
 }) {
+  const { t } = useLang();
   return (
     <label>
-      {label}
+      {t(label, hindiFilter(label))}
       <select value={value} onChange={(e) => change(e.target.value)}>
         {options.map((v) => (
-          <option key={v}>{v}</option>
+          <option key={v} value={v}>
+            {t(v, hindiFilter(v))}
+          </option>
         ))}
       </select>
     </label>
   );
 }
 export function Directory({ page, title }: { page: string; title: string }) {
+  const { t } = useLang();
   const all = page === "schemes";
   const initial = sections[page as keyof typeof sections];
   const [topic, topicSet] = useState<string>(initial),
@@ -174,13 +181,21 @@ export function Directory({ page, title }: { page: string; title: string }) {
         <span className="badge">India · Resource guide</span>
         {!all && <Link to="/schemes">All resources →</Link>}
       </div>
-      <h1>{title}</h1>
+      <h1>{t(title, names[page])}</h1>
+      {all || page === "scholarships" ? (
+        <Link className="secondary" to="/match">
+          {t("Check scheme eligibility", "योजना की पात्रता जाँचें")} →
+        </Link>
+      ) : null}
       <p>
         {page === "rights"
           ? "Section 3 of the Rights of Persons with Disabilities Act, 2016 addresses equality and non-discrimination. Choose a channel based on the organisation involved."
           : page === "travel"
             ? "Check railway concessions and find the official channel for a train journey issue."
-            : "Compare benefits, documents and application steps. Use the official portal to check dates and final eligibility."}
+            : t(
+                "Compare benefits, documents and application steps. Use the official portal to check dates and final eligibility.",
+                "लाभ, दस्तावेज़ और आवेदन प्रक्रिया देखें। अंतिम पात्रता और तिथि आधिकारिक पोर्टल पर जाँचें।",
+              )}
       </p>
       {page === "rights" && (
         <a href="https://megsocialwelfare.gov.in/acts/rpd_act_2016.pdf">
@@ -192,7 +207,7 @@ export function Directory({ page, title }: { page: string; title: string }) {
           <label>
             <span className="flex items-center gap-2">
               <Search size={17} />
-              Search resources
+              {t("Search resources", "संसाधन खोजें")}
             </span>
             <input
               type="search"
@@ -249,7 +264,7 @@ export function Directory({ page, title }: { page: string; title: string }) {
           <strong role="status">
             {matches.length} {matches.length === 1 ? "resource" : "resources"}
           </strong>
-          <button onClick={reset}>Clear filters</button>
+          <button onClick={reset}>{t("Clear filters", "फ़िल्टर हटाएँ")}</button>
         </div>
       </section>
       <p className="disclaimer">
@@ -258,7 +273,7 @@ export function Directory({ page, title }: { page: string; title: string }) {
       </p>
       {!matches.length ? (
         <section className="guide">
-          <h2>No matching resources</h2>
+          <h2>{t("No matching resources", "कोई संसाधन नहीं मिला")}</h2>
           <p>
             Try a broader search or clear the filters. This result does not
             determine eligibility.

@@ -1,3 +1,4 @@
+import { useLang } from "../language";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { kinds } from "../hub";
@@ -88,6 +89,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={state}>{children}</Context.Provider>;
 }
 export function Save({ url, title }: { url: string; title: string }) {
+  const { t } = useLang();
   const { data, toggle, failed, message } = useAccount();
   const saved = data.saved.some((m) => m.url === url);
   const Icon = saved ? BookmarkCheck : Bookmark;
@@ -96,12 +98,15 @@ export function Save({ url, title }: { url: string; title: string }) {
       <button
         type="button"
         className="secondary"
-        aria-label={(saved ? "Saved · " : "Save · ") + title}
+        aria-label={
+          (saved ? t("Saved · ", "सहेजा गया · ") : t("Save · ", "सहेजें · ")) +
+          title
+        }
         aria-pressed={saved}
         onClick={() => toggle(url, title)}
       >
         <Icon size={17} />
-        {saved ? "Saved" : "Save"}
+        {saved ? t("Saved", "सहेजा गया") : t("Save", "सहेजें")}
       </button>
       {failed || message.startsWith("Could not") ? (
         <small>Storage unavailable. Changes paused.</small>
