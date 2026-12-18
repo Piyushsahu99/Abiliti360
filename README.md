@@ -200,4 +200,22 @@ Visit [the finder](https://abiliti360.amplify.app/match) to check six schemes. A
 
 Choose हिन्दी in the header for translated navigation, core account controls, accessibility settings, finder and impact views. Some workflows, listings and original guidance remain in English. Use [My impact](https://abiliti360.amplify.app/impact) after signing in to see current activity counts. Unavailable services are marked separately. Device demos are excluded.
 
-Run npm run test:matches and npm run test:updates with CHROME_PATH set to Chromium. Bedrock remains pending in PROJECT_STATUS.md.
+Run npm run test:matches and npm run test:updates with CHROME_PATH set to Chromium. Bedrock authorization is tracked in PROJECT_STATUS.md.
+
+
+## Voice and card assistance
+
+Use the microphone link in the header to open [/ai](https://abiliti360.amplify.app/ai). Select a language and press Ask by voice. Recognition starts only on request. Press Escape to stop. A typed search and screen-reader accessible results remain available without a microphone. Sign in and save your preferred speech language, rate and automatic reading of typed answers on /account.
+
+The guide searches the local catalogue. Browser speech services may process audio or text online. Avoid personal details. An optional Google link sends the displayed question externally only when opened. No transcript history is stored by this feature.
+
+[Card application help](https://abiliti360.amplify.app/ai?guide=cards) links to [UDID applications](https://swavlambancard.gov.in/Applyforudid), [tracking](https://swavlambancard.gov.in/track-your-application) and [Railway Divyangjan ID](https://divyangjanid.indianrail.gov.in/). See the [Railway application guide](https://scr.indianrailways.gov.in/ministry/our-division/preview/1655). The respective authorities control applications and concessions.
+
+## Private staff review
+
+1. At an in-person meeting, a signed-in member consents on /account and generates a single-use 10-minute code. Show the live account screen to the reviewer. Never post the code in community chat.
+2. A separate Moderator or Administrator must inspect the holder’s original photo ID and current disability credential, check the issuer using an official verification channel and confirm the member controls the account. Decline unverifiable requests. Do not retain documents, numbers, QR codes or photos.
+3. At /staff the reviewer enters only the review code and validity limit and confirms the checks. The member refreshes status at /account. A new code invalidates the previous one. Removal invalidates the status. The server rejects self-approval, expired and reused codes.
+4. The platform table stores coded account references, review status, timestamps and a revision. Validity is capped at one year and checked before display. Expired records await DynamoDB TTL cleanup. The status is private and tied to the account. It does not verify editable profile details or enforce one account per person. Application guides remain public. No external DigiLocker integration or automated benefit award is active.
+
+Run npm run build, npm run test:voice, npm run test:auth and npm run test:updates with CHROME_PATH set. These tests simulate speech and account flows. Also test with real speech engines and screen readers before relying on audio alone.

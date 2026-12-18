@@ -322,3 +322,65 @@ html[lang="hi"] .intro em {
     padding-inline: 0.45rem;
   }
 }
+.identityBox,
+.voicePanel {
+  display: grid;
+  min-width: 0;
+  gap: 0.7rem;
+  padding: 1rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  margin-block: 1rem;
+}
+.identityBox h3,
+.identityBox legend {
+  font-weight: 750;
+  color: var(--ink);
+}
+.identityBox h3 svg {
+  display: inline;
+  margin-inline-end: 0.5rem;
+}
+.identityBox a,
+.voicePanel a {
+  color: var(--accent);
+  text-decoration: underline;
+  font-weight: 650;
+}
+.voicePanel p:empty {
+  display: none;
+}
+.voicePanel .actions {
+  justify-content: flex-start !important;
+}
+header .voiceLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+}
+@media (max-width: 65rem) {
+  header .wrap {
+    flex-wrap: wrap;
+  }
+  header .wrap nav {
+    display: none;
+  }
+}
+@media (max-width: 36rem) {
+  header .brand {
+    font-size: 0;
+  }
+  header .brand img {
+    margin: 0;
+  }
+  header .wrap {
+    height: auto;
+    row-gap: 0.2rem;
+  }
+}

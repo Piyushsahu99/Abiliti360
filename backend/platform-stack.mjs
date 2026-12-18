@@ -15,6 +15,14 @@ fn.Code.ZipFile = readFileSync(
   new URL("./platform.cjs", import.meta.url),
   "utf8",
 );
+fn.Code.ZipFile = fn.Code.ZipFile.replace(
+  'require("./identity.cjs")',
+  "(" +
+    readFileSync(new URL("./identity.cjs", import.meta.url), "utf8").split(
+      "module.exports",
+    )[0] +
+    ")",
+);
 const policy = r.Role.Properties.Policies[0];
 policy.PolicyName = "PlatformUpdates";
 policy.PolicyDocument.Statement[0].Action.push("dynamodb:DeleteItem");

@@ -2,9 +2,13 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Pending by request
+## Voice and document review
 
-- [ ] Amazon Bedrock integration for AbilitiAI. Keep hosted inference disabled until the project owner resumes this work. The earlier Nova Lite playground returned ValidationException (Operation not allowed). The cause remains unconfirmed. Keep local matching available.
+The assistant supports speech input where available, typed queries, spoken guide summaries, profile preferences, card guidance and optional external searches. Verification is a private staff attestation after an in-person original document check. No automated issuer API, face matching, government eligibility decision or payout is implemented. Do not use the private status alone to authorize a benefit.
+
+## AWS access blocker
+
+- [ ] Restore Bedrock access. On 18 December 2026 Nova Lite Converse returned ValidationException (Operation not allowed). GetFoundationModelAvailability reported NOT_AUTHORIZED in us-east-1 for Nova Lite, Nova Micro, Nova 2 Lite, GPT-OSS 20B and Gemma 3 4B. Investigate account authorization with AWS before enabling hosted answers. Local search and speech controls work independently.
 
 ## Personalisation and impact
 

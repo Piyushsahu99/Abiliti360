@@ -312,6 +312,9 @@ try {
   await check();
   await field("Display name").fill("Member Example");
   await field("City").fill("Kanpur");
+  await p.getByRole("combobox", { name: "Reading speed" }).selectOption("slow");
+  await p.getByRole("combobox", { name: "Speech language" }).selectOption("hi");
+  await p.getByLabel("Read typed search results aloud too").check();
   await click("Save private profile");
   const confirmation = p.getByText("Private profile saved.");
   await confirmation.waitFor();
@@ -358,6 +361,15 @@ try {
   assert(attributes.some(({ Name }) => Name === "custom:memberProfile"));
   await p.reload();
   await button("Sign out").waitFor();
+  assert.equal(
+    await p.getByRole("combobox", { name: "Reading speed" }).inputValue(),
+    "slow",
+  );
+  assert.equal(
+    await p.getByRole("combobox", { name: "Speech language" }).inputValue(),
+    "hi",
+  );
+  assert(await p.getByLabel("Read typed search results aloud too").isChecked());
   assert.equal(await field("City").inputValue(), "Kanpur");
   assert(
     !(await p.evaluate(() =>

@@ -6,6 +6,7 @@ const url = "https://testonly.execute-api.us-east-1.amazonaws.com/caregivers";
 const server = await createServer({
   server: { host: "127.0.0.1", port: 4241, strictPort: true },
   define: {
+    "import.meta.env.VITE_STAFF_API": JSON.stringify(new URL(url).origin),
     "import.meta.env.VITE_PLATFORM_API": JSON.stringify(
       url.replace("caregivers", "platform"),
     ),
@@ -88,9 +89,34 @@ async function actor(sub, width) {
     const r = route.request();
     if (r.url().startsWith(base)) return route.continue();
 
+    if (r.url() === new URL(url).origin + "/staff")
+      return route.fulfill({
+        status: sub === "staff" ? 200 : 403,
+        json: { role: "Moderator" },
+      });
     if (r.url() === url.replace("caregivers", "platform")) {
       const data = r.postDataJSON();
       assert.match(r.headers().authorization, /^Bearer /);
+      if (data.action === "identityStatus" || data.action === "identityRemove")
+        return route.fulfill({ json: { verified: false } });
+      if (data.action === "identityApprove") {
+        assert.equal(sub, "staff");
+        assert.deepEqual(data, {
+          action: "identityApprove",
+          checked: true,
+          code: "aabbccddeeff0011",
+          until: "2027-12-01",
+        });
+        return route.fulfill({
+          json: { verified: true, expires: now + 10000 },
+        });
+      }
+      if (data.action === "identityStart") {
+        assert.deepEqual(data, { action: "identityStart", consent: true });
+        return route.fulfill({
+          json: { code: "aabbccddeeff0011", expires: now + 600 },
+        });
+      }
       if (data.action === "stats")
         return route.fulfill({
           json: {
@@ -242,6 +268,16 @@ async function actor(sub, width) {
 }
 try {
   const { p, show, click, check } = await actor("reader", 320);
+  await show("Not verified");
+  assert(
+    await p.getByRole("button", { name: "Create review code" }).isDisabled(),
+  );
+  await p.getByLabel(/I consent to the check/).check();
+  await click("Create review code");
+  await show("aabb ccdd eeff 0011");
+  await check();
+  await click("Remove status or cancel code");
+  await show("Not verified");
   await p.goto(base + "dashboard");
   await show("2 priority updates");
   await p.getByText("Review priority updates").click();
@@ -320,6 +356,22 @@ try {
   await p.getByLabel("सूचनाएँ दिखाएँ").selectOption({ label: "अपठित" });
   assert.equal(await p.getByLabel("सूचनाएँ दिखाएँ").inputValue(), "Unread");
   await check();
+  const mod = await actor("staff", 390);
+  await mod.p.goto(base + "staff");
+  await mod.field("Member’s Abiliti360 review code", "aabb ccdd eeff 0011");
+  await mod.field(
+    "Valid through (up to one year for permanent cards)",
+    "2027-12-01",
+  );
+  assert(
+    await mod.p
+      .getByRole("button", { name: "Confirm in-person review" })
+      .isDisabled(),
+  );
+  await mod.p.getByLabel(/I checked the holder/).check();
+  await mod.click("Confirm in-person review");
+  await mod.p.getByText(/Staff verified until/).waitFor();
+  await mod.check();
   assert.deepEqual(errors, []);
   console.log(
     "Priority, community replies, task changes, read persistence, partial failure and axe checks passed",

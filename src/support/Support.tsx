@@ -1,7 +1,11 @@
 import { useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Plan } from "./Plan";
-import { rank } from "./guide";
+import { Voice } from "./Voice";
+import { CardGuide, cardSteps } from "./cards";
+import { items } from "../modules";
+import { names, desc, useLang } from "../language";
+import { rank, topics } from "./guide";
 import { Search, ArrowUpRight, Sparkles, LockKeyhole } from "lucide-react";
 import { catalog } from "../equipment/catalog";
 import { events } from "../discovery/catalog";
@@ -204,17 +208,40 @@ function match(raw: string, hi: boolean, blocked: string[]) {
       true,
     );
   }
+  for (const [id, label, , description] of items) {
+    if (
+      id === "ai" ||
+      id === "staff" ||
+      list.some((r) => r.to.split("?")[0] === "/" + id)
+    )
+      continue;
+    if (
+      [label, names[id], id].some((v) => v && q.includes(v.toLowerCase())) ||
+      (id === "account" && /profile|प्रोफ़ाइल|verify|verification|सत्यापन/.test(q))
+    )
+      add(
+        hi ? names[id] || label : label,
+        hi ? desc[id] || description : description,
+        "/" + id,
+      );
+  }
   return list;
 }
 export function Support({ blocked }: { blocked: string[] }) {
-  const [hi, language] = useState(false),
-    [query, set] = useState(""),
+  const app = useLang();
+  const location = useLocation();
+  const [request, increment] = useState(0);
+  const [manual, override] = useState<boolean | null>(null);
+  const [preferred, language] = useState(app.hi);
+  const hi = manual ?? preferred;
+  const [query, set] = useState(""),
     [sent, submit] = useState("");
   const t = (a: string, b: string) => (hi ? b : a);
   const result = useRef<HTMLDivElement>(null);
   function find(value: string) {
     if (!value.trim()) return;
     submit(value.trim());
+    increment((v) => v + 1);
     requestAnimationFrame(() => {
       result.current?.focus({ preventScroll: true });
       result.current?.scrollIntoView({ block: "start" });
@@ -222,6 +249,34 @@ export function Support({ blocked }: { blocked: string[] }) {
   }
   const list = sent ? match(sent, hi, blocked) : [];
   const ids = sent ? rank(sent) : [];
+  const cards = sent
+    ? ids.some((x) => x === "identity" || x === "rail") ||
+      /udid|railway|divyang|concession|rail card|रेल|रियायत|दिव्यांग|यूडीआईडी|यू डी आई डी/i.test(
+        sent,
+      )
+    : new URLSearchParams(location.search).get("guide") === "cards";
+  const answer = cards
+    ? cardSteps(hi)
+        .map((r) => r.slice(0, 2).join(". "))
+        .join(" ")
+    : sent
+      ? [
+          ...ids.map((id) => {
+            const row = topics.find((r) => r[0] === id)!;
+            return row[hi ? 3 : 2] + ". " + row[hi ? 5 : 4];
+          }),
+          ...list.map(
+            (x) =>
+              (x.demo ? t("Demo. ", "उदाहरण। ") : "") + x.title + ". " + x.why,
+          ),
+        ]
+          .slice(0, 2)
+          .join(" ") ||
+        t(
+          "No app match. You can use Search beyond Abiliti360 for a general web search.",
+          "मिलान नहीं मिला। सामान्य सवाल के लिए ऐप से बाहर वेब पर खोजें।",
+        )
+      : "";
   return (
     <div className="support" lang={hi ? "hi" : "en"}>
       <div className="ai-banner">
@@ -230,7 +285,7 @@ export function Support({ blocked }: { blocked: string[] }) {
             <Sparkles size={21} />
             <h1>AbilitiAI</h1>
           </div>
-          <button className="secondary" onClick={() => language(!hi)}>
+          <button className="secondary" onClick={() => override(!hi)}>
             {hi ? "English" : "हिन्दी"}
           </button>
         </div>
@@ -244,6 +299,16 @@ export function Support({ blocked }: { blocked: string[] }) {
           )}
         </p>
       </div>
+      <Voice
+        hi={hi}
+        answer={answer}
+        request={request}
+        onLanguage={language}
+        onQuery={(v) => {
+          set(v);
+          find(v);
+        }}
+      />
       <form
         className="helpBox"
         onSubmit={(e) => {
@@ -286,11 +351,20 @@ export function Support({ blocked }: { blocked: string[] }) {
         <p className="ai-local">
           <LockKeyhole size={15} />
           {t(
-            "Matches stay on this device. Leave out names, phone numbers and IDs.",
-            "खोज इसी डिवाइस पर रहती है। नाम, फ़ोन या पहचान नंबर न लिखें।",
+            "App matches are calculated here. Leave out names, phone numbers and IDs.",
+            "ऐप के मिलान यहीं होते हैं। नाम, फ़ोन या पहचान नंबर न लिखें।",
           )}
         </p>
       </form>
+      <Link
+        to="/ai?guide=cards"
+        onClick={() => {
+          set("");
+          submit("");
+        }}
+      >
+        {t("UDID and railway card help", "यूडीआईडी और रेलवे कार्ड सहायता")}
+      </Link>
       <h2 className="ai-try">{t("Try a question", "ये सवाल आज़माएँ")}</h2>
       <div className="actions">
         {(hi
@@ -330,8 +404,9 @@ export function Support({ blocked }: { blocked: string[] }) {
               )
             : ""}
         </div>
+        {cards && <CardGuide hi={hi} />}
         {ids.length > 0 && <Plan ids={ids} hi={hi} />}
-        {sent && (list.length > 0 || !ids.length) && (
+        {sent && (list.length > 0 || (!ids.length && !cards)) && (
           <h2>
             {sent
               ? list.length
@@ -356,7 +431,29 @@ export function Support({ blocked }: { blocked: string[] }) {
             <p>{x.why}</p>
           </article>
         ))}
-      </div>{" "}
+        {sent && !/@|(?:\p{N}[ \-]*){5,}/u.test(sent) && (
+          <details className="webOption" key={request}>
+            <summary>
+              {t("Search beyond Abiliti360", "ऐप से बाहर वेब पर खोजें")}
+            </summary>
+            <p>
+              {t(
+                "Opening Google sends the following question to Google. Remove personal details first.",
+                "Google खोलने पर नीचे का सवाल Google को भेजा जाएगा। पहले निजी जानकारी हटाएँ।",
+              )}
+            </p>
+            <p dir="auto">{sent}</p>
+            <a
+              rel="noreferrer"
+              href={
+                "https://www.google.com/search?q=" + encodeURIComponent(sent)
+              }
+            >
+              {t("Search this question on Google", "यह सवाल Google पर खोजें")} ↗
+            </a>
+          </details>
+        )}
+      </div>
     </div>
   );
 }

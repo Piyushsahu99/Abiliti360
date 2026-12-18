@@ -14,6 +14,9 @@ export const reading = [
 ];
 export type Profile = Record<keyof typeof fields, string> & {
   reading: string;
+  voiceLanguage?: "hi" | "en" | "auto";
+  voiceRate?: "slow" | "normal" | "fast";
+  autoRead?: boolean;
   reminders: boolean;
 };
 export function readProfile(raw?: string): Profile | null {
@@ -30,6 +33,13 @@ export function readProfile(raw?: string): Profile | null {
       ? data.reading
       : reading[0];
     profile.reminders = data.reminders === true;
+    profile.voiceLanguage = ["hi", "en"].includes(data.voiceLanguage)
+      ? data.voiceLanguage
+      : "auto";
+    profile.voiceRate = ["slow", "fast"].includes(data.voiceRate)
+      ? data.voiceRate
+      : "normal";
+    profile.autoRead = data.autoRead === true;
     return profile;
   } catch {
     return null;

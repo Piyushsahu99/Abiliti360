@@ -26,6 +26,7 @@ import {
   Accessibility,
   CircleUserRound,
   Bell,
+  Mic,
   HandHeart,
   Sparkles,
   CircleCheck,
@@ -330,6 +331,14 @@ function App() {
               {t("Search services", "सेवाएँ खोजें")}
             </button>
           )}
+          <Link
+            to="/ai"
+            className="voiceLink"
+            aria-label={t("Voice assistant", "आवाज़ सहायक")}
+            title={t("Voice assistant", "आवाज़ सहायक")}
+          >
+            <Mic size={20} />
+          </Link>
           <button
             aria-label={hi ? "English interface" : "हिन्दी इंटरफ़ेस"}
             className="langSwitch"
