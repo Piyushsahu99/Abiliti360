@@ -219,3 +219,12 @@ The guide searches the local catalogue. Browser speech services may process audi
 4. The platform table stores coded account references, review status, timestamps and a revision. Validity is capped at one year and checked before display. Expired records await DynamoDB TTL cleanup. The status is private and tied to the account. It does not verify editable profile details or enforce one account per person. Application guides remain public. No external DigiLocker integration or automated benefit award is active.
 
 Run npm run build, npm run test:voice, npm run test:auth and npm run test:updates with CHROME_PATH set. These tests simulate speech and account flows. Also test with real speech engines and screen readers before relying on audio alone.
+
+## Support, lessons and games
+
+- [Support chat](https://abiliti360.amplify.app/chat) uses local guide matching with follow-up suggestions and links to community and planned volunteer assistance. Eight exchanges are kept in page memory. This is an automated guide. No live agent monitors it. Browser speech processing may use an online service.
+- [Lessons](https://abiliti360.amplify.app/academy) offers six external YouTube lessons. Video players load after selection. Playback and captions depend on the publisher. The [Braille exercise](https://abiliti360.amplify.app/academy?topic=braille) uses uncontracted English letter patterns. It ignores case, punctuation and spaces. It is intended for introductory learning, not document transcription or tactile instruction.
+- [Resource library](https://abiliti360.amplify.app/guides) links to eight government services. The [blog](https://abiliti360.amplify.app/guides?tab=blog) covers jobs, training, scholarships and equipment. Check official notices for deadlines. [AI tools](https://abiliti360.amplify.app/guides?tab=ai) lists external apps and includes a local prompt builder. Pasting the prompt into another service is optional.
+- [Learning games](https://abiliti360.amplify.app/games) includes a five-question Braille quiz and five untimed levels of Word Echo. Scores reset when leaving the game. Speech playback depends on device voices.
+
+Run npm run build and npm run test:explore with CHROME_PATH pointing to Chromium. The test blocks external traffic and checks the selected YouTube embed address. It does not test video playback or speech quality.

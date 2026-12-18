@@ -1,0 +1,236 @@
+.explore {
+  max-width: 66rem;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.2rem;
+  line-height: 1.6;
+}
+.explore :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.explore h2 {
+  font-size: 1.28rem;
+  line-height: 1.35;
+}
+.explore h3 {
+  font-size: 1.16rem;
+  font-weight: 750;
+}
+.exHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: 1.5rem;
+  padding: clamp(1.3rem, 4vw, 2.5rem);
+  background:
+    radial-gradient(ellipse at top right, #167362, transparent 65%), #0b3540;
+  color: white;
+}
+.exHero h1 {
+  color: white;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.25;
+}
+.exHero p {
+  color: #dcfff5;
+  margin-top: 0.6rem;
+  max-width: 52ch;
+}
+.exHero svg {
+  flex: none;
+  color: #ffda87;
+}
+.exTabs,
+.exRow,
+.explore .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.exTabs {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.explore a {
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.explore svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+.explore :is(button, .exTabs a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 0.9rem;
+  padding: 0.62rem 0.9rem;
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 650;
+  text-align: start;
+  white-space: normal;
+  max-width: 100%;
+}
+.explore :is(button:hover, .exTabs a:hover) {
+  border-color: var(--accent);
+}
+.explore
+  :is(button.primary, [aria-pressed="true"], .exTabs a[aria-current="page"]) {
+  background: var(--btn);
+  color: var(--on);
+  border-color: var(--btn);
+}
+.exGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.exBox {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: clamp(1rem, 2.5vw, 1.55rem);
+  min-width: 0;
+}
+.exBox :is(p, small) {
+  color: var(--text);
+}
+.exLabel {
+  display: inline-block;
+  font-size: 0.88rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  background: var(--soft);
+  color: var(--accent);
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.55rem;
+}
+.explore details.exBox {
+  display: block;
+}
+.explore summary {
+  cursor: pointer;
+  font-weight: 750;
+  font-size: 1.16rem;
+}
+.explore details.exBox :is(p, .exRow) {
+  margin-top: 1rem;
+  max-width: 65ch;
+}
+.explore :is(form, label, .voicePanel, .exLog) {
+  width: 100%;
+  min-width: 0;
+}
+.explore label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 700;
+}
+.explore :is(input, select, textarea) {
+  padding: 0.7rem;
+  border: 1px solid var(--text);
+  border-radius: 0.65rem;
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  font-weight: 450;
+}
+.explore form .exRow {
+  margin-top: 0.65rem;
+}
+.explore iframe {
+  aspect-ratio: 16/9;
+  width: 100%;
+  border: 0;
+  border-radius: 0.8rem;
+}
+.exPattern {
+  display: flex;
+  gap: 1.2rem;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--soft);
+  padding: 1.15rem;
+  border-radius: 1rem;
+  width: 100%;
+}
+.exCell {
+  display: grid;
+  grid-template-columns: repeat(2, 2rem);
+  gap: 0.45rem;
+}
+.exCell span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px dashed var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+}
+.exCell span.raised {
+  background: var(--ink);
+  color: var(--bg);
+  border: 2px solid var(--ink);
+  font-weight: 800;
+}
+.exLog:empty {
+  display: none;
+}
+.exLog .exSent,
+.exReply {
+  width: fit-content;
+  max-width: min(92%, 46rem);
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  margin: 0.65rem 0;
+  background: var(--soft);
+}
+.exLog .exSent {
+  margin-left: auto;
+  color: var(--on);
+  background: var(--btn);
+  border-bottom-right-radius: 0.18rem;
+}
+.exReply {
+  border-bottom-left-radius: 0.18rem;
+}
+.exReply a {
+  display: inline-block;
+  margin-top: 0.45rem;
+}
+[data-theme="High contrast"] .exHero {
+  background: black;
+  border: 1px solid white;
+}
+@media (max-width: 38rem) {
+  .exHero svg {
+    display: none;
+  }
+  .exTabs a {
+    flex: 1 1 45%;
+  }
+  .exTabs a svg {
+    flex: none;
+  }
+  .exTabs {
+    align-items: stretch;
+  }
+}

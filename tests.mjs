@@ -540,7 +540,7 @@ try {
   const routes = await p
     .locator("aside a")
     .evaluateAll((links) => links.map((a) => [a.href, a.textContent]));
-  assert.equal(routes.length, 27);
+  assert.equal(routes.length, 31);
   for (const [href, title] of routes) {
     await p.goto(href);
     await p.waitForSelector("h1");

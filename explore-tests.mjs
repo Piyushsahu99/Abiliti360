@@ -1,0 +1,125 @@
+import { chromium } from "playwright-core";
+import { preview } from "vite";
+import assert from "node:assert/strict";
+const server = await preview({
+  preview: { host: "127.0.0.1", port: 4298, strictPort: true },
+});
+const base = server.resolvedUrls.local[0];
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+  args: ["--no-sandbox"],
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  p.setDefaultTimeout(5500);
+  const errors = [],
+    outside = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.route("**/*", (r) => {
+    if (r.request().url().startsWith(base)) return r.continue();
+    outside.push(r.request().url());
+    return r.abort();
+  });
+  const main = p.locator("main");
+  const button = (name) => main.getByRole("button", { name, exact: true });
+  const click = (name) => button(name).click();
+  const visit = async (path) => {
+    await p.goto(base + path);
+    await main.locator("h1").waitFor();
+  };
+  async function check(page) {
+    await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+    const issues = await p.evaluate(async () =>
+      (
+        await window.axe.run({
+          runOnly: {
+            type: "tag",
+            values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+          },
+        })
+      ).violations.map((x) => [x.id, x.nodes[0].target]),
+    );
+    assert.deepEqual(issues, [], page + " " + JSON.stringify(issues));
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      page + " overflow",
+    );
+  }
+  await visit("chat");
+  await click("Find a job");
+  await click("What next?");
+  await main.getByText(/Choose a role/).waitFor();
+  await main.locator("textarea").fill("ISL");
+  await main.locator("textarea").press("Enter");
+  await main.locator('.exLog a[href="/academy"]').waitFor();
+  await main.locator("textarea").fill("example 12345678");
+  await click("Send");
+  assert(!(await main.locator(".exLog").innerText()).includes("12345678"));
+  await check("chat");
+  await click("Clear chat");
+  assert.equal(await main.locator(".exSent").count(), 0);
+  await visit("academy");
+  await check("academy");
+  assert.equal(outside.length, 0);
+  await click("Play Greetings in ISL");
+  assert.match(
+    await main.locator("iframe").getAttribute("src"),
+    /youtube-nocookie.com\/embed\/U66xltPxeGw/,
+  );
+  await click("Braille");
+  await main.getByLabel(/English letters only/).fill("abz");
+  await click("z 3");
+  await main.getByText(/Raised dots 1, 3, 5, 6/).waitFor();
+  await check("braille");
+  await visit("guides");
+  assert.equal(await main.locator("article").count(), 8);
+  await check("guides");
+  await click("Blog");
+  await main.getByLabel("Show articles").selectOption("Jobs");
+  assert.equal(await main.locator("details").count(), 2);
+  await main.locator("summary").first().click();
+  await check("articles");
+  await click("AI tools");
+  await main.locator("textarea").fill("Data analyst");
+  await main.getByText(/Data analyst — Ask/).waitFor();
+  await check("ai");
+  await visit("games");
+  for (let i = 1; i <= 5; i++) {
+    await main.locator(".exBox .exRow button").first().click();
+    await check("quiz" + i);
+    await click(i === 5 ? "Play again" : "Next question");
+  }
+  await click("Word echo");
+  for (let i = 0; i < 5; i++) {
+    const words = (await main.getByRole("status").innerText()).split(" · ");
+    assert.equal(words.length, 3 + i);
+    await click("Hide and repeat");
+    for (const w of words) await click(w);
+    if (i < 4) await click("Next level");
+  }
+  await main.getByText("All five levels complete!").waitFor();
+  await check("memory");
+  await p.getByLabel("हिन्दी इंटरफ़ेस").click();
+  for (const page of [
+    "academy?topic=braille",
+    "guides?tab=blog",
+    "games",
+    "chat",
+  ]) {
+    await visit(page);
+    await p.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    await check("Hindi " + page);
+  }
+  assert.deepEqual(errors, []);
+  assert(
+    outside.every((url) => url.startsWith("https://www.youtube-nocookie.com/")),
+  );
+  console.log(
+    "Support, privacy, opt-in video, Braille, articles, prompt, games and Hindi 200% passed",
+  );
+} finally {
+  await browser.close();
+  await server.close();
+}
