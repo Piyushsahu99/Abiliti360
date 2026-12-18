@@ -8,7 +8,7 @@ import os
 IST = timezone(timedelta(hours=5, minutes=30))
 BLOCKING = ("Approved", "Collected", "Return requested")
 ACTIVE = ("Pending",) + BLOCKING
-SHAPES = ("chair", "walker", "cane", "crutch", "ramp", "hearing", "stretcher")
+SHAPES = ("chair", "walker", "cane", "crutch", "ramp", "hearing", "stretcher","power","glasses","braille","neck","lumbar","back","knee","wrist","commode","transfer","other")
 
 
 class Rejected(Exception):
@@ -43,16 +43,120 @@ def overlap(a, b):
     return a["start"] <= b["end"] and b["start"] <= a["end"]
 
 
+def picture(data):
+    import base64, binascii
+    image = data.get("photo", "")
+    if not image:
+        return {}
+    check(isinstance(image, str) and len(image) <= 64000 and image.startswith("data:image/jpeg;base64,"))
+    try:
+        raw = base64.b64decode(image.split(",", 1)[1], validate=True)
+    except (ValueError, binascii.Error):
+        raise Rejected("Invalid photo.")
+    check(raw.startswith(b"\xff\xd8\xff") and raw.endswith(b"\xff\xd9"))
+    # Only accept small baseline or progressive JPEGs without private EXIF metadata.
+    offset = 2
+    dimensions = False
+    while offset + 4 <= len(raw):
+        check(raw[offset] == 255, "Invalid JPEG header.")
+        tag = raw[offset + 1]
+        size = int.from_bytes(raw[offset+2:offset+4], "big")
+        check(2 <= size <= len(raw)-offset-2 and tag not in (0xe1, 0xed, 0xfe), "Remove photo metadata.")
+        if tag in (0xc0, 0xc2):
+            check(size >= 8 and all(0 < int.from_bytes(raw[i:i+2], "big") <= 640
+                                    for i in (offset+5,offset+7)), "Photo is too large.")
+            dimensions = True
+        if tag == 0xda:
+            break
+        offset += 2 + size
+    check(dimensions and raw[offset:offset+2] == b"\xff\xda", "Invalid equipment photo.")
+    return dict(photo=image)
+
+
+def shop_url(value):
+    from urllib.parse import urlsplit
+    check(isinstance(value, str) and len(value) <= 500 and re.fullmatch(
+        r"https://(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,24}(?:/[a-zA-Z0-9_./?&=%+~-]*)?", value),
+        "Use a full HTTPS product page without a short link.")
+    host = urlsplit(value).hostname
+    check(not host.endswith((".local", ".internal", ".localhost")) and "xn--" not in host)
+    return host
+
+
+def contribution(item, data, sub, staff, today):
+    a = data["action"]
+    if a in ("donate", "suggest"):
+        check(data.get("consent") is True and data.get("shape") in SHAPES)
+        row = dict(id=str(uuid.uuid4()), owner=sub, status="Submitted", bookings=[],
+                   kind=a, shape=data["shape"], title=field(data,"title",80), **picture(data))
+        if a == "suggest":
+            shop_url(data.get("url"))
+            row.update(url=data["url"], brand=field(data,"brand",60))
+        else:
+            check(data.get("condition") in ("New","Like new","Good","Used","Needs repair"))
+            check(data["shape"] not in ("neck","lumbar","back","hearing","knee","wrist") or data["condition"]=="New",
+                  "Only new personal supports and hearing devices can be donated.")
+            row.update(city=field(data,"city",60), area=field(data,"area",60), condition=data["condition"])
+        return row
+    own = item["owner"] == sub
+    state = item["status"]
+    donation = item["kind"] == "donate"
+    if a in ("withdrawOffer","refuseOffer"):
+        check((own if a=="withdrawOffer" else staff) and state in ("Submitted","Proposed","Confirmed","Published"))
+        for key in ("photo","point","area","url","affiliate"):
+            item.pop(key,None)
+        item["status"]="Withdrawn" if own else "Declined"
+    elif not donation:
+        check(a=="approveProduct" and staff and not own and state=="Submitted" and data.get("checked") is True)
+        if data.get("affiliate"):
+            check(shop_url(data["affiliate"])==shop_url(item["url"]), "Affiliate URL must use the reviewed seller domain.")
+            item["affiliate"]=data["affiliate"]
+        item["status"]="Published"
+    elif a=="propose":
+        check(staff and not own and state in ("Submitted","Proposed"))
+        item.update(point=field(data,"point",120),status="Proposed")
+    elif a in ("acceptPickup","reschedule"):
+        check(own and state=="Proposed" and data.get("point")==item["point"],
+              "Pickup details changed. Refresh before confirming.")
+        item["status"]="Confirmed" if a=="acceptPickup" else "Submitted"
+        if a=="reschedule":
+            item.pop("point", None)
+    elif a=="received":
+        check(staff and not own and state=="Confirmed")
+        item.pop("point",None)
+        item["status"]="Inspection"
+    elif a=="retire":
+        check(staff and state=="Inspection")
+        item.pop("photo",None)
+        item["status"]="Not suitable"
+    elif a=="release":
+        check(staff and not own and state=="Inspection" and data.get("checked") is True)
+        check(item["shape"] not in ("neck","lumbar","back","hearing","knee","wrist") or item["condition"]=="New",
+              "Only new personal supports and hearing devices can be released.")
+        check(data.get("condition") in ("New","Like new","Good"))
+        item.update(owner=sub, donor=item["owner"], charity=True, status="Listed", rate=0,
+                    condition=data["condition"], start=today.isoformat(), end=(today+timedelta(days=365)).isoformat(),
+                    title=field(data,"title",80), area=field(data,"area",60))
+        del item["kind"]
+    else:
+        raise Rejected("Unavailable action.")
+    return item
+
+
 def change(item, data, sub, staff, today):
     action = data.get("action")
+    if action in ("donate","suggest") or (item and item.get("kind")):
+        return contribution(item, data, sub, staff, today)
     if action == "create":
+        check(data.get("shape") not in ("neck","lumbar","back","hearing","knee","wrist") or data.get("condition")=="New",
+              "List personal supports and hearing devices only when new.")
         rate = data.get("rate")
         check(type(rate) is int and 0 <= rate <= 10000, "Enter a daily price from ₹0 to ₹10,000.")
         check(data.get("shape") in SHAPES and data.get("condition") in ("New", "Like new", "Good", "Used"))
         return dict(id=str(uuid.uuid4()), owner=sub, status="In review",
                     title=field(data, "title", 80), city=field(data, "city", 60),
                     area=field(data, "area", 60), shape=data["shape"], condition=data["condition"],
-                    rate=rate, bookings=[], **period(data, today, 366))
+                    rate=rate, bookings=[], **picture(data), **period(data, today, 366))
     check(item is not None)
     own = item["owner"] == sub
     bookings = item["bookings"]
@@ -111,14 +215,22 @@ def change(item, data, sub, staff, today):
     return item
 
 
-def visible(item, sub, staff):
+def visible(item, sub, staff, offers=False):
+    if offers:
+        if item.get("donor")==sub:
+            return dict(id=item["id"],mine=True,title=item["title"],shape=item["shape"],kind="donate",status="Released free")
+        if not item.get("kind") or not (staff or item["owner"]==sub or item["status"]=="Published"):
+            return None
+        return dict({k:v for k,v in item.items() if k not in ("owner","version","bookings")},mine=item["owner"]==sub)
+    if item.get("kind"):
+        return None
     own = item["owner"] == sub
     requests = [{k: v for k, v in b.items() if k != "borrower"}
                 for b in item["bookings"] if own or b["borrower"] == sub]
     if not (own or requests or item["status"] == "Listed" or
             (staff and item["status"] == "In review")):
         return None
-    result = {k: v for k, v in item.items() if k not in ("owner", "version", "bookings")}
+    result = {k: v for k, v in item.items() if k not in ("owner", "version", "bookings", "donor")}
     result.update(mine=own, bookings=requests,
                   reserved=[dict(start=b["start"], end=b["end"]) for b in item["bookings"]
                             if b["state"] in BLOCKING])
@@ -126,15 +238,15 @@ def visible(item, sub, staff):
 
 
 def transact(table, data, sub, staff, today):
-    if data.get("action") == "list":
+    if data.get("action") in ("list","offers"):
         params = dict(Limit=25, ConsistentRead=True)
         if data.get("cursor"):
             params["ExclusiveStartKey"] = dict(id=str(uuid.UUID(str(data["cursor"]))))
         page = table.scan(**params)
-        return dict(items=list(filter(None, (visible(i, sub, staff) for i in page["Items"]))),
+        return dict(items=list(filter(None, (visible(i, sub, staff, data["action"]=="offers") for i in page["Items"]))),
                     cursor=page.get("LastEvaluatedKey", {}).get("id"))
     before = None
-    if data.get("action") != "create":
+    if data.get("action") not in ("create","donate","suggest"):
         key = data.get("id")
         check(isinstance(key, str) and len(key) == 36)
         before = table.get_item(Key={"id": key}, ConsistentRead=True).get("Item")
@@ -146,7 +258,7 @@ def transact(table, data, sub, staff, today):
         params = dict(ConditionExpression="#v = :old", ExpressionAttributeNames={"#v": "version"},
                       ExpressionAttributeValues={":old": version})
     table.put_item(Item=item, **params)
-    return dict(item=visible(item, sub, staff))
+    return dict(item=visible(item, sub, staff, bool(item.get("kind"))))
 
 
 def reply(code, body):
@@ -170,7 +282,7 @@ def handler(event, context):
         if attrs.get("sub") != claims["sub"] or attrs.get("email_verified") != "true":
             return reply(403, {"error":"Verify your email before using rentals."})
         staff = False
-        if data.get("action") in ("publish", "reject", "list"):
+        if data.get("action") in ("publish", "reject", "list","offers","approveProduct","refuseOffer","propose","received","release","retire"):
             groups = cognito.admin_list_groups_for_user(UserPoolId=os.environ["POOL"], Username=user["Username"])
             staff = any(g["GroupName"] in ("Moderator","Administrator") for g in groups["Groups"])
         table = boto3.resource("dynamodb").Table(os.environ["TABLE"])

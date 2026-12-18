@@ -41,6 +41,8 @@ async function actor(sub, width) {
     ".test";
   await p.route("**/*", async (route) => {
     const r = route.request();
+    if (r.resourceType() === "image" && !r.url().startsWith(base))
+      return route.abort();
     if (r.url().startsWith(base)) return route.continue();
     if (r.url() === url) {
       assert.equal(r.headers().authorization, "Bearer " + token("access"));
@@ -179,6 +181,73 @@ try {
   await borrower.click("My requests");
   await borrower.show("Returned");
   assert.equal(await borrower.p.getByText(/Library gate/).count(), 0);
+  row = null;
+  await owner.p.goto(base + "donate");
+  await owner.click("Offer equipment");
+  await owner.field("Item name", "Folding chair");
+  await owner.field("City", "Kanpur");
+  await owner.field("Neighbourhood", "Civil Lines");
+  await owner.p.locator("input[type=file]").setInputFiles("public/campus.webp");
+  await owner.show("Photo ready");
+  await owner.p.getByLabel(/I have permission/).check();
+  await owner.check();
+  await owner.click("Submit donation");
+  await owner.show("Folding chair · Submitted");
+  assert(row.photo.startsWith("data:image/jpeg"));
+  await staff.p.goto(base + "donate");
+  await staff.field(
+    "Public pickup point, date and time (IST)",
+    "Library gate on Friday at noon",
+  );
+  await staff.click("Propose pickup");
+  await staff.show("Folding chair · Proposed");
+  await owner.click("Refresh status");
+  await owner.click("Confirm pickup");
+  await owner.show("Folding chair · Confirmed");
+  await staff.click("Refresh status");
+  await staff.click("Mark received");
+  await staff.field("Lending neighbourhood", "Town Hall");
+  await staff.p.getByLabel(/Inspection, cleaning/).check();
+  await staff.click("Release for free lending");
+  await staff.show(
+    "Released for free lending. Manage bookings under My listings.",
+  );
+  await borrower.p.goto(base + "equipment");
+  await borrower.show("Donated · Free");
+  assert.equal(row.rate, 0);
+  assert.equal(
+    await borrower.p.getByText(/Library gate|Civil Lines/).count(),
+    0,
+  );
+  await owner.click("Refresh status");
+  await owner.show("Folding chair · Released free");
+  row = null;
+  await owner.p.goto(base + "marketplace");
+  await owner.click("List a product");
+  await owner.field("Item name", "Test mobility aid");
+  await owner.field("Brand", "Test brand");
+  await owner.field("Official product URL", "https://example.org/mobility");
+  await owner.p.getByLabel(/I have permission/).check();
+  await owner.check();
+  await owner.click("Submit product");
+  await owner.show("Test mobility aid · Submitted");
+  await staff.p.goto(base + "marketplace");
+  await staff.field(
+    "Approved affiliate URL (optional, same seller domain)",
+    "https://example.org/mobility?ref=test",
+  );
+  await staff.p.getByLabel(/I verified/).check();
+  await staff.click("Publish product");
+  await staff.show("Test mobility aid · Published");
+  await borrower.p.goto(base + "marketplace");
+  await borrower.show("Test mobility aid");
+  assert.match(
+    await borrower.p.locator("a[rel~=sponsored]").getAttribute("href"),
+    /ref=test/,
+  );
+  await borrower.field("Search products or brands", "ALIMCO");
+  await borrower.show("ALIMCO");
+  await borrower.check();
   assert.deepEqual(errors, []);
   console.log(
     "Three simulated accounts passed the full rental flow and three accessibility scans.",

@@ -11,6 +11,9 @@ const aliases: Record<string, string> = {
     "government websites pwd portals blogs jobs schemes ai tools articles सरकारी वेबसाइट ब्लॉग एआई",
   games: "game quiz memory braille खेल ब्रेल",
   tools: "speak read aloud speech hindi show message text आवाज हिन्दी",
+  donate: "donation charity pickup give equipment दान",
+  marketplace:
+    "power wheelchair shop buy ai glasses belt neck back braces ALIMCO खरीदें",
   equipment: "wheelchair walker hearing aid crutches cane mobility",
   caregivers: "family carer shared checklist",
   jobs: "employment work career internship naukri",
