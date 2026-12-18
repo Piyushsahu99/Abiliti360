@@ -1,3 +1,4 @@
+import { FeedbackInbox } from "../Feedback";
 import {
   clearPracticeSession,
   deletePracticeAccount,
@@ -131,6 +132,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           if (connected) await deletePracticeAccount();
           await disconnect().catch(() => {});
           if (connected) {
+            await platformCall("feedbackClear");
             await platformCall("trustRemove");
             await platformCall("identityRemove");
           }
@@ -483,6 +485,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             </h2>
                           )}
                           {role && <Verification staff />}
+                          {role && connected && <FeedbackInbox />}
                           <Link to="/account">{copy("Return to account")}</Link>
                         </>
                       ) : removing ? (

@@ -271,6 +271,26 @@ exports.handler = async (event) => {
   }
   if (!body || typeof body.action !== "string" || event.body.length > 16000)
     return reply(400, {});
+  if (body.action.startsWith("feedback")) {
+    const feedback = require("./feedback.cjs");
+    const groups = String(claims["cognito:groups"] || "").split(/[,\s"\[\]]+/);
+    try {
+      const [code, data] = await feedback(body, user, groups, {
+        get,
+        put,
+        scan,
+        table,
+        now: now(),
+        uuid: () => crypto.randomUUID(),
+      });
+      return reply(code, data);
+    } catch (e) {
+      return reply(
+        e.name === "ConditionalCheckFailedException" ? 409 : 503,
+        {},
+      );
+    }
+  }
   if (body.action.startsWith("trust")) {
     const trust = require("./trust.cjs");
     const credentials = process.env.DIGILOCKER_SECRET

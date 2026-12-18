@@ -250,3 +250,7 @@ One-time challenges expire after ten minutes. The server checks token response f
 ### Abiliti360 Second Life
 
 Open /equipment?source=second-life to filter the member inventory to donated equipment. Guests see a sign-in prompt. The donation tracker on /donate shows the current step and next action. The in-app Equipment inbox highlights proposals for donors and pending review, collection or inspection for staff. A revised proposal receives a new read marker. Each update links to the corresponding offer. The lightweight activity response omits photos, pickup places, neighbourhoods and account identifiers. Physical handovers still require staff coordination.
+
+## Homepage and private feedback
+
+The bilingual homepage includes service shortcuts, Second Life, accessibility links, an introduction and developer contact. The /#feedback form offers a suggestion or a review with a required 1–5 rating. Guests can prepare an email and must send it in their own email app. Signed-in members can save, edit and remove one entry of each type. Submissions are private. The staff page shows the newest 100 active entries to moderators and administrators without account IDs. The backend stops displaying entries after 180 days and uses DynamoDB TTL for cleanup. Account deletion clears feedback. Tests use simulated accounts and send no real email.
