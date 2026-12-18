@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -71,6 +72,8 @@ function Form({
   act: Mutate;
   cancel: () => void;
 }) {
+  const copy = useCopy();
+
   const [agree, setAgree] = useState(false);
   return (
     <form
@@ -78,16 +81,22 @@ function Form({
       onSubmit={(e) => void act(volunteer ? "register" : "request", fields(e))}
     >
       <h2>
-        {volunteer ? "Your volunteer profile" : "What do you need help with?"}
+        {volunteer
+          ? copy("Your volunteer profile")
+          : copy("What do you need help with?")}
       </h2>
       <p>
         {volunteer
-          ? "Your alias, city, category and time slot will be visible to members after review. Editing pauses matching until a moderator approves your changes."
-          : "Only matching volunteers can see the city, category, date and time slot. You can share more after someone accepts."}
+          ? copy(
+              "Your alias, city, category and time slot will be visible to members after review. Editing pauses matching until a moderator approves your changes.",
+            )
+          : copy(
+              "Only matching volunteers can see the city, category, date and time slot. You can share more after someone accepts.",
+            )}
       </p>
       {volunteer && (
         <label>
-          Public alias
+          {copy("Public alias")}
           <input
             required
             maxLength={32}
@@ -99,7 +108,7 @@ function Form({
       )}
       <div className="net-fields">
         <label>
-          City
+          {copy("City")}
           <input
             name="city"
             placeholder="Kanpur"
@@ -109,7 +118,7 @@ function Form({
           />
         </label>
         <label>
-          Support category
+          {copy("Support category")}
           <select name="topic" defaultValue={profile?.topic}>
             {topics.map((t) => (
               <option key={t}>{t}</option>
@@ -118,7 +127,7 @@ function Form({
         </label>
         {!volunteer && (
           <label>
-            Date
+            {copy("Date")}
             <input
               type="date"
               name="day"
@@ -130,7 +139,7 @@ function Form({
           </label>
         )}
         <label>
-          Time slot (IST)
+          {copy("Time slot (IST)")}
           <select name="slot" defaultValue={profile?.slot || "Flexible"}>
             {slots.map((t) => (
               <option key={t}>{t}</option>
@@ -145,22 +154,25 @@ function Form({
           checked={agree}
           onChange={(e) => setAgree(e.target.checked)}
         />
-        I agree to share the details described above. I will leave out home
-        addresses, phone numbers and medical details.
+        {copy(
+          "I agree to share the details described above. I will leave out home addresses, phone numbers and medical details.",
+        )}
       </label>
       <div className="net-buttons">
         <button className="primary">
-          {volunteer ? "Submit for review" : "Send request"}{" "}
+          {volunteer ? copy("Submit for review") : copy("Send request")}{" "}
           <ArrowRight size={17} />
         </button>
         <button type="button" className="secondary" onClick={cancel}>
-          Cancel
+          {copy("Cancel")}
         </button>
       </div>
     </form>
   );
 }
 function Ticket({ r, act }: { r: Help; act: Mutate }) {
+  const copy = useCopy();
+
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState(false);
   const action = (key: string, label: string, primary = false) => (
@@ -177,13 +189,15 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
         <span className="net-tag">{r.status}</span>
         <span>
           {r.mine
-            ? "Your request"
+            ? copy("Your request")
             : r.assigned
-              ? "Volunteering"
-              : "Local match"}
+              ? copy("Volunteering")
+              : copy("Local match")}
         </span>
       </div>
-      <h3>{r.topic} support</h3>
+      <h3>
+        {r.topic} {copy("support")}
+      </h3>
       <p className="net-meta">
         <MapPin size={16} />
         {r.city} <CalendarDays size={16} />
@@ -191,24 +205,29 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
       </p>
       {r.mine && r.alias && (
         <p>
-          Volunteer · <strong>{r.alias}</strong>
+          {copy("Volunteer ·")} <strong>{r.alias}</strong>
         </p>
       )}
       {r.status === "Open" && !r.mine && (
         <p>
-          Accept only if you can help. The requester will see your public alias.
+          {copy(
+            "Accept only if you can help. The requester will see your public alias.",
+          )}
         </p>
       )}
       {r.messages && (
         <div className="net-chat">
-          <h4>Private coordination</h4>
+          <h4>{copy("Private coordination")}</h4>
           <p>
-            Choose a public meeting point. Avoid personal details. Messages
-            clear when this request closes.
+            {copy(
+              "Choose a public meeting point. Avoid personal details. Messages clear when this request closes.",
+            )}
           </p>
           {r.messages.map((m, i) => (
             <p key={i} className="net-message">
-              <strong>{m.mine ? "You" : r.mine ? r.alias : "Requester"}</strong>{" "}
+              <strong>
+                {m.mine ? copy("You") : r.mine ? r.alias : copy("Requester")}
+              </strong>{" "}
               · {m.body}
             </p>
           ))}
@@ -221,7 +240,7 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
               }}
             >
               <label>
-                Message
+                {copy("Message")}
                 <input
                   value={message}
                   maxLength={240}
@@ -232,7 +251,7 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
               </label>
               <button className="secondary">
                 <Send size={16} />
-                Send message
+                {copy("Send message")}
               </button>
             </form>
           )}
@@ -247,7 +266,7 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
           (r.day <= day() ? (
             action("finish", "Mark help provided", true)
           ) : (
-            <p>Completion opens on the request date.</p>
+            <p>{copy("Completion opens on the request date.")}</p>
           ))}
         {r.mine && r.status === "Awaiting confirmation" && (
           <>
@@ -260,18 +279,20 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
             <>
               {action("cancel", "Confirm cancellation")}
               <button className="secondary" onClick={() => setConfirm(false)}>
-                Go back
+                {copy("Go back")}
               </button>
             </>
           ) : (
             <button className="secondary" onClick={() => setConfirm(true)}>
-              Cancel request
+              {copy("Cancel request")}
             </button>
           ))}
       </div>
       {r.status === "Completed" &&
         (r.rating ? (
-          <p>Rating · {r.rating} / 5</p>
+          <p>
+            {copy("Rating ·")} {r.rating} / 5
+          </p>
         ) : (
           r.mine && (
             <form
@@ -280,19 +301,19 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
               }
             >
               <label>
-                Rate this volunteer
+                {copy("Rate this volunteer")}
                 <select required name="rating" defaultValue="">
                   <option disabled value="">
-                    Choose a rating
+                    {copy("Choose a rating")}
                   </option>
                   {[5, 4, 3, 2, 1].map((n) => (
                     <option value={n} key={n}>
-                      {n} out of 5
+                      {n} {copy("out of 5")}
                     </option>
                   ))}
                 </select>
               </label>
-              <button className="primary">Submit rating</button>
+              <button className="primary">{copy("Submit rating")}</button>
             </form>
           )
         ))}
@@ -308,6 +329,8 @@ function Person({
   act: Mutate;
   edit: () => void;
 }) {
+  const copy = useCopy();
+
   return (
     <article className="net-card">
       <div className="net-line">
@@ -318,21 +341,23 @@ function Person({
       </div>
       <h3>
         {p.alias}
-        {p.mine ? " (you)" : ""}
+        {p.mine ? copy(" (you)") : ""}
       </h3>
       <p>
         {p.topic} · {p.city} · {p.slot}
       </p>
       <p className="net-meta">
         <CheckCircle2 size={17} />
-        {p.completed} completed <Star size={16} />
-        {p.average ? p.average + " / 5 (" + p.reviews + ")" : "No ratings yet"}
+        {p.completed} {copy("completed")} <Star size={16} />
+        {p.average
+          ? p.average + " / 5 (" + p.reviews + ")"
+          : copy("No ratings yet")}
       </p>
       <div className="net-buttons">
         {p.mine ? (
           <>
             <button className="secondary" onClick={edit}>
-              Edit registration
+              {copy("Edit registration")}
             </button>
             {["Active", "Paused"].includes(p.status) && (
               <button
@@ -343,7 +368,9 @@ function Person({
                   })
                 }
               >
-                {p.status === "Active" ? "Pause matching" : "Resume matching"}
+                {p.status === "Active"
+                  ? copy("Pause matching")
+                  : copy("Resume matching")}
               </button>
             )}
           </>
@@ -356,7 +383,7 @@ function Person({
                   void act("approve", { id: p.id, revision: p.revision })
                 }
               >
-                Approve volunteer
+                {copy("Approve volunteer")}
               </button>
               <button
                 className="secondary"
@@ -364,7 +391,7 @@ function Person({
                   void act("reject", { id: p.id, revision: p.revision })
                 }
               >
-                Reject
+                {copy("Reject")}
               </button>
             </>
           )
@@ -374,6 +401,8 @@ function Person({
   );
 }
 function Member({ mode, city }: { mode: string; city?: string }) {
+  const copy = useCopy();
+
   const [state, setState] = useState<State>();
   const [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
@@ -499,14 +528,14 @@ function Member({ mode, city }: { mode: string; city?: string }) {
                 : "Register to offer your time.";
   const feedbackBox = (
     <div ref={feedback}>
-      <div role="status">{busy ? "Checking updates…" : notice}</div>
+      <div role="status">{busy ? copy("Checking updates…") : notice}</div>
       {error && <p role="alert">{error}</p>}
     </div>
   );
   if (alerts)
     return (
       <section className="network net-card">
-        <h2>Assistance updates</h2>
+        <h2>{copy("Assistance updates")}</h2>
         {feedbackBox}
         <div className="net-buttons">
           <button
@@ -514,7 +543,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
             disabled={busy}
             onClick={() => void act("list")}
           >
-            Refresh updates
+            {copy("Refresh updates")}
           </button>
           {!!unseen && (
             <button
@@ -522,22 +551,22 @@ function Member({ mode, city }: { mode: string; city?: string }) {
               disabled={busy}
               onClick={() => void act("read", { seen: state?.now })}
             >
-              Mark assistance updates read
+              {copy("Mark assistance updates read")}
             </button>
           )}
         </div>
         {!notices.length && !busy && !error && (
-          <p>New matches and status changes will appear here.</p>
+          <p>{copy("New matches and status changes will appear here.")}</p>
         )}
         {notices.map((n) => (
           <p className="net-message" key={n.id}>
-            {n.unread && <strong>New · </strong>}
+            {n.unread && <strong>{copy("New ·")} </strong>}
             {n.label} · {fmt(n.time)}
           </p>
         ))}
         <div className="net-buttons">
-          <Link to="/assistance">My requests</Link>
-          <Link to="/volunteers">Volunteering</Link>
+          <Link to="/assistance">{copy("My requests")}</Link>
+          <Link to="/volunteers">{copy("Volunteering")}</Link>
         </div>
       </section>
     );
@@ -547,13 +576,19 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         <div>
           <span className="net-kicker">
             <HeartHandshake size={18} />
-            Community support
+            {copy("Community support")}
           </span>
-          <h1>{volunteer ? "Volunteer network" : "Request assistance"}</h1>
+          <h1>
+            {volunteer ? copy("Volunteer network") : copy("Request assistance")}
+          </h1>
           <p>
             {volunteer
-              ? "Offer your time for a specific task. We match requests by city, category and time slot."
-              : "Find a volunteer for travel, education, events, equipment or digital access."}
+              ? copy(
+                  "Offer your time for a specific task. We match requests by city, category and time slot.",
+                )
+              : copy(
+                  "Find a volunteer for travel, education, events, equipment or digital access.",
+                )}
           </p>
           <div className="net-buttons">
             <button
@@ -563,16 +598,16 @@ function Member({ mode, city }: { mode: string; city?: string }) {
             >
               {volunteer
                 ? self
-                  ? "Edit volunteer profile"
-                  : "Become a volunteer"
-                : "Request help"}{" "}
+                  ? copy("Edit volunteer profile")
+                  : copy("Become a volunteer")
+                : copy("Request help")}{" "}
               <ArrowRight size={18} />
             </button>
             <Link
               className="net-link"
               to={volunteer ? "/assistance" : "/volunteers"}
             >
-              {volunteer ? "I need help" : "I can volunteer"}{" "}
+              {volunteer ? copy("I need help") : copy("I can volunteer")}{" "}
               <ArrowUpRight size={17} />
             </Link>
           </div>
@@ -582,12 +617,15 @@ function Member({ mode, city }: { mode: string; city?: string }) {
       <div className="net-line net-utility">
         <span>
           <ShieldCheck size={18} />
-          For planned help only. Availability and identity are not guaranteed.
+          {copy(
+            "For planned help only. Availability and identity are not guaranteed.",
+          )}
         </span>
         <div className="net-buttons">
           <Link to="/notifications">
             <Bell size={17} />
-            Updates ({unseen})
+            {copy("Updates (")}
+            {unseen})
           </Link>
           <button
             className="secondary"
@@ -595,7 +633,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
             onClick={() => void act("list")}
           >
             <RefreshCw size={16} />
-            Refresh
+            {copy("Refresh")}
           </button>
         </div>
       </div>
@@ -633,7 +671,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
               <h2>{tab}</h2>
               {tab === "Directory" && (
                 <label>
-                  Search volunteers
+                  {copy("Search volunteers")}
                   <input
                     type="search"
                     placeholder="City, alias or category"
@@ -670,12 +708,16 @@ function Member({ mode, city }: { mode: string; city?: string }) {
   );
 }
 export default function Network({ mode }: { mode: string }) {
+  const copy = useCopy();
+
   const user = useMemberProfile(connected);
-  if (user === "loading") return <p role="status">Opening support network…</p>;
+  if (user === "loading")
+    return <p role="status">{copy("Opening support network…")}</p>;
   if (user === "unavailable")
     return (
       <p role="alert">
-        Could not load your profile. <Link to="/account">Check sign-in</Link>
+        {copy("Could not load your profile.")}{" "}
+        <Link to="/account">{copy("Check sign-in")}</Link>
       </p>
     );
   if (user === "guest") {
@@ -687,24 +729,34 @@ export default function Network({ mode }: { mode: string }) {
           <div>
             <span className="net-kicker">
               <HandHeart size={18} />
-              Community support
+              {copy("Community support")}
             </span>
-            <h1>{volunteer ? "Volunteer network" : "Request assistance"}</h1>
+            <h1>
+              {volunteer
+                ? copy("Volunteer network")
+                : copy("Request assistance")}
+            </h1>
             <p>
               {volunteer
-                ? "Share your time with someone in your city. Choose a support category and when you’re free."
-                : "Find a local volunteer for a planned trip, an event, a course or help with technology."}
+                ? copy(
+                    "Share your time with someone in your city. Choose a support category and when you’re free.",
+                  )
+                : copy(
+                    "Find a local volunteer for a planned trip, an event, a course or help with technology.",
+                  )}
             </p>
             <div className="net-buttons">
               <Link className="primary" to="/account">
-                {volunteer ? "Sign in to volunteer" : "Sign in to request help"}{" "}
+                {volunteer
+                  ? copy("Sign in to volunteer")
+                  : copy("Sign in to request help")}{" "}
                 <ArrowRight size={17} />
               </Link>
               <Link
                 className="net-link"
                 to={volunteer ? "/assistance" : "/volunteers"}
               >
-                {volunteer ? "I need help" : "I can volunteer"}{" "}
+                {volunteer ? copy("I need help") : copy("I can volunteer")}{" "}
                 <ArrowUpRight size={17} />
               </Link>
             </div>
@@ -714,7 +766,7 @@ export default function Network({ mode }: { mode: string }) {
             alt="Two students planning their route on campus"
           />
         </div>
-        <h2>How it works</h2>
+        <h2>{copy("How it works")}</h2>
         <div className="net-grid">
           {(volunteer
             ? [
@@ -754,8 +806,9 @@ export default function Network({ mode }: { mode: string }) {
           ))}
         </div>
         <p className="net-utility">
-          For planned, non-emergency support. Volunteer availability and
-          identity are not guaranteed.
+          {copy(
+            "For planned, non-emergency support. Volunteer availability and identity are not guaranteed.",
+          )}
         </p>
       </section>
     );

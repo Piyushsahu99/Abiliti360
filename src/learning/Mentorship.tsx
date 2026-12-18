@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { CalendarDays, Route } from "lucide-react";
@@ -42,12 +43,16 @@ function Request({
   close: () => void;
   save: (s: Session) => void;
 }) {
+  const copy = useCopy();
+
   const person = mentors[who];
   const [failed, error] = useState(false);
   return (
     <Dialog title={"Request a session with " + person.name} close={close}>
       <p>
-        Simulated 30-minute slot in India time. No mentor will be contacted.
+        {copy(
+          "Simulated 30-minute slot in India time. No mentor will be contacted.",
+        )}
       </p>
       <form
         onSubmit={(e) => {
@@ -70,7 +75,7 @@ function Request({
         }}
       >
         <label>
-          Career path
+          {copy("Career path")}
           <select
             name="track"
             defaultValue={
@@ -85,7 +90,7 @@ function Request({
           </select>
         </label>
         <label>
-          Session goal
+          {copy("Session goal")}
           <select name="goal">
             {goals.map((g) => (
               <option key={g}>{g}</option>
@@ -93,7 +98,7 @@ function Request({
           </select>
         </label>
         <label>
-          Session language
+          {copy("Session language")}
           <select
             name="language"
             defaultValue={language === "All" ? person.languages[0] : language}
@@ -104,7 +109,7 @@ function Request({
           </select>
         </label>
         <label>
-          Session format
+          {copy("Session format")}
           <select
             name="format"
             defaultValue={format === "All" ? person.formats[0] : format}
@@ -115,7 +120,7 @@ function Request({
           </select>
         </label>
         <label>
-          Demo slot
+          {copy("Demo slot")}
           <select name="date">
             {[1, 3, 5].map((n) => (
               <option key={n} value={dayInIndia(n)}>
@@ -124,13 +129,15 @@ function Request({
             ))}
           </select>
         </label>
-        {failed && <p role="alert">Select a future slot.</p>}
-        <button className="primary">Save demo request</button>
+        {failed && <p role="alert">{copy("Select a future slot.")}</p>}
+        <button className="primary">{copy("Save demo request")}</button>
       </form>
     </Dialog>
   );
 }
 export function Mentorship({ store: s }: { store: LearningStore }) {
+  const copy = useCopy();
+
   const location = useLocation();
   const { model, update } = s;
   const [topic, setTopic] = useState(
@@ -169,21 +176,23 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
   return (
     <div className="study">
       <div className="studyRow">
-        <span className="badge">Fictional mentors · Local demo</span>
+        <span className="badge">{copy("Fictional mentors · Local demo")}</span>
         <Link className="secondary" to="/learning">
           <Route size={18} />
-          My roadmap
+          {copy("My roadmap")}
         </Link>
       </div>
-      <h1>Mentorship</h1>
+      <h1>{copy("Mentorship")}</h1>
       <p>
-        Practise requesting a session. No real bookings, calls or messages are
-        made.
+        {copy(
+          "Practise requesting a session. No real bookings, calls or messages are made.",
+        )}
       </p>
       {s.failed && (
         <p role="alert">
-          Browser storage unavailable or unreadable. Changes may be lost on
-          reload.
+          {copy(
+            "Browser storage unavailable or unreadable. Changes may be lost on reload.",
+          )}
         </p>
       )}
       <div className="studyRow tabs">
@@ -209,7 +218,9 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
         <section>
           {!model.sessions.length && (
             <p className="studyBox">
-              No sessions saved. Choose Discover mentors to request one.
+              {copy(
+                "No sessions saved. Choose Discover mentors to request one.",
+              )}
             </p>
           )}
           {model.sessions.map((v, i) => {
@@ -220,10 +231,10 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
                   <h2>{m.name}</h2>
                   <span className="badge">
                     {v.finished
-                      ? "Completed demo"
+                      ? copy("Completed demo")
                       : v.date < dayInIndia()
-                        ? "Past request"
-                        : "Requested · demo"}
+                        ? copy("Past request")
+                        : copy("Requested · demo")}
                   </span>
                 </div>
                 <h3>
@@ -260,7 +271,7 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
                         )
                       }
                     >
-                      Simulate completion
+                      {copy("Simulate completion")}
                     </button>
                   )}
                   <button
@@ -272,7 +283,9 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
                       )
                     }
                   >
-                    {v.finished ? "Remove record" : "Cancel request"}
+                    {v.finished
+                      ? copy("Remove record")
+                      : copy("Cancel request")}
                   </button>
                 </div>
               </article>
@@ -304,7 +317,8 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
             </div>
             <div className="studyRow">
               <strong role="status">
-                {found.length} {found.length === 1 ? "mentor" : "mentors"}
+                {found.length}{" "}
+                {found.length === 1 ? copy("mentor") : copy("mentors")}
               </strong>
               <button
                 className="secondary"
@@ -314,13 +328,13 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
                   setFormat("All");
                 }}
               >
-                Clear filters
+                {copy("Clear filters")}
               </button>
             </div>
           </section>
           {!found.length && (
             <p className="studyBox">
-              No matches. Try a different language or format.
+              {copy("No matches. Try a different language or format.")}
             </p>
           )}
           <div className="people">
@@ -338,7 +352,7 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
                         .join("")}
                     </b>
                     {m.tracks.includes(model.track) && (
-                      <strong>Matches your goal</strong>
+                      <strong>{copy("Matches your goal")}</strong>
                     )}
                   </div>
                   <h2>{m.name}</h2>
@@ -351,7 +365,7 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
                   </p>
                   <div className="slot">
                     <CalendarDays size={17} />
-                    Sample slot · {m.time} IST
+                    {copy("Sample slot ·")} {m.time} IST
                   </div>
                   <button
                     className="primary"
@@ -362,7 +376,7 @@ export function Mentorship({ store: s }: { store: LearningStore }) {
                     }
                     onClick={() => (active ? show(true) : pick(m.i))}
                   >
-                    {active ? "View request" : "Request session"}
+                    {active ? copy("View request") : copy("Request session")}
                   </button>
                 </article>
               );

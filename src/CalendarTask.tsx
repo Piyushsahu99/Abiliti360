@@ -1,3 +1,4 @@
+import { useCopy } from "./copy";
 import { CalendarPlus } from "lucide-react";
 
 // Only server-defined preset task names are allowed in the calendar file.
@@ -6,6 +7,8 @@ export function CalendarTask({
 }: {
   task: { key: string; due: string; title: string };
 }) {
+  const copy = useCopy();
+
   if (
     !/^[a-f0-9]{16}$/.test(task.key) ||
     !/^\d{4}-\d{2}-\d{2}$/.test(task.due) ||
@@ -37,7 +40,7 @@ export function CalendarTask({
   return (
     <a
       className="secondary"
-      aria-label={"Save to calendar · " + task.title}
+      aria-label={copy("Save to calendar") + " · " + task.title}
       download={"task-" + task.due + ".ics"}
       href={
         "data:text/calendar;charset=utf-8," +
@@ -45,7 +48,7 @@ export function CalendarTask({
       }
     >
       <CalendarPlus size={17} aria-hidden />
-      Save to calendar
+      {copy("Save to calendar")}
     </a>
   );
 }

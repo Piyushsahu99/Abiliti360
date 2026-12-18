@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { MapPin, PackageCheck, Search, Truck } from "lucide-react";
@@ -60,6 +61,8 @@ function Request({
   deliver: boolean;
   save: (t: Ticket) => void;
 }) {
+  const copy = useCopy();
+
   const [date, setDate] = useState(start),
     [days, setDays] = useState("1"),
     [delivery, setDelivery] = useState(deliver);
@@ -78,17 +81,18 @@ function Request({
       }}
     >
       <p>
-        {item.owner} · {item.kind} · Unverified
+        {item.owner} · {item.kind} {copy("· Unverified")}
       </p>
       <p>
         {item.area}, {item.city} · {item.condition}
       </p>
       <p>
-        Demo only. Confirm condition, suitability and availability with a
-        qualified provider before use.
+        {copy(
+          "Demo only. Confirm condition, suitability and availability with a qualified provider before use.",
+        )}
       </p>
       <label>
-        Start date
+        {copy("Start date")}
         <input
           type="date"
           required
@@ -98,7 +102,7 @@ function Request({
         />
       </label>
       <label>
-        Duration in days (1–30)
+        {copy("Duration in days (1–30)")}
         <input
           type="number"
           required
@@ -109,7 +113,7 @@ function Request({
         />
       </label>
       <label>
-        Handover
+        {copy("Handover")}
         <select
           value={delivery ? "Delivery" : "Pickup"}
           onChange={(e) => setDelivery(e.target.value === "Delivery")}
@@ -120,20 +124,24 @@ function Request({
       </label>
       <p role="status">
         {Number.isInteger(+days) && +days > 0 && +days <= 30 ? (
-          <strong>Equipment total · {money(item.rate * Number(days))}</strong>
+          <strong>
+            {copy("Equipment total ·")} {money(item.rate * Number(days))}
+          </strong>
         ) : (
           "Choose 1 to 30 whole days."
         )}
       </p>
       <p>
-        {delivery ? "Delivery costs excluded. " : ""}Saved on this device only.
-        No payment or message will be sent.
+        {delivery ? copy("Delivery costs excluded. ") : ""}
+        {copy("Saved on this device only. No payment or message will be sent.")}
       </p>
-      <button className="primary">Save demo request</button>
+      <button className="primary">{copy("Save demo request")}</button>
     </form>
   );
 }
 export function Equipment() {
+  const copy = useCopy();
+
   const [f, update] = useState(() => {
       const id = new URLSearchParams(location.search).get("item");
       const x = catalog.find((v) => v.id === id);
@@ -152,7 +160,7 @@ export function Equipment() {
       set([]);
     }
   }, []);
-  if (!tickets) return <p role="status">Loading demo requests…</p>;
+  if (!tickets) return <p role="status">{copy("Loading demo requests…")}</p>;
   function commit(next: Ticket[], text: string) {
     set(next);
     say(text);
@@ -195,7 +203,7 @@ export function Equipment() {
   return (
     <section className="market">
       <div className="row">
-        <span className="badge">Demo marketplace</span>
+        <span className="badge">{copy("Demo marketplace")}</span>
         <button
           className="secondary"
           onClick={() => {
@@ -205,28 +213,32 @@ export function Equipment() {
         >
           <PackageCheck size={19} />
           {tracking
-            ? "Browse equipment"
+            ? copy("Browse equipment")
             : "My requests (" + tickets.length + ")"}
         </button>
       </div>
-      <h1>Assistive Equipment</h1>
+      <h1>{copy("Assistive Equipment")}</h1>
       <p>
-        Borrow or rent near you. Providers, distances and availability are
-        fictional.
+        {copy(
+          "Borrow or rent near you. Providers, distances and availability are fictional.",
+        )}
       </p>
       {warning && (
         <p role="alert">
-          Browser storage unavailable or unreadable. Changes last only while
-          this page stays open.
+          {copy(
+            "Browser storage unavailable or unreadable. Changes last only while this page stays open.",
+          )}
         </p>
       )}
       <div role="status">{message}</div>
       {tracking ? (
         <section className="panel">
-          <h2>My requests</h2>
-          <p>Simulate each step locally. No provider is contacted.</p>
+          <h2>{copy("My requests")}</h2>
+          <p>{copy("Simulate each step locally. No provider is contacted.")}</p>
           {!tickets.length && (
-            <p>No requests yet. Choose Browse equipment to get started.</p>
+            <p>
+              {copy("No requests yet. Choose Browse equipment to get started.")}
+            </p>
           )}
           {tickets.map((t, i) => {
             const x = catalog.find((x) => x.id === t.id)!;
@@ -242,8 +254,9 @@ export function Equipment() {
                   {x.owner} · {x.area}, {x.city}
                 </p>
                 <p>
-                  {t.start} · {t.days} {t.days === 1 ? "day" : "days"} ·{" "}
-                  {t.delivery ? "Delivery" : "Pickup"} ·{" "}
+                  {t.start} · {t.days}{" "}
+                  {t.days === 1 ? copy("day") : copy("days")} ·{" "}
+                  {t.delivery ? copy("Delivery") : copy("Pickup")} ·{" "}
                   {money(x.rate * t.days)}
                 </p>
                 <div className="row">
@@ -259,14 +272,14 @@ export function Equipment() {
                         )
                       }
                     >
-                      Simulate{" "}
+                      {copy("Simulate")}{" "}
                       {t.step === 0
-                        ? "acceptance"
+                        ? copy("acceptance")
                         : t.step === 1
                           ? t.delivery
-                            ? "delivery"
-                            : "pickup"
-                          : "return"}
+                            ? copy("delivery")
+                            : copy("pickup")
+                          : copy("return")}
                     </button>
                   )}
                   <button
@@ -278,7 +291,9 @@ export function Equipment() {
                       )
                     }
                   >
-                    {t.step === 3 ? "Delete record" : "Cancel request"}
+                    {t.step === 3
+                      ? copy("Delete record")
+                      : copy("Cancel request")}
                   </button>
                 </div>
               </article>
@@ -291,7 +306,7 @@ export function Equipment() {
             <label className="search">
               <span>
                 <Search size={17} />
-                Search equipment or area
+                {copy("Search equipment or area")}
               </span>
               <input
                 type="search"
@@ -313,7 +328,7 @@ export function Equipment() {
               "From centre",
             )}
             <label>
-              Needed from
+              {copy("Needed from")}
               <input
                 type="date"
                 min={dateAfter(0)}
@@ -327,42 +342,45 @@ export function Equipment() {
                 checked={f.available}
                 onChange={(e) => update({ ...f, available: e.target.checked })}
               />
-              Available only
+              {copy("Available only")}
             </label>
             <button
               className="reset"
               onClick={() => update({ ...defaults, date: dateAfter(0) })}
             >
-              Reset filters
+              {copy("Reset filters")}
             </button>
           </section>
           {!f.date || f.date < dateAfter(0) ? (
-            <p role="alert">Choose today or a future date.</p>
+            <p role="alert">{copy("Choose today or a future date.")}</p>
           ) : (
             <>
               <div className="row">
                 <h2 role="status">
-                  {matches.length} {matches.length === 1 ? "result" : "results"}{" "}
-                  in {f.city}
+                  {matches.length}{" "}
+                  {matches.length === 1 ? copy("result") : copy("results")}{" "}
+                  {copy("in")} {f.city}
                 </h2>
-                <p>Sample distances from city centre</p>
+                <p>{copy("Sample distances from city centre")}</p>
               </div>
               {!matches.length && (
                 <div className="panel">
-                  <h3>No equipment matches these filters</h3>
-                  <p>Try a different area or increase the distance.</p>
+                  <h3>{copy("No equipment matches these filters")}</h3>
+                  <p>
+                    {copy("Try a different area or increase the distance.")}
+                  </p>
                   <Link
                     className="primary"
                     to="/assistance"
                     state={{ equipment: true, city: f.city }}
                   >
-                    Ask the community
+                    {copy("Ask the community")}
                   </Link>
                   <button
                     className="secondary"
                     onClick={() => update(defaults)}
                   >
-                    Show all in Kanpur
+                    {copy("Show all in Kanpur")}
                   </button>
                 </div>
               )}
@@ -375,23 +393,27 @@ export function Equipment() {
                       <div className="summary">
                         <strong>
                           {money(x.rate)}
-                          {x.rate ? " / day" : " loan"}
+                          {x.rate ? copy(" / day") : copy(" loan")}
                         </strong>
                         <h3>{x.name}</h3>
                         <p>
                           <MapPin size={16} />
-                          {x.area} · {x.km} km
+                          {x.area} · {x.km} {copy("km")}
                         </p>
                         <p>
                           <Truck size={16} />
-                          {x.delivery ? "Pickup or delivery" : "Pickup only"}
+                          {x.delivery
+                            ? copy("Pickup or delivery")
+                            : copy("Pickup only")}
                         </p>
                         <p>
                           {x.owner} · {x.kind}
                         </p>
                         <p>
                           {x.condition} ·{" "}
-                          {ready ? "Available" : "From " + dateAfter(x.wait)}
+                          {ready
+                            ? copy("Available")
+                            : "From " + dateAfter(x.wait)}
                         </p>
                         <button
                           className="primary"
@@ -411,10 +433,10 @@ export function Equipment() {
                           }}
                         >
                           {active(x.id)
-                            ? "Track request"
+                            ? copy("Track request")
                             : ready
-                              ? "View & request"
-                              : "Choose later date"}
+                              ? copy("View & request")
+                              : copy("Choose later date")}
                         </button>
                       </div>
                     </article>

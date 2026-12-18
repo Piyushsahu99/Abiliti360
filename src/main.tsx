@@ -1,3 +1,4 @@
+import { useCopy } from "./copy";
 import { Language, useLang, names, desc } from "./language";
 import { AccountProvider } from "./account/store";
 import { UpdateProvider, useUpdates } from "./account/Updates";
@@ -246,6 +247,7 @@ const MemberBoard = lazy(() => import("./community/MemberBoard"));
 const PrivateAccount = lazy(() => import("./auth/PrivateAccount"));
 
 function NotificationBell() {
+  const { t } = useLang();
   const [now, set] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => set(Date.now()), 30000);
@@ -255,7 +257,10 @@ function NotificationBell() {
   return (
     <Link
       className="alert-link"
-      aria-label={"View notifications, " + total + " unread"}
+      aria-label={t(
+        "View notifications, " + total + " unread",
+        "सूचनाएँ देखें, " + total + " अपठित",
+      )}
       to="/notifications"
     >
       <Bell size={20} />
@@ -264,6 +269,8 @@ function NotificationBell() {
   );
 }
 function App() {
+  const copy = useCopy();
+
   const { hi, t, toggle } = useLang();
   const desk = useBoard();
   const learning = useLearning();
@@ -448,22 +455,22 @@ function App() {
               </>
             ) : (
               <>
-                <span className="badge">{item ? "Planned" : "404"}</span>
+                <span className="badge">{item ? copy("Planned") : "404"}</span>
                 <h1>{title}</h1>
                 <p>
                   {item
                     ? item[3] + " This feature is not available yet."
-                    : "We couldn’t find that page."}
+                    : copy("We couldn’t find that page.")}
                 </p>
                 <Link className="secondary" to="/dashboard">
-                  Back to dashboard
+                  {copy("Back to dashboard")}
                 </Link>
               </>
             )}
             {(id === "profile" || id === "dashboard") && (
               <p className="mt-6">
                 <Link className="secondary" to="/account">
-                  Private account
+                  {copy("Private account")}
                 </Link>
               </p>
             )}

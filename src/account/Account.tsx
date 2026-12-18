@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useLang, names } from "../language";
 import { Inbox, useUpdates, PrioritySummary } from "./Updates";
 import Horizon from "../Horizon";
@@ -24,6 +25,8 @@ import "./account.css";
 import { useMemberProfile } from "./useMemberProfile";
 
 function Profile({ signedIn }: { signedIn: boolean }) {
+  const copy = useCopy();
+
   const { data, update } = useAccount();
   return (
     <form
@@ -47,7 +50,7 @@ function Profile({ signedIn }: { signedIn: boolean }) {
       <div className="choices">
         {!signedIn && (
           <label>
-            Nickname (optional)
+            {copy("Nickname (optional)")}
             <input
               name="nickname"
               maxLength={36}
@@ -57,7 +60,7 @@ function Profile({ signedIn }: { signedIn: boolean }) {
           </label>
         )}
         <label>
-          Preferred location
+          {copy("Preferred location")}
           <select name="city" defaultValue={data.city}>
             {cities.map((c) => (
               <option key={c}>{c}</option>
@@ -65,18 +68,18 @@ function Profile({ signedIn }: { signedIn: boolean }) {
           </select>
         </label>
         <label>
-          Reminder window
+          {copy("Reminder window")}
           <select name="days" defaultValue={data.days}>
             {windows.map((n) => (
               <option key={n} value={n}>
-                {n} {n === 1 ? "day" : "days"} before
+                {n} {n === 1 ? copy("day") : copy("days")} {copy("before")}
               </option>
             ))}
           </select>
         </label>
       </div>
       <fieldset>
-        <legend>What would you like to explore?</legend>
+        <legend>{copy("What would you like to explore?")}</legend>
         <div className="topicList">
           {kinds.map((k) => (
             <label key={k}>
@@ -92,21 +95,26 @@ function Profile({ signedIn }: { signedIn: boolean }) {
         </div>
       </fieldset>
       <p>
-        Location prioritises matching listings. National resources can still
-        appear. Reminders appear in the app when you open it.
+        {copy(
+          "Location prioritises matching listings. National resources can still appear. Reminders appear in the app when you open it.",
+        )}
       </p>
       <button type="submit" className="primary">
-        {signedIn ? "Save device preferences" : "Save profile"}
+        {signedIn ? copy("Save device preferences") : copy("Save profile")}
       </button>
     </form>
   );
 }
 function Open({ card }: { card: Card }) {
+  const copy = useCopy();
+
   return card.url.startsWith("/") ? (
-    <Link to={card.url}>Open {card.title} →</Link>
+    <Link to={card.url}>
+      {copy("Open")} {card.title} →
+    </Link>
   ) : (
     <a href={card.url} rel="noreferrer">
-      Visit {new URL(card.url).hostname} ↗
+      {copy("Visit")} {new URL(card.url).hostname} ↗
     </a>
   );
 }
@@ -239,6 +247,8 @@ export function usePlan(now: number) {
   };
 }
 export function Account({ page, title }: { page: string; title: string }) {
+  const copy = useCopy();
+
   const { data, message, say, failed, update, toggle } = useAccount();
   const [now, set] = useState(Date.now);
   useEffect(() => {
@@ -268,11 +278,11 @@ export function Account({ page, title }: { page: string; title: string }) {
     <div className="directory accountView">
       <div className={isDashboard ? "welcome-banner" : ""}>
         {member === "loading" ? (
-          <span role="status">Loading profile…</span>
+          <span role="status">{copy("Loading profile…")}</span>
         ) : member === "unavailable" ? (
           <p role="alert">
-            Could not load your private profile.{" "}
-            <Link to="/account">Check your account</Link>
+            {copy("Could not load your private profile.")}{" "}
+            <Link to="/account">{copy("Check your account")}</Link>
           </p>
         ) : (
           <span className="badge">
@@ -359,7 +369,7 @@ export function Account({ page, title }: { page: string; title: string }) {
               )}
             </>
           ) : (
-            <p>Add a display name to personalise your dashboard.</p>
+            <p>{copy("Add a display name to personalise your dashboard.")}</p>
           )}
           <Link to="/account">
             {profile
@@ -405,8 +415,9 @@ export function Account({ page, title }: { page: string; title: string }) {
       {isDashboard && <PrioritySummary />}
       {failed && (
         <p role="alert">
-          Could not read your saved profile. Changes are paused to protect
-          existing data.
+          {copy(
+            "Could not read your saved profile. Changes are paused to protect existing data.",
+          )}
         </p>
       )}
       <div role="status">{message}</div>
@@ -414,16 +425,18 @@ export function Account({ page, title }: { page: string; title: string }) {
         <>
           {signedIn ? (
             <>
-              <h2>Device preferences</h2>
+              <h2>{copy("Device preferences")}</h2>
               <p>
-                These filters and reminders apply to everyone using this
-                browser. They do not change your private profile.
+                {copy(
+                  "These filters and reminders apply to everyone using this browser. They do not change your private profile.",
+                )}
               </p>
             </>
           ) : (
             <p>
-              Use a nickname and avoid private information. Anyone sharing this
-              browser profile can see your choices.
+              {copy(
+                "Use a nickname and avoid private information. Anyone sharing this browser profile can see your choices.",
+              )}
             </p>
           )}
           <Profile signedIn={signedIn} />
@@ -473,7 +486,9 @@ export function Account({ page, title }: { page: string; title: string }) {
           </h2>
           {!picks.length && (
             <p>
-              No new matches for these interests. Try another topic in Profile.
+              {copy(
+                "No new matches for these interests. Try another topic in Profile.",
+              )}
             </p>
           )}
           <div className="guideGrid">
@@ -496,17 +511,18 @@ export function Account({ page, title }: { page: string; title: string }) {
       {page === "saved" && (
         <>
           <p>
-            Dates you add are personal reminders. Check official deadlines at
-            the source.
+            {copy(
+              "Dates you add are personal reminders. Check official deadlines at the source.",
+            )}
           </p>
-          {!total && <p>No saved resources yet.</p>}
-          <Link to="/opportunities">Explore opportunities →</Link>
+          {!total && <p>{copy("No saved resources yet.")}</p>}
+          <Link to="/opportunities">{copy("Explore opportunities →")}</Link>
           <div className="guideGrid">
             {saved.map((m) => {
               const job = channels.find((c) => c.sources[0][1] === m.url);
               return (
                 <article className="guide" key={m.url}>
-                  <strong>{m.card?.category ?? "Archived"}</strong>
+                  <strong>{m.card?.category ?? copy("Archived")}</strong>
                   <h2>{m.title}</h2>
                   {job?.deadline && <p>{deadlineLabel(job.deadline, now)}</p>}
                   {m.card ? (
@@ -515,7 +531,7 @@ export function Account({ page, title }: { page: string; title: string }) {
                       <Open card={m.card} />
                     </>
                   ) : (
-                    <p>Expired or no longer in the directory.</p>
+                    <p>{copy("Expired or no longer in the directory.")}</p>
                   )}
                   <form
                     onSubmit={(e) => {
@@ -527,7 +543,7 @@ export function Account({ page, title }: { page: string; title: string }) {
                     }}
                   >
                     <label>
-                      Follow-up date (IST)
+                      {copy("Follow-up date (IST)")}
                       <input
                         key={m.date ?? ""}
                         type="date"
@@ -538,28 +554,30 @@ export function Account({ page, title }: { page: string; title: string }) {
                         defaultValue={m.date}
                       />
                     </label>
-                    <button className="secondary">Set follow-up</button>
+                    <button className="secondary">
+                      {copy("Set follow-up")}
+                    </button>
                     {m.date && (
                       <button type="button" onClick={() => setDate(m.url, "")}>
-                        Clear follow-up
+                        {copy("Clear follow-up")}
                       </button>
                     )}
                   </form>
                   <button onClick={() => toggle(m.url, m.title)}>
-                    Remove saved item
+                    {copy("Remove saved item")}
                   </button>
                 </article>
               );
             })}
             {bookmarked.map((e) => (
               <article className="guide" key={e.id}>
-                <strong>Fictional event</strong>
+                <strong>{copy("Fictional event")}</strong>
                 <h2>{e.name}</h2>
                 <p>
                   {e.date} · {e.time} IST
                 </p>
                 <Link to={"/events?saved&event=" + e.id}>
-                  Manage event bookmark →
+                  {copy("Manage event bookmark →")}
                 </Link>
               </article>
             ))}
@@ -569,14 +587,16 @@ export function Account({ page, title }: { page: string; title: string }) {
       {page === "notifications" && (
         <>
           <Inbox />
-          <h2>Device reminders</h2>
+          <h2>{copy("Device reminders")}</h2>
           <p>
-            In-app reminders for saved dates, demo events and applications being
-            prepared. All times are in India. No email or push messages are
-            sent.
+            {copy(
+              "In-app reminders for saved dates, demo events and applications being prepared. All times are in India. No email or push messages are sent.",
+            )}
           </p>
           <div className="guideTop">
-            <strong>{unread.length} unread</strong>
+            <strong>
+              {unread.length} {copy("unread")}
+            </strong>
             {unread.length > 0 && (
               <button
                 onClick={() =>
@@ -587,22 +607,23 @@ export function Account({ page, title }: { page: string; title: string }) {
                 }
               >
                 {live.snapshot
-                  ? "Mark device reminders read"
-                  : "Mark all as read"}
+                  ? copy("Mark device reminders read")
+                  : copy("Mark all as read")}
               </button>
             )}
           </div>
           {!notices.length && (
             <p>
-              No reminders yet. Save an opportunity or adjust your reminder
-              window.
+              {copy(
+                "No reminders yet. Save an opportunity or adjust your reminder window.",
+              )}
             </p>
           )}
           {notices.map((n) => {
             const read = data.read.includes(n.id);
             return (
               <article className="guide" key={n.id}>
-                <strong>{read ? "Read" : "Unread"}</strong>
+                <strong>{read ? copy("Read") : copy("Unread")}</strong>
                 <h2>{n.title}</h2>
                 <p>{n.text}</p>
                 <div className="actions">
@@ -615,7 +636,7 @@ export function Account({ page, title }: { page: string; title: string }) {
                           : "/jobs"
                     }
                   >
-                    View details →
+                    {copy("View details →")}
                   </Link>
                   <button
                     onClick={() =>
@@ -629,7 +650,7 @@ export function Account({ page, title }: { page: string; title: string }) {
                       )
                     }
                   >
-                    {read ? "Mark unread" : "Mark read"}
+                    {read ? copy("Mark unread") : copy("Mark read")}
                   </button>
                 </div>
               </article>

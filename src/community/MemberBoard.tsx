@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState, useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { MessagesSquare, Plus, RefreshCw } from "lucide-react";
@@ -38,6 +39,8 @@ function Compose({
   done: () => void;
   cancel: () => void;
 }) {
+  const copy = useCopy();
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -73,22 +76,24 @@ function Compose({
     <form onSubmit={submit} className="compose thread">
       <h2>
         {kind === "Post"
-          ? "Ask a question"
+          ? copy("Ask a question")
           : kind === "Comment"
-            ? "Write a reply"
-            : "Report content"}
+            ? copy("Write a reply")
+            : copy("Report content")}
       </h2>
       {parent && <p>{parent.data.title || parent.data.body}</p>}
       <p>
         {kind === "ModerationReport"
-          ? "Only moderators can review your report."
-          : "Moderators review submissions before other members can read them."}{" "}
-        Leave out contact details, links and medical information.
+          ? copy("Only moderators can review your report.")
+          : copy(
+              "Moderators review submissions before other members can read them.",
+            )}{" "}
+        {copy("Leave out contact details, links and medical information.")}
       </p>
       {kind === "Post" && (
         <>
           <label>
-            Topic
+            {copy("Topic")}
             <select name="topic">
               {[...topics, "Employment", "Other"].map((t) => (
                 <option key={t}>{t}</option>
@@ -96,17 +101,17 @@ function Compose({
             </select>
           </label>
           <label>
-            Question
+            {copy("Question")}
             <input name="title" required maxLength={150} />
           </label>
         </>
       )}
       <label>
         {kind === "ModerationReport"
-          ? "Reason for report"
+          ? copy("Reason for report")
           : kind === "Comment"
-            ? "Your reply"
-            : "Details"}
+            ? copy("Your reply")
+            : copy("Details")}
         <textarea
           name={kind === "ModerationReport" ? "reason" : "body"}
           maxLength={kind === "ModerationReport" ? 350 : 1500}
@@ -117,19 +122,21 @@ function Compose({
       <div className="line">
         <button disabled={saving} className="primary">
           {saving
-            ? "Sending…"
+            ? copy("Sending…")
             : kind === "ModerationReport"
-              ? "Send report"
-              : "Submit for review"}
+              ? copy("Send report")
+              : copy("Submit for review")}
         </button>
         <button type="button" disabled={saving} onClick={cancel}>
-          Cancel
+          {copy("Cancel")}
         </button>
       </div>
     </form>
   );
 }
 function Board({ staff }: { staff: boolean }) {
+  const copy = useCopy();
+
   const [view, setView] = useState<View>("shared");
   const [items, setItems] = useState<Entry[]>([]);
   const [cursor, setCursor] = useState<Cursor>({});
@@ -219,12 +226,13 @@ function Board({ staff }: { staff: boolean }) {
     <div className="community">
       <div className="board-head">
         <span className="badge">
-          <MessagesSquare size={17} /> Members
+          <MessagesSquare size={17} /> {copy("Members")}
         </span>
-        <h1>Community</h1>
+        <h1>{copy("Community")}</h1>
         <p>
-          Ask about accessible travel, education, work or equipment. Your email
-          and private profile stay hidden.
+          {copy(
+            "Ask about accessible travel, education, work or equipment. Your email and private profile stay hidden.",
+          )}
         </p>
         {!draft && (
           <div className="line">
@@ -234,10 +242,10 @@ function Board({ staff }: { staff: boolean }) {
               onClick={() => compose("Post")}
             >
               <Plus size={18} />
-              Ask a question
+              {copy("Ask a question")}
             </button>
             <Link className="secondary" to="/dashboard">
-              Dashboard
+              {copy("Dashboard")}
             </Link>
           </div>
         )}
@@ -282,26 +290,28 @@ function Board({ staff }: { staff: boolean }) {
               }}
             >
               <RefreshCw size={16} />
-              Refresh
+              {copy("Refresh")}
             </button>
           </nav>
-          <p role="status">{loading ? "Updating community…" : notice}</p>
+          <p role="status">{loading ? copy("Updating community…") : notice}</p>
           <p role="alert">{error}</p>
           {!loading && !error && !rows.length && (
             <section className="thread">
               <h2>
                 {view === "shared"
-                  ? "Start the conversation"
+                  ? copy("Start the conversation")
                   : view === "mine"
-                    ? "No submissions yet"
-                    : "All caught up"}
+                    ? copy("No submissions yet")
+                    : copy("All caught up")}
               </h2>
               <p>
                 {view === "shared"
-                  ? "Questions appear here after approval."
+                  ? copy("Questions appear here after approval.")
                   : view === "mine"
-                    ? "Your questions, replies and reports will appear here."
-                    : "There are no submissions waiting for review."}
+                    ? copy(
+                        "Your questions, replies and reports will appear here.",
+                      )
+                    : copy("There are no submissions waiting for review.")}
               </p>
             </section>
           )}
@@ -321,20 +331,21 @@ function Board({ staff }: { staff: boolean }) {
               <h2>{item.data.title || names[item.kind]}</h2>
               {item.data.reason && (
                 <p>
-                  <strong>Reason</strong> · {item.data.reason}
+                  <strong>{copy("Reason")}</strong> · {item.data.reason}
                 </p>
               )}
               <p>{item.data.body}</p>
               {item.kind === "ModerationReport" && (
                 <p>
-                  Reported item · {item.data.resourceId}. Check the original
-                  before taking action. Marking a report reviewed does not
-                  remove the post.
+                  {copy("Reported item ·")} {item.data.resourceId}
+                  {copy(
+                    ". Check the original before taking action. Marking a report reviewed does not remove the post.",
+                  )}
                 </p>
               )}
               {item.kind === "Comment" && (
                 <p>
-                  Question ·{" "}
+                  {copy("Question ·")}{" "}
                   {items.find((row) => row.id === item.data.postId)?.data
                     .title || item.data.postId}
                 </p>
@@ -348,13 +359,13 @@ function Board({ staff }: { staff: boolean }) {
                     )
                     .map((reply) => (
                       <div className="answer" key={reply.id}>
-                        <strong>Community reply</strong>
+                        <strong>{copy("Community reply")}</strong>
                         <p>{reply.data.body}</p>
                         <button
                           disabled={loading}
                           onClick={() => compose("ModerationReport", reply)}
                         >
-                          Report reply
+                          {copy("Report reply")}
                         </button>
                       </div>
                     ))}
@@ -363,13 +374,13 @@ function Board({ staff }: { staff: boolean }) {
                       disabled={loading}
                       onClick={() => compose("Comment", item)}
                     >
-                      Add a reply
+                      {copy("Add a reply")}
                     </button>
                     <button
                       disabled={loading}
                       onClick={() => compose("ModerationReport", item)}
                     >
-                      Report question
+                      {copy("Report question")}
                     </button>
                   </div>
                 </>
@@ -378,16 +389,18 @@ function Board({ staff }: { staff: boolean }) {
                 (deleting === item.id ? (
                   <div className="line">
                     <button disabled={loading} onClick={() => void act(item)}>
-                      Confirm removal
+                      {copy("Confirm removal")}
                     </button>
-                    <button onClick={() => setDeleting("")}>Cancel</button>
+                    <button onClick={() => setDeleting("")}>
+                      {copy("Cancel")}
+                    </button>
                   </div>
                 ) : (
                   <button
                     disabled={loading}
                     onClick={() => setDeleting(item.id)}
                   >
-                    Remove
+                    {copy("Remove")}
                   </button>
                 ))}
               {view === "queue" && (
@@ -397,14 +410,14 @@ function Board({ staff }: { staff: boolean }) {
                     onClick={() => void act(item, true)}
                   >
                     {item.kind === "ModerationReport"
-                      ? "Mark reviewed"
-                      : "Approve"}
+                      ? copy("Mark reviewed")
+                      : copy("Approve")}
                   </button>
                   <button
                     disabled={loading}
                     onClick={() => void act(item, false)}
                   >
-                    Reject
+                    {copy("Reject")}
                   </button>
                 </div>
               )}
@@ -416,7 +429,7 @@ function Board({ staff }: { staff: boolean }) {
               className="secondary"
               onClick={() => void load(view, true)}
             >
-              Load more questions and replies
+              {copy("Load more questions and replies")}
             </button>
           )}
         </>
@@ -431,13 +444,16 @@ export default function MemberBoard({
   desk: Desk;
   title: string;
 }) {
+  const copy = useCopy();
+
   const member = useMemberProfile(connected);
-  if (member === "loading") return <p role="status">Opening community…</p>;
+  if (member === "loading")
+    return <p role="status">{copy("Opening community…")}</p>;
   if (member === "unavailable")
     return (
       <p role="alert">
-        Could not load your session.{" "}
-        <Link to="/account">Check your account</Link>
+        {copy("Could not load your session.")}{" "}
+        <Link to="/account">{copy("Check your account")}</Link>
       </p>
     );
   if (member === "guest")
@@ -446,9 +462,9 @@ export default function MemberBoard({
         {connected && (
           <p className="thread">
             <Link className="primary" to="/account">
-              Sign in to join the community
+              {copy("Sign in to join the community")}
             </Link>{" "}
-            You can try the sample discussion below.
+            {copy("You can try the sample discussion below.")}
           </p>
         )}
         <Community desk={desk} title={title} page="community" />

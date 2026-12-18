@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState } from "react";
 import { applicationSteps, channels, type Channel } from "./data";
 import { Dialog } from "../Dialog";
@@ -47,6 +48,8 @@ export function AddApplication({
   store: Store;
   done: () => void;
 }) {
+  const copy = useCopy();
+
   const entry = store.selected;
   const [error, warn] = useState("");
   if (!entry) return null;
@@ -90,11 +93,12 @@ export function AddApplication({
       >
         <p>{entry.title}</p>
         <p>
-          Only record the role and employer. Anyone using this browser profile
-          can see your tracker.
+          {copy(
+            "Only record the role and employer. Anyone using this browser profile can see your tracker.",
+          )}
         </p>
         <label>
-          Role and employer
+          {copy("Role and employer")}
           <input
             required
             name="role"
@@ -110,7 +114,7 @@ export function AddApplication({
           />
         </label>
         <label>
-          Application stage
+          {copy("Application stage")}
           <select name="stage">
             {applicationSteps.map((s) => (
               <option key={s}>{s}</option>
@@ -118,23 +122,27 @@ export function AddApplication({
           </select>
         </label>
         {error && <p role="alert">{error}</p>}
-        <button className="primary">Add to tracker</button>
+        <button className="primary">{copy("Add to tracker")}</button>
       </form>
     </Dialog>
   );
 }
 export function Tracker({ store }: { store: Store }) {
+  const copy = useCopy();
+
   return (
     <section aria-label="My applications">
-      <h2>My applications</h2>
+      <h2>{copy("My applications")}</h2>
       <p>
-        Manual records on this device. Changing a status does not submit or
-        withdraw an application.
+        {copy(
+          "Manual records on this device. Changing a status does not submit or withdraw an application.",
+        )}
       </p>
       {!store.list.length && (
         <p className="panel">
-          Your tracker is empty. Browse listings and select Track application to
-          add a role.
+          {copy(
+            "Your tracker is empty. Browse listings and select Track application to add a role.",
+          )}
         </p>
       )}
       {store.list.map((t) => {
@@ -145,10 +153,10 @@ export function Tracker({ store }: { store: Store }) {
             <p>
               {source
                 ? source.title + " · " + source.area
-                : "Listing no longer in the feed"}
+                : copy("Listing no longer in the feed")}
             </p>
             <label>
-              Stage for {t.role}
+              {copy("Stage for")} {t.role}
               <select
                 value={t.stage}
                 onChange={(e) =>
@@ -166,7 +174,9 @@ export function Tracker({ store }: { store: Store }) {
               </select>
             </label>
             <div className="opLine">
-              {source && <a href={source.sources[0][1]}>Open source ↗</a>}
+              {source && (
+                <a href={source.sources[0][1]}>{copy("Open source ↗")}</a>
+              )}
               <button
                 onClick={() =>
                   store.update(
@@ -175,7 +185,7 @@ export function Tracker({ store }: { store: Store }) {
                   )
                 }
               >
-                Remove record
+                {copy("Remove record")}
               </button>
             </div>
           </article>

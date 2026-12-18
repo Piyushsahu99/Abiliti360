@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useLang, hindiFilter, names } from "../language";
 import { Save, guideUrl } from "../account/store";
 import { useState } from "react";
@@ -48,6 +49,8 @@ const aliases: Record<string, string> = {
 };
 const normalized = (s: string) => s.toLowerCase().replace(/[\s–-]/g, "");
 function Guide({ entry: r }: { entry: Resource }) {
+  const copy = useCopy();
+
   const { t } = useLang();
   const Icon = icons[r.category];
   return (
@@ -57,7 +60,7 @@ function Guide({ entry: r }: { entry: Resource }) {
           <Icon aria-hidden="true" />
         </span>
         <strong>{t(r.category, hindiFilter(r.category))}</strong>
-        <span>{r.region || "India"}</span>
+        <span>{r.region || copy("India")}</span>
       </div>
       <h2>{r.title}</h2>
       <Save url={guideUrl(r)} title={r.title} />
@@ -66,7 +69,10 @@ function Guide({ entry: r }: { entry: Resource }) {
       <details>
         <summary>
           {t("Eligibility and steps", "पात्रता और प्रक्रिया")}
-          <span className="sr-only"> for {r.title}</span>
+          <span className="sr-only">
+            {" "}
+            {copy("for")} {r.title}
+          </span>
           <ChevronDown size={18} />
         </summary>
         <h3>{t("Who can use it", "कौन लाभ ले सकता है")}</h3>
@@ -96,7 +102,8 @@ function Guide({ entry: r }: { entry: Resource }) {
         </a>
       </details>
       <small>
-        Sources reviewed <time dateTime={reviewed}>13 Dec 2026</time>
+        {copy("Sources reviewed")}{" "}
+        <time dateTime={reviewed}>{copy("13 Dec 2026")}</time>
       </small>
     </article>
   );
@@ -127,6 +134,8 @@ function Menu({
   );
 }
 export function Directory({ page, title }: { page: string; title: string }) {
+  const copy = useCopy();
+
   const { t } = useLang();
   const all = page === "schemes";
   const initial = sections[page as keyof typeof sections];
@@ -178,8 +187,8 @@ export function Directory({ page, title }: { page: string; title: string }) {
   return (
     <div className="directory">
       <div className="guideTop">
-        <span className="badge">India · Resource guide</span>
-        {!all && <Link to="/schemes">All resources →</Link>}
+        <span className="badge">{copy("India · Resource guide")}</span>
+        {!all && <Link to="/schemes">{copy("All resources →")}</Link>}
       </div>
       <h1>{t(title, names[page])}</h1>
       {all || page === "scholarships" ? (
@@ -189,9 +198,13 @@ export function Directory({ page, title }: { page: string; title: string }) {
       ) : null}
       <p>
         {page === "rights"
-          ? "Section 3 of the Rights of Persons with Disabilities Act, 2016 addresses equality and non-discrimination. Choose a channel based on the organisation involved."
+          ? copy(
+              "Section 3 of the Rights of Persons with Disabilities Act, 2016 addresses equality and non-discrimination. Choose a channel based on the organisation involved.",
+            )
           : page === "travel"
-            ? "Check railway concessions and find the official channel for a train journey issue."
+            ? copy(
+                "Check railway concessions and find the official channel for a train journey issue.",
+              )
             : t(
                 "Compare benefits, documents and application steps. Use the official portal to check dates and final eligibility.",
                 "लाभ, दस्तावेज़ और आवेदन प्रक्रिया देखें। अंतिम पात्रता और तिथि आधिकारिक पोर्टल पर जाँचें।",
@@ -199,7 +212,7 @@ export function Directory({ page, title }: { page: string; title: string }) {
       </p>
       {page === "rights" && (
         <a href="https://megsocialwelfare.gov.in/acts/rpd_act_2016.pdf">
-          Read the RPwD Act (PDF) ↗
+          {copy("Read the RPwD Act (PDF) ↗")}
         </a>
       )}
       <section className="finder" aria-label="Filter resources">
@@ -255,28 +268,31 @@ export function Directory({ page, title }: { page: string; title: string }) {
         </div>
         {study && (
           <p>
-            Income filters apply to listed scholarship ceilings. Institute
-            waivers without an income test stay visible. No income details are
-            saved.
+            {copy(
+              "Income filters apply to listed scholarship ceilings. Institute waivers without an income test stay visible. No income details are saved.",
+            )}
           </p>
         )}
         <div className="guideTop">
           <strong role="status">
-            {matches.length} {matches.length === 1 ? "resource" : "resources"}
+            {matches.length}{" "}
+            {matches.length === 1 ? copy("resource") : copy("resources")}
           </strong>
           <button onClick={reset}>{t("Clear filters", "फ़िल्टर हटाएँ")}</button>
         </div>
       </section>
       <p className="disclaimer">
-        Selected guidance only. Application windows are unconfirmed. Never
-        upload documents to Abiliti360.
+        {copy(
+          "Selected guidance only. Application windows are unconfirmed. Never upload documents to Abiliti360.",
+        )}
       </p>
       {!matches.length ? (
         <section className="guide">
           <h2>{t("No matching resources", "कोई संसाधन नहीं मिला")}</h2>
           <p>
-            Try a broader search or clear the filters. This result does not
-            determine eligibility.
+            {copy(
+              "Try a broader search or clear the filters. This result does not determine eligibility.",
+            )}
           </p>
         </section>
       ) : (

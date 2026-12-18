@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Building2, ShieldCheck, ArrowUpRight } from "lucide-react";
@@ -7,6 +8,8 @@ import "../discovery/local.css";
 import "../discovery/discovery.css";
 import "./portal.css";
 export default function Portal({ admin }: { admin: boolean }) {
+  const copy = useCopy();
+
   const { board, busy, notice, error, act, member } = usePortal(true);
   const [tab, view] = useState("Pending"),
     [confirm, ask] = useState("");
@@ -49,7 +52,7 @@ export default function Portal({ admin }: { admin: boolean }) {
       </button>
     );
     if (admin && o.mine)
-      return <p>Another moderator must review your submissions.</p>;
+      return <p>{copy("Another moderator must review your submissions.")}</p>;
     return (
       <div className="actions">
         {own ? (
@@ -60,12 +63,12 @@ export default function Portal({ admin }: { admin: boolean }) {
                 x ? "Confirm withdrawal" : "Remove profile and listings",
               )}
               <button className="secondary" onClick={() => ask("")}>
-                Cancel
+                {copy("Cancel")}
               </button>
             </>
           ) : (
             <button className="secondary" onClick={() => ask(id)}>
-              {x ? "Withdraw" : "Close organization"}
+              {x ? copy("Withdraw") : copy("Close organization")}
             </button>
           )
         ) : (
@@ -98,13 +101,17 @@ export default function Portal({ admin }: { admin: boolean }) {
       <section className="localHero">
         <div>
           <Link to="/opportunities">
-            Opportunity Hub <ArrowUpRight size={17} />
+            {copy("Opportunity Hub")} <ArrowUpRight size={17} />
           </Link>
-          <h1>{admin ? "Administration" : "Organization Portal"}</h1>
+          <h1>
+            {admin ? copy("Administration") : copy("Organization Portal")}
+          </h1>
           <p>
             {admin
-              ? "Review organizations, opportunities and member reports."
-              : "Share jobs, scholarships and accessible programmes with members."}
+              ? copy("Review organizations, opportunities and member reports.")
+              : copy(
+                  "Share jobs, scholarships and accessible programmes with members.",
+                )}
           </p>
         </div>
         <div className="localGraphic" aria-hidden>
@@ -112,38 +119,46 @@ export default function Portal({ admin }: { admin: boolean }) {
         </div>
       </section>
       {member === "loading" ? (
-        <p role="status">Checking account…</p>
+        <p role="status">{copy("Checking account…")}</p>
       ) : typeof member !== "object" ? (
         <section className="localBox">
-          <h2>{admin ? "Staff sign-in" : "Represent an organization"}</h2>
+          <h2>
+            {admin ? copy("Staff sign-in") : copy("Represent an organization")}
+          </h2>
           <p>
             {admin
-              ? "Only moderators and administrators can review submissions."
-              : "Sign in with your member account. Register one organization and submit opportunities after approval."}
+              ? copy(
+                  "Only moderators and administrators can review submissions.",
+                )
+              : copy(
+                  "Sign in with your member account. Register one organization and submit opportunities after approval.",
+                )}
           </p>
           <Link className="primary" to="/account">
-            Sign in
+            {copy("Sign in")}
           </Link>
         </section>
       ) : (
         <>
           <div className="actions localTools">
             <Link to={admin ? "/organizations" : "/admin"}>
-              {admin ? "Organization Portal" : "Staff dashboard"}
+              {admin ? copy("Organization Portal") : copy("Staff dashboard")}
             </Link>
             <button
               className="secondary"
               disabled={busy}
               onClick={() => void act("list")}
             >
-              Refresh
+              {copy("Refresh")}
             </button>
           </div>
-          <div role="status">{busy ? "Updating…" : notice}</div>
+          <div role="status">{busy ? copy("Updating…") : notice}</div>
           {board &&
             (admin && !board.staff ? (
               <p className="localBox">
-                Staff access required. Your account cannot review submissions.
+                {copy(
+                  "Staff access required. Your account cannot review submissions.",
+                )}
               </p>
             ) : (
               <>
@@ -162,11 +177,14 @@ export default function Portal({ admin }: { admin: boolean }) {
                       ))}
                     </nav>
                     <p>
-                      Check the organization’s website and authority to post
-                      before approving. Suspension hides all its opportunities.
+                      {copy(
+                        "Check the organization’s website and authority to post before approving. Suspension hides all its opportunities.",
+                      )}
                     </p>
                     {!visible.length && (
-                      <h2 className="localBox">No entries in this view</h2>
+                      <h2 className="localBox">
+                        {copy("No entries in this view")}
+                      </h2>
                     )}
                   </>
                 )}
@@ -198,14 +216,18 @@ export default function Portal({ admin }: { admin: boolean }) {
                           <h3>{x.title}</h3>
                           <p>{x.details}</p>
                           <p>
-                            Deadline · {x.until} IST{" "}
-                            {x.until < today(Date.now()) ? " · Expired" : ""}
+                            {copy("Deadline ·")} {x.until} IST{" "}
+                            {x.until < today(Date.now())
+                              ? copy(" · Expired")
+                              : ""}
                           </p>
                           <a href={x.url} rel="noreferrer" target="_blank">
                             {x.url} ↗
                           </a>
                           {!!x.reports?.length && (
-                            <p>Reported · {x.reports.join(", ")}</p>
+                            <p>
+                              {copy("Reported ·")} {x.reports.join(", ")}
+                            </p>
                           )}
                           {controls(o, x)}
                         </article>
@@ -232,20 +254,24 @@ export default function Portal({ admin }: { admin: boolean }) {
                   >
                     <h2>
                       {posting
-                        ? "Submit an opportunity"
-                        : "Register your organization"}
+                        ? copy("Submit an opportunity")
+                        : copy("Register your organization")}
                     </h2>
                     <p>
                       {posting
                         ? "Use a link on " +
                           new URL(mine.url).hostname +
                           ". Approved listings appear in the member hub through the deadline."
-                        : "Use public information only. A moderator reviews your profile before you can submit listings."}
+                        : copy(
+                            "Use public information only. A moderator reviews your profile before you can submit listings.",
+                          )}
                     </p>
                     <fieldset disabled={busy}>
                       <div className="localGrid">
                         <label>
-                          {posting ? "Opportunity title" : "Organization name"}
+                          {posting
+                            ? copy("Opportunity title")
+                            : copy("Organization name")}
                           <input
                             required
                             name={posting ? "title" : "name"}
@@ -253,7 +279,9 @@ export default function Portal({ admin }: { admin: boolean }) {
                           />
                         </label>
                         <label>
-                          {posting ? "Category" : "Organization type"}
+                          {posting
+                            ? copy("Category")
+                            : copy("Organization type")}
                           <select name="category">
                             {(posting
                               ? kinds
@@ -270,7 +298,7 @@ export default function Portal({ admin }: { admin: boolean }) {
                         </label>
                         {posting ? (
                           <label>
-                            Deadline (IST)
+                            {copy("Deadline (IST)")}
                             <input
                               name="until"
                               type="date"
@@ -280,13 +308,15 @@ export default function Portal({ admin }: { admin: boolean }) {
                           </label>
                         ) : (
                           <label>
-                            City
+                            {copy("City")}
                             <input required name="city" maxLength={50} />
                           </label>
                         )}
                       </div>
                       <label>
-                        {posting ? "Application link" : "Official website"}
+                        {posting
+                          ? copy("Application link")
+                          : copy("Official website")}
                         <input
                           required
                           name="url"
@@ -297,19 +327,21 @@ export default function Portal({ admin }: { admin: boolean }) {
                       </label>
                       {posting ? (
                         <label>
-                          Details and accessibility
+                          {copy("Details and accessibility")}
                           <textarea required name="details" maxLength={350} />
                         </label>
                       ) : (
                         <label>
-                          <input type="checkbox" required /> I am authorized to
-                          represent this organization.
+                          <input type="checkbox" required />{" "}
+                          {copy(
+                            "I am authorized to represent this organization.",
+                          )}
                         </label>
                       )}
                       <button className="primary">
                         {posting
-                          ? "Send listing for review"
-                          : "Request approval"}
+                          ? copy("Send listing for review")
+                          : copy("Request approval")}
                       </button>
                     </fieldset>
                   </form>
@@ -321,13 +353,13 @@ export default function Portal({ admin }: { admin: boolean }) {
       <div role="alert">{error}</div>
       {admin && board?.staff && (
         <nav className="localBox">
-          <h2>Other review queues</h2>
+          <h2>{copy("Other review queues")}</h2>
           <div className="localTabs">
             {["community", "volunteers", "equipment", "events", "map"].map(
               (p) => (
                 <Link className="secondary" key={p} to={"/" + p}>
                   {p === "map"
-                    ? "Venue reports"
+                    ? copy("Venue reports")
                     : p[0].toUpperCase() + p.slice(1)}
                 </Link>
               ),

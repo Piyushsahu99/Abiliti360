@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -61,6 +62,8 @@ function ListingForm({
   save: (data: object) => void;
   cancel: () => void;
 }) {
+  const copy = useCopy();
+
   const item = editor.action === "create" ? null : editor.item;
   const min = item && item.start > today() ? item.start : today();
   const initial =
@@ -86,26 +89,27 @@ function ListingForm({
     <form className="rental-form panel" onSubmit={submit}>
       <h2>
         {editor.action === "create"
-          ? "List equipment"
+          ? copy("List equipment")
           : editor.action === "approve"
-            ? "Approve pickup"
-            : "Request equipment"}
+            ? copy("Approve pickup")
+            : copy("Request equipment")}
       </h2>
       {item && (
         <p>
           {item.title} · {item.area}, {item.city} ·{" "}
-          {item.rate ? amount(item.rate) + " per day" : "Free"}
+          {item.rate ? amount(item.rate) + " per day" : copy("Free")}
         </p>
       )}
       <fieldset disabled={busy}>
         {editor.action === "create" && (
           <>
             <p>
-              List one item at a time. Use a neighbourhood, never a home
-              address. Leave out phone numbers, links and personal details.
+              {copy(
+                "List one item at a time. Use a neighbourhood, never a home address. Leave out phone numbers, links and personal details.",
+              )}
             </p>
             <label>
-              Listing title
+              {copy("Listing title")}
               <input
                 name="title"
                 placeholder="Folding wheelchair"
@@ -115,7 +119,7 @@ function ListingForm({
             </label>
             <div className="rent-pair">
               <label>
-                Category
+                {copy("Category")}
                 <select name="shape">
                   {Object.entries(categories).map(([key, text]) => (
                     <option value={key} key={key}>
@@ -125,7 +129,7 @@ function ListingForm({
                 </select>
               </label>
               <label>
-                Condition
+                {copy("Condition")}
                 <select name="condition">
                   {["Good", "Like new", "New", "Used"].map((text) => (
                     <option key={text}>{text}</option>
@@ -133,7 +137,7 @@ function ListingForm({
                 </select>
               </label>
               <label>
-                City
+                {copy("City")}
                 <input
                   required
                   maxLength={60}
@@ -142,7 +146,7 @@ function ListingForm({
                 />
               </label>
               <label>
-                Neighbourhood
+                {copy("Neighbourhood")}
                 <input
                   required
                   name="area"
@@ -152,7 +156,7 @@ function ListingForm({
               </label>
             </div>
             <label>
-              Daily price in ₹ (0 for free)
+              {copy("Daily price in ₹ (0 for free)")}
               <input
                 type="number"
                 name="rate"
@@ -167,11 +171,11 @@ function ListingForm({
         {editor.action === "approve" ? (
           <>
             <p>
-              {range(editor.booking)} · Total{" "}
+              {range(editor.booking)} {copy("· Total")}{" "}
               {amount(editor.item.rate * days(editor.booking))}
             </p>
             <label>
-              Public pickup point and time
+              {copy("Public pickup point and time")}
               <input
                 required
                 maxLength={160}
@@ -180,15 +184,16 @@ function ListingForm({
               />
             </label>
             <p>
-              Only the approved borrower sees this. Use a public place and agree
-              on a return time. Overlapping pending requests will be declined.
+              {copy(
+                "Only the approved borrower sees this. Use a public place and agree on a return time. Overlapping pending requests will be declined.",
+              )}
             </p>
           </>
         ) : (
           <>
             <div className="rent-pair">
               <label>
-                {item ? "Start date" : "Available from"}
+                {item ? copy("Start date") : copy("Available from")}
                 <input
                   name="start"
                   type="date"
@@ -203,7 +208,7 @@ function ListingForm({
                 />
               </label>
               <label>
-                {item ? "End date" : "Available until"}
+                {item ? copy("End date") : copy("Available until")}
                 <input
                   name="end"
                   type="date"
@@ -218,31 +223,37 @@ function ListingForm({
             {item ? (
               <>
                 <p>
-                  Choose up to 30 days within {range(item)}. Both dates count.
-                  Pickup only.
+                  {copy("Choose up to 30 days within")} {range(item)}
+                  {copy(". Both dates count. Pickup only.")}
                 </p>
                 {conflict ? (
                   <p role="alert">
-                    Already booked on these dates. Choose another range.
+                    {copy(
+                      "Already booked on these dates. Choose another range.",
+                    )}
                   </p>
                 ) : length > 30 ? (
-                  <p role="alert">Choose 30 days or fewer.</p>
+                  <p role="alert">{copy("Choose 30 days or fewer.")}</p>
                 ) : (
                   length > 0 && (
                     <strong>
-                      {length} {length === 1 ? "day" : "days"} · Total{" "}
-                      {amount(length * item.rate)}
+                      {length} {length === 1 ? copy("day") : copy("days")}{" "}
+                      {copy("· Total")} {amount(length * item.rate)}
                     </strong>
                   )
                 )}
                 {item.reserved.length > 0 && (
-                  <p>Booked dates · {item.reserved.map(range).join(", ")}</p>
+                  <p>
+                    {copy("Booked dates ·")}{" "}
+                    {item.reserved.map(range).join(", ")}
+                  </p>
                 )}
               </>
             ) : (
               <p>
-                Use dates within the next year. A moderator reviews your listing
-                before it appears.
+                {copy(
+                  "Use dates within the next year. A moderator reviews your listing before it appears.",
+                )}
               </p>
             )}
           </>
@@ -253,13 +264,13 @@ function ListingForm({
             disabled={editor.action === "request" && (conflict || length > 30)}
           >
             {editor.action === "create"
-              ? "Submit listing"
+              ? copy("Submit listing")
               : editor.action === "approve"
-                ? "Confirm approval"
-                : "Send request"}
+                ? copy("Confirm approval")
+                : copy("Send request")}
           </button>
           <button className="secondary" type="button" onClick={cancel}>
-            Cancel
+            {copy("Cancel")}
           </button>
         </div>
       </fieldset>
@@ -268,6 +279,8 @@ function ListingForm({
 }
 
 function Marketplace({ staff }: { staff: boolean }) {
+  const copy = useCopy();
+
   const [items, setItems] = useState<Item[]>([]),
     [view, setView] = useState<View>("Browse"),
     [editor, setEditor] = useState<Editor | null>(null);
@@ -364,22 +377,32 @@ function Marketplace({ staff }: { staff: boolean }) {
     return (
       <section className="rental-ticket" key={b.id}>
         <div className="row">
-          <strong>Request {b.id.slice(0, 6)}</strong>
+          <strong>
+            {copy("Request")} {b.id.slice(0, 6)}
+          </strong>
           <span className="badge">{b.state}</span>
         </div>
         <p>
           {range(b)} · {amount(days(b) * i.rate)}
         </p>
-        {b.pickup && <p>Pickup · {b.pickup}</p>}
+        {b.pickup && (
+          <p>
+            {copy("Pickup ·")} {b.pickup}
+          </p>
+        )}
         {b.state === "Approved" && (
           <p>
-            Match the request number at pickup. The owner records collection.
+            {copy(
+              "Match the request number at pickup. The owner records collection.",
+            )}
           </p>
         )}
         {b.state === "Pending" && b.start < today() && (
           <p>
-            Start date passed.{" "}
-            {i.mine ? "Decline this request." : "Cancel and choose new dates."}
+            {copy("Start date passed.")}{" "}
+            {i.mine
+              ? copy("Decline this request.")
+              : copy("Cancel and choose new dates.")}
           </p>
         )}
         <div className="row">
@@ -393,7 +416,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                     edit({ action: "approve", item: i, booking: b })
                   }
                 >
-                  Approve
+                  {copy("Approve")}
                 </button>
               )}
               {button(i, "decline", "Decline", b)}
@@ -420,9 +443,13 @@ function Marketplace({ staff }: { staff: boolean }) {
     <section className="market rentals">
       <div className="rental-intro">
         <div>
-          <span className="badge">Member marketplace</span>
-          <h1>Assistive equipment</h1>
-          <p>Borrow near you or lend an item to someone in your community.</p>
+          <span className="badge">{copy("Member marketplace")}</span>
+          <h1>{copy("Assistive equipment")}</h1>
+          <p>
+            {copy(
+              "Borrow near you or lend an item to someone in your community.",
+            )}
+          </p>
         </div>
         {!editor && (
           <button
@@ -431,13 +458,14 @@ function Marketplace({ staff }: { staff: boolean }) {
             onClick={() => edit({ action: "create" })}
           >
             <Plus size={18} />
-            List equipment
+            {copy("List equipment")}
           </button>
         )}
       </div>
       <p className="rent-note">
-        Pickup only. Check condition and suitability before accepting. No online
-        payments or delivery.
+        {copy(
+          "Pickup only. Check condition and suitability before accepting. No online payments or delivery.",
+        )}
       </p>
       {editor ? (
         <div ref={editorTop} tabIndex={-1}>
@@ -467,13 +495,13 @@ function Marketplace({ staff }: { staff: boolean }) {
             ))}
             <button className="secondary" onClick={refresh} disabled={busy}>
               <RefreshCw size={17} />
-              Refresh
+              {copy("Refresh")}
             </button>
           </nav>
           {view === "Browse" && (
             <div className="filters">
               <label className="search">
-                Search by item or city
+                {copy("Search by item or city")}
                 <input
                   type="search"
                   value={query}
@@ -483,16 +511,17 @@ function Marketplace({ staff }: { staff: boolean }) {
               </label>
               <details className="rent-options">
                 <summary>
-                  More filters{(category || date || free) && " · active"}
+                  {copy("More filters")}
+                  {(category || date || free) && copy(" · active")}
                 </summary>
                 <div className="rent-pair">
                   <label>
-                    Category
+                    {copy("Category")}
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                     >
-                      <option value="">All categories</option>
+                      <option value="">{copy("All categories")}</option>
                       {Object.entries(categories).map(([key, text]) => (
                         <option key={key} value={key}>
                           {text}
@@ -501,7 +530,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                     </select>
                   </label>
                   <label>
-                    Available on
+                    {copy("Available on")}
                     <input
                       type="date"
                       min={today()}
@@ -515,7 +544,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                       checked={free}
                       onChange={(e) => setFree(e.target.checked)}
                     />
-                    Free only
+                    {copy("Free only")}
                   </label>
                 </div>
                 <button
@@ -527,7 +556,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                     setQuery("");
                   }}
                 >
-                  Reset filters
+                  {copy("Reset filters")}
                 </button>
               </details>
             </div>
@@ -535,7 +564,7 @@ function Marketplace({ staff }: { staff: boolean }) {
         </>
       )}
       <div ref={result}>
-        <div role="status">{busy ? "Updating equipment…" : notice}</div>
+        <div role="status">{busy ? copy("Updating equipment…") : notice}</div>
         {error && <p role="alert">{error}</p>}
       </div>
       {!editor && !busy && !error && !visible.length && (
@@ -543,21 +572,21 @@ function Marketplace({ staff }: { staff: boolean }) {
           <PackageOpen size={40} />
           <h2>
             {view === "Browse"
-              ? "No matching equipment"
+              ? copy("No matching equipment")
               : view === "My listings"
-                ? "No listings yet"
+                ? copy("No listings yet")
                 : view === "Review queue"
-                  ? "No listings awaiting review"
-                  : "No requests yet"}
+                  ? copy("No listings awaiting review")
+                  : copy("No requests yet")}
           </h2>
           <p>
             {view === "Browse"
-              ? "Try different filters or list equipment you can share."
+              ? copy("Try different filters or list equipment you can share.")
               : view === "My listings"
-                ? "Choose List equipment to get started."
+                ? copy("Choose List equipment to get started.")
                 : view === "My requests"
-                  ? "Choose an item in Browse to request dates."
-                  : "New submissions will appear here."}
+                  ? copy("Choose an item in Browse to request dates.")
+                  : copy("New submissions will appear here.")}
           </p>
         </div>
       )}
@@ -571,7 +600,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   <span className="badge">{i.status}</span>
                   <strong>
                     {amount(i.rate)}
-                    {i.rate ? "/day" : ""}
+                    {i.rate ? copy("/day") : ""}
                   </strong>
                 </div>
                 <h2>{i.title}</h2>
@@ -588,13 +617,13 @@ function Marketplace({ staff }: { staff: boolean }) {
                 </p>
                 {view === "Browse" &&
                   (i.mine ? (
-                    <span>Your listing</span>
+                    <span>{copy("Your listing")}</span>
                   ) : i.bookings.some(open) ? (
                     <button
                       className="secondary"
                       onClick={() => setView("My requests")}
                     >
-                      View my request
+                      {copy("View my request")}
                     </button>
                   ) : (
                     <button
@@ -602,7 +631,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                       disabled={busy}
                       onClick={() => edit({ action: "request", item: i, date })}
                     >
-                      Request dates <ArrowRight size={17} />
+                      {copy("Request dates")} <ArrowRight size={17} />
                     </button>
                   ))}
                 {view === "My listings" &&
@@ -628,12 +657,16 @@ function Marketplace({ staff }: { staff: boolean }) {
   );
 }
 export default function Rentals() {
+  const copy = useCopy();
+
   const user = useMemberProfile(connected);
-  if (user === "loading") return <p role="status">Opening marketplace…</p>;
+  if (user === "loading")
+    return <p role="status">{copy("Opening marketplace…")}</p>;
   if (user === "unavailable")
     return (
       <p role="alert">
-        Unable to load your account. <Link to="/account">Check sign-in</Link>
+        {copy("Unable to load your account.")}{" "}
+        <Link to="/account">{copy("Check sign-in")}</Link>
       </p>
     );
   if (user === "guest")
@@ -642,9 +675,9 @@ export default function Rentals() {
         {connected && (
           <p className="thread">
             <Link className="primary" to="/account">
-              Sign in for real listings
+              {copy("Sign in for real listings")}
             </Link>{" "}
-            The examples below are for practice only.
+            {copy("The examples below are for practice only.")}
           </p>
         )}
         <Equipment />

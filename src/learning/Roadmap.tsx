@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -12,28 +13,32 @@ import { paths, paceOptions } from "./catalog";
 import type { LearningStore } from "./state";
 import "./learning.css";
 export function LearningSummary({ store: s }: { store: LearningStore }) {
+  const copy = useCopy();
+
   return (
     <section className="panel study">
-      <h2>My learning</h2>
+      <h2>{copy("My learning")}</h2>
       <p>
-        {s.path.name} · {s.plan.done.length} of 5 steps complete ·{" "}
-        {s.model.sessions.filter((t) => !t.finished).length} pending demo
-        requests
+        {s.path.name} · {s.plan.done.length} {copy("of 5 steps complete ·")}{" "}
+        {s.model.sessions.filter((t) => !t.finished).length}{" "}
+        {copy("pending demo requests")}
       </p>
       <div className="studyRow">
         <Link to="/learning" className="primary">
           <Route size={18} />
-          Learning roadmap
+          {copy("Learning roadmap")}
         </Link>
         <Link to="/mentors" className="secondary">
           <MessagesSquare size={18} />
-          Mentorship
+          {copy("Mentorship")}
         </Link>
       </div>
     </section>
   );
 }
 function Assessment({ s, close }: { s: LearningStore; close: () => void }) {
+  const copy = useCopy();
+
   return (
     <Dialog title="Skill check" close={close}>
       <form
@@ -47,8 +52,10 @@ function Assessment({ s, close }: { s: LearningStore; close: () => void }) {
         }}
       >
         <p>
-          {s.path.name} · Answer three questions. Topics to practise will move
-          to the top of your roadmap.
+          {s.path.name}{" "}
+          {copy(
+            "· Answer three questions. Topics to practise will move to the top of your roadmap.",
+          )}
         </p>
         {s.path.lessons.map((l, i) => (
           <fieldset key={l.name}>
@@ -63,12 +70,14 @@ function Assessment({ s, close }: { s: LearningStore; close: () => void }) {
             ))}
           </fieldset>
         ))}
-        <button className="primary">Update roadmap</button>
+        <button className="primary">{copy("Update roadmap")}</button>
       </form>
     </Dialog>
   );
 }
 export function Roadmap({ store: s }: { store: LearningStore }) {
+  const copy = useCopy();
+
   const [quiz, open] = useState(false);
   const { model, path, plan, edit } = s;
   const checked = plan.answers.length > 0;
@@ -90,27 +99,29 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
   return (
     <div className="study">
       <div className="studyRow">
-        <span className="badge">Career development</span>
+        <span className="badge">{copy("Career development")}</span>
         <Link className="secondary" state={{ match: true }} to="/mentors">
           <MessagesSquare size={19} />
-          Find a mentor
+          {copy("Find a mentor")}
         </Link>
       </div>
-      <h1>Learning Roadmap</h1>
+      <h1>{copy("Learning Roadmap")}</h1>
       <p>
-        Choose a role and a pace. Your checklist is saved separately for each
-        role on this device.
+        {copy(
+          "Choose a role and a pace. Your checklist is saved separately for each role on this device.",
+        )}
       </p>
       {s.failed && (
         <p role="alert">
-          Saved learning data unavailable. Changes may last only until you
-          reload.
+          {copy(
+            "Saved learning data unavailable. Changes may last only until you reload.",
+          )}
         </p>
       )}
       <section className="studyBox">
         <div className="studyFields">
           <label>
-            Career goal
+            {copy("Career goal")}
             <select
               value={model.track}
               onChange={(e) => s.update({ track: +e.target.value })}
@@ -123,7 +134,7 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
             </select>
           </label>
           <label>
-            Study pace
+            {copy("Study pace")}
             <select
               value={model.pace}
               onChange={(e) => s.update({ pace: +e.target.value })}
@@ -139,7 +150,8 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
         <div className="studyRow">
           <h2>{path.skill}</h2>
           <strong role="status">
-            {plan.done.length} of 5 complete · {plan.done.length * 20}%
+            {plan.done.length} {copy("of 5 complete ·")} {plan.done.length * 20}
+            %
           </strong>
         </div>
         <progress
@@ -154,35 +166,38 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
               " " +
               (weeks === 1 ? "week" : "weeks") +
               " of practice left at this pace, excluding external courses."
-            : "Checklist complete. Keep your project as a work sample."}
+            : copy("Checklist complete. Keep your project as a work sample.")}
         </p>
         <div className="studyRow">
           <button className="primary" onClick={() => open(true)}>
             <ClipboardCheck size={18} />
-            {checked ? "Retake skill check" : "Take skill check"}
+            {checked ? copy("Retake skill check") : copy("Take skill check")}
           </button>
           {checked ? (
             <strong role="status">
-              {3 - missed.filter(Boolean).length}/3 correct ·{" "}
+              {3 - missed.filter(Boolean).length}
+              {copy("/3 correct ·")}{" "}
               {missed.some(Boolean)
-                ? "Review missed topics first"
-                : "Ready to practise"}
+                ? copy("Review missed topics first")
+                : copy("Ready to practise")}
             </strong>
           ) : (
-            <p>3 questions to personalise the order</p>
+            <p>{copy("3 questions to personalise the order")}</p>
           )}
         </div>
         {checked && (
           <details>
-            <summary>Review answers</summary>
+            <summary>{copy("Review answers")}</summary>
             {path.lessons.map((l, i) => (
               <div key={i}>
                 <h3>
-                  {l.name} · {missed[i] ? "Review" : "Correct"}
+                  {l.name} · {missed[i] ? copy("Review") : copy("Correct")}
                 </h3>
-                <p>Your choice — {l.choices[plan.answers[i]]}</p>
                 <p>
-                  Answer — {l.choices[l.correct]}. {l.why}
+                  {copy("Your choice —")} {l.choices[plan.answers[i]]}
+                </p>
+                <p>
+                  {copy("Answer —")} {l.choices[l.correct]}. {l.why}
                 </p>
               </div>
             ))}
@@ -191,7 +206,7 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
       </section>
       <div className="learnGrid">
         <section>
-          <h2>Practice plan</h2>
+          <h2>{copy("Practice plan")}</h2>
           <ol className="practice">
             {order.map((i) => (
               <li className="studyBox" key={model.track + "-" + i}>
@@ -212,22 +227,22 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
                 <p>{tasks[i].action}</p>
                 <strong>
                   {plan.done.includes(i)
-                    ? "Completed"
+                    ? copy("Completed")
                     : remaining[0] === i
-                      ? "Up next"
+                      ? copy("Up next")
                       : i === 3
-                        ? "Portfolio project"
+                        ? copy("Portfolio project")
                         : missed[i]
-                          ? "Review"
-                          : "Practice"}{" "}
-                  · {tasks[i].hours} h
+                          ? copy("Review")
+                          : copy("Practice")}{" "}
+                  · {tasks[i].hours} {copy("h")}
                 </strong>
               </li>
             ))}
           </ol>
         </section>
         <section>
-          <h2>Free learning resources</h2>
+          <h2>{copy("Free learning resources")}</h2>
           {path.courses.map((c) => (
             <article className="studyBox" key={c.url}>
               <div className="studyRow">
@@ -237,24 +252,25 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
               <h3>{c.title}</h3>
               <p>{c.cost}</p>
               <a href={c.url}>
-                Open resource <ArrowUpRight size={16} />
+                {copy("Open resource")} <ArrowUpRight size={16} />
               </a>
-              {c.proof && <a href={c.proof}>Certificate rules ↗</a>}
+              {c.proof && <a href={c.proof}>{copy("Certificate rules ↗")}</a>}
             </article>
           ))}
           <p>
-            Reviewed 13 Dec 2026. Confirm prices and access features with each
-            provider. Abiliti360 does not issue credentials.
+            {copy(
+              "Reviewed 13 Dec 2026. Confirm prices and access features with each provider. Abiliti360 does not issue credentials.",
+            )}
           </p>
           <div className="studyBox">
-            <h3>Study your way</h3>
+            <h3>{copy("Study your way")}</h3>
             <p>
-              Use the text exercises here at your own pace. You can enlarge the
-              text or increase contrast in settings. External sites have their
-              own controls.
+              {copy(
+                "Use the text exercises here at your own pace. You can enlarge the text or increase contrast in settings. External sites have their own controls.",
+              )}
             </p>
-            <Link to="/settings">Reading settings →</Link>
-            <Link to="/jobs">Explore jobs and internships →</Link>
+            <Link to="/settings">{copy("Reading settings →")}</Link>
+            <Link to="/jobs">{copy("Explore jobs and internships →")}</Link>
           </div>
         </section>
       </div>

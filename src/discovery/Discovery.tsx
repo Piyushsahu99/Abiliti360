@@ -1,3 +1,4 @@
+import { useCopy } from "../copy";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Bookmark, MapPin, CalendarDays, CheckCircle2 } from "lucide-react";
@@ -66,10 +67,14 @@ function Review({
   close: () => void;
   save: (values: string[]) => void;
 }) {
+  const copy = useCopy();
+
   const [values, set] = useState(previous ?? features.map(() => "Unsure"));
   return (
     <Dialog title="Review access" close={close}>
-      <p>{place.name} · Private demo on this device.</p>
+      <p>
+        {place.name} {copy("· Private demo on this device.")}
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -85,7 +90,7 @@ function Review({
             set={(v) => set(values.map((old, j) => (i === j ? v : old)))}
           />
         ))}
-        <button className="primary">Save review</button>
+        <button className="primary">{copy("Save review")}</button>
       </form>
     </Dialog>
   );
@@ -97,11 +102,15 @@ function Diagram({
   matches: Place[];
   select: (p: Place) => void;
 }) {
+  const copy = useCopy();
+
   return (
     <section className="localBox">
-      <h2>Neighbourhood sketch</h2>
+      <h2>{copy("Neighbourhood sketch")}</h2>
       <p>
-        Demo only · Distances from the central square. Do not use for travel.
+        {copy(
+          "Demo only · Distances from the central square. Do not use for travel.",
+        )}
       </p>
       <div className="sketch">
         <svg
@@ -132,11 +141,13 @@ function Diagram({
           </button>
         ))}
       </div>
-      <p>■ Central square · Choose a number or use the place list.</p>
+      <p>{copy("■ Central square · Choose a number or use the place list.")}</p>
     </section>
   );
 }
 export function Discovery({ map }: { map: boolean }) {
+  const copy = useCopy();
+
   const [query] = useSearchParams();
   const target = places.find((p) => String(p.id) === query.get("place"));
   const event = !map
@@ -204,18 +215,22 @@ export function Discovery({ map }: { map: boolean }) {
   const count = map ? nearby.length : listings.length;
   return (
     <div className="discover">
-      <span className="badge">Local demo · Fictional listings</span>
+      <span className="badge">{copy("Local demo · Fictional listings")}</span>
       <div className="actions">
-        <h1>{map ? "Accessibility Map" : "Events and Camps"}</h1>
+        <h1>{map ? copy("Accessibility Map") : copy("Events and Camps")}</h1>
         <Link className="secondary" to={map ? "/events" : "/map"}>
           {map ? <CalendarDays /> : <MapPin />}
-          {map ? "Explore events" : "Explore places"}
+          {map ? copy("Explore events") : copy("Explore places")}
         </Link>
       </div>
       <p>
         {map
-          ? "Compare sample access reports. Your reviews stay private and do not change the sample filters."
-          : "Browse free sample activities. Saving is a personal bookmark only. No registrations or equipment are offered."}
+          ? copy(
+              "Compare sample access reports. Your reviews stay private and do not change the sample filters.",
+            )
+          : copy(
+              "Browse free sample activities. Saving is a personal bookmark only. No registrations or equipment are offered.",
+            )}
       </p>
       <div className="localBox">
         <div className="localGrid">
@@ -257,33 +272,35 @@ export function Discovery({ map }: { map: boolean }) {
               onClick={() => setOnly(!only)}
             >
               <Bookmark size={18} />
-              Saved only ({data.saved.length})
+              {copy("Saved only (")}
+              {data.saved.length})
             </button>
           )}
           <button className="secondary" onClick={clear}>
-            Clear filters
+            {copy("Clear filters")}
           </button>
           <strong role="status">
-            {count} {map ? "places" : "events"} found
+            {count} {map ? copy("places") : copy("events")} {copy("found")}
           </strong>
         </div>
       </div>
       {error && (
         <p role="alert">
-          Browser storage unavailable or invalid. Changes may be lost when you
-          leave.
+          {copy(
+            "Browser storage unavailable or invalid. Changes may be lost when you leave.",
+          )}
         </p>
       )}
       <div role="status">{message}</div>
       {!count ? (
         <p className="localBox">
-          No matches. Clear filters to see all listings.
+          {copy("No matches. Clear filters to see all listings.")}
         </p>
       ) : map ? (
         <div className="localSplit">
           <Diagram matches={nearby} select={show} />
           <div>
-            <h2>Places by distance</h2>
+            <h2>{copy("Places by distance")}</h2>
             {nearby.map((p) => {
               const row = data.reviews[p.id];
               return (
@@ -295,16 +312,18 @@ export function Discovery({ map }: { map: boolean }) {
                   aria-label={p.name}
                 >
                   <strong>
-                    {p.type} · {p.distance.toFixed(2)} km
+                    {p.type} · {p.distance.toFixed(2)} {copy("km")}
                   </strong>
                   <h3>
                     {(p.id % 6) + 1}. {p.name}
                   </h3>
                   <p>{p.access.join(" · ")}</p>
-                  <p>Sample community report · {p.note}</p>
+                  <p>
+                    {copy("Sample community report ·")} {p.note}
+                  </p>
                   {row && (
                     <>
-                      <h4>Your private review</h4>
+                      <h4>{copy("Your private review")}</h4>
                       <ul>
                         {features.map((f, i) => (
                           <li key={f}>
@@ -316,7 +335,7 @@ export function Discovery({ map }: { map: boolean }) {
                   )}
                   <div className="actions">
                     <button className="secondary" onClick={() => setReview(p)}>
-                      {row ? "Edit review" : "Review access"}
+                      {row ? copy("Edit review") : copy("Review access")}
                     </button>
                     {row && (
                       <button
@@ -327,7 +346,7 @@ export function Discovery({ map }: { map: boolean }) {
                           write({ ...data, reviews }, "Review removed.");
                         }}
                       >
-                        Remove review
+                        {copy("Remove review")}
                       </button>
                     )}
                   </div>
@@ -343,13 +362,15 @@ export function Discovery({ map }: { map: boolean }) {
             return (
               <article key={e.id} className="localBox">
                 <div className="actions">
-                  <span className="dateBlock">{e.date.slice(-2)} Jan 2027</span>
+                  <span className="dateBlock">
+                    {e.date.slice(-2)} {copy("Jan 2027")}
+                  </span>
                   <strong>{e.type}</strong>
                 </div>
                 <h2>{e.name}</h2>
                 <p>
-                  {e.time} IST · {e.place.city} · Free{" "}
-                  {e.start <= now && "· Already started"}
+                  {e.time} IST · {e.place.city} {copy("· Free")}{" "}
+                  {e.start <= now && copy("· Already started")}
                 </p>
                 <p>{e.detail}</p>
                 <strong>
@@ -376,7 +397,7 @@ export function Discovery({ map }: { map: boolean }) {
                     )
                   }
                 >
-                  {saved ? "Remove bookmark" : "Save event"}
+                  {saved ? copy("Remove bookmark") : copy("Save event")}
                 </button>
               </article>
             );
