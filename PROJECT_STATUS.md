@@ -75,3 +75,8 @@ The original Abiliti360 mark combines a person, the letter A and an orbit. The [
 ## Learning and support release
 
 The new chat, academy, library and games work without sign-in. Article sources link to the official provider. No new AWS services or model access are required for this release. Check playback with the target browser and test audio with real screen readers and speech voices.
+
+
+## Practice progress
+
+Lesson completion is learner-controlled. Opening a YouTube player does not mark completion. Learners can listen to the written exercise instructions, stop audio with Escape and resume a quiz or unlocked Word Echo level from the dashboard. Progress stays in this browser. Video timestamps, typed Braille exercises and audio are excluded from the practice record.

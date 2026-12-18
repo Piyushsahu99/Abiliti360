@@ -1,3 +1,4 @@
+import { PracticeSummary } from "./explore/Progress";
 import { useCopy } from "./copy";
 import { Language, useLang, names, desc } from "./language";
 import { AccountProvider } from "./account/store";
@@ -235,6 +236,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     <>
       <Account page="dashboard" title="Dashboard" />
       <LearningSummary store={learning} />
+      <PracticeSummary />
       <h2>{t("Quick links", "महत्वपूर्ण लिंक")}</h2>
       <p>{t("Explore equipment and upcoming services", "उपकरण और सेवाएँ देखें")}</p>
       <Cards
