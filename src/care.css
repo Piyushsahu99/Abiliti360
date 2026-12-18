@@ -1,0 +1,74 @@
+.care {
+  overflow-wrap: anywhere;
+}
+.care .localBox {
+  margin-block: 1rem;
+  min-width: 0;
+}
+.careGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+}
+.careGrid .localBox {
+  margin-bottom: 0;
+  border-top: 4px solid var(--accent);
+}
+.care .localBox > svg {
+  color: var(--accent);
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.65rem;
+}
+.careRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block: 1rem;
+}
+.care .task {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.8rem;
+}
+.care label {
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+  margin-block: 0.75rem;
+}
+.care .task label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 11rem;
+}
+.care .task input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+.care code {
+  display: block;
+  background: var(--soft);
+  font-size: 1.2rem;
+  padding: 0.8rem;
+  border-radius: 0.7rem;
+  margin-block: 1rem;
+  user-select: all;
+}
+.care form.careRow {
+  align-items: end;
+}
+.care form.careRow label {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+.care input,
+.care select {
+  max-width: 100%;
+  box-sizing: border-box;
+}

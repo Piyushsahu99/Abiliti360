@@ -17,7 +17,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
 | Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
 | Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, guest event examples, sample venue reports and offline organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
-| Planned | Caregiver Support and Accessibility Tools are placeholder pages. Provider verification, hosted AI and automatic refresh are future work. |
+| Planned | Accessibility Tools is a placeholder page. Provider verification, hosted AI and automatic refresh are future work. |
 
 ## Equipment rentals
 
@@ -157,3 +157,11 @@ Sign in at /account, then visit /events or /map. Members can submit public venue
 The venue link sends the public venue, locality and city to Google Maps for a search. It does not verify an entrance or route. Confirm access with the organiser. Event times use IST and listings remain in Browse through the event date. There is no ticket booking. The fictional examples remain separate.
 
 Run `npm run test:discovery` with Python and CHROME_PATH. Generate the separate stack with `node backend/rental-stack.mjs --discovery`. The production endpoint is scoped to the production pool in the client. Other environments need VITE_DISCOVERY_API and a matching allowed origin. The initial service scans the table on refresh. Add indexed pagination before high-volume use.
+
+## Caregiver Support
+
+Two verified members can coordinate at /caregivers. The owner creates a one-time invite. The caregiver joins and privately sends the return code back to the owner. Verify the sender before completing pairing within 30 minutes of invitation. If a code is lost, cancel and start again. Never share sign-in codes.
+
+The owner can schedule up to 30 tasks from preset categories. Both participants can update completion. Dates use IST. Refresh for changes. Sharing lasts 90 days from confirmation. Either person can clear the shared board. End sharing before deleting an account. This is separate from profile data and does not provide medical monitoring, push reminders or delegated login.
+
+Run npm run test:care with Python and CHROME_PATH set to Chromium. Generate the dedicated stack with node backend/rental-stack.mjs --caregivers. Alternate builds can set VITE_CARE_API. Invites and return codes are stored as hashes. The API excludes expired boards immediately and DynamoDB TTL handles later cleanup. The pilot scans the table on refresh and pairing. Index these lookups before scaling.

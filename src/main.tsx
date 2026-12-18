@@ -199,6 +199,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
+const Caregivers = lazy(() => import("./Caregivers"));
 const Portal = lazy(() => import("./hub/Portal"));
 const LocalDiscovery = lazy(() => import("./discovery/Local"));
 const Network = lazy(() => import("./network/Network"));
@@ -298,6 +299,10 @@ function App() {
             {privateRoute ? (
               <Suspense fallback={<p role="status">Loading account…</p>}>
                 <PrivateAccount key={id} staff={id === "staff"} />
+              </Suspense>
+            ) : id === "caregivers" ? (
+              <Suspense fallback={<p role="status">Loading shared tasks…</p>}>
+                <Caregivers />
               </Suspense>
             ) : id === "dashboard" ? (
               <Dashboard learning={learning} />

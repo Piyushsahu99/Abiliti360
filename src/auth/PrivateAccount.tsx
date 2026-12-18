@@ -429,6 +429,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           <p>
                             This removes your sign-in and private profile. Close
                             your organization in the Organization Portal first.
+                            End sharing in Caregiver Support before deletion.
                             Volunteer profiles, assistance history, equipment
                             records, organization listings, event listings,
                             venue reports and community submissions stay
