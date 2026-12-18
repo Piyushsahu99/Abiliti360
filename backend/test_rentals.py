@@ -79,5 +79,37 @@ class TestRentals(unittest.TestCase):
         self.assertEqual(self.table.item["bookings"][-1]["state"],"Cancelled")
 
 
+    def test_donation(self):
+        self.table=Table()
+        self.id=self.call("family","donate",title="Chair",city="Kanpur",area="Park",condition="Good",shape="chair",consent=True)["item"]["id"]
+        self.assertFalse(self.call("other","offers")["items"])
+        self.assertRaises(Rejected,self.call,"other","propose",point="X")
+        self.call("staff","propose",point="Library gate at noon")
+        self.assertRaises(Rejected,self.call,"family","acceptPickup",point="old")
+        self.assertRaises(Rejected,self.call,"staff","received")
+        self.call("family","acceptPickup",point="Library gate at noon")
+        self.call("staff","received")
+        self.assertRaises(Rejected,self.call,"family","release",checked=True)
+        self.assertRaises(Rejected,self.call,"staff","release",checked=False)
+        self.call("staff","release",checked=True,title="Chair",condition="Good",area="Centre",rate=500)
+        public=self.call("other","list")["items"][0]
+        self.assertEqual(public["rate"],0)
+        for key in ["Library gate","family","Park","donor"]:
+            self.assertNotIn(key,str(public))
+
+    def test_product(self):
+        self.table=Table()
+        details=dict(title="Vision",brand="Example",consent=True,shape="glasses")
+        self.assertRaises(Rejected,self.call,"seller","suggest",url="javascript:alert(1)",**details)
+        self.assertRaises(Rejected,self.call,"seller","suggest",url="https://example.org/",photo="data:image/svg+xml,test",**details)
+        self.id=self.call("seller","suggest",url="https://example.org/p",**details)["item"]["id"]
+        self.assertFalse(self.call("other","offers")["items"])
+        self.assertRaises(Rejected,self.call,"seller","approveProduct",checked=True)
+        self.assertRaises(Rejected,self.call,"staff","approveProduct",checked=True,affiliate="https://other.org/p")
+        self.call("staff","approveProduct",checked=True,affiliate="https://example.org/p?ref=test")
+        self.assertTrue(self.call("other","offers")["items"])
+        self.call("seller","withdrawOffer")
+        self.assertFalse(self.call("other","offers")["items"])
+
 if __name__ == "__main__":
     unittest.main()

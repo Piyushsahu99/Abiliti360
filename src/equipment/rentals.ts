@@ -9,6 +9,17 @@ export const categories = {
   ramp: "Portable ramp",
   hearing: "Hearing aid",
   stretcher: "Stretcher",
+  power: "Powered wheelchair",
+  neck: "Neck support / cervical collar",
+  lumbar: "Lumbar support belt",
+  back: "Spinal / Taylor’s brace",
+  knee: "Knee support",
+  wrist: "Wrist splint",
+  commode: "Commode / shower chair",
+  transfer: "Transfer board or hoist",
+  glasses: "AI glasses",
+  braille: "Braille device",
+  other: "Other assistive equipment",
 };
 export type Dates = { start: string; end: string };
 export type Booking = Dates & {
@@ -24,6 +35,8 @@ export type Booking = Dates & {
   pickup?: string;
 };
 export type Item = Dates & {
+  photo?: string;
+  charity?: boolean;
   id: string;
   title: string;
   city: string;
@@ -60,7 +73,7 @@ export const days = ({ start, end }: Dates) =>
 export const amount = (rate: number) =>
   rate ? "₹" + rate.toLocaleString("en-IN") : "Free";
 export class RentalError extends Error {}
-async function api<T>(body: object): Promise<T> {
+export async function api<T>(body: object): Promise<T> {
   const token = (await fetchAuthSession()).tokens?.accessToken;
   if (!connected || !token)
     throw new RentalError("Sign in again to view your equipment.");

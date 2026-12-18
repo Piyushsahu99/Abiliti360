@@ -1,4 +1,5 @@
 import {
+  Store,
   Gamepad2,
   Library,
   BookOpenCheck,
@@ -100,6 +101,18 @@ export const groups: [string, Item[]][] = [
         "Assistive Equipment",
         Accessibility,
         "Find wheelchairs, white canes and other aids to borrow or rent nearby.",
+      ],
+      [
+        "marketplace",
+        "Equipment Marketplace",
+        Store,
+        "Explore powered wheelchairs, AI glasses, braces and assistive products from manufacturers.",
+      ],
+      [
+        "donate",
+        "Donate Equipment",
+        Heart,
+        "Offer unused equipment for collection and free community lending.",
       ],
       [
         "assistance",

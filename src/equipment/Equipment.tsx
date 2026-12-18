@@ -1,3 +1,4 @@
+import { Photo, EquipmentLinks } from "./Photo";
 import { useCopy } from "../copy";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -26,28 +27,30 @@ const defaults = {
 };
 const money = (amount: number) =>
   amount ? "₹" + amount.toLocaleString("en-IN") : "Free";
-export function Art({ item }: { item: Pick<Listing, "shape"> }) {
+export function Art({ item }: { item: { shape: string; photo?: string } }) {
   return (
-    <div className={"art " + item.shape}>
-      <svg aria-hidden="true" viewBox="0 0 160 136">
-        <ellipse
-          cx="80"
-          cy="111"
-          rx="57"
-          ry="6"
-          fill="currentColor"
-          opacity=".13"
-        />
-        <path
-          d={shapes[item.shape]}
-          stroke="currentColor"
-          fill="none"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </div>
+    <Photo shape={item.shape} photo={item.photo}>
+      <div className={"art " + item.shape}>
+        <svg aria-hidden="true" viewBox="0 0 160 136">
+          <ellipse
+            cx="80"
+            cy="111"
+            rx="57"
+            ry="6"
+            fill="currentColor"
+            opacity=".13"
+          />
+          <path
+            d={shapes[item.shape as keyof typeof shapes] || shapes.chair}
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+    </Photo>
   );
 }
 function Request({
@@ -218,6 +221,7 @@ export function Equipment() {
         </button>
       </div>
       <h1>{copy("Assistive Equipment")}</h1>
+      <EquipmentLinks />
       <p>
         {copy(
           "Borrow or rent near you. Providers, distances and availability are fictional.",

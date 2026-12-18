@@ -263,6 +263,7 @@ const Caregivers = lazy(() => import("./Caregivers"));
 const Portal = lazy(() => import("./hub/Portal"));
 const LocalDiscovery = lazy(() => import("./discovery/Local"));
 const Network = lazy(() => import("./network/Network"));
+const Exchange = lazy(() => import("./equipment/Exchange"));
 const Rentals = lazy(() => import("./equipment/Rentals"));
 const MemberBoard = lazy(() => import("./community/MemberBoard"));
 const PrivateAccount = lazy(() => import("./auth/PrivateAccount"));
@@ -456,6 +457,10 @@ function App() {
               <Roadmap store={learning} />
             ) : id === "mentors" ? (
               <Mentorship store={learning} />
+            ) : id === "marketplace" || id === "donate" ? (
+              <Suspense fallback={<p role="status">Loading…</p>}>
+                <Exchange key={id} donate={id === "donate"} />
+              </Suspense>
             ) : id === "equipment" ? (
               import.meta.env.VITE_COGNITO_POOL_ID ? (
                 <Suspense fallback={<p role="status">Opening marketplace…</p>}>

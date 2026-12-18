@@ -1,3 +1,4 @@
+import { EquipmentLinks, PhotoInput } from "./Photo";
 import { useCopy } from "../copy";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -117,6 +118,11 @@ function ListingForm({
                 required
               />
             </label>
+            <PhotoInput />
+            <p>
+              Personal supports and hearing devices must be new. Ask a qualified
+              professional about fitting.
+            </p>
             <div className="rent-pair">
               <label>
                 {copy("Category")}
@@ -462,6 +468,7 @@ function Marketplace({ staff }: { staff: boolean }) {
           </button>
         )}
       </div>
+      <EquipmentLinks />
       <p className="rent-note">
         {copy(
           "Pickup only. Check condition and suitability before accepting. No online payments or delivery.",
@@ -597,7 +604,9 @@ function Marketplace({ staff }: { staff: boolean }) {
               <Art item={i} />
               <div className="summary">
                 <div className="row">
-                  <span className="badge">{i.status}</span>
+                  <span className="badge">
+                    {i.charity ? "Donated · Free" : i.status}
+                  </span>
                   <strong>
                     {amount(i.rate)}
                     {i.rate ? copy("/day") : ""}
