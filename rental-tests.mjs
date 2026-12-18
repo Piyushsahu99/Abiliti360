@@ -147,6 +147,11 @@ try {
   await staff.show("Listing published.");
   const borrower = await actor("borrower", 390);
   await borrower.show("Folding wheelchair");
+  await borrower.p.getByLabel(/Donated equipment only/).click();
+  await borrower.p.getByText(/No donated equipment matches/).waitFor();
+  assert(await borrower.p.getByLabel(/Donated equipment only/).isChecked());
+  await borrower.p.getByLabel(/Donated equipment only/).click();
+  await borrower.show("Folding wheelchair");
   assert.equal(
     await borrower.p.getByRole("button", { name: "Review queue" }).count(),
     0,
@@ -201,7 +206,10 @@ try {
   );
   await staff.click("Propose pickup");
   await staff.show("Folding chair · Proposed");
-  await owner.click("Refresh status");
+  await owner.p.goto(base + "notifications?priority");
+  await owner.show("Second Life · Review pickup proposal");
+  await owner.p.getByRole("link", { name: "Open Second Life" }).click();
+  await owner.p.locator(".eqOffer:focus").waitFor();
   await owner.click("Confirm pickup");
   await owner.show("Folding chair · Confirmed");
   await staff.click("Refresh status");
@@ -212,8 +220,12 @@ try {
   await staff.show(
     "Released for free lending. Manage bookings under My listings.",
   );
-  await borrower.p.goto(base + "equipment");
+  await borrower.p.goto(base + "donate");
+  await borrower.p
+    .getByRole("link", { name: "Find donated equipment" })
+    .click();
   await borrower.show("Donated · Free");
+  assert(await borrower.p.getByLabel(/Donated equipment only/).isChecked());
   assert.equal(row.rate, 0);
   assert.equal(
     await borrower.p.getByText(/Library gate|Civil Lines/).count(),

@@ -310,6 +310,14 @@ export default function Exchange({ donate }: { donate: boolean }) {
   useEffect(() => {
     if (signed) void run();
   }, [signed]);
+  useEffect(() => {
+    if (!donate || !location.hash.startsWith("#gift-")) return;
+    const item = document.getElementById(location.hash.slice(1));
+    if (item) {
+      item.focus({ preventScroll: true });
+      item.scrollIntoView({ block: "center" });
+    }
+  }, [donate, rows]);
   const extra = rows
     .filter((o) => o.status === "Published")
     .map((o) => ({
@@ -342,6 +350,9 @@ export default function Exchange({ donate }: { donate: boolean }) {
       <div className="rental-intro">
         <div>
           {donate ? <HeartHandshake size={32} /> : <Store size={32} />}
+          {donate && (
+            <strong className="lifeName">Abiliti360 Second Life</strong>
+          )}
           <h1>{title}</h1>
           <p>
             {donate
@@ -369,7 +380,13 @@ export default function Exchange({ donate }: { donate: boolean }) {
               {donate ? "Sign in to donate" : "Sign in to list a product"}
             </Link>
           )}
-          <Link to="/equipment">{t("Borrow or lend", "उधार लें या दें")}</Link>
+          {donate ? (
+            <Link to="/equipment?source=second-life">
+              {t("Find donated equipment", "दान किए गए उपकरण देखें")}
+            </Link>
+          ) : (
+            <Link to="/equipment">{t("Borrow or lend", "उधार लें या दें")}</Link>
+          )}
           <Link to={donate ? "/marketplace" : "/donate"}>
             {donate ? "Shop products" : "Donate equipment"}
           </Link>
@@ -497,7 +514,12 @@ export default function Exchange({ donate }: { donate: boolean }) {
         <p>No donation requests yet.</p>
       )}
       {mine.map((o) => (
-        <article key={o.id} className="panel eqOffer">
+        <article
+          key={o.id}
+          id={"gift-" + o.id}
+          tabIndex={-1}
+          className="panel eqOffer"
+        >
           <h3>
             {o.title} · {o.status}
           </h3>
@@ -506,10 +528,16 @@ export default function Exchange({ donate }: { donate: boolean }) {
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {donate && <Progress status={o.status} mine={o.mine} />}
           {o.photo && <img width="160" alt={o.title} src={o.photo} />}
           {o.point && (
             <p>
-              <strong>Pickup proposal · </strong>
+              <strong>
+                {o.status === "Confirmed"
+                  ? "Confirmed pickup"
+                  : "Pickup proposal"}{" "}
+                ·{" "}
+              </strong>
               {o.point}
             </p>
           )}
@@ -618,5 +646,75 @@ export default function Exchange({ donate }: { donate: boolean }) {
       ))}
       {!donate && <Catalogue extra={extra} />}
     </section>
+  );
+}
+function Progress({ status, mine }: { status: string; mine: boolean }) {
+  const { t } = useLang();
+  const steps = [
+    "Submitted",
+    "Proposed",
+    "Confirmed",
+    "Inspection",
+    "Released free",
+  ];
+  const labels = [
+    t("Offered", "दान प्रस्ताव"),
+    t("Pickup proposed", "प्रस्तावित समय"),
+    t("Confirmed", "पुष्टि"),
+    t("Inspection", "जाँच"),
+    t("Free lending", "मुफ़्त उपलब्ध"),
+  ];
+  const at = steps.indexOf(status);
+  if (at < 0)
+    return <p>{t("Closed. No pickup is scheduled.", "बंद। पिकअप तय नहीं है।")}</p>;
+  const next = mine
+    ? [
+        t(
+          "Wait for a local pickup proposal. No trip is confirmed yet.",
+          "स्टाफ़ के प्रस्ताव का इंतज़ार करें। अभी पिकअप तय नहीं है।",
+        ),
+        t(
+          "Review the place and time. Confirm or ask for a change.",
+          "जगह और समय देखें। पुष्टि करें या नया समय माँगें।",
+        ),
+        t(
+          "Meet at the confirmed point. No payment is required.",
+          "तय जगह पर मिलें। भुगतान की ज़रूरत नहीं है।",
+        ),
+        t(
+          "Equipment received. Staff will check suitability for reuse.",
+          "उपकरण मिल गया है। स्टाफ़ जाँच करेगा।",
+        ),
+        t(
+          "Thank you. Your item has been listed for free lending.",
+          "धन्यवाद। आपका उपकरण मुफ़्त उपयोग के लिए सूचीबद्ध किया गया है।",
+        ),
+      ]
+    : [
+        "Propose a public meeting point and time.",
+        "Wait for confirmation before collecting.",
+        "Mark received only after handover.",
+        "Inspect and clean before release.",
+        "",
+      ];
+  return (
+    <>
+      <ol
+        className="giftTrack"
+        aria-label={t("Donation progress", "दान की प्रगति")}
+      >
+        {labels.map((label, index) => (
+          <li
+            key={index}
+            aria-current={index === at ? "step" : undefined}
+            className={index <= at ? "reached" : ""}
+          >
+            {index < at ? "✓ " : index + 1 + ". "}
+            {label}
+          </li>
+        ))}
+      </ol>
+      <p>{next[at]}</p>
+    </>
   );
 }

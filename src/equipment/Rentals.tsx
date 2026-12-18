@@ -1,7 +1,7 @@
 import { EquipmentLinks, PhotoInput } from "./Photo";
 import { useCopy } from "../copy";
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Plus,
   MapPin,
@@ -287,6 +287,14 @@ function ListingForm({
 function Marketplace({ staff }: { staff: boolean }) {
   const copy = useCopy();
 
+  const [params, changeParams] = useSearchParams();
+  const donated = params.get("source") === "second-life";
+  function showDonated(on: boolean) {
+    const next = new URLSearchParams(params);
+    if (on) next.set("source", "second-life");
+    else next.delete("source");
+    changeParams(next, { replace: true, preventScrollReset: true });
+  }
   const [items, setItems] = useState<Item[]>([]),
     [view, setView] = useState<View>("Browse"),
     [editor, setEditor] = useState<Editor | null>(null);
@@ -356,6 +364,7 @@ function Marketplace({ staff }: { staff: boolean }) {
     return (
       i.status === "Listed" &&
       i.end >= today() &&
+      (!donated || i.charity === true) &&
       (!category || i.shape === category) &&
       (!free || !i.rate) &&
       (!date ||
@@ -506,6 +515,19 @@ function Marketplace({ staff }: { staff: boolean }) {
             </button>
           </nav>
           {view === "Browse" && (
+            <label className="secondLifeFilter">
+              <input
+                type="checkbox"
+                checked={donated}
+                onChange={(e) => showDonated(e.target.checked)}
+              />{" "}
+              Second Life · {copy("Donated equipment only")}{" "}
+              {!busy && donated && (
+                <span role="status">({visible.length})</span>
+              )}
+            </label>
+          )}
+          {view === "Browse" && (
             <div className="filters">
               <label className="search">
                 {copy("Search by item or city")}
@@ -559,6 +581,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   onClick={() => {
                     setDate("");
                     setFree(false);
+                    showDonated(false);
                     setCategory("");
                     setQuery("");
                   }}
@@ -588,7 +611,9 @@ function Marketplace({ staff }: { staff: boolean }) {
           </h2>
           <p>
             {view === "Browse"
-              ? copy("Try different filters or list equipment you can share.")
+              ? donated
+                ? "No donated equipment matches right now. Turn off Second Life to see other listings."
+                : copy("Try different filters or list equipment you can share.")
               : view === "My listings"
                 ? copy("Choose List equipment to get started.")
                 : view === "My requests"
@@ -669,6 +694,7 @@ export default function Rentals() {
   const copy = useCopy();
 
   const user = useMemberProfile(connected);
+  const [params] = useSearchParams();
   if (user === "loading")
     return <p role="status">{copy("Opening marketplace…")}</p>;
   if (user === "unavailable")
@@ -677,6 +703,22 @@ export default function Rentals() {
         {copy("Unable to load your account.")}{" "}
         <Link to="/account">{copy("Check sign-in")}</Link>
       </p>
+    );
+  if (user === "guest" && params.get("source") === "second-life")
+    return (
+      <section className="panel">
+        <h1>Abiliti360 Second Life</h1>
+        <p>
+          Sign in to browse donated equipment for free lending. Availability
+          depends on local donations.
+        </p>
+        <div className="actions">
+          <Link className="primary" to="/account">
+            Sign in
+          </Link>
+          <Link to="/donate">Donate equipment</Link>
+        </div>
+      </section>
     );
   if (user === "guest")
     return (

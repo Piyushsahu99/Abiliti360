@@ -309,7 +309,10 @@ export function Inbox() {
               </div>
               <div className="inboxTools">
                 <Link to={n.path}>
-                  {copy("Open")} {n.path.slice(1)}{" "}
+                  {copy("Open")}{" "}
+                  {n.path.startsWith("/donate#")
+                    ? "Second Life"
+                    : n.path.slice(1)}{" "}
                   <ArrowUpRight size={16} aria-hidden />
                 </Link>
                 {n.source !== "Assistance" && (

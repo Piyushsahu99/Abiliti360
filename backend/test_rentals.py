@@ -85,6 +85,11 @@ class TestRentals(unittest.TestCase):
         self.assertFalse(self.call("other","offers")["items"])
         self.assertRaises(Rejected,self.call,"other","propose",point="X")
         self.call("staff","propose",point="Library gate at noon")
+        for who in ("staff","family","other"):
+            activity = self.call(who,"list",activity=True)
+            self.assertEqual(len(activity["donations"]),int(who!="other"))
+            self.assertNotIn("Library gate",str(activity))
+            self.assertNotIn("Park",str(activity))
         self.assertRaises(Rejected,self.call,"family","acceptPickup",point="old")
         self.assertRaises(Rejected,self.call,"staff","received")
         self.call("family","acceptPickup",point="Library gate at noon")
@@ -92,6 +97,8 @@ class TestRentals(unittest.TestCase):
         self.assertRaises(Rejected,self.call,"family","release",checked=True)
         self.assertRaises(Rejected,self.call,"staff","release",checked=False)
         self.call("staff","release",checked=True,title="Chair",condition="Good",area="Centre",rate=500)
+        self.assertEqual(self.call("family","list",activity=True)["donations"][0]["status"],"Released free")
+        self.assertFalse(self.call("other","list",activity=True)["donations"])
         public=self.call("other","list")["items"][0]
         self.assertEqual(public["rate"],0)
         for key in ["Library gate","family","Park","donor"]:

@@ -175,3 +175,40 @@
     gap: 0.15rem;
   }
 }
+.lifeName {
+  display: inline-block;
+  color: var(--accent);
+  margin-top: 0.6rem;
+  font-weight: 800;
+}
+.giftTrack {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+  list-style: none;
+  padding: 0;
+}
+.giftTrack li,
+.secondLifeFilter {
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+}
+.giftTrack li.reached,
+.secondLifeFilter {
+  background: var(--soft);
+  color: var(--ink);
+}
+.giftTrack li[aria-current],
+.eqOffer:target {
+  outline: 2px solid var(--accent);
+  font-weight: 700;
+}
+.secondLifeFilter {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
