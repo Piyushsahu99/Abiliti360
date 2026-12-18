@@ -1,3 +1,4 @@
+import Horizon from "../Horizon";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -285,7 +286,7 @@ export function Account({ page, title }: { page: string; title: string }) {
         </h1>
         {isDashboard && (
           <>
-            <p>Explore opportunities, get support or ask the community.</p>
+            <p>Find support, share tasks or offer your time.</p>
             <div className="welcome-links">
               <Link className="primary" to="/assistance">
                 Request help <ArrowUpRight size={18} />
@@ -293,7 +294,7 @@ export function Account({ page, title }: { page: string; title: string }) {
               <Link to="/volunteers">Volunteer nearby</Link>
               <Link to="/caregivers">Caregiver Support</Link>
             </div>
-            <img src="/campus.webp" alt="" />
+            <Horizon />
           </>
         )}
       </div>

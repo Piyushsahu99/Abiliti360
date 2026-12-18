@@ -26,12 +26,15 @@ import {
   HandHeart,
   Sparkles,
   CircleCheck,
+  Search,
 } from "lucide-react";
 import { groups, findItem } from "./modules";
 import { useSettings } from "./settings";
 import "./style.css";
 import "./refresh.css";
 import "./experience.css";
+import "./studio.css";
+import Finder from "./Finder";
 
 function Brand() {
   return (
@@ -62,7 +65,7 @@ function Cards({ ids }: { ids: string[] }) {
     </div>
   );
 }
-function Landing() {
+function Landing({ search }: { search: () => void }) {
   return (
     <main id="main" tabIndex={-1}>
       <section className="hero">
@@ -98,11 +101,13 @@ function Landing() {
         </div>
       </section>
       <section className="wrap blockarea" id="resources">
-        <h2>What do you need today?</h2>
-        <p>
-          Find equipment, community support, colleges, jobs and official
-          resources.
-        </p>
+        <div className="resource-bar">
+          <h2>What do you need today?</h2>
+          <button className="find-open" onClick={search}>
+            <Search size={19} />
+            Search services
+          </button>
+        </div>
         <Cards
           ids={[
             "equipment",
@@ -257,6 +262,15 @@ function App() {
               <Link to="/community">Community</Link>
             </nav>
           )}
+          {id && !privateRoute && (
+            <button
+              className="find-open workspace-find"
+              onClick={() => show("Search services")}
+            >
+              <Search size={19} />
+              Search services
+            </button>
+          )}
           <button
             className="prefs"
             aria-label="Accessibility settings"
@@ -289,7 +303,7 @@ function App() {
         </div>
       </header>
       {!id ? (
-        <Landing />
+        <Landing search={() => show("Search services")} />
       ) : (
         <div className={privateRoute ? "shell auth-shell" : "shell"}>
           <aside>
@@ -398,7 +412,22 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={close}>
-          {modal === "Menu" ? <Navigation id={id} close={close} /> : settings}
+          {modal === "Menu" ? (
+            <>
+              <button
+                className="find-open"
+                onClick={() => show("Search services")}
+              >
+                <Search size={19} />
+                Search services
+              </button>
+              <Navigation id={id} close={close} />
+            </>
+          ) : modal === "Search services" ? (
+            <Finder close={close} />
+          ) : (
+            settings
+          )}
         </Dialog>
       )}
     </>

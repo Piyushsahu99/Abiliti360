@@ -1,0 +1,282 @@
+:root:not([data-theme="Dark"]):not([data-theme="High contrast"]) {
+  --ink: #122f3a;
+  --soft: #e4f5ee;
+  --wash: #f4f7f7;
+  --accent: #006354;
+  --btn: #006558;
+  --line: #d5e2df;
+  --text: #405661;
+}
+header .wrap {
+  width: min(92%, 84rem);
+}
+header nav a {
+  padding: 0.7rem 0.1rem;
+}
+header nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.hero {
+  padding: 0;
+  background: linear-gradient(120deg, var(--soft), var(--bg));
+}
+.hero .wrap {
+  width: min(92%, 84rem);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 0;
+  overflow: visible;
+  gap: 3%;
+  padding-block: clamp(1.5rem, 3.8vw, 4.5rem);
+}
+.hero .intro {
+  padding: 0;
+}
+.hero .intro h1 {
+  font-size: clamp(2.5rem, 4.85vw, 4.9rem);
+  letter-spacing: -0.058em;
+  line-height: 1.05;
+  margin: 1.25rem 0;
+}
+.hero .intro em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero .intro .eyebrow {
+  color: var(--accent);
+}
+.hero .intro p {
+  color: var(--text);
+  max-width: 43ch;
+  font-size: 1.13rem;
+}
+.hero .intro .primary {
+  color: var(--on);
+  background: var(--btn);
+  border-color: var(--btn);
+}
+.hero .intro .secondary {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--bg);
+}
+.hero .wrap > img {
+  border-radius: 46% 46% 1.8rem 1.8rem / 65% 65% 1.8rem 1.8rem;
+  min-height: 0;
+  aspect-ratio: 1.53;
+  height: auto;
+  align-self: center;
+  box-shadow: 9px 9px 0 #f5c968;
+}
+.resource-bar,
+.find-open,
+.finder a,
+.finder label {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.resource-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.resource-bar h2 {
+  margin: 0;
+}
+.find-open {
+  min-height: 46px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 0.65rem 1.1rem;
+  border-radius: 2rem;
+  font-weight: 550;
+  font-size: 1rem;
+  width: min(100%, 18rem);
+}
+.workspace-find {
+  margin-left: clamp(0rem, 5vw, 6rem);
+  background: var(--wash);
+}
+.find-open svg,
+.finder svg {
+  color: var(--accent);
+  flex: none;
+}
+.find-open:hover,
+.finder a:hover {
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.finder label {
+  border: 1px solid var(--text);
+  padding-inline: 0.8rem;
+  border-radius: 0.8rem;
+  margin: 1rem 0;
+}
+.finder input {
+  min-width: 0;
+  width: 100%;
+  padding: 0.9rem 0.25rem;
+  background: var(--bg);
+  color: var(--ink);
+}
+.finder a {
+  padding: 0.85rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.finder a span {
+  flex: 1;
+  min-width: 0;
+}
+.finder small {
+  display: block;
+  color: var(--text);
+  font-size: 0.94rem;
+}
+.blockarea .card {
+  padding: 1.2rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 5px 20px #122f3a09;
+}
+.blockarea .card .tile,
+.accountView .launchers .tile {
+  border-radius: 0.9rem;
+}
+.shell aside details a[aria-current] {
+  background: var(--soft);
+  color: var(--accent);
+  box-shadow: inset 4px 0 var(--accent);
+}
+.shell aside summary {
+  font-weight: 650;
+  color: var(--text);
+}
+.shell aside details a {
+  border-radius: 0.65rem;
+}
+.shell .accountView .welcome-banner {
+  padding: clamp(1.35rem, 2.7vw, 3rem);
+  padding-right: 34%;
+  background: #093d43;
+}
+.welcome-banner .horizon {
+  position: absolute;
+  bottom: 0;
+  right: -1%;
+  width: 43%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+.accountView .welcome-links {
+  gap: 1rem;
+}
+.accountView .welcome-links a:not(.primary) {
+  text-underline-offset: 0.3rem;
+}
+.accountView .launchers a {
+  font-weight: 650;
+  box-shadow: none;
+}
+.auth-shell main {
+  background: var(--wash);
+}
+.auth-shell .private-account.entry-layout {
+  padding: 0.8rem;
+  box-shadow: 0 18px 68px #173b4310;
+}
+.auth-shell .entry-layout .entry-art {
+  order: 2;
+  background: #093d43;
+  border-radius: 1.1rem;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+.entry-art .horizon {
+  margin-top: auto;
+  width: 100%;
+}
+.entry-layout .entry-art .eyebrow {
+  margin-top: clamp(2rem, 4vw, 4rem);
+}
+.entry-layout .entry-art em {
+  font-style: italic;
+}
+.entry-layout .entry-form .primary {
+  border-radius: 0.9rem;
+  min-height: 3.2rem;
+}
+.entry-layout .entry-form .entry-label {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 2rem;
+  padding: 0.42rem 0.85rem;
+  width: fit-content;
+  margin-bottom: 1rem;
+}
+.entry-layout .entry-form .account-panel input {
+  background: var(--wash);
+}
+@media (min-width: 52.01rem) and (max-width: 64rem) {
+  header .workspace-find {
+    width: auto;
+    margin: 0;
+  }
+}
+@media (max-width: 52rem) {
+  header .workspace-find {
+    display: none;
+  }
+}
+@media (max-width: 52rem) {
+  .hero .wrap {
+    flex-direction: column;
+    gap: 1.7rem;
+    width: 90%;
+  }
+  .hero .intro h1 {
+    font-size: clamp(2.3rem, 9.4vw, 3.8rem);
+    margin: 0.9rem 0;
+  }
+  .hero .intro p {
+    font-size: 1rem;
+  }
+  .hero .wrap > img {
+    height: clamp(11rem, 54vw, 20rem);
+    border-radius: 1.4rem 5rem 1.4rem 1.4rem;
+    box-shadow: 5px 5px 0 #f5c968;
+  }
+  .auth-shell .private-account.entry-layout:before {
+    display: none;
+  }
+  .auth-shell .private-account.entry-layout {
+    padding: 0;
+    border-top: 5px solid var(--accent);
+  }
+  .shell .accountView .welcome-banner {
+    padding: 1.25rem;
+  }
+  .welcome-banner .horizon {
+    display: none;
+  }
+  .resource-bar .find-open {
+    width: 100%;
+  }
+  .blockarea .cards {
+    gap: 0.85rem;
+    margin-top: 1.1rem;
+  }
+}
+[data-size="200%"] .shell .accountView .welcome-banner {
+  padding: 1rem;
+}
+[data-size="200%"] .welcome-banner .horizon,
+[data-theme="High contrast"] .horizon {
+  display: none;
+}
+[data-theme="High contrast"] .auth-shell .entry-layout .entry-art {
+  background: black;
+}

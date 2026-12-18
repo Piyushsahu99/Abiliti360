@@ -1,3 +1,4 @@
+import Horizon from "../Horizon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -183,14 +184,15 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
             Abiliti360
           </div>
           <h2>
-            Find your people.
+            A little help.
             <br />
-            <em>Find your next step.</em>
+            <em>More possibilities.</em>
           </h2>
           <p>
-            Ask the community, discover scholarships and find support near you.
+            Join a discussion, find a volunteer or plan everyday tasks with
+            someone you trust.
           </p>
-          <img src="/campus.webp" alt="" />
+          <Horizon />
         </div>
       )}
       <div className="entry-form">

@@ -42,6 +42,18 @@ try {
     assert.equal(await p.locator("header .brand").textContent(), "Abiliti360");
     assert.match(await p.title(), /Abiliti360$/);
     await check("home" + width);
+    await p.getByRole("button", { name: "Search services" }).click();
+    const finder = p.getByRole("searchbox", { name: "Find a service" });
+    await finder.focus();
+    await finder.fill("wheelchair");
+    await p.locator('dialog a[href="/equipment"]').waitFor();
+    await check("finder" + width);
+    await finder.fill("zzzzzzzz");
+    await p.getByText(/No matches/).waitFor();
+    await finder.fill("caregiver support");
+    await finder.press("Enter");
+    await p.waitForURL(url + "caregivers");
+    await p.goto(url);
     await p.getByLabel("Accessibility settings").focus();
     await p.keyboard.press("Enter");
     await p.getByRole("dialog").waitFor();
@@ -540,7 +552,7 @@ try {
   console.log(
     "Checked",
     routes.length,
-    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and opportunity review and personal dashboard and 175 axe scans",
+    "routes, 404, preferences, mobile navigation and marketplace requests and community flows and resource filters and career tracking, deadlines and learning, mentorship and opportunity review and personal dashboard and 180 axe scans",
     JSON.stringify(errors),
   );
   assert.deepEqual(errors, []);
