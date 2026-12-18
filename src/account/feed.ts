@@ -5,7 +5,10 @@ import * as equipment from "../equipment/rentals";
 import * as community from "../community/api";
 import * as help from "../network/api";
 
+export type Outcome =
+  "given" | "received" | "lend" | "borrow" | "care" | "reply";
 export type Update = {
+  outcome?: Outcome;
   id: string;
   source: string;
   title: string;
@@ -22,7 +25,8 @@ const row = (
   detail: string,
   path: string,
   urgent = false,
-): Row => ({ id, title, detail, path, urgent });
+  outcome?: Outcome,
+): Row => ({ id, title, detail, path, urgent, outcome });
 function due(day: string, today: string) {
   return day < today ? "Overdue" : day === today ? "Due today" : "Upcoming";
 }
@@ -50,6 +54,7 @@ async function tasks() {
         label + " · " + state + " · " + t.due,
         "/caregivers",
         !t.done && t.due <= today,
+        t.done ? "care" : undefined,
       );
     });
   });
@@ -86,6 +91,7 @@ async function rentals() {
             b.end,
           "/equipment",
           urgent,
+          b.state === "Returned" ? (i.mine ? "lend" : "borrow") : undefined,
         ),
       );
     }
@@ -122,6 +128,8 @@ async function discussions() {
         p.kind === "Post" ? p.data.title : "Your reply",
         p.state === "published" ? "Published" : "Declined",
         "/community",
+        false,
+        p.kind === "Comment" && p.state === "published" ? "reply" : undefined,
       ),
     );
   for (const r of replies) {
@@ -181,6 +189,14 @@ export async function collect(account: string) {
       async () => {
         const state = await help.network("list");
         seen = state.now;
+        const completed = new Map(
+          state.requests
+            .filter((r) => r.status === "Completed" && (r.mine || r.assigned))
+            .map((r) => [
+              r.id,
+              r.mine ? ("received" as const) : ("given" as const),
+            ]),
+        );
         return state.updates.map((n) => ({
           ...row(
             n.id + n.time,
@@ -193,6 +209,7 @@ export async function collect(account: string) {
               /New message|Awaiting confirmation|New match/.test(n.label),
           ),
           unread: n.unread,
+          outcome: completed.get(n.id),
         }));
       },
     ],
@@ -222,7 +239,15 @@ export async function collect(account: string) {
         }
       }),
   );
-  return { rows: batches.flat(), seen, failed };
+  return {
+    rows: batches.flat(),
+    seen,
+    failed,
+    available: sources
+      .filter(([, on]) => on)
+      .map(([name]) => name)
+      .filter((name) => !failed.includes(name)),
+  };
 }
 export async function readAssistance(seen: string) {
   await help.network("read", { seen });

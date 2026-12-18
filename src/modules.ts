@@ -1,5 +1,7 @@
 import {
   LayoutDashboard,
+  Compass,
+  ChartNoAxesColumnIncreasing,
   Users,
   Sparkles,
   Accessibility,
@@ -31,6 +33,18 @@ export const groups: [string, Item[]][] = [
     "Home",
     [
       ["dashboard", "Dashboard", LayoutDashboard, "Your support overview"],
+      [
+        "match",
+        "Scheme & job finder",
+        Compass,
+        "Compare eligibility rules and find jobs that fit your skills.",
+      ],
+      [
+        "impact",
+        "My impact",
+        ChartNoAxesColumnIncreasing,
+        "Check your completed activities and contributions.",
+      ],
       [
         "opportunities",
         "Opportunity Hub",

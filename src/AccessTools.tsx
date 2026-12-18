@@ -1,3 +1,4 @@
+import { useLang } from "./language";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -31,7 +32,8 @@ const phrases = [
 ] as const;
 
 export default function AccessTools() {
-  const [hindi, select] = useState(false),
+  const { hi, t } = useLang();
+  const [hindi, select] = useState(hi),
     [text, write] = useState(""),
     [card, display] = useState(""),
     [voices, load] = useState<SpeechSynthesisVoice[]>([]),
@@ -107,12 +109,14 @@ export default function AccessTools() {
       <section className="localHero">
         <div>
           <Link to="/settings">
-            Reading settings <ArrowUpRight size={17} />
+            {t("Reading settings", "पढ़ने की सेटिंग्स")} <ArrowUpRight size={17} />
           </Link>
-          <h1>Accessibility Tools</h1>
+          <h1>{t("Accessibility Tools", "सुगम्यता के साधन")}</h1>
           <p>
-            Show a message in large print or listen to text with a voice
-            installed on your device.
+            {t(
+              "Show a message in large print or listen to text with a voice installed on your device.",
+              "बड़े अक्षरों में संदेश दिखाएँ या डिवाइस की आवाज़ में टेक्स्ट सुनें।",
+            )}
           </p>
         </div>
         <div className="localGraphic" aria-hidden>
@@ -140,12 +144,17 @@ export default function AccessTools() {
         ))}
       </div>
       <a className="readerJump" href="#reader">
-        Jump to text reader ↓
+        {t("Jump to text reader \u2193", "टेक्स्ट रीडर पर जाएँ ↓")}
       </a>
       <div className="kitPanels">
         <section>
-          <h2>Quick messages</h2>
-          <p>Choose a phrase to show it to someone.</p>
+          <h2>{t("Quick messages", "त्वरित संदेश")}</h2>
+          <p>
+            {t(
+              "Choose a phrase to show it to someone.",
+              "सामने वाले को दिखाने के लिए संदेश चुनें।",
+            )}
+          </p>
           <div className="phrases">
             {phrases.map(([Icon, en, hi]) => (
               <button
@@ -164,10 +173,10 @@ export default function AccessTools() {
         </section>
         <section className="localBox">
           <h2 id="reader" tabIndex={-1}>
-            Text reader
+            {t("Text reader", "टेक्स्ट रीडर")}
           </h2>
           <label>
-            Type or paste text
+            {t("Type or paste text", "लिखें या पेस्ट करें")}
             <textarea
               lang={lang}
               value={text}
@@ -191,12 +200,12 @@ export default function AccessTools() {
                 write("");
               }}
             >
-              Clear text
+              {t("Clear text", "हटाएँ")}
             </button>
           </div>
           {voice ? (
             <label>
-              Reading speed
+              {t("Reading speed", "पढ़ने की गति")}
               <select
                 value={rate}
                 onChange={(e) => {
@@ -204,9 +213,9 @@ export default function AccessTools() {
                   speed(Number(e.target.value));
                 }}
               >
-                <option value={0.75}>Slow</option>
-                <option value={1}>Normal</option>
-                <option value={1.25}>Fast</option>
+                <option value={0.75}>{t("Slow", "धीमी")}</option>
+                <option value={1}>{t("Normal", "सामान्य")}</option>
+                <option value={1.25}>{t("Fast", "तेज़")}</option>
               </select>
             </label>
           ) : (
@@ -225,12 +234,12 @@ export default function AccessTools() {
                 {playing ? (
                   <>
                     <Square size={16} />
-                    Stop reading
+                    {t("Stop reading", "रोकें")}
                   </>
                 ) : (
                   <>
                     <Volume2 size={18} />
-                    Read aloud
+                    {t("Read aloud", "सुनें")}
                   </>
                 )}
               </button>
@@ -244,13 +253,15 @@ export default function AccessTools() {
               }}
             >
               <Maximize2 size={17} />
-              Show large text
+              {t("Show large text", "बड़े अक्षरों में दिखाएँ")}
             </button>
           </div>
           <p role="status">{status}</p>
           <p>
-            Abiliti360 does not save or upload your text. Changing the language
-            changes the phrases and voice. It does not translate your text.
+            {t(
+              "Abiliti360 does not save or upload your text. Changing the language changes the phrases and voice. It does not translate your text.",
+              "आपका टेक्स्ट सहेजा या अपलोड नहीं होता। भाषा बदलने से संदेश और आवाज़ बदलते हैं। टेक्स्ट का अनुवाद नहीं होता।",
+            )}
           </p>
         </section>
       </div>
@@ -260,7 +271,7 @@ export default function AccessTools() {
             {card}
           </p>
           <button className="primary" onClick={() => display("")}>
-            Done
+            {t("Done", "बंद करें")}
           </button>
         </Dialog>
       )}

@@ -1,0 +1,65 @@
+.matchActions,
+.matchFields,
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1.1rem 0;
+}
+.matchFields,
+.metrics {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.matchFields label {
+  min-width: 0;
+  margin: 0;
+}
+.matches summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 650;
+  min-height: 44px;
+}
+.matches .localBox {
+  margin: 1.1rem 0;
+}
+.matches h2 {
+  font-size: 1.45rem;
+  margin: 0.7rem 0;
+}
+.matches p {
+  margin: 0.65rem 0;
+}
+.matchActions a:not(.primary, .secondary),
+.matches p a {
+  color: var(--accent);
+  text-decoration: underline;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.metrics {
+  align-items: stretch;
+}
+.metrics a {
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 1rem;
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.metrics a:hover {
+  border-color: var(--accent);
+}
+.metrics strong {
+  display: block;
+  color: var(--accent);
+  font-size: 1.75rem;
+}
+.metrics svg {
+  display: inline;
+}

@@ -280,3 +280,45 @@ header nav a:hover {
 [data-theme="High contrast"] .auth-shell .entry-layout .entry-art {
   background: black;
 }
+header .langSwitch {
+  color: var(--accent);
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0.25rem;
+  min-width: 2.8rem;
+}
+html[lang="hi"] :is(h1, h2, h3, .intro em, .eyebrow) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+html[lang="hi"] .intro em {
+  font-family: inherit;
+  font-style: normal;
+}
+@media (max-width: 75rem) {
+  header .wrap {
+    gap: 0.55rem;
+  }
+  header nav {
+    gap: 1rem;
+  }
+}
+@media (max-width: 34rem) {
+  header .wrap {
+    gap: 0.25rem;
+    width: 96%;
+  }
+  header .brand img {
+    width: 2rem;
+    height: 2rem;
+  }
+  header .brand {
+    font-size: 1rem;
+  }
+  header .langSwitch {
+    font-size: 0.85rem;
+  }
+  header .account-entry {
+    padding-inline: 0.45rem;
+  }
+}

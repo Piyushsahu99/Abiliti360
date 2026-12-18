@@ -1,3 +1,4 @@
+import { useLang } from "../language";
 import Horizon from "../Horizon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
@@ -16,6 +17,8 @@ const labels = {
 type Step = keyof typeof labels;
 
 export default function PrivateAccount({ staff }: { staff: boolean }) {
+  const { t } = useLang();
+
   const [step, setStep] = useState<Step>(() =>
     !staff && new URLSearchParams(location.search).get("mode") === "register"
       ? "register"
@@ -184,13 +187,15 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
             Abiliti360
           </div>
           <h2>
-            A little help.
+            {t("A little help.", "थोड़ी सी मदद।")}
             <br />
-            <em>More possibilities.</em>
+            <em>{t("More possibilities.", "कई संभावनाएँ।")}</em>
           </h2>
           <p>
-            Join a discussion, find a volunteer or plan everyday tasks with
-            someone you trust.
+            {t(
+              "Join a discussion, find a volunteer or plan everyday tasks with someone you trust.",
+              "चर्चा में शामिल हों, स्वयंसेवक खोजें या अपनों के साथ रोज़ के काम बाँटें।",
+            )}
           </p>
           <Horizon />
         </div>
@@ -198,26 +203,37 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
       <div className="entry-form">
         <div className="entry-label">
           <ShieldCheck size={18} />
-          {staff ? "Staff access" : "Private account"}
+          {staff
+            ? t("Staff access", "कर्मचारी लॉग इन")
+            : t("Private account", "निजी खाता")}
         </div>
         <h1 ref={heading} tabIndex={-1}>
           {staff
-            ? "Staff access"
+            ? t("Staff access", "कर्मचारी लॉग इन")
             : user
-              ? "Your account"
+              ? t("Your account", "आपका खाता")
               : !auth.enabled
-                ? "Private account"
+                ? t("Private account", "निजी खाता")
                 : step === "login"
-                  ? "Welcome back"
-                  : labels[step]}
+                  ? t("Welcome back", "आपका स्वागत है")
+                  : t(
+                      labels[step],
+                      {
+                        login: "लॉग इन",
+                        register: "खाता बनाएँ",
+                        verify: "ईमेल सत्यापित करें",
+                        forgot: "रीसेट कोड भेजें",
+                        reset: "पासवर्ड बदलें",
+                      }[step],
+                    )}
         </h1>
         {user && (
           <div className="actions">
             <Link className="secondary" to="/dashboard">
-              Go to dashboard <ArrowRight size={17} />
+              {t("Go to dashboard", "डैशबोर्ड खोलें")} <ArrowRight size={17} />
             </Link>
             <Link className="primary" to="/community">
-              Open community
+              {t("Open community", "समुदाय खोलें")}
             </Link>
           </div>
         )}
@@ -234,7 +250,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           <>
             {!editing && (
               <>
-                <p role="status">{busy ? "Please wait…" : notice}</p>
+                <p role="status">
+                  {busy ? t("Please wait…", "कृपया प्रतीक्षा करें…") : notice}
+                </p>
                 <p role="alert">{error}</p>
               </>
             )}
@@ -255,12 +273,14 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                     <>
                       {step === "login" && (
                         <p>
-                          Sign in to view your profile and join the
-                          conversation.
+                          {t(
+                            "Sign in to view your profile and join the conversation.",
+                            "अपनी प्रोफ़ाइल देखने और चर्चा में शामिल होने के लिए लॉग इन करें।",
+                          )}
                         </p>
                       )}
                       <label>
-                        Email
+                        {t("Email", "ईमेल")}
                         <input
                           placeholder="you@example.com"
                           autoComplete="username"
@@ -273,7 +293,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                       </label>
                       {codeNeeded && (
                         <label>
-                          Email code
+                          {t("Email code", "ईमेल पर मिला कोड")}
                           <input
                             name="code"
                             autoComplete="one-time-code"
@@ -286,7 +306,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                       {(newPassword || step === "login") && (
                         <div className="password-field">
                           <label htmlFor="account-password">
-                            {newPassword ? "New password" : "Password"}
+                            {newPassword
+                              ? t("New password", "नया पासवर्ड")
+                              : t("Password", "पासवर्ड")}
                           </label>
                           <div>
                             <input
@@ -308,7 +330,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             <button
                               type="button"
                               aria-label={
-                                visible ? "Hide password" : "Show password"
+                                visible
+                                  ? t("Hide password", "पासवर्ड छिपाएँ")
+                                  : t("Show password", "पासवर्ड दिखाएँ")
                               }
                               onClick={() => reveal(!visible)}
                             >
@@ -323,18 +347,33 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                       )}
                       {newPassword && (
                         <p id="policy">
-                          Use at least 12 characters with upper and lower case
-                          letters, a number and a symbol such as ! or @.
+                          {t(
+                            "Use at least 12 characters with upper and lower case letters, a number and a symbol such as ! or @.",
+                            "कम से कम 12 अक्षर रखें। अंग्रेज़ी के बड़े और छोटे अक्षर, एक अंक और ! या @ जैसे चिह्न का उपयोग करें।",
+                          )}
                         </p>
                       )}
                       {step === "register" && (
                         <label>
-                          <input required type="checkbox" /> I agree to store my
-                          email and private profile in Amazon Cognito in the
-                          United States. I can delete my account here.
+                          <input required type="checkbox" />{" "}
+                          {t(
+                            "I agree to store my email and private profile in Amazon Cognito in the United States. I can delete my account here.",
+                            "मैं अपना ईमेल और निजी प्रोफ़ाइल अमेरिका में Amazon Cognito में रखने को सहमत हूँ। मैं यहाँ अपना खाता हटा सकता हूँ।",
+                          )}
                         </label>
                       )}
-                      <button className="primary">{labels[step]}</button>
+                      <button className="primary">
+                        {t(
+                          labels[step],
+                          {
+                            login: "लॉग इन",
+                            register: "खाता बनाएँ",
+                            verify: "ईमेल सत्यापित करें",
+                            forgot: "रीसेट कोड भेजें",
+                            reset: "पासवर्ड बदलें",
+                          }[step],
+                        )}
+                      </button>
                       <div className="actions">
                         {step === "login" ? (
                           <>
@@ -343,21 +382,21 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                               type="button"
                               onClick={() => change("register")}
                             >
-                              Create account
+                              {t("Create account", "खाता बनाएँ")}
                             </button>
                             <button
                               className="secondary"
                               type="button"
                               onClick={() => change("verify")}
                             >
-                              Verify email
+                              {t("Verify email", "ईमेल सत्यापित करें")}
                             </button>
                             <button
                               className="secondary"
                               type="button"
                               onClick={() => change("forgot")}
                             >
-                              Forgot password?
+                              {t("Forgot password?", "पासवर्ड भूल गए?")}
                             </button>
                           </>
                         ) : (
@@ -366,7 +405,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                             className="secondary"
                             onClick={() => change("login")}
                           >
-                            Back to sign in
+                            {t("Back to sign in", "लॉग इन पर लौटें")}
                           </button>
                         )}
                         {codeNeeded && (
@@ -412,7 +451,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           })
                         }
                       >
-                        Sign out
+                        {t("Sign out", "लॉग आउट")}
                       </button>
                       {staff ? (
                         <>
@@ -527,7 +566,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           </button>
                           <div ref={feedback}>
                             <div role="status">
-                              {busy ? "Please wait…" : notice}
+                              {busy
+                                ? t("Please wait…", "कृपया प्रतीक्षा करें…")
+                                : notice}
                             </div>
                             <div role="alert">{error}</div>
                           </div>
@@ -572,9 +613,15 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
         {!user && (
           <div className="guest-exit">
             <Link to="/dashboard">
-              Explore without signing in <ArrowRight size={17} />
+              {t("Explore without signing in", "बिना लॉग इन देखिए")}{" "}
+              <ArrowRight size={17} />
             </Link>
-            <p>On a shared device? Sign out when you finish.</p>
+            <p>
+              {t(
+                "On a shared device? Sign out when you finish.",
+                "साझा डिवाइस पर काम पूरा होने के बाद लॉग आउट करें।",
+              )}
+            </p>
           </div>
         )}
       </div>

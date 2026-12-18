@@ -181,3 +181,13 @@ Run npm run test:updates, npm run test:network and npm run test:care for simulat
 Open /tools or use the accessibility settings dialog. Choose English or Hindi and tap a preset message to show it in large type. Type or paste up to 3,000 characters for a custom message or local speech. The language selector does not translate text. The app does not persist or upload reader text. A compatible device voice is required for audio. Large text works independently.
 
 Run npm run test:tools to check the display, voice fallback and simulated local playback. Confirm audio quality separately on target devices.
+
+## Scheme and job finder
+
+Visit [the finder](https://abiliti360.amplify.app/match) to check six schemes. Answers are optional and stay in page memory. Missing answers remain unresolved. The screening covers selected rules from the linked guides. Verify current intake, documentation, cut-off dates and final eligibility with the issuing authority.
+
+[Job matching](https://abiliti360.amplify.app/match?jobs) ranks matching keywords in English titles or summaries and filters the existing snapshot by location, remote work and reservation information. Signed-in users may choose to fill career and city from their profile. The support selector drafts a question for the employer. It cannot verify accommodations or submit applications.
+
+Choose हिन्दी in the header for translated navigation, core account controls, accessibility settings, finder and impact views. Some workflows, listings and original guidance remain in English. Use [My impact](https://abiliti360.amplify.app/impact) after signing in to see current activity counts. Unavailable services are marked separately. Device demos are excluded.
+
+Run npm run test:matches and npm run test:updates with CHROME_PATH set to Chromium. Bedrock remains pending in PROJECT_STATUS.md.

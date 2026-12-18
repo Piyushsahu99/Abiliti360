@@ -1,3 +1,4 @@
+import { Language, useLang, names, desc } from "./language";
 import { AccountProvider } from "./account/store";
 import { UpdateProvider, useUpdates } from "./account/Updates";
 import { Account, usePlan } from "./account/Account";
@@ -46,6 +47,7 @@ function Brand() {
   );
 }
 function Cards({ ids }: { ids: string[] }) {
+  const { t } = useLang();
   return (
     <div className="cards">
       {ids.map((id) => {
@@ -58,8 +60,8 @@ function Cards({ ids }: { ids: string[] }) {
               </span>
               <ArrowUpRight size={21} />
             </div>
-            <h3>{name}</h3>
-            <p>{description}</p>
+            <h3>{t(name, names[id])}</h3>
+            <p>{t(description, desc[id] || names[id])}</p>
           </Link>
         );
       })}
@@ -67,6 +69,7 @@ function Cards({ ids }: { ids: string[] }) {
   );
 }
 function Landing({ search }: { search: () => void }) {
+  const { t } = useLang();
   return (
     <main id="main" tabIndex={-1}>
       <section className="hero">
@@ -74,24 +77,29 @@ function Landing({ search }: { search: () => void }) {
           <div className="intro">
             <div className="eyebrow">
               <span />
-              Disability support across India
+              {t(
+                "Disability support across India",
+                "भारत भर में दिव्यांगजनों के लिए सहायता",
+              )}
             </div>
             <h1>
-              Find support.
+              {t("Find support.", "सहायता पाएँ।")}
               <br />
-              <em>Build your future.</em>
+              <em>{t("Build your future.", "अपना भविष्य बनाएँ।")}</em>
             </h1>
             <p>
-              Borrow equipment, find a volunteer nearby and explore inclusive
-              jobs and scholarships in one place.
+              {t(
+                "Borrow equipment, find a volunteer nearby and explore inclusive jobs and scholarships in one place.",
+                "उपकरण, स्वयंसेवक, नौकरी और छात्रवृत्ति एक ही जगह खोजें।",
+              )}
             </p>
             <div className="actions">
               <Link className="primary" to="/dashboard">
-                Explore dashboard <ArrowRight size={19} />
+                {t("Explore dashboard", "डैशबोर्ड खोलें")} <ArrowRight size={19} />
               </Link>
-              <Link className="secondary" to="/assistance">
+              <Link className="secondary" to="/match">
                 <HandHeart size={19} />
-                Request help
+                {t("Find schemes & jobs", "योजनाएँ और नौकरी खोजें")}
               </Link>
             </div>
           </div>
@@ -103,10 +111,10 @@ function Landing({ search }: { search: () => void }) {
       </section>
       <section className="wrap blockarea" id="resources">
         <div className="resource-bar">
-          <h2>What do you need today?</h2>
+          <h2>{t("What do you need today?", "आज आपको क्या चाहिए?")}</h2>
           <button className="find-open" onClick={search}>
             <Search size={19} />
-            Search services
+            {t("Search services", "सेवाएँ खोजें")}
           </button>
         </div>
         <Cards
@@ -127,23 +135,33 @@ function Landing({ search }: { search: () => void }) {
       <section className="wrap info" id="how">
         <div>
           <Sparkles />
-          <h2>Find a volunteer</h2>
+          <h2>{t("Find a volunteer", "स्वयंसेवक खोजें")}</h2>
           <p>
-            Choose a city, support category, date and time. Matching volunteers
-            can accept. Coordinate in private and confirm when the task is
-            complete.
+            {t(
+              "Choose a city, support category, date and time. Matching volunteers can accept. Coordinate in private and confirm when the task is complete.",
+              "शहर, सहायता का प्रकार, तारीख और समय चुनें। स्वयंसेवक से निजी तौर पर बात करें और काम पूरा होने पर पुष्टि करें।",
+            )}
           </p>
         </div>
         <div id="access">
           <CircleCheck />
-          <h2>Make it yours</h2>
+          <h2>{t("Make it yours", "अपनी पसंद से बदलें")}</h2>
           <p>
-            Navigate by keyboard, adjust text size, increase contrast or reduce
-            motion. Your choices stay in this browser.
+            {t(
+              "Navigate by keyboard, adjust text size, increase contrast or reduce motion. Your choices stay in this browser.",
+              "कीबोर्ड का उपयोग करें, अक्षर बड़े करें या रंगों का अंतर बढ़ाएँ। आपकी पसंद इस ब्राउज़र में रहेगी।",
+            )}
           </p>
-          <Link to="/settings">Adjust accessibility settings →</Link>
+          <Link to="/settings">
+            {t("Adjust accessibility settings \u2192", "सुगम्यता सेटिंग्स बदलें →")}
+          </Link>
           <p>
-            <Link to="/tools">Try the text reader and quick messages →</Link>
+            <Link to="/tools">
+              {t(
+                "Try the text reader and quick messages \u2192",
+                "टेक्स्ट रीडर और त्वरित संदेश →",
+              )}
+            </Link>
           </p>
         </div>
       </section>
@@ -151,18 +169,25 @@ function Landing({ search }: { search: () => void }) {
         <div className="wrap">
           <Brand />
           <div>
-            <strong>Privacy</strong>
-            <p>Display preferences and demo activity stay in this browser.</p>
+            <strong>{t("Privacy", "गोपनीयता")}</strong>
+            <p>
+              {t(
+                "Display preferences and demo activity stay in this browser.",
+                "स्क्रीन की पसंद और डेमो की गतिविधि इसी ब्राउज़र में रहती है।",
+              )}
+            </p>
           </div>
           <div>
-            <strong>Safety</strong>
+            <strong>{t("Safety", "सुरक्षा")}</strong>
             <p>
-              Volunteer help is for planned tasks. Availability and identity are
-              not guaranteed.
+              {t(
+                "Volunteer help is for planned tasks. Availability and identity are not guaranteed.",
+                "स्वयंसेवा पहले से तय कामों के लिए है। उपलब्धता और पहचान की गारंटी नहीं है।",
+              )}
             </p>
           </div>
           <a href="https://github.com/Piyushsahu99/Abiliti360/issues">
-            Contact via GitHub ↗
+            {t("Contact via GitHub \u2197", "GitHub पर संपर्क करें ↗")}
           </a>
         </div>
       </footer>
@@ -170,6 +195,7 @@ function Landing({ search }: { search: () => void }) {
   );
 }
 function Navigation({ id, close }: { id: string; close?: () => void }) {
+  const { t } = useLang();
   return (
     <nav aria-label="Workspace">
       {groups.map(([name, entries]) => (
@@ -178,7 +204,7 @@ function Navigation({ id, close }: { id: string; close?: () => void }) {
           open={name === "Home" || entries.some(([key]) => key === id)}
         >
           <summary>
-            {name}
+            {t(name, names[name])}
             <ChevronDown size={16} />
           </summary>
           {entries.map(([key, title, Icon]) => (
@@ -189,7 +215,7 @@ function Navigation({ id, close }: { id: string; close?: () => void }) {
               key={key}
             >
               <Icon size={19} />
-              {title}
+              {t(title, names[key])}
             </Link>
           ))}
         </details>
@@ -198,16 +224,18 @@ function Navigation({ id, close }: { id: string; close?: () => void }) {
   );
 }
 function Dashboard({ learning }: { learning: LearningStore }) {
+  const { t } = useLang();
   return (
     <>
       <Account page="dashboard" title="Dashboard" />
       <LearningSummary store={learning} />
-      <h2>Quick links</h2>
-      <p>Explore equipment and upcoming services</p>
+      <h2>{t("Quick links", "महत्वपूर्ण लिंक")}</h2>
+      <p>{t("Explore equipment and upcoming services", "उपकरण और सेवाएँ देखें")}</p>
       <Cards ids={["equipment", "assistance", "jobs", "events"]} />
     </>
   );
 }
+const Matches = lazy(() => import("./Matches"));
 const AccessTools = lazy(() => import("./AccessTools"));
 const Caregivers = lazy(() => import("./Caregivers"));
 const Portal = lazy(() => import("./hub/Portal"));
@@ -236,6 +264,7 @@ function NotificationBell() {
   );
 }
 function App() {
+  const { hi, t, toggle } = useLang();
   const desk = useBoard();
   const learning = useLearning();
   const { pathname } = useLocation(),
@@ -264,14 +293,14 @@ function App() {
   return (
     <>
       <a className="skip" href="#main">
-        Skip to content
+        {t("Skip to content", "मुख्य सामग्री पर जाएँ")}
       </a>
       <header>
         <div className="wrap">
           {id && (
             <button
               className="mobile"
-              aria-label="Open navigation"
+              aria-label={t("Open navigation", "मेन्यू खोलें")}
               onClick={() => show("Menu")}
             >
               <Menu />
@@ -280,9 +309,9 @@ function App() {
           <Brand />
           {!id && (
             <nav aria-label="Main">
-              <a href="#resources">Resources</a>
-              <Link to="/volunteers">Volunteer</Link>
-              <Link to="/community">Community</Link>
+              <a href="#resources">{t("Resources", "संसाधन")}</a>
+              <Link to="/volunteers">{t("Volunteer", "स्वयंसेवा")}</Link>
+              <Link to="/community">{t("Community", "समुदाय")}</Link>
             </nav>
           )}
           {id && !privateRoute && (
@@ -291,20 +320,28 @@ function App() {
               onClick={() => show("Search services")}
             >
               <Search size={19} />
-              Search services
+              {t("Search services", "सेवाएँ खोजें")}
             </button>
           )}
           <button
+            aria-label={hi ? "English interface" : "हिन्दी इंटरफ़ेस"}
+            className="langSwitch"
+            lang={hi ? "en" : "hi"}
+            onClick={toggle}
+          >
+            {hi ? "English" : "हिन्दी"}
+          </button>
+          <button
             className="prefs"
-            aria-label="Accessibility settings"
+            aria-label={t("Accessibility settings", "सुगम्यता सेटिंग्स")}
             onClick={() => show("Accessibility settings")}
           >
             <Accessibility size={21} />
-            <span>Accessibility</span>
+            <span>{t("Accessibility", "सुगम्यता")}</span>
           </button>
           {!id && (
             <Link className="join-link" to="/account?mode=register">
-              Create account
+              {t("Create account", "खाता बनाएँ")}
             </Link>
           )}
           {id && !privateRoute && <NotificationBell />}
@@ -313,7 +350,11 @@ function App() {
             to={privateRoute ? "/dashboard" : "/account"}
           >
             <CircleUserRound size={19} />
-            {privateRoute ? "Dashboard" : id ? "Account" : "Sign in"}
+            {privateRoute
+              ? t("Dashboard", "डैशबोर्ड")
+              : id
+                ? t("Account", "खाता")
+                : t("Sign in", "लॉग इन")}
           </Link>
         </div>
       </header>
@@ -328,6 +369,12 @@ function App() {
             {privateRoute ? (
               <Suspense fallback={<p role="status">Loading account…</p>}>
                 <PrivateAccount key={id} staff={id === "staff"} />
+              </Suspense>
+            ) : id === "match" || id === "impact" ? (
+              <Suspense
+                fallback={<p role="status">{t("Loading…", "लोड हो रहा है…")}</p>}
+              >
+                <Matches key={id} impact={id === "impact"} />
               </Suspense>
             ) : id === "caregivers" ? (
               <Suspense fallback={<p role="status">Loading shared tasks…</p>}>
@@ -424,7 +471,17 @@ function App() {
         </div>
       )}
       {modal && (
-        <Dialog title={modal} close={close}>
+        <Dialog
+          title={t(
+            modal,
+            modal === "Menu"
+              ? "मेन्यू"
+              : modal === "Search services"
+                ? "सेवाएँ खोजें"
+                : "सुगम्यता सेटिंग्स",
+          )}
+          close={close}
+        >
           {modal === "Menu" ? (
             <>
               <button
@@ -432,7 +489,7 @@ function App() {
                 onClick={() => show("Search services")}
               >
                 <Search size={19} />
-                Search services
+                {t("Search services", "सेवाएँ खोजें")}
               </button>
               <Navigation id={id} close={close} />
             </>
@@ -442,7 +499,7 @@ function App() {
             <>
               {settings}
               <Link className="secondary" to="/tools" onClick={close}>
-                Text reader and quick messages
+                {t("Text reader and quick messages", "टेक्स्ट रीडर और त्वरित संदेश")}
               </Link>
             </>
           )}
@@ -454,9 +511,11 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <AccountProvider>
-      <UpdateProvider>
-        <App />
-      </UpdateProvider>
+      <Language>
+        <UpdateProvider>
+          <App />
+        </UpdateProvider>
+      </Language>
     </AccountProvider>
   </BrowserRouter>,
 );

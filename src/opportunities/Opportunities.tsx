@@ -1,3 +1,4 @@
+import { useLang, hindiFilter, names } from "../language";
 import { Save } from "../account/store";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -147,6 +148,7 @@ export function Opportunities({
   title: string;
   education: boolean;
 }) {
+  const { t } = useLang();
   const params = new URLSearchParams(location.search);
   const [q, search] = useState(education ? "" : (params.get("role") ?? "")),
     [filter, choose] = useState("All"),
@@ -219,7 +221,12 @@ export function Opportunities({
           {education ? "Compare scholarships" : "Explore colleges"} →
         </Link>
       </div>
-      <h1>{title}</h1>
+      <h1>{t(title, names[education ? "education" : "jobs"])}</h1>
+      {!education ? (
+        <Link className="secondary" to="/match?jobs">
+          {t("Match jobs to my skills", "कौशल के अनुसार नौकरी खोजें")} →
+        </Link>
+      ) : null}
       <p>
         {education
           ? "Check admission routes, fees and hostel access. Confirm room availability and current charges before travelling."
@@ -238,7 +245,7 @@ export function Opportunities({
                   onClick={() => change(s)}
                 >
                   <Icon size={18} />
-                  {s}
+                  {t(s, ["खोजें", "मेरे आवेदन", "तैयारी"][i])}
                   {i === 1 ? " (" + store.list.length + ")" : ""}
                 </button>
               );
@@ -271,7 +278,9 @@ export function Opportunities({
           <section className="finder" aria-label="Search and filters">
             <div className="choices">
               <label>
-                Search {education ? "colleges" : "opportunities"}
+                {education
+                  ? t("Search colleges", "कॉलेज खोजें")
+                  : t("Search opportunities", "अवसर खोजें")}
                 <input
                   type="search"
                   value={q}
@@ -282,7 +291,7 @@ export function Opportunities({
                 />
               </label>
               <label>
-                {education ? "City" : "Category"}
+                {education ? t("City", "शहर") : t("Category", "श्रेणी")}
                 <select value={filter} onChange={(e) => choose(e.target.value)}>
                   {[
                     "All",
@@ -292,13 +301,15 @@ export function Opportunities({
                         : channels.map((c) => c.kind),
                     ),
                   ].map((s) => (
-                    <option key={s}>{s}</option>
+                    <option key={s} value={s}>
+                      {t(s, hindiFilter(s))}
+                    </option>
                   ))}
                 </select>
               </label>
               {!education && (
                 <label>
-                  Source type
+                  {t("Source type", "स्रोत का प्रकार")}
                   <select value={mode} onChange={(e) => kind(e.target.value)}>
                     {[
                       "All sources",
@@ -309,7 +320,9 @@ export function Opportunities({
                       "Career portals",
                       "Past deadlines",
                     ].map((m) => (
-                      <option key={m}>{m}</option>
+                      <option key={m} value={m}>
+                        {t(m, hindiFilter(m))}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -326,7 +339,7 @@ export function Opportunities({
                   kind("All sources");
                 }}
               >
-                Clear filters
+                {t("Clear filters", "फ़िल्टर हटाएँ")}
               </button>
             </div>
           </section>
