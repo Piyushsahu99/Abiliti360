@@ -39,6 +39,8 @@ import "./style.css";
 import "./refresh.css";
 import "./experience.css";
 import "./studio.css";
+import { Feedback, contact } from "./Feedback";
+import "./home.css";
 import Finder from "./Finder";
 
 function Brand() {
@@ -71,131 +73,274 @@ function Cards({ ids }: { ids: string[] }) {
     </div>
   );
 }
-function Landing({ search }: { search: () => void }) {
+function Landing({
+  search,
+  onMember,
+}: {
+  search: () => void;
+  onMember: (value: boolean) => void;
+}) {
   const { t } = useLang();
+  const featured = [
+    [
+      "equipment",
+      "Borrow equipment",
+      "उपकरण उधार लें",
+      "Find wheelchairs, walkers and daily aids near you.",
+      "अपने पास व्हीलचेयर और वॉकर खोजें।",
+    ],
+    [
+      "match",
+      "Find schemes & jobs",
+      "योजनाएँ और नौकरी खोजें",
+      "Explore opportunities that match your needs.",
+      "अपनी ज़रूरत से जुड़ी योजनाएँ और नौकरियाँ देखें।",
+    ],
+    [
+      "assistance",
+      "Request a volunteer",
+      "स्वयंसेवक की मदद लें",
+      "Plan help for a visit, errand or journey.",
+      "यात्रा या रोज़मर्रा के काम के लिए मदद माँगें।",
+    ],
+    [
+      "academy",
+      "Learn ISL & Braille",
+      "सांकेतिक भाषा और ब्रेल",
+      "Start with a sign or practise a letter.",
+      "पहला संकेत सीखें या अक्षर का अभ्यास करें।",
+    ],
+    [
+      "marketplace",
+      "Equipment marketplace",
+      "उपकरण बाज़ार",
+      "Compare power chairs, smart glasses and supports.",
+      "पावर व्हीलचेयर, चश्मे और सपोर्ट देखें।",
+    ],
+    [
+      "community",
+      "Ask the community",
+      "समुदाय से पूछें",
+      "Share a question or help someone with an answer.",
+      "प्रश्न पूछें या जवाब देकर मदद करें।",
+    ],
+  ];
   return (
-    <main id="main" tabIndex={-1}>
-      <section className="hero">
-        <div className="wrap">
-          <div className="intro">
-            <div className="eyebrow">
-              <span />
+    <main className="newHome" id="main" tabIndex={-1}>
+      <section className="firstView">
+        <div className="homeWidth welcomeGrid">
+          <div>
+            <span className="micro">
+              <span className="spot" />
               {t(
                 "Disability support across India",
                 "भारत भर में दिव्यांगजनों के लिए सहायता",
               )}
-            </div>
+            </span>
             <h1>
-              {t("Find support.", "सहायता पाएँ।")}
+              {t("Everyday support,", "हर दिन का साथ,")}
               <br />
-              <em>{t("Build your future.", "अपना भविष्य बनाएँ।")}</em>
+              <em>{t("your way.", "आपके तरीके से।")}</em>
             </h1>
             <p>
               {t(
-                "Borrow equipment, find a volunteer nearby and explore inclusive jobs and scholarships in one place.",
-                "उपकरण, स्वयंसेवक, नौकरी और छात्रवृत्ति एक ही जगह खोजें।",
+                "Abiliti360 helps people with disabilities and their families find equipment, local support and opportunities to learn and work.",
+                "Abiliti360 दिव्यांगजनों और उनके परिवारों को उपकरण, स्थानीय सहायता, पढ़ाई और रोज़गार के अवसर खोजने में मदद करता है।",
               )}
             </p>
             <div className="actions">
-              <Link className="primary" to="/dashboard">
-                {t("Explore dashboard", "डैशबोर्ड खोलें")} <ArrowRight size={19} />
-              </Link>
-              <Link className="secondary" to="/match">
-                <HandHeart size={19} />
-                {t("Find schemes & jobs", "योजनाएँ और नौकरी खोजें")}
+              <button className="primary" onClick={search}>
+                <Search size={20} />
+                {t("Search services", "सेवाएँ खोजें")}
+              </button>
+              <Link className="secondary" to="/ai">
+                <Mic size={20} />
+                {t("Ask by voice", "बोलकर पूछें")}
               </Link>
             </div>
-          </div>
-          <img
-            src="/campus.webp"
-            alt="Two students, one using a wheelchair, plan their route on campus."
-          />
-        </div>
-      </section>
-      <section className="wrap blockarea" id="resources">
-        <div className="resource-bar">
-          <h2>{t("What do you need today?", "आज आपको क्या चाहिए?")}</h2>
-          <button className="find-open" onClick={search}>
-            <Search size={19} />
-            {t("Search services", "सेवाएँ खोजें")}
-          </button>
-        </div>
-        <Cards
-          ids={[
-            "chat",
-            "academy",
-            "guides",
-            "games",
-            "equipment",
-            "volunteers",
-            "community",
-            "education",
-            "jobs",
-            "schemes",
-            "travel",
-            "scholarships",
-            "rights",
-            "assistance",
-          ]}
-        />
-      </section>
-      <section className="wrap info" id="how">
-        <div>
-          <Sparkles />
-          <h2>{t("Find a volunteer", "स्वयंसेवक खोजें")}</h2>
-          <p>
-            {t(
-              "Choose a city, support category, date and time. Matching volunteers can accept. Coordinate in private and confirm when the task is complete.",
-              "शहर, सहायता का प्रकार, तारीख और समय चुनें। स्वयंसेवक से निजी तौर पर बात करें और काम पूरा होने पर पुष्टि करें।",
-            )}
-          </p>
-        </div>
-        <div id="access">
-          <CircleCheck />
-          <h2>{t("Make it yours", "अपनी पसंद से बदलें")}</h2>
-          <p>
-            {t(
-              "Navigate by keyboard, adjust text size, increase contrast or reduce motion. Your choices stay in this browser.",
-              "कीबोर्ड का उपयोग करें, अक्षर बड़े करें या रंगों का अंतर बढ़ाएँ। आपकी पसंद इस ब्राउज़र में रहेगी।",
-            )}
-          </p>
-          <Link to="/settings">
-            {t("Adjust accessibility settings \u2192", "सुगम्यता सेटिंग्स बदलें →")}
-          </Link>
-          <p>
-            <Link to="/tools">
-              {t(
-                "Try the text reader and quick messages \u2192",
-                "टेक्स्ट रीडर और त्वरित संदेश →",
-              )}
+            <Link className="homeText" to="/dashboard">
+              {t("Explore dashboard", "डैशबोर्ड खोलें")}
+              <ArrowRight size={17} />
             </Link>
-          </p>
+          </div>
+          <div className="campusFrame">
+            <img
+              src="/campus.webp"
+              width="1536"
+              height="1024"
+              alt={t(
+                "Two students, one using a wheelchair, read a campus map together.",
+                "दो विद्यार्थी मिलकर परिसर का नक्शा देख रहे हैं। एक व्हीलचेयर का उपयोग करता है।",
+              )}
+            />
+          </div>
         </div>
       </section>
-      <footer>
-        <div className="wrap">
-          <Brand />
+      <div className="homeWidth">
+        <section id="resources" className="homeServices">
+          <div className="homeRow">
+            <h2>{t("What do you need today?", "आज आपको क्या चाहिए?")}</h2>
+            <Link className="homeText" to="/chat">
+              <Sparkles size={18} />
+              {t("Ask the support chatbot", "सहायता चैट में पूछें")}
+            </Link>
+          </div>
+          <div className="mainServices">
+            {featured.map(([id, en, hi, body, hBody]) => {
+              const Icon = findItem(id)![2];
+              return (
+                <Link key={id} to={"/" + id}>
+                  <span className="homeTile">
+                    <Icon aria-hidden size={25} />
+                  </span>
+                  <div>
+                    <h3>{t(en, hi)}</h3>
+                    <p>{t(body, hBody)}</p>
+                  </div>
+                  <ArrowUpRight size={18} aria-hidden />
+                </Link>
+              );
+            })}
+          </div>
+          <details>
+            <summary>{t("More services", "अन्य सेवाएँ")}</summary>
+            <div className="otherLinks">
+              {[
+                "jobs",
+                "education",
+                "scholarships",
+                "schemes",
+                "volunteers",
+                "rights",
+                "travel",
+                "guides",
+                "games",
+                "tools",
+                "map",
+                "events",
+                "profile",
+              ].map((id) => (
+                <Link key={id} to={"/" + id}>
+                  {t(findItem(id)![1], names[id])}
+                </Link>
+              ))}
+            </div>
+          </details>
+        </section>
+        <section className="lifeFeature">
           <div>
-            <strong>{t("Privacy", "गोपनीयता")}</strong>
+            <span className="micro">
+              <HandHeart />
+              {t("Abiliti360 Second Life", "Abiliti360 सेकंड लाइफ़")}
+            </span>
+            <h2>
+              {t("Give equipment a second life.", "उपकरण को दें एक नई शुरुआत।")}
+            </h2>
             <p>
               {t(
-                "Display preferences and demo activity stay in this browser.",
-                "स्क्रीन की पसंद और डेमो की गतिविधि इसी ब्राउज़र में रहती है।",
+                "If your family has equipment you no longer use, offer it for local pickup. After inspection and cleaning, suitable items can be borrowed for free.",
+                "जो उपकरण अब आपके परिवार के काम नहीं आते, उन्हें पिकअप के लिए दें। जाँच और सफ़ाई के बाद उपयुक्त उपकरण मुफ़्त उधार मिल सकते हैं।",
               )}
             </p>
           </div>
           <div>
-            <strong>{t("Safety", "सुरक्षा")}</strong>
+            <Link className="primary" to="/donate">
+              {t("Donate equipment", "उपकरण दान करें")}
+              <ArrowRight size={18} />
+            </Link>
+            <Link className="homeText" to="/equipment?source=second-life">
+              {t("Find donated equipment", "दान किए गए उपकरण देखें")}
+              <ArrowUpRight size={18} />
+            </Link>
+          </div>
+        </section>
+        <section className="about360" id="about">
+          <div>
+            <span className="micro">
+              {t("About Abiliti360", "Abiliti360 के बारे में")}
+            </span>
+            <h2>
+              {t(
+                "One place to plan your next step.",
+                "अगले कदम की तैयारी एक ही जगह।",
+              )}
+            </h2>
             <p>
               {t(
-                "Volunteer help is for planned tasks. Availability and identity are not guaranteed.",
-                "स्वयंसेवा पहले से तय कामों के लिए है। उपलब्धता और पहचान की गारंटी नहीं है।",
+                "Start with a specific goal, like getting a UDID card, finding a scholarship or arranging help for a campus visit. Our guides connect you to official portals, while the community brings people together to share equipment and practical advice.",
+                "यूडीआईडी कार्ड बनवाने, छात्रवृत्ति ढूँढने या कॉलेज जाने में मदद के लिए यहाँ शुरुआत करें। हमारी गाइड आधिकारिक पोर्टल तक पहुँचाती हैं और समुदाय में लोग उपकरण और उपयोगी सुझाव साझा करते हैं।",
+              )}
+            </p>
+            <Link className="homeText" to="/guides">
+              {t("Visit the resource library", "संसाधन पुस्तकालय देखें")}
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+          <div id="access">
+            {[
+              [
+                "settings",
+                "Personalise your screen",
+                "स्क्रीन अपनी पसंद से बदलें",
+                "Adjust text size, contrast, spacing and motion.",
+                "अक्षर, रंग, दूरी और गति बदलें।",
+              ],
+              [
+                "tools",
+                "Read or speak",
+                "पढ़ें या बोलें",
+                "Listen to text or show a large-print message.",
+                "टेक्स्ट सुनें या बड़े अक्षरों में संदेश दिखाएँ।",
+              ],
+              [
+                "ai?guide=cards",
+                "Get card guidance",
+                "कार्ड की जानकारी लें",
+                "Explore UDID and railway concession applications.",
+                "यूडीआईडी और रेल रियायत का आवेदन समझें।",
+              ],
+            ].map(([id, en, hi, b, h]) => (
+              <Link to={"/" + id} key={id}>
+                <CircleCheck size={22} />
+                <div>
+                  <h3>{t(en, hi)}</h3>
+                  <p>{t(b, h)}</p>
+                </div>
+                <ArrowUpRight size={18} />
+              </Link>
+            ))}
+          </div>
+        </section>
+        <Feedback onMember={onMember} />
+      </div>
+      <footer id="contact">
+        <div className="homeWidth endGrid">
+          <div>
+            <Brand />
+            <p>
+              {t("Developed by", "डेवलपर")} <strong>Piyush Sahu</strong>
+            </p>
+            <a href={"mailto:" + contact}>{contact}</a>
+          </div>
+          <div>
+            <strong>{t("Get involved", "हमसे जुड़ें")}</strong>
+            <a href="#feedback">
+              {t("Suggestions & reviews", "सुझाव और समीक्षा")}
+            </a>
+            <Link to="/volunteers">{t("Volunteer", "स्वयंसेवा")}</Link>
+            <a href="https://github.com/Piyushsahu99/Abiliti360/issues">
+              {t("Report an issue on GitHub ↗", "GitHub पर समस्या बताएँ ↗")}
+            </a>
+          </div>
+          <div>
+            <strong>{t("Privacy & safety", "गोपनीयता और सुरक्षा")}</strong>
+            <p>
+              {t(
+                "Display preferences stay in this browser. Keep IDs and medical details private. Volunteer help is for planned tasks and depends on availability.",
+                "स्क्रीन की पसंद इसी ब्राउज़र में रहती है। पहचान और स्वास्थ्य की जानकारी निजी रखें। स्वयंसेवक की सहायता नियोजित कामों और उपलब्धता पर निर्भर है।",
               )}
             </p>
           </div>
-          <a href="https://github.com/Piyushsahu99/Abiliti360/issues">
-            {t("Contact via GitHub \u2197", "GitHub पर संपर्क करें ↗")}
-          </a>
         </div>
       </footer>
     </main>
@@ -291,6 +436,7 @@ function NotificationBell() {
   );
 }
 function App() {
+  const [homeMember, updateMember] = useState(false);
   const copy = useCopy();
 
   const { hi, t, toggle } = useLang();
@@ -339,8 +485,8 @@ function App() {
           {!id && (
             <nav aria-label="Main">
               <a href="#resources">{t("Resources", "संसाधन")}</a>
-              <Link to="/volunteers">{t("Volunteer", "स्वयंसेवा")}</Link>
-              <Link to="/community">{t("Community", "समुदाय")}</Link>
+              <a href="#about">{t("About", "परिचय")}</a>
+              <a href="#feedback">{t("Feedback", "प्रतिक्रिया")}</a>
             </nav>
           )}
           {id && !privateRoute && (
@@ -376,7 +522,7 @@ function App() {
             <Accessibility size={21} />
             <span>{t("Accessibility", "सुगम्यता")}</span>
           </button>
-          {!id && (
+          {!id && !homeMember && (
             <Link className="join-link" to="/account?mode=register">
               {t("Create account", "खाता बनाएँ")}
             </Link>
@@ -389,14 +535,17 @@ function App() {
             <CircleUserRound size={19} />
             {privateRoute
               ? t("Dashboard", "डैशबोर्ड")
-              : id
+              : id || homeMember
                 ? t("Account", "खाता")
                 : t("Sign in", "लॉग इन")}
           </Link>
         </div>
       </header>
       {!id ? (
-        <Landing search={() => show("Search services")} />
+        <Landing
+          onMember={updateMember}
+          search={() => show("Search services")}
+        />
       ) : (
         <div className={privateRoute ? "shell auth-shell" : "shell"}>
           <aside>

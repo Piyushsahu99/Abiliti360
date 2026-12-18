@@ -36,6 +36,7 @@ let complete = false,
 const errors = [],
   actions = [];
 const practiceRecords = new Map();
+const feedback = new Map();
 let unavailable = false;
 async function actor(sub, width) {
   let linked = false,
@@ -101,6 +102,17 @@ async function actor(sub, width) {
     if (r.url() === url.replace("caregivers", "platform")) {
       const data = r.postDataJSON();
       assert.match(r.headers().authorization, /^Bearer /);
+      if (data.action.startsWith("feedback")) {
+        if (data.action === "feedbackSave")
+          feedback.set(data.type, { ...data, updated: now });
+        if (data.action === "feedbackRemove") feedback.delete(data.type);
+        return route.fulfill({
+          json:
+            data.action === "feedbackSave"
+              ? feedback.get(data.type)
+              : { items: [...feedback.values()] },
+        });
+      }
       if (data.action === "trustFinish") {
         assert.equal(data.state, "teststate");
         assert.equal(data.code, "mockcode");
@@ -484,11 +496,34 @@ try {
   await p.getByLabel("सूचनाएँ दिखाएँ").selectOption({ label: "अपठित" });
   assert.equal(await p.getByLabel("सूचनाएँ दिखाएँ").inputValue(), "Unread");
   await check();
+  await p.evaluate(() => localStorage.removeItem("abiliti360.language"));
+  await p.goto(base);
+  await p.getByRole("link", { name: "Account", exact: true }).waitFor();
+  await p.getByLabel("Your suggestion").fill("More jobs in Kanpur");
+  await click("Send feedback");
+  await show("Thank you. Your feedback has been saved privately.");
+  await click("Review");
+  await p.getByLabel("4 out of 5").check();
+  await p.getByLabel("Your review").fill("Clear steps for new users");
+  await click("Send feedback");
+  await show("Thank you. Your feedback has been saved privately.");
+  await p.reload();
+  await click("Review");
+  await p.getByRole("button", { name: "Update feedback" }).waitFor();
+  assert(await p.getByLabel("4 out of 5").isChecked());
+  await p.getByLabel("Your review").fill("Easy to find jobs");
+  await click("Update feedback");
+  await show("Thank you. Your feedback has been saved privately.");
+  await check();
+  await click("Remove feedback");
+  await show("Feedback removed.");
   const mod = await actor("staff", 390);
   await mod.p.goto(base + "dashboard");
   await mod.show("Lessons · 0/6");
   await mod.show("Start fresh on my account");
   await mod.p.goto(base + "staff");
+  await mod.click("View latest feedback");
+  await mod.show("More jobs in Kanpur");
   await mod.field("Member’s Abiliti360 review code", "aabb ccdd eeff 0011");
   await mod.field(
     "Valid through (up to one year for permanent cards)",

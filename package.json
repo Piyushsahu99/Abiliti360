@@ -34,7 +34,7 @@
     "test:matches": "node matches-tests.mjs",
     "test:tools": "node access-tests.mjs",
     "test:push": "node push-receipt-tests.mjs",
-    "test:updates": "node backend/test_platform.cjs && node backend/test_practice.cjs && node updates-tests.mjs",
+    "test:updates": "node backend/test_feedback.cjs && node backend/test_platform.cjs && node backend/test_practice.cjs && node updates-tests.mjs",
     "test:care": "python -B backend/test_caregivers.py && node care-tests.mjs",
     "test:portal": "python -B backend/test_organizations.py && node portal-tests.mjs",
     "test:voice": "node backend/test_identity.cjs && node backend/test_trust.cjs && node voice-tests.mjs",

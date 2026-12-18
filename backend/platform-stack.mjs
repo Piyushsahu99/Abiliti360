@@ -41,6 +41,15 @@ fn.Code.ZipFile = fn.Code.ZipFile.replace(
     )[0] +
     ")",
 );
+fn.Code.ZipFile = fn.Code.ZipFile.replace(
+  'require("./feedback.cjs")',
+  () =>
+    "(" +
+    readFileSync(new URL("./feedback.cjs", import.meta.url), "utf8").split(
+      "module.exports",
+    )[0] +
+    ")",
+);
 const policy = r.Role.Properties.Policies[0];
 policy.PolicyName = "PlatformUpdates";
 policy.PolicyDocument.Statement[0].Action.push("dynamodb:DeleteItem");
