@@ -1,3 +1,6 @@
+import { platformCall, connected as platformReady } from "../platform";
+import { BadgeCheck } from "lucide-react";
+import { useLang } from "../language";
 import { useCopy } from "../copy";
 import { useState, useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -139,6 +142,53 @@ function Board({ staff }: { staff: boolean }) {
 
   const [view, setView] = useState<View>("shared");
   const [items, setItems] = useState<Entry[]>([]);
+  const { t } = useLang();
+  const [badges, setBadges] = useState<Record<string, number>>({});
+  useEffect(() => {
+    setBadges({});
+    if (!platformReady || view !== "shared" || !items.length) return;
+    let live = true;
+    async function refresh() {
+      const verified: Record<string, number> = {};
+      try {
+        for (let i = 0; i < items.length; i += 100) {
+          const entries = items
+            .slice(i, i + 100)
+            .map(({ id, kind }) => ({ id, kind }));
+          const data = await platformCall("trustBadges", undefined, {
+            entries,
+          });
+          Object.assign(verified, data.badges);
+        }
+        if (live) setBadges(verified);
+      } catch {
+        if (live) setBadges({});
+      }
+    }
+    void refresh();
+    const interval = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 60000);
+    const resume = () => {
+      if (!document.hidden) {
+        setBadges({});
+        void refresh();
+      }
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      live = false;
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [items, view]);
+  const mark = (id: string) =>
+    view === "shared" && badges[id] > Date.now() / 1000 ? (
+      <span className="trustMark">
+        <BadgeCheck aria-hidden size={17} />
+        {t("Verified member", "सत्यापित सदस्य")}
+      </span>
+    ) : null;
   const [cursor, setCursor] = useState<Cursor>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -229,6 +279,15 @@ function Board({ staff }: { staff: boolean }) {
           <MessagesSquare size={17} /> {copy("Members")}
         </span>
         <h1>{copy("Community")}</h1>
+        {platformReady && (
+          <p>
+            {t(
+              "A badge confirms an account check only. Always check advice independently.",
+              "बैज केवल खाते की जाँच दिखाता है। सलाह की पुष्टि खुद करें।",
+            )}{" "}
+            <a href="/profile">{t("Manage my badge", "अपना बैज बदलें")}</a>
+          </p>
+        )}
         <p>
           {copy(
             "Ask about accessible travel, education, work or equipment. Your email and private profile stay hidden.",
@@ -321,6 +380,7 @@ function Board({ staff }: { staff: boolean }) {
                 <span className="badge">
                   {item.data.topic || names[item.kind]}
                 </span>
+                {mark(item.id)}
                 <span>{item.state}</span>
                 <time dateTime={item.created}>
                   {new Date(item.created).toLocaleDateString("en-IN", {
@@ -360,6 +420,7 @@ function Board({ staff }: { staff: boolean }) {
                     .map((reply) => (
                       <div className="answer" key={reply.id}>
                         <strong>{copy("Community reply")}</strong>
+                        {mark(reply.id)}
                         <p>{reply.data.body}</p>
                         <button
                           disabled={loading}

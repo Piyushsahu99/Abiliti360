@@ -384,3 +384,28 @@ header .voiceLink {
     row-gap: 0.2rem;
   }
 }
+.trustMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid currentColor;
+  border-radius: 1.25rem;
+  padding: 0.25rem 0.65rem;
+  font-weight: 700;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.trustMark svg {
+  flex: none;
+  color: var(--accent);
+}
+.identityBox h2 {
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+.identityBox button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

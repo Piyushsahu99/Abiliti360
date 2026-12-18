@@ -37,6 +37,10 @@ function respond(question: string, hi: boolean, last?: Reply): Reply {
       "/assistance",
       t("Request volunteer help", "स्वयंसेवक से मदद लें"),
     );
+  if (rank(q)[0] === "trust") {
+    const guide = topics.find((row) => row[0] === "trust")!;
+    return reply(guide[hi ? 5 : 4], guide[6], guide[hi ? 3 : 2]);
+  }
   if (
     /login|sign in|password|otp|verify|verification|लॉग इन|पासवर्ड|सत्यापन/.test(
       q,

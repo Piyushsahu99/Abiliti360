@@ -130,7 +130,10 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
             return setError("Type DELETE to confirm.");
           if (connected) await deletePracticeAccount();
           await disconnect().catch(() => {});
-          if (connected) await platformCall("identityRemove").catch(() => {});
+          if (connected) {
+            await platformCall("trustRemove");
+            await platformCall("identityRemove");
+          }
           await auth.deleteUser();
           setUser(null);
           setRole(null);

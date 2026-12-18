@@ -38,6 +38,8 @@ const errors = [],
 const practiceRecords = new Map();
 let unavailable = false;
 async function actor(sub, width) {
+  let linked = false,
+    visible = false;
   const p = await browser.newPage({ viewport: { width, height: 880 } });
   p.setDefaultTimeout(8000);
   p.on("pageerror", (e) => errors.push(e.message));
@@ -99,6 +101,29 @@ async function actor(sub, width) {
     if (r.url() === url.replace("caregivers", "platform")) {
       const data = r.postDataJSON();
       assert.match(r.headers().authorization, /^Bearer /);
+      if (data.action === "trustFinish") {
+        assert.equal(data.state, "teststate");
+        assert.equal(data.code, "mockcode");
+        linked = true;
+        return route.fulfill({ json: {} });
+      }
+      if (data.action === "trustStatus")
+        return route.fulfill({
+          json: {
+            enabled: true,
+            linked,
+            visible,
+            expires: linked ? now + 900 : null,
+          },
+        });
+      if (data.action === "trustShare") {
+        visible = data.visible;
+        return route.fulfill({ json: {} });
+      }
+      if (data.action === "trustBadges")
+        return route.fulfill({
+          json: { badges: visible ? { p: now + 900, preply: now + 900 } : {} },
+        });
       if (data.action === "practiceDelete") {
         practiceRecords.delete(sub);
         return route.fulfill({ json: {} });
@@ -219,6 +244,7 @@ async function actor(sub, width) {
           ? [
               {
                 id: "p",
+                created: "2026-12-18",
                 kind: "Post",
                 data: '{"title":"Accessible route?"}',
                 state: "published",
@@ -305,6 +331,37 @@ try {
   await check();
   await click("Remove status or cancel code");
   await show("Not verified");
+  await p.goto(base + "profile");
+  await show("Profile verification");
+  assert(
+    await p
+      .getByRole("button", { name: "Verify with DigiLocker" })
+      .isDisabled(),
+  );
+  await p.evaluate(() =>
+    sessionStorage.setItem("abiliti360.locker.state", "teststate"),
+  );
+  await p.goto(base + "profile?state=teststate&code=mockcode");
+  await show("DigiLocker account verified");
+  assert(!p.url().includes("mockcode"));
+  await click("Show my community badge");
+  await show("Hide community badge");
+  await check();
+  await p.goto(base + "community");
+  await show("Verified member");
+  assert.equal(
+    await p.getByText("Verified member", { exact: true }).count(),
+    2,
+  );
+  await p.goto(base + "profile");
+  await click("Hide community badge");
+  await show("Show my community badge");
+  await p.goto(base + "community");
+  await show("Accessible route?");
+  assert.equal(
+    await p.getByText("Verified member", { exact: true }).count(),
+    0,
+  );
   await p.goto(base + "dashboard");
   await show("2 priority updates");
   await click("Start fresh on my account");

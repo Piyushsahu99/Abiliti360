@@ -18,6 +18,9 @@ try {
       start() {
         window.rec = this;
       }
+      stop() {
+        window.stopped = true;
+      }
       abort() {
         window.aborted = true;
       }
@@ -42,16 +45,29 @@ try {
   await p.getByRole("link", { name: "Voice assistant", exact: true }).click();
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Ask by voice");
+  await click("Stop listening");
+  assert(await p.evaluate(() => window.stopped && !window.aborted));
   await p.evaluate(() =>
-    window.rec.onresult({ results: [[{ transcript: "railway concession" }]] }),
+    window.rec.onresult({
+      results: [[{ transcript: "railway" }], [{ transcript: "concession" }]],
+    }),
   );
   await p.getByText("Card application help", { exact: true }).waitFor();
   assert.match(
     await p.evaluate(() => window.answer.text),
     /Indian Railways|concession card/,
   );
+  const firstPart = await p.evaluate(() => window.answer.text);
+  await p.evaluate(() => window.answer.onend());
+  assert.notEqual(await p.evaluate(() => window.answer.text), firstPart);
   await p.keyboard.press("Escape");
   assert(await p.evaluate(() => window.cancelled));
+  await click("Ask by voice");
+  await p.evaluate(() => window.rec.onend());
+  await p.getByText(/No words detected/).waitFor();
+  await click("Ask by voice");
+  await p.evaluate(() => window.rec.onerror({ error: "network" }));
+  await p.getByText(/Speech service offline/).waitFor();
   await p.locator(".support").getByText("हिन्दी", { exact: true }).click();
   await click("बोलकर पूछें");
   assert.equal(await p.evaluate(() => window.rec.lang), "hi-IN");

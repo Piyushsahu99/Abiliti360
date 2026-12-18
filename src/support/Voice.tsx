@@ -5,9 +5,12 @@ import type { Profile } from "../auth/profile";
 type Recognition = {
   lang: string;
   start: () => void;
+  stop: () => void;
   abort: () => void;
   onresult: (e: {
-    results: ArrayLike<ArrayLike<{ transcript: string }>>;
+    results: ArrayLike<
+      ArrayLike<{ transcript: string }> & { isFinal?: boolean }
+    >;
   }) => void;
   onerror: (e: { error: string }) => void;
   onend: () => void;
@@ -41,11 +44,19 @@ export function Voice({
   const session = useRef<Recognition | null>(null),
     speech = useRef<SpeechSynthesisUtterance | null>(null),
     voiceQuery = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  const chosen = useRef(false);
+  const [finishing, finish] = useState(false);
   const lang = hi ? "hi-IN" : "en-IN";
   function stop() {
     const rec = session.current;
     session.current = null;
-    rec?.abort();
+    window.clearTimeout(timer.current);
+    finish(false);
+    try {
+      rec?.abort();
+    } catch {}
+
     if (speech.current) {
       speech.current = null;
       window.speechSynthesis.cancel();
@@ -61,12 +72,15 @@ export function Voice({
           const p = (await auth.current())?.profile;
           if (!live || !p) return;
           set(p);
-          if (p.voiceLanguage && p.voiceLanguage !== "auto")
+          if (!chosen.current && p.voiceLanguage && p.voiceLanguage !== "auto")
             onLanguage(p.voiceLanguage === "hi");
         })
         .catch(() => {});
     function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") stop();
+      if (e.key === "Escape") {
+        stop();
+        say("");
+      }
     }
     window.addEventListener("keydown", escape);
     return () => {
@@ -78,36 +92,72 @@ export function Voice({
   function read() {
     stop();
     if (!readable || !answer) return;
-    const item = new SpeechSynthesisUtterance(answer);
-    item.lang = lang;
-    item.rate =
-      profile?.voiceRate === "slow"
-        ? 0.75
-        : profile?.voiceRate === "fast"
-          ? 1.25
-          : 1;
-    speech.current = item;
-    item.onend = () => {
-      if (speech.current === item) {
+    chosen.current = true;
+    const parts: string[] = [];
+    for (const word of answer.trim().split(/\s+/)) {
+      if (!parts.length || parts[parts.length - 1].length + word.length > 155)
+        parts.push(word);
+      else parts[parts.length - 1] += " " + word;
+    }
+    function next() {
+      const text = parts.shift();
+      if (!text) {
         speech.current = null;
         speak(false);
+        return;
       }
-    };
-    item.onerror = () => {
-      if (speech.current === item) {
-        speech.current = null;
-        speak(false);
-        say(
-          t(
-            "Audio unavailable. Use your screen reader.",
-            "आवाज़ उपलब्ध नहीं। स्क्रीन रीडर इस्तेमाल करें।",
-          ),
-        );
+      const item = new SpeechSynthesisUtterance(text);
+      const synth = window.speechSynthesis;
+      const voices = synth.getVoices?.() || [];
+      const voice =
+        voices.find(
+          (v) => v.lang.toLowerCase().replace("_", "-") === lang.toLowerCase(),
+        ) ||
+        voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
+      if (voice) item.voice = voice;
+      item.lang = voice?.lang || lang;
+      item.rate =
+        profile?.voiceRate === "slow"
+          ? 0.75
+          : profile?.voiceRate === "fast"
+            ? 1.25
+            : 1;
+      speech.current = item;
+      item.onend = () => {
+        if (speech.current === item) {
+          window.clearTimeout(timer.current);
+          next();
+        }
+      };
+      const failed = () => {
+        if (speech.current === item) {
+          speech.current = null;
+          speak(false);
+          say(
+            t(
+              "Audio unavailable. Use your screen reader.",
+              "आवाज़ उपलब्ध नहीं। स्क्रीन रीडर इस्तेमाल करें।",
+            ),
+          );
+        }
+      };
+      item.onerror = failed;
+      timer.current = window.setTimeout(() => {
+        if (speech.current === item) {
+          failed();
+          synth.cancel();
+        }
+      }, 35000);
+      try {
+        if (synth.paused) synth.resume();
+        synth.speak(item);
+      } catch {
+        failed();
       }
-    };
+    }
     say("");
     speak(true);
-    window.speechSynthesis.speak(item);
+    next();
   }
   useEffect(() => {
     if (request && (voiceQuery.current || profile?.autoRead)) read();
@@ -124,7 +174,34 @@ export function Voice({
   useEffect(() => {
     if (!answer && speech.current) stop();
   }, [answer]);
+  function timeout(rec: Recognition, ms: number) {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      if (session.current === rec) {
+        stop();
+        say(
+          t(
+            "No response from speech input. Try keyboard dictation or type below.",
+            "माइक से जवाब नहीं मिला। कीबोर्ड का माइक इस्तेमाल करें या नीचे लिखें।",
+          ),
+        );
+      }
+    }, ms);
+  }
+  function submitVoice() {
+    const rec = session.current;
+    if (!rec || finishing) return;
+    finish(true);
+    timeout(rec, 6500);
+    try {
+      rec.stop();
+    } catch {
+      stop();
+      say(t("Please try again.", "फिर कोशिश करें।"));
+    }
+  }
   function start() {
+    chosen.current = true;
     stop();
     say("");
     if (!Engine) return;
@@ -134,7 +211,13 @@ export function Voice({
       rec.lang = lang;
       rec.onresult = (e) => {
         if (session.current !== rec) return;
-        const value = e.results[0]?.[0]?.transcript.trim().slice(0, 360);
+        const results = Array.from(e.results);
+        if (results.some((r) => r.isFinal === false)) return;
+        const value = results
+          .map((r) => r[0]?.transcript || "")
+          .join(" ")
+          .trim()
+          .slice(0, 360);
         stop();
         if (value) {
           voiceQuery.current = true;
@@ -151,24 +234,40 @@ export function Voice({
         if (session.current !== rec) return;
         stop();
         say(
-          e.error === "not-allowed"
+          e.error === "network"
             ? t(
-                "Microphone blocked. Allow access or type below.",
-                "माइक की अनुमति दें या नीचे लिखें।",
+                "Speech service offline. Check your connection or use keyboard dictation.",
+                "वॉइस सेवा उपलब्ध नहीं है। इंटरनेट जाँचें या कीबोर्ड के माइक से बोलें।",
               )
-            : t(
-                "Could not hear you. Try again or type below.",
-                "आवाज़ नहीं मिली। फिर कोशिश करें या लिखें।",
-              ),
+            : e.error === "audio-capture"
+              ? t(
+                  "No microphone available. Check your input device.",
+                  "माइक नहीं मिला। अपना डिवाइस जाँचें।",
+                )
+              : e.error === "not-allowed" || e.error === "service-not-allowed"
+                ? t(
+                    "Microphone blocked. Allow access or type below.",
+                    "माइक की अनुमति दें या नीचे लिखें।",
+                  )
+                : t(
+                    "Could not hear you. Try again or type below.",
+                    "आवाज़ नहीं मिली। फिर कोशिश करें या लिखें।",
+                  ),
         );
       };
       rec.onend = () => {
         if (session.current === rec) {
-          session.current = null;
-          listen(false);
+          stop();
+          say(
+            t(
+              "No words detected. Try again.",
+              "कुछ सुनाई नहीं दिया। फिर कोशिश करें।",
+            ),
+          );
         }
       };
       listen(true);
+      timeout(rec, 25000);
       rec.start();
     } catch {
       stop();
@@ -183,12 +282,15 @@ export function Voice({
             className="primary"
             type="button"
             aria-describedby="voicePrivacy"
-            onClick={listening ? stop : start}
+            aria-disabled={finishing}
+            onClick={listening ? submitVoice : start}
           >
             {listening ? <Square size={18} /> : <Mic size={19} />}
-            {listening
-              ? t("Stop listening", "सुनना बंद करें")
-              : t("Ask by voice", "बोलकर पूछें")}
+            {finishing
+              ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
+              : listening
+                ? t("Stop listening", "सुनना बंद करें")
+                : t("Ask by voice", "बोलकर पूछें")}
           </button>
         ) : (
           <p>
@@ -197,6 +299,11 @@ export function Voice({
               "इस ब्राउज़र में माइक सुविधा नहीं है। नीचे टाइप करें या कीबोर्ड से बोलें।",
             )}
           </p>
+        )}
+        {listening && (
+          <button type="button" onClick={stop}>
+            {t("Cancel voice", "रद्द करें")}
+          </button>
         )}
         {readable && answer && (
           <button
@@ -213,16 +320,18 @@ export function Voice({
       </div>
       <p id="voicePrivacy">
         {t(
-          "Tap once and ask about an Abiliti360 service. Your browser may process speech online. Never speak ID numbers. Press Escape to stop.",
-          "एक बार दबाकर Abiliti360 की सेवाओं के बारे में पूछें। ब्राउज़र आवाज़ ऑनलाइन प्रोसेस कर सकता है। पहचान नंबर न बोलें। रोकने के लिए Escape दबाएँ।",
+          "Ask, then pause or press Stop listening to submit. Your browser may process speech online. Never speak ID numbers. Press Escape to stop.",
+          "बोलने के बाद रुकें या सुनना बंद करें दबाएँ। ब्राउज़र आवाज़ ऑनलाइन प्रोसेस कर सकता है। पहचान नंबर न बोलें। रोकने के लिए Escape दबाएँ।",
         )}
       </p>
       <p role="status">
-        {listening
-          ? t("Listening…", "सुन रहे हैं…")
-          : speaking
-            ? t("Reading aloud…", "जवाब सुना रहे हैं…")
-            : message}
+        {finishing
+          ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
+          : listening
+            ? t("Listening…", "सुन रहे हैं…")
+            : speaking
+              ? t("Reading aloud…", "जवाब सुना रहे हैं…")
+              : message}
       </p>
       <Link to="/account">
         {t("Customize voice in your profile", "प्रोफ़ाइल में आवाज़ की सेटिंग बदलें")}

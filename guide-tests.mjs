@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { rank, topics } from "./src/support/guide.ts";
 import { resources } from "./src/resources/catalog.ts";
 const cases = [
+  ["verify my profile", "trust"],
+  ["डिजिलॉकर", "trust"],
+  ["community badge", "trust"],
   ["I need a volunteer", "volunteer"],
   ["I want to volunteer", "offer"],
   ["मुझे स्वयंसेवक बनना है", "offer"],
