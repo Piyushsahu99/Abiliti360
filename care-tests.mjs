@@ -144,6 +144,17 @@ try {
   await a.click("Add task");
   await a.p.getByRole("checkbox", { name: "Check in" }).waitFor();
   await a.check();
+  const save = a.p.getByRole("link", { name: "Save to calendar · Check in" });
+  const file = decodeURIComponent(await save.getAttribute("href"));
+  assert(file.includes("SUMMARY:Check in"));
+  assert(file.includes("TRIGGER:PT9H"));
+  assert(!file.includes(code) && !file.includes(answer));
+  const [download] = await Promise.all([
+    a.p.waitForEvent("download"),
+    save.click(),
+  ]);
+  assert(download.suggestedFilename().endsWith(".ics"));
+  assert.equal(await download.failure(), null);
   await b.click("Refresh");
   await b.p.getByRole("checkbox", { name: "Check in" }).click();
   await b.show("1 of 1 complete");
@@ -151,6 +162,7 @@ try {
   await b.check();
   await a.click("Refresh");
   await a.show("1 of 1 complete");
+  assert.equal(await save.count(), 0);
   await b.click("Stop sharing");
   await b.click("Confirm and clear");
   await b.show("Sharing stopped and board cleared.");
