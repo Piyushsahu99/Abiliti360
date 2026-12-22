@@ -1,3 +1,4 @@
+import { greeting, isGreeting } from "../support/aviGreeting";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Send } from "lucide-react";
@@ -14,6 +15,8 @@ function respond(question: string, hi: boolean, last?: Reply): Reply {
     path,
     label,
   });
+  if (isGreeting(q))
+    return reply(greeting(hi), "/ai", t("Open AbilitiAI", "एबिलिटी एआई खोलें"));
   if (/@|(?:\p{N}[ \-]*){5,}/u.test(q))
     return {
       question: t("Private details hidden", "निजी जानकारी छिपाई गई"),

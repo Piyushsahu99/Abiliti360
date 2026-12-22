@@ -1,5 +1,7 @@
+import { greeting } from "./aviGreeting";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
+import { Avi } from "./Avi";
 import { Link } from "react-router-dom";
 import type { Profile } from "../auth/profile";
 type Recognition = {
@@ -37,6 +39,20 @@ export function Voice({
   onLanguage: (v: boolean) => void;
 }) {
   const t = (a: string, b: string) => (hi ? b : a);
+  const panel = useRef<HTMLDivElement>(null);
+  const pulse = useRef(-1000);
+  const [away, dock] = useState(false);
+  const [intro, introduce] = useState(false);
+  const [auto, setAuto] = useState<boolean>();
+  const welcomeText = greeting(hi);
+  useEffect(() => {
+    if (!panel.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      dock(!entry.isIntersecting),
+    );
+    observer.observe(panel.current);
+    return () => observer.disconnect();
+  }, []);
   const [profile, set] = useState<Profile | null>(null);
   const [message, say] = useState(""),
     [listening, listen] = useState(false),
@@ -63,6 +79,7 @@ export function Voice({
     }
     listen(false);
     speak(false);
+    introduce(false);
   }
   useEffect(() => {
     let live = true;
@@ -89,12 +106,14 @@ export function Voice({
       stop();
     };
   }, []);
-  function read() {
+  function read(welcome = false) {
     stop();
-    if (!readable || !answer) return;
+    const content = welcome ? welcomeText : answer;
+    if (!readable || !content) return;
+    introduce(welcome);
     chosen.current = true;
     const parts: string[] = [];
-    for (const word of answer.trim().split(/\s+/)) {
+    for (const word of content.trim().split(/\s+/)) {
       if (!parts.length || parts[parts.length - 1].length + word.length > 155)
         parts.push(word);
       else parts[parts.length - 1] += " " + word;
@@ -104,6 +123,7 @@ export function Voice({
       if (!text) {
         speech.current = null;
         speak(false);
+        introduce(false);
         return;
       }
       const item = new SpeechSynthesisUtterance(text);
@@ -123,6 +143,9 @@ export function Voice({
             ? 1.25
             : 1;
       speech.current = item;
+      item.onboundary = item.onstart = () => {
+        if (speech.current === item) pulse.current = performance.now();
+      };
       item.onend = () => {
         if (speech.current === item) {
           window.clearTimeout(timer.current);
@@ -133,6 +156,7 @@ export function Voice({
         if (speech.current === item) {
           speech.current = null;
           speak(false);
+          introduce(false);
           say(
             t(
               "Audio unavailable. Use your screen reader.",
@@ -160,7 +184,7 @@ export function Voice({
     next();
   }
   useEffect(() => {
-    if (request && (voiceQuery.current || profile?.autoRead)) read();
+    if (request && (voiceQuery.current || (auto ?? profile?.autoRead))) read();
     else if (request) {
       stop();
       say("");
@@ -172,7 +196,7 @@ export function Voice({
     say("");
   }, [hi]);
   useEffect(() => {
-    if (!answer && speech.current) stop();
+    if (speech.current && !intro && !answer) stop();
   }, [answer]);
   function timeout(rec: Recognition, ms: number) {
     window.clearTimeout(timer.current);
@@ -274,68 +298,114 @@ export function Voice({
       say(t("Microphone unavailable. Type below.", "माइक उपलब्ध नहीं। नीचे लिखें।"));
     }
   }
+  const pose = finishing
+    ? "thinking"
+    : listening
+      ? "listening"
+      : speaking
+        ? "speaking"
+        : "ready";
   return (
-    <div className="voicePanel">
-      <div className="actions">
-        {Engine ? (
-          <button
-            className="primary"
-            type="button"
-            aria-describedby="voicePrivacy"
-            aria-disabled={finishing}
-            onClick={listening ? submitVoice : start}
-          >
-            {listening ? <Square size={18} /> : <Mic size={19} />}
-            {finishing
-              ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
-              : listening
-                ? t("Stop listening", "सुनना बंद करें")
-                : t("Ask by voice", "बोलकर पूछें")}
-          </button>
-        ) : (
-          <p>
-            {t(
-              "Voice input unavailable in this browser. Type below or use keyboard dictation.",
-              "इस ब्राउज़र में माइक सुविधा नहीं है। नीचे टाइप करें या कीबोर्ड से बोलें।",
-            )}
-          </p>
-        )}
-        {listening && (
-          <button type="button" onClick={stop}>
-            {t("Cancel voice", "रद्द करें")}
-          </button>
-        )}
-        {readable && answer && (
-          <button
-            className="secondary"
-            type="button"
-            onClick={speaking ? stop : read}
-          >
-            <Volume2 size={19} />
-            {speaking
-              ? t("Stop reading", "पढ़ना रोकें")
-              : t("Read answer aloud", "जवाब सुनें")}
-          </button>
-        )}
+    <div className="voicePanel aviPanel">
+      <div className="aviScene" ref={panel}>
+        <Avi pose={pose} pulse={pulse} />
+        <span aria-hidden="true">{t("Avi", "अवि")}</span>
       </div>
-      <p id="voicePrivacy">
-        {t(
-          "Ask, then pause or press Stop listening to submit. Your browser may process speech online. Never speak ID numbers. Press Escape to stop.",
-          "बोलने के बाद रुकें या सुनना बंद करें दबाएँ। ब्राउज़र आवाज़ ऑनलाइन प्रोसेस कर सकता है। पहचान नंबर न बोलें। रोकने के लिए Escape दबाएँ।",
+      <div className="aviControls">
+        <div className="aviTop">
+          <strong>{t("Talk to Avi", "अवि से बात करें")}</strong>
+          {readable && (!speaking || intro) && !listening && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={intro ? stop : () => read(true)}
+            >
+              <Volume2 size={17} />
+              {intro
+                ? t("Stop reading", "पढ़ना रोकें")
+                : t("Meet Avi", "अवि से मिलें")}
+            </button>
+          )}
+        </div>
+        {intro && <p>{welcomeText}</p>}
+        <div className="actions">
+          {Engine ? (
+            <button
+              className="primary"
+              type="button"
+              aria-describedby="voicePrivacy"
+              aria-disabled={finishing}
+              onClick={listening ? submitVoice : start}
+            >
+              {listening ? <Square size={18} /> : <Mic size={19} />}
+              {finishing
+                ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
+                : listening
+                  ? t("Stop listening", "सुनना बंद करें")
+                  : t("Ask by voice", "बोलकर पूछें")}
+            </button>
+          ) : (
+            <p>
+              {t(
+                "Voice input unavailable in this browser. Type below or use keyboard dictation.",
+                "इस ब्राउज़र में माइक सुविधा नहीं है। नीचे टाइप करें या कीबोर्ड से बोलें।",
+              )}
+            </p>
+          )}
+          {listening && (
+            <button type="button" onClick={stop}>
+              {t("Cancel voice", "रद्द करें")}
+            </button>
+          )}
+          {readable && answer && !intro && (
+            <button
+              className="secondary"
+              type="button"
+              onClick={speaking ? stop : () => read()}
+            >
+              <Volume2 size={19} />
+              {speaking
+                ? t("Stop reading", "पढ़ना रोकें")
+                : t("Read answer aloud", "जवाब सुनें")}
+            </button>
+          )}
+        </div>
+        {readable && (
+          <label className="aviAuto">
+            <input
+              type="checkbox"
+              checked={auto ?? profile?.autoRead ?? false}
+              onChange={(e) => setAuto(e.target.checked)}
+            />
+            {t("Read typed replies aloud", "लिखे सवालों के जवाब सुनाएँ")}
+          </label>
         )}
-      </p>
-      <p role="status">
-        {finishing
-          ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
-          : listening
-            ? t("Listening…", "सुन रहे हैं…")
-            : speaking
-              ? t("Reading aloud…", "जवाब सुना रहे हैं…")
-              : message}
-      </p>
-      <Link to="/account">
-        {t("Customize voice in your profile", "प्रोफ़ाइल में आवाज़ की सेटिंग बदलें")}
-      </Link>
+        <p id="voicePrivacy">
+          {t(
+            "Ask, then pause or press Stop listening to submit. Your browser may process speech online. Never speak ID numbers. Press Escape to stop.",
+            "बोलने के बाद रुकें या सुनना बंद करें दबाएँ। ब्राउज़र आवाज़ ऑनलाइन प्रोसेस कर सकता है। पहचान नंबर न बोलें। रोकने के लिए Escape दबाएँ।",
+          )}
+        </p>
+        <p role="status">
+          {finishing
+            ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
+            : listening
+              ? t("Listening…", "सुन रहे हैं…")
+              : speaking
+                ? t("Reading aloud…", "जवाब सुना रहे हैं…")
+                : message}
+        </p>
+        <Link to="/account">
+          {t("Customize voice in your profile", "प्रोफ़ाइल में आवाज़ की सेटिंग बदलें")}
+        </Link>
+      </div>
+      {away && speaking && (
+        <button className="aviDock" type="button" onClick={stop}>
+          <Avi pose={pose} pulse={pulse} />
+          <Square size={15} aria-hidden />
+          {t("Stop Avi", "अवि को रोकें")}
+        </button>
+      )}
     </div>
   );
 }

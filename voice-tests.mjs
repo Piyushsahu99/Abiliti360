@@ -44,7 +44,34 @@ try {
   await p.goto(server.resolvedUrls.local[0]);
   await p.getByRole("link", { name: "Voice assistant", exact: true }).click();
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  const avi = p.locator(".aviScene canvas");
+  const pose = () => avi.getAttribute("data-pose");
+  assert.equal(await pose(), "ready");
+  await click("Meet Avi");
+  assert.equal(await pose(), "speaking");
+  assert.match(await p.evaluate(() => window.answer.text), /Avi/);
+  await click("Stop reading");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await click("Meet Avi");
+  const still = await avi.evaluate((c) => c.toDataURL());
+  await p.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  assert.equal(still === (await avi.evaluate((c) => c.toDataURL())), true);
+  await p.keyboard.press("Escape");
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await p.getByLabel("Read typed replies aloud").check();
+  await p.locator(".support textarea").fill("Hello Avi");
+  await click("Find matches");
+  assert.match(await p.evaluate(() => window.answer.text), /Avi/);
+  await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await click("Stop Avi");
+  await p.getByLabel("Read typed replies aloud").uncheck();
   await click("Ask by voice");
+  assert.equal(await pose(), "listening");
   await click("Stop listening");
   assert(await p.evaluate(() => window.stopped && !window.aborted));
   await p.evaluate(() =>
