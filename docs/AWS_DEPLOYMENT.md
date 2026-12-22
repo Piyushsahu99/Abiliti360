@@ -61,7 +61,7 @@ aws cloudformation deploy --region us-east-1 --stack-name abiliti360-assistant \
 ```
 
 Smoke test the stack's AssistantEndpoint with a member access token and a POST body of
-`{"topics":["work"],"lang":"hi"}`. Require a useful answer and reject anonymous requests before setting VITE_ASSISTANT_API to this endpoint and rebuilding Amplify. Remove that setting and rebuild to disable the button. The endpoint continues to exist until separately decommissioned.
+`{"topics":["work"],"lang":"hi"}`. Require a useful answer and reject anonymous requests before setting VITE_ASSISTANT_API to this endpoint and rebuilding Amplify. Set VITE_ASSISTANT_API to an empty string and rebuild to disable the cloud button. The endpoint continues to exist until separately decommissioned.
 
 Only predefined public guide content goes to Nova. The API receives up to three topic keys and a language, plus authorization. Daily UTC counters use Cognito subject and date with DynamoDB TTL. Failed model attempts count. The 10 per member and 100 global daily limits constrain model calls, not the full AWS bill. Rebuild the stack after changing guides.
 
@@ -88,3 +88,8 @@ English users with an already available browser Prompt API can also opt into
 on-device summaries. The app never initiates a model download. Test with
 `python backend/test_assistant.py` and `npm run test:providers`. These tests use
 simulated providers and never need production credentials.
+
+The production origin with the production Cognito pool and client defaults to
+the Gemini stack's public API Gateway endpoint. Previews and forks need an
+explicit endpoint. Set VITE_ASSISTANT_API to the empty string to disable the
+production default. Only the public URL is embedded in the client.

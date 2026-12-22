@@ -2,8 +2,18 @@ import { devicePlan, onDeviceAvailable } from "./devicePlan";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-const endpoint = import.meta.env.VITE_ASSISTANT_API || "";
+// Keep forks and preview deployments disconnected unless explicitly configured.
+const production =
+  location.origin === "https://abiliti360.amplify.app" &&
+  import.meta.env.VITE_COGNITO_POOL_ID === "us-east-1_GwVTRpTcl" &&
+  import.meta.env.VITE_COGNITO_CLIENT_ID === "6jcjk4h2lmeagd4nv4enr7j7q7";
+const endpoint =
+  import.meta.env.VITE_ASSISTANT_API ??
+  (production
+    ? "https://t3ke8seebi.execute-api.us-east-1.amazonaws.com/assistant"
+    : "");
 const provider =
+  import.meta.env.VITE_ASSISTANT_API &&
   import.meta.env.VITE_ASSISTANT_PROVIDER === "Bedrock"
     ? "Amazon Bedrock"
     : "Google Gemini";
