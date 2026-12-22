@@ -9,6 +9,7 @@ The assistant supports speech input where available, typed queries, spoken guide
 ## AWS access blocker
 
 - [ ] Restore Bedrock access. On 18 December 2026 Nova Lite Converse returned ValidationException (Operation not allowed). GetFoundationModelAvailability reported NOT_AUTHORIZED in us-east-1 for Nova Lite, Nova Micro, Nova 2 Lite, GPT-OSS 20B and Gemma 3 4B. Investigate account authorization with AWS before enabling hosted answers. Local search and speech controls work independently.
+- [x] Added an opt-in Bedrock guide summary path with isolated model region selection, local fallback and simulated tests. Live regional access and deployment remain unconfirmed. See docs/AWS_DEPLOYMENT.md.
 
 ## Personalisation and impact
 

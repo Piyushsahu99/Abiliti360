@@ -45,3 +45,22 @@ aws amplifygen3 logs get --app abiliti360 --env production --log-type deployment
 Production deployment `m8fbr7lyb4` completed at 01:00:37 IST for [bb4f33e](https://github.com/Piyushsahu99/Abiliti360/commit/bb4f33eeade05e26f5b581d4fce0338b1414ebfd). AWS reported **SUCCEEDED** for both build and deploy. The production alias routed 100% to that deployment. The [build excerpt](evidence/build.txt) omits private operational details. The [screenshots](RELEASE_CHECKS.md#screenshots) show the public site. The audit used read-only AWS API calls and the public browser.
 
 Use [cost tracking](COST_TRACKING.md) for pricing assumptions. Sampled access logs cannot establish the cause of every past 4xx response.
+
+### Optional AbilitiAI guide summaries
+
+Run `python backend/check_bedrock.py` with current boto3 and AWS credentials.
+This checks direct Nova Lite access in Oregon, Ohio and Virginia, stopping at the first successful short Converse response. A catalog entry alone is insufficient. If authorization fails across regions, check the caller's access and account eligibility with AWS Support. Keep the endpoint unset until a test passes.
+
+Generate a **new** stack with Node 24. Keep the API, Cognito authorizer, Lambda and counters in us-east-1. Only the model client and its exact IAM resource use ModelRegion. Do not update a rental stack with this template.
+
+```sh
+node backend/rental-stack.mjs --assistant > /tmp/abiliti-assistant.json
+aws cloudformation deploy --region us-east-1 --stack-name abiliti360-assistant \
+  --template-file /tmp/abiliti-assistant.json --capabilities CAPABILITY_IAM \
+  --parameter-overrides PoolId="${POOL_ID:?}" ClientId="${CLIENT_ID:?}" ModelRegion="${TESTED_REGION:?}"
+```
+
+Smoke test the stack's AssistantEndpoint with a member access token and a POST body of
+`{"topics":["work"],"lang":"hi"}`. Require a useful answer and reject anonymous requests before setting VITE_ASSISTANT_API to this endpoint and rebuilding Amplify. Remove that setting and rebuild to disable the button. The endpoint continues to exist until separately decommissioned.
+
+Only predefined public guide content goes to Nova. The API receives up to three topic keys and a language, plus authorization. Daily UTC counters use Cognito subject and date with DynamoDB TTL. Failed model attempts count. The 10 per member and 100 global daily limits constrain model calls, not the full AWS bill. Rebuild the stack after changing guides.

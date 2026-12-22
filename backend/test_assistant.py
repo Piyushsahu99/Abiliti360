@@ -1,0 +1,38 @@
+import json
+import os
+import subprocess
+import sys
+from unittest.mock import MagicMock, patch
+
+template = json.loads(subprocess.check_output(["node","backend/rental-stack.mjs","--assistant"]))
+src = template["Resources"]["Service"]["Properties"]["Code"]["ZipFile"]
+sdk, config = MagicMock(), MagicMock()
+db, runtime = MagicMock(), MagicMock()
+db.exceptions.ConditionalCheckFailedException = PermissionError
+sdk.client.side_effect = [runtime, db]
+with patch.dict(sys.modules, {"boto3": sdk, "botocore.config": config}), patch.dict(
+        os.environ, MODEL_REGION="us-west-2", TABLE="counts"):
+    app = {}
+    exec(src, app)
+assert sdk.client.call_args_list[0].kwargs["region_name"] == "us-west-2"
+os.environ["TABLE"] = "counts"
+handler = app["handler"]
+assert handler({}, None)["statusCode"] == 401
+event = {"requestContext":{"authorizer":{"jwt":{"claims":{"sub":"member123","token_use":"access"}}}}}
+def ask(**params):
+    return handler(dict(event, body=json.dumps(params)), None)["statusCode"]
+assert ask(topics=["work"], lang="hi", text="Private") == 400
+assert ask(topics=["other"], lang="hi") == 400
+assert ask(topics=["work"], lang="unknown") == 400
+runtime.converse.assert_not_called()
+runtime.converse.return_value = {"stopReason":"end_turn","output":{"message":{"content":[{"text":"Example"}]}}}
+assert ask(topics=["work","fund"],lang="hi") == 200
+prompt = runtime.converse.call_args.kwargs["messages"][0]["content"][0]["text"]
+assert "Hindi" in prompt and "member123" not in prompt and "study funding" in prompt
+assert db.update_item.call_count == 2
+runtime.converse.side_effect = Exception("Operation not allowed")
+assert ask(topics=["rail"],lang="en") == 503
+db.update_item.side_effect = PermissionError
+assert ask(topics=["trust"],lang="en") == 429
+assert runtime.converse.call_count == 2
+print("Region, auth, topic validation, privacy, language, failure and rate limits passed")

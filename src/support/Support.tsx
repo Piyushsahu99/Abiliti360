@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { hosted, HostedPlan } from "./HostedPlan";
 import { Plan } from "./Plan";
 import { Voice } from "./Voice";
 import { CardGuide, cardSteps } from "./cards";
@@ -258,6 +259,8 @@ export function Support({ blocked }: { blocked: string[] }) {
   const [query, set] = useState(""),
     [sent, submit] = useState("");
   const t = (a: string, b: string) => (hi ? b : a);
+  const [summary, updateSummary] = useState({ key: "", text: "" });
+  const summaryKey = request + "-" + hi;
   const result = useRef<HTMLDivElement>(null);
   function find(value: string) {
     if (!value.trim()) return;
@@ -331,7 +334,7 @@ export function Support({ blocked }: { blocked: string[] }) {
       </div>
       <Voice
         hi={hi}
-        answer={answer}
+        answer={sent && summary.key === summaryKey ? summary.text : answer}
         request={request}
         onLanguage={language}
         onQuery={(v) => {
@@ -437,6 +440,14 @@ export function Support({ blocked }: { blocked: string[] }) {
               )
             : ""}
         </div>
+        {hosted && ids.length > 0 && (
+          <HostedPlan
+            key={summaryKey}
+            ids={ids}
+            hi={hi}
+            onAnswer={(text) => updateSummary({ key: summaryKey, text })}
+          />
+        )}
         {cards && <CardGuide hi={hi} />}
         {ids.length > 0 && <Plan ids={ids} hi={hi} />}
         {sent && (list.length > 0 || (!ids.length && !cards)) && (

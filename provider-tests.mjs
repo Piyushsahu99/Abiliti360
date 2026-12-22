@@ -6,6 +6,9 @@ const domain = "testonly.auth.us-east-1.amazoncognito.com";
 const server = await createServer({
   server: { host: "127.0.0.1", port: 4214, strictPort: true },
   define: {
+    "import.meta.env.VITE_ASSISTANT_API": JSON.stringify(
+      "https://abcdefghij.execute-api.us-east-1.amazonaws.com/assistant",
+    ),
     "import.meta.env.VITE_COGNITO_POOL_ID":
       JSON.stringify("us-east-1_TestOnly"),
     "import.meta.env.VITE_COGNITO_CLIENT_ID": JSON.stringify("testonly"),
@@ -105,6 +108,33 @@ try {
     assert.equal(p.url(), base + "account");
     assert.equal(exchanges, success ? 1 : 0);
     console.log("Passed", mode);
+    if (mode === "Google") {
+      let calls = 0;
+      await p.route(
+        "https://abcdefghij.execute-api.us-east-1.amazonaws.com/assistant",
+        (r) => {
+          const body = r.request().postDataJSON();
+          assert.deepEqual(Object.keys(body).sort(), ["lang", "topics"]);
+          assert.ok(body.topics.includes("work"));
+          assert.ok(r.request().headers().authorization);
+          calls++;
+          return r.fulfill(
+            calls === 1
+              ? { json: { answer: "Sample plan" } }
+              : { status: 503, json: {} },
+          );
+        },
+      );
+      await p.goto(base + "ai");
+      for (const expected of [/Sample plan/, /Summary unavailable/]) {
+        await p.locator("textarea").first().fill("jobs private-example");
+        await p.getByRole("button", { name: "Find matches" }).click();
+        await p.getByRole("button", { name: "Summarise with Bedrock" }).click();
+        await p.getByText(expected).waitFor();
+      }
+      assert.equal(calls, 2);
+      console.log("Member summary and offline fallback passed");
+    }
     await p.close();
   }
 } finally {
