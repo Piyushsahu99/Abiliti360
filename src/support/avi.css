@@ -1,0 +1,130 @@
+.voicePanel.aviPanel {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  container-type: inline-size;
+  background: var(--bg);
+  padding: clamp(0.75rem, 2vw, 1.15rem);
+  border-radius: 1.35rem;
+}
+.aviScene {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 26%, #ffdc8c 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 14%, white 0 1px, transparent 2px),
+    radial-gradient(circle at 86% 78%, #72ffe1 0 2px, transparent 3px),
+    radial-gradient(ellipse at 49% 38%, #1c8585, #064647 68%, #092e37);
+}
+.aviScene::before,
+.aviScene::after {
+  content: "";
+  position: absolute;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #aefce035;
+}
+.aviScene::after {
+  width: 107%;
+}
+.aviScene span {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: white;
+}
+.aviScene canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 10.5rem);
+  height: auto;
+}
+.aviControls {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  gap: 0.65rem;
+  align-content: center;
+}
+.aviTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.aviTop strong {
+  font-size: 1.25rem;
+  color: var(--text);
+  letter-spacing: -0.03em;
+}
+.aviTop .secondary {
+  padding: 0.55rem 0.75rem;
+}
+.aviControls p {
+  margin: 0;
+}
+.aviControls [role="status"] {
+  font-weight: 700;
+}
+.aviControls a {
+  width: fit-content;
+}
+.voicePanel.aviPanel button.aviDock {
+  position: fixed;
+  z-index: 40;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  right: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #063f43;
+  color: white;
+  border: 2px solid #99eadb;
+  box-shadow: 0 6px 25px #002a3040;
+  border-radius: 4rem;
+  padding: 0.25rem 1rem 0.25rem 0.35rem;
+  max-width: calc(100vw - 2rem);
+}
+.aviDock canvas {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+@container (min-width:35rem) {
+  .aviScene {
+    grid-column: 1;
+    grid-row: 1;
+    width: clamp(12rem, 32cqw, 16rem);
+  }
+  .aviScene canvas {
+    width: 100%;
+  }
+  .aviControls {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+.voicePanel.aviPanel .aviAuto {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  font-size: 0.96rem;
+  min-height: 2rem;
+  font-weight: 500;
+}
+.voicePanel.aviPanel .aviAuto input[type="checkbox"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}

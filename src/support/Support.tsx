@@ -1,3 +1,4 @@
+import { greeting, isGreeting } from "./aviGreeting";
 import { useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { HostedPlan } from "./HostedPlan";
@@ -271,45 +272,54 @@ export function Support({ blocked }: { blocked: string[] }) {
       result.current?.scrollIntoView({ block: "start" });
     });
   }
-  const list = sent ? match(sent, hi, blocked) : [];
-  const ids = sent ? rank(sent) : [];
+  const list = isGreeting(sent)
+    ? [{ title: t("Avi", "अवि"), why: greeting(hi), to: "/chat", demo: false }]
+    : sent
+      ? match(sent, hi, blocked)
+      : [];
+  const ids = sent && !isGreeting(sent) ? rank(sent) : [];
   const cards = sent
     ? ids.some((x) => x === "identity" || x === "rail") ||
       /udid|railway|divyang|concession|rail card|रेल|रियायत|दिव्यांग|यूडीआईडी|यू डी आई डी/i.test(
         sent,
       )
     : new URLSearchParams(location.search).get("guide") === "cards";
-  const answer = cards
-    ? cardSteps(hi)
-        .filter(
-          (_, i) =>
-            !sent ||
-            i ===
-              (/rail|train|concession|रेल|ट्रेन|रियायत/i.test(sent) ||
-              ids[0] === "rail"
-                ? 1
-                : 0),
-        )
-        .map((r) => r.slice(0, 2).join(". "))
-        .join(" ")
-    : sent
-      ? [
-          ...ids.map((id) => {
-            const row = topics.find((r) => r[0] === id)!;
-            return row[hi ? 3 : 2] + ". " + row[hi ? 5 : 4];
-          }),
-          ...list.map(
-            (x) =>
-              (x.demo ? t("Demo. ", "उदाहरण। ") : "") + x.title + ". " + x.why,
-          ),
-        ]
-          .slice(0, 2)
-          .join(" ") ||
-        t(
-          "No app match. You can use Search beyond Abiliti360 for a general web search.",
-          "मिलान नहीं मिला। सामान्य सवाल के लिए ऐप से बाहर वेब पर खोजें।",
-        )
-      : "";
+  const answer = isGreeting(sent)
+    ? greeting(hi)
+    : cards
+      ? cardSteps(hi)
+          .filter(
+            (_, i) =>
+              !sent ||
+              i ===
+                (/rail|train|concession|रेल|ट्रेन|रियायत/i.test(sent) ||
+                ids[0] === "rail"
+                  ? 1
+                  : 0),
+          )
+          .map((r) => r.slice(0, 2).join(". "))
+          .join(" ")
+      : sent
+        ? [
+            ...ids.map((id) => {
+              const row = topics.find((r) => r[0] === id)!;
+              return row[hi ? 3 : 2] + ". " + row[hi ? 5 : 4];
+            }),
+            ...list.map(
+              (x) =>
+                (x.demo ? t("Demo. ", "उदाहरण। ") : "") +
+                x.title +
+                ". " +
+                x.why,
+            ),
+          ]
+            .slice(0, 2)
+            .join(" ") ||
+          t(
+            "No app match. You can use Search beyond Abiliti360 for a general web search.",
+            "मिलान नहीं मिला। सामान्य सवाल के लिए ऐप से बाहर वेब पर खोजें।",
+          )
+        : "";
   return (
     <div className="support" lang={hi ? "hi" : "en"}>
       <div className="ai-banner">
