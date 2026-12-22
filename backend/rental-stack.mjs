@@ -1,17 +1,20 @@
 import { readFileSync } from "node:fs";
+const assistant = process.argv.includes("--assistant");
 const network = process.argv.includes("--network");
 const discovery = process.argv.includes("--discovery");
 const organizations = process.argv.includes("--organizations");
 const care = process.argv.includes("--caregivers");
-const path = care
-  ? "caregivers"
-  : organizations
-    ? "organizations"
-    : discovery
-      ? "discovery"
-      : network
-        ? "network"
-        : "rentals";
+const path = assistant
+  ? "assistant"
+  : care
+    ? "caregivers"
+    : organizations
+      ? "organizations"
+      : discovery
+        ? "discovery"
+        : network
+          ? "network"
+          : "rentals";
 const ref = (Ref) => ({ Ref }),
   sub = (value) => ({ "Fn::Sub": value }),
   arn = (name) => ({ "Fn::GetAtt": [name, "Arn"] });
@@ -135,7 +138,7 @@ const Resources = {
     DependsOn: ["Invoke", "Route"],
   },
 };
-if (care) {
+if (care || assistant) {
   Resources.Inventory.Properties.TimeToLiveSpecification = {
     AttributeName: "expires",
     Enabled: true,
@@ -144,24 +147,66 @@ if (care) {
   policy.PolicyName = "CaregiverBoard";
   policy.PolicyDocument.Statement.pop();
 }
+if (assistant) {
+  const { topics } = await import("../src/support/guide.ts");
+  const guides = Object.fromEntries(
+    topics.map(([id, , title, , body]) => [id, title + ". " + body]),
+  );
+  const service = Resources.Service.Properties;
+  service.Code.ZipFile += "\nGUIDES = " + JSON.stringify(guides) + "\n";
+  service.Environment.Variables = {
+    TABLE: ref("Inventory"),
+    MODEL_REGION: ref("ModelRegion"),
+  };
+  const policy = Resources.Role.Properties.Policies[0];
+  policy.PolicyName = "GuideSummaries";
+  policy.PolicyDocument.Statement = [
+    {
+      Effect: "Allow",
+      Action: "dynamodb:UpdateItem",
+      Resource: arn("Inventory"),
+    },
+    {
+      Effect: "Allow",
+      Action: "bedrock:InvokeModel",
+      Resource: sub(
+        "arn:${AWS::Partition}:bedrock:${ModelRegion}::foundation-model/amazon.nova-lite-v1:0",
+      ),
+    },
+  ];
+  Resources.Stage.Properties.DefaultRouteSettings = {
+    ThrottlingBurstLimit: 4,
+    ThrottlingRateLimit: 2,
+  };
+}
 console.log(
   JSON.stringify({
     AWSTemplateFormatVersion: "2010-09-09",
     Parameters: {
+      ...(assistant
+        ? {
+            ModelRegion: {
+              Type: "String",
+              AllowedValues: ["us-west-2", "us-east-2", "us-east-1"],
+            },
+          }
+        : {}),
       PoolId: { Type: "String", AllowedPattern: "[a-z0-9-]+_[A-Za-z0-9]+" },
       ClientId: { Type: "String", AllowedPattern: "[a-z0-9]+" },
     },
     Resources,
     Outputs: {
-      [care
-        ? "CaregiverEndpoint"
-        : organizations
-          ? "OrganizationEndpoint"
-          : discovery
-            ? "DiscoveryEndpoint"
-            : network
-              ? "NetworkEndpoint"
-              : "RentalEndpoint"]: {
+      [assistant
+        ? "AssistantEndpoint"
+        : care
+          ? "CaregiverEndpoint"
+          : organizations
+            ? "OrganizationEndpoint"
+            : discovery
+              ? "DiscoveryEndpoint"
+              : network
+                ? "NetworkEndpoint"
+                : "RentalEndpoint"]: {
         Value: sub(
           "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/" + path,
         ),
