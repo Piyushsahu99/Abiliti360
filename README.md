@@ -254,3 +254,15 @@ Open /equipment?source=second-life to filter the member inventory to donated equ
 ## Homepage and private feedback
 
 The bilingual homepage includes service shortcuts, Second Life, accessibility links, an introduction and developer contact. The /#feedback form offers a suggestion or a review with a required 1–5 rating. Guests can prepare an email and must send it in their own email app. Signed-in members can save, edit and remove one entry of each type. Submissions are private. The staff page shows the newest 100 active entries to moderators and administrators without account IDs. The backend stops displaying entries after 180 days and uses DynamoDB TTL for cleanup. Account deletion clears feedback. Tests use simulated accounts and send no real email.
+
+### Optional Google and DigiLocker sign-in
+
+Email remains available. The account page uses Cognito authorization code flow with PKCE.
+Run `npm run test:providers` with CHROME_PATH set for simulated success, cancellation and incorrect state.
+These tests do not confirm a provider registration.
+
+1. Check for a pre-existing Cognito domain and any unmanaged client settings before updating the existing accounts stack. Review the change set and retain the current pool and client. For a new prefix set `LoginDomainPrefix`, keep `LoginProviders=Email`, and set SiteOrigin to https://abiliti360.amplify.app.
+2. Register the provider callback `https://<prefix>.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`. For Google configure the web OAuth client in Cognito's Google integration. Keep the secret in the provider configuration. For DigiLocker use an approved sign-in integration compatible with Cognito OIDC, named exactly `DigiLocker`. If the approved service only offers document access, leave this off until an approved identity bridge is available. Never reuse the profile verification callback.
+3. Require a stable subject and verified email. Map email and email_verified from trusted claims. Do not map documents, groups or custom profile fields. Never merge accounts by email alone. Federated users see a consent prompt but do not receive the email registration consent attribute or a disability badge.
+4. Once the corresponding pool providers exist, keep the domain prefix and set LoginProviders to Google, DigiLocker or Both. The app callback and logout URL are https://abiliti360.amplify.app/account. Test with a dedicated account, including sign-out, existing email login and account separation.
+5. Build with VITE_COGNITO_DOMAIN set to the hostname without protocol and VITE_LOGIN_PROVIDERS set to Google, DigiLocker or Google,DigiLocker. Never put secrets in VITE variables. To disable, remove affected providers from the build and client configuration.
