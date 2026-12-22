@@ -90,6 +90,7 @@ console.log("Profile validation and simulated staff authorization passed");
 const server = await createServer({
   server: { host: "127.0.0.1", port: 4212, strictPort: true },
   define: {
+    "import.meta.env.VITE_LOGIN_PROVIDERS": JSON.stringify(""),
     "import.meta.env.VITE_COGNITO_POOL_ID":
       JSON.stringify("us-east-1_TestOnly"),
     "import.meta.env.VITE_COMMUNITY_API": JSON.stringify(
@@ -268,6 +269,13 @@ try {
   await p.getByText("On this device", { exact: true }).first().waitFor();
   assert(!(await p.locator("main").innerText()).includes("Member Example"));
   await p.goto(base + "account");
+  for (const provider of ["Google", "DigiLocker"]) {
+    assert(
+      await p
+        .getByRole("button", { name: new RegExp("Continue with " + provider) })
+        .isDisabled(),
+    );
+  }
   await button("Sign in").waitFor();
   await p.keyboard.press("Tab");
   assert.equal(

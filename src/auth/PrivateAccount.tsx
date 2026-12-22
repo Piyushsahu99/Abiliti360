@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import * as auth from "./client";
+import { ProviderLogin } from "./ProviderLogin";
 import { fields, reading, readProfile } from "./profile";
 import "./auth.css";
 
@@ -52,6 +53,13 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
   };
   async function restore() {
     const account = await auth.current();
+    if (auth.redirectFailed() && !account)
+      setError(
+        t(
+          "Provider sign-in was cancelled or could not finish. Try again or sign in with email.",
+          "लॉग इन रद्द हुआ या पूरा नहीं हो सका। फिर कोशिश करें या ईमेल से लॉग इन करें।",
+        ),
+      );
     setUser(account);
     setRole(staff && account ? await auth.staffAccess() : null);
   }
@@ -289,6 +297,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                 <fieldset disabled={busy}>
                   {!user ? (
                     <>
+                      {!staff && (step === "login" || step === "register") && (
+                        <ProviderLogin />
+                      )}
                       {step === "login" && (
                         <p>
                           {t(

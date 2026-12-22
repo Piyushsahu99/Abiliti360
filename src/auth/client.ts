@@ -8,21 +8,90 @@ import {
   resendSignUpCode,
   resetPassword,
   signIn,
+  signInWithRedirect,
   signOut,
   signUp,
   updateUserAttributes,
 } from "aws-amplify/auth";
 import { cognitoUserPoolsTokenProvider } from "aws-amplify/auth/cognito";
-import { sessionStorage } from "aws-amplify/utils";
+import "aws-amplify/auth/enable-oauth-listener";
+import { sessionStorage, Hub } from "aws-amplify/utils";
 import { readProfile, type Profile } from "./profile";
 
 const pool = import.meta.env.VITE_COGNITO_POOL_ID;
 const client = import.meta.env.VITE_COGNITO_CLIENT_ID;
 const api = import.meta.env.VITE_STAFF_API;
 export const enabled = Boolean(pool && client);
+const domain = import.meta.env.VITE_COGNITO_DOMAIN || "";
+const requested = String(import.meta.env.VITE_LOGIN_PROVIDERS || "")
+  .split(",")
+  .map((x) => x.trim());
+const origin = location.origin;
+const validDomain =
+  /^[a-z0-9][a-z0-9-]{0,62}\.auth\.us-east-1\.amazoncognito\.com$/.test(domain);
+export const providers = ["Google", "DigiLocker"] as const;
+export type Provider = (typeof providers)[number];
+export const available = (name: Provider) =>
+  enabled &&
+  validDomain &&
+  requested.includes(name) &&
+  (origin === "https://abiliti360.amplify.app" ||
+    (import.meta.env.DEV && location.hostname === "127.0.0.1"));
+const ready = providers.some(available);
+const returning =
+  location.pathname === "/account" &&
+  /[?&](?:code|error|state)=/.test(location.search);
+let failedRedirect = false;
+function scrub() {
+  history.replaceState(history.state, "", "/account");
+}
+if (returning && ready) {
+  const off = Hub.listen("auth", ({ payload }) => {
+    if (payload.event === "signInWithRedirect_failure") {
+      failedRedirect = true;
+      scrub();
+      off();
+    }
+    if (payload.event === "signInWithRedirect") off();
+  });
+}
+export function redirectFailed() {
+  if (!returning) return false;
+  if (/[?&](?:code|error|state)=/.test(location.search)) {
+    scrub();
+    failedRedirect = true;
+  }
+  const value = failedRedirect;
+  failedRedirect = false;
+  return value;
+}
+export async function providerLogin(provider: Provider) {
+  if (!available(provider)) throw new Error("Provider unavailable");
+  return signInWithRedirect({
+    provider: provider === "Google" ? "Google" : { custom: "DigiLocker" },
+  });
+}
 if (enabled) {
   Amplify.configure({
-    Auth: { Cognito: { userPoolId: pool, userPoolClientId: client } },
+    Auth: {
+      Cognito: {
+        userPoolId: pool,
+        userPoolClientId: client,
+        ...(ready
+          ? {
+              loginWith: {
+                oauth: {
+                  domain,
+                  scopes: ["openid", "email", "aws.cognito.signin.user.admin"],
+                  redirectSignIn: [origin + "/account"],
+                  redirectSignOut: [origin + "/account"],
+                  responseType: "code" as const,
+                },
+              },
+            }
+          : {}),
+      },
+    },
   });
   cognitoUserPoolsTokenProvider.setKeyValueStorage(sessionStorage);
 }

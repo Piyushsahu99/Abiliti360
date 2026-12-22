@@ -5,7 +5,26 @@ Parameters:
     Type: String
     AllowedPattern: 'https://[a-z0-9.-]+'
     Description: Exact trusted HTTPS origin without a trailing slash
+  LoginDomainPrefix:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$'
+  LoginProviders:
+    Type: String
+    Default: Email
+    AllowedValues: [Email, Google, DigiLocker, Both]
+Conditions:
+  HasDomain: !Not [!Equals [!Ref LoginDomainPrefix, '']]
+  Federated: !And [!Condition HasDomain, !Not [!Equals [!Ref LoginProviders, Email]]]
+  GoogleReady: !And [!Condition Federated, !Not [!Equals [!Ref LoginProviders, DigiLocker]]]
+  DigiLockerReady: !And [!Condition Federated, !Not [!Equals [!Ref LoginProviders, Google]]]
 Resources:
+  LoginDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Condition: HasDomain
+    Properties:
+      Domain: !Ref LoginDomainPrefix
+      UserPoolId: !Ref Pool
   Pool:
     Type: AWS::Cognito::UserPool
     DeletionPolicy: RetainExceptOnCreate
@@ -41,6 +60,15 @@ Resources:
     Properties:
       UserPoolId: !Ref Pool
       GenerateSecret: false
+      SupportedIdentityProviders:
+        - COGNITO
+        - !If [GoogleReady, Google, !Ref 'AWS::NoValue']
+        - !If [DigiLockerReady, DigiLocker, !Ref 'AWS::NoValue']
+      AllowedOAuthFlowsUserPoolClient: !If [Federated, true, false]
+      AllowedOAuthFlows: !If [Federated, [code], !Ref 'AWS::NoValue']
+      AllowedOAuthScopes: !If [Federated, [openid, email, aws.cognito.signin.user.admin], !Ref 'AWS::NoValue']
+      CallbackURLs: !If [Federated, [!Sub '${SiteOrigin}/account'], !Ref 'AWS::NoValue']
+      LogoutURLs: !If [Federated, [!Sub '${SiteOrigin}/account'], !Ref 'AWS::NoValue']
       EnableTokenRevocation: true
       PreventUserExistenceErrors: ENABLED
       ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
