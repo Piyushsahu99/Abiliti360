@@ -1,4 +1,5 @@
 """The stack generator appends GUIDES from the public app catalogue."""
+import http.client
 import json
 import os
 import time
@@ -6,9 +7,13 @@ import time
 import boto3
 from botocore.config import Config
 
-runtime = boto3.client("bedrock-runtime", region_name=os.environ["MODEL_REGION"],
-                       config=Config(connect_timeout=2, read_timeout=7,
-                                     retries={"total_max_attempts": 1}))
+gemini = os.environ.get("GEMINI_PARAMETER")
+config = Config(connect_timeout=2, read_timeout=7, retries={"total_max_attempts": 1})
+if gemini:
+    secrets = boto3.client("ssm", config=config)
+else:
+    runtime = boto3.client("bedrock-runtime", region_name=os.environ["MODEL_REGION"],
+                           config=config)
 db = boto3.client("dynamodb")
 
 
@@ -24,6 +29,39 @@ def reserve(key, limit, day):
         ConditionExpression="attribute_not_exists(hits) OR hits < :limit",
         ExpressionAttributeValues={":one": {"N": "1"}, ":limit": {"N": str(limit)},
                                    ":expiry": {"N": str((day + 2) * 86400)}})
+
+
+def generate(prompt):
+    if not gemini:
+        result = runtime.converse(modelId="amazon.nova-lite-v1:0",
+            messages=[{"role": "user", "content": [{"text": prompt}]}],
+            inferenceConfig={"maxTokens": 320, "temperature": 0})
+        if result.get("stopReason") != "end_turn":
+            return ""
+        return result["output"]["message"]["content"][0]["text"].strip()
+
+    param = secrets.get_parameter(Name=gemini, WithDecryption=True)["Parameter"]
+    if param["Type"] != "SecureString" or not param["Value"].strip():
+        return ""
+    payload = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+               "generationConfig": {"maxOutputTokens": 640,
+                                    "thinkingConfig": {"thinkingLevel": "minimal"}}}
+    conn = http.client.HTTPSConnection("generativelanguage.googleapis.com", timeout=8)
+    try:
+        conn.request("POST", "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+                     body=json.dumps(payload),
+                     headers={"Content-Type": "application/json",
+                              "x-goog-api-key": param["Value"].strip()})
+        response = conn.getresponse()
+        if response.status != 200:
+            return ""
+        candidate = json.loads(response.read(65536))["candidates"][0]
+        if candidate.get("finishReason") != "STOP":
+            return ""
+        return "".join(part.get("text", "") for part in candidate["content"]["parts"]
+                       if not part.get("thought")).strip()
+    finally:
+        conn.close()
 
 
 def handler(event, context):
@@ -52,11 +90,8 @@ def handler(event, context):
                   "Use only the following Abiliti360 guides. Keep warnings. Do not add links, "
                   "dates, contacts, eligibility decisions or medical advice. Under 80 words.\n"
                   + "\n".join(GUIDES[i] for i in ids))
-        result = runtime.converse(modelId="amazon.nova-lite-v1:0",
-            messages=[{"role": "user", "content": [{"text": prompt}]}],
-            inferenceConfig={"maxTokens": 320, "temperature": 0})
-        answer = result["output"]["message"]["content"][0]["text"].strip()
-        if result.get("stopReason") != "end_turn" or not answer or len(answer) > 1500:
+        answer = generate(prompt)
+        if not answer or len(answer) > 1500:
             return reply(503)
         return reply(200, answer)
     except db.exceptions.ConditionalCheckFailedException:
