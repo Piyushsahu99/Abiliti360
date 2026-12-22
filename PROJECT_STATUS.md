@@ -81,3 +81,7 @@ The new chat, academy, library and games work without sign-in. Article sources l
 ## Practice progress
 
 Lesson completion is learner-controlled. Opening a YouTube player does not mark completion. Learners can listen to the written exercise instructions, stop audio with Escape and resume a quiz or unlocked Word Echo level from the dashboard. Progress defaults to this browser. Signed-in users can copy their own practice or start fresh on the dashboard. Account saves use revision checks and offer retry after failure. Stopping sync deletes account practice and restores the separate browser view. Video timestamps, typed Braille exercises and audio are excluded from the practice record.
+
+## Gemini integration
+
+Bedrock retries returned Operation not allowed. The alternate Gemini stack supports signed-in guide summaries using only catalogue text. The browser also supports optional on-device English summaries when its model is already available. A successful test with the deployed API is required before enabling hosted summaries.

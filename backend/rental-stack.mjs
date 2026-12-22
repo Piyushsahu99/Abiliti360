@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-const assistant = process.argv.includes("--assistant");
+const gemini = process.argv.includes("--gemini");
+const assistant = gemini || process.argv.includes("--assistant");
 const network = process.argv.includes("--network");
 const discovery = process.argv.includes("--discovery");
 const organizations = process.argv.includes("--organizations");
@@ -156,7 +157,9 @@ if (assistant) {
   service.Code.ZipFile += "\nGUIDES = " + JSON.stringify(guides) + "\n";
   service.Environment.Variables = {
     TABLE: ref("Inventory"),
-    MODEL_REGION: ref("ModelRegion"),
+    ...(gemini
+      ? { GEMINI_PARAMETER: ref("GeminiParameter") }
+      : { MODEL_REGION: ref("ModelRegion") }),
   };
   const policy = Resources.Role.Properties.Policies[0];
   policy.PolicyName = "GuideSummaries";
@@ -166,13 +169,21 @@ if (assistant) {
       Action: "dynamodb:UpdateItem",
       Resource: arn("Inventory"),
     },
-    {
-      Effect: "Allow",
-      Action: "bedrock:InvokeModel",
-      Resource: sub(
-        "arn:${AWS::Partition}:bedrock:${ModelRegion}::foundation-model/amazon.nova-lite-v1:0",
-      ),
-    },
+    gemini
+      ? {
+          Effect: "Allow",
+          Action: "ssm:GetParameter",
+          Resource: sub(
+            "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${GeminiParameter}",
+          ),
+        }
+      : {
+          Effect: "Allow",
+          Action: "bedrock:InvokeModel",
+          Resource: sub(
+            "arn:${AWS::Partition}:bedrock:${ModelRegion}::foundation-model/amazon.nova-lite-v1:0",
+          ),
+        },
   ];
   Resources.Stage.Properties.DefaultRouteSettings = {
     ThrottlingBurstLimit: 4,
@@ -183,7 +194,19 @@ console.log(
   JSON.stringify({
     AWSTemplateFormatVersion: "2010-09-09",
     Parameters: {
-      ...(assistant
+      ...(gemini
+        ? {
+            GeminiParameter: {
+              Type: "String",
+              Default: "/abiliti360/gemini/secure-key",
+              AllowedValues: [
+                "/abiliti360/gemini/secure-key",
+                "/abiliti360/gemini/api-key",
+              ],
+            },
+          }
+        : {}),
+      ...(assistant && !gemini
         ? {
             ModelRegion: {
               Type: "String",

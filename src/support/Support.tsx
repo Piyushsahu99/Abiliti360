@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { hosted, HostedPlan } from "./HostedPlan";
+import { HostedPlan } from "./HostedPlan";
 import { Plan } from "./Plan";
 import { Voice } from "./Voice";
 import { CardGuide, cardSteps } from "./cards";
@@ -440,7 +440,7 @@ export function Support({ blocked }: { blocked: string[] }) {
               )
             : ""}
         </div>
-        {hosted && ids.length > 0 && (
+        {ids.length > 0 && (
           <HostedPlan
             key={summaryKey}
             ids={ids}

@@ -125,11 +125,29 @@ try {
           );
         },
       );
+      await p.addInitScript(() => {
+        Object.defineProperty(window, "LanguageModel", {
+          value: {
+            availability: async () => "available",
+            create: async () => ({
+              prompt: async (text) =>
+                text.includes("private-example") ? "leak" : "Local summary",
+              destroy() {},
+            }),
+          },
+          configurable: true,
+        });
+      });
       await p.goto(base + "ai");
+      await p.locator("textarea").first().fill("jobs private-example");
+      await p.getByRole("button", { name: "Find matches" }).click();
+      await p.getByRole("button", { name: "Summarise on this device" }).click();
+      await p.getByText("Local summary", { exact: true }).waitFor();
+      assert.equal(calls, 0);
       for (const expected of [/Sample plan/, /Summary unavailable/]) {
         await p.locator("textarea").first().fill("jobs private-example");
         await p.getByRole("button", { name: "Find matches" }).click();
-        await p.getByRole("button", { name: "Summarise with Bedrock" }).click();
+        await p.getByRole("button", { name: "Summarise with Gemini" }).click();
         await p.getByText(expected).waitFor();
       }
       assert.equal(calls, 2);

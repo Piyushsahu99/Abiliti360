@@ -36,3 +36,38 @@ db.update_item.side_effect = PermissionError
 assert ask(topics=["trust"],lang="en") == 429
 assert runtime.converse.call_count == 2
 print("Region, auth, topic validation, privacy, language, failure and rate limits passed")
+
+gem = json.loads(subprocess.check_output(["node", "backend/rental-stack.mjs", "--gemini"]))
+assert "bedrock:InvokeModel" not in json.dumps(gem)
+ssm = MagicMock()
+sdk.client.side_effect = [ssm, db]
+db.update_item.side_effect = None
+with patch.dict(sys.modules, {"boto3": sdk, "botocore.config": config}), patch.dict(
+        os.environ, GEMINI_PARAMETER="/abiliti360/gemini/api-key", TABLE="counts"):
+    app = {}
+    exec(gem["Resources"]["Service"]["Properties"]["Code"]["ZipFile"], app)
+    handler = app["handler"]
+    with patch("http.client.HTTPSConnection") as connection:
+        ssm.get_parameter.return_value = {"Parameter": {"Type": "String", "Value": "unsafe"}}
+        assert ask(topics=["work"], lang="en") == 503
+        connection.assert_not_called()
+        ssm.get_parameter.return_value = {"Parameter": {"Type": "SecureString", "Value": "fake-key"}}
+        response = connection.return_value.getresponse.return_value
+        response.status = 200
+        candidate = {"finishReason": "STOP", "content": {"parts": [
+            {"thought": True, "text": "hidden"}, {"text": "Example"}]}}
+        response.read.return_value = json.dumps({"candidates": [candidate]})
+        assert ask(topics=["work"], lang="hi") == 200
+        request = connection.return_value.request.call_args
+        assert "fake-key" not in str(request.args) + request.kwargs["body"]
+        assert request.kwargs["headers"]["x-goog-api-key"] == "fake-key"
+        assert "member123" not in request.kwargs["body"] and "Hindi" in request.kwargs["body"]
+        assert app["generate"]("public") == "Example"
+        candidate["finishReason"] = "SAFETY"
+        response.read.return_value = json.dumps({"candidates": [candidate]})
+        assert ask(topics=["fund"], lang="en") == 503
+        response.status = 429
+        assert ask(topics=["work"], lang="hi") == 503
+        connection.return_value.request.side_effect = TimeoutError
+        assert ask(topics=["rail"], lang="en") == 503
+print("Gemini secret handling, public prompts, safety, quota and timeout passed")

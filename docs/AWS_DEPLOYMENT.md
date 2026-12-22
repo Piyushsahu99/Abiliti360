@@ -64,3 +64,27 @@ Smoke test the stack's AssistantEndpoint with a member access token and a POST b
 `{"topics":["work"],"lang":"hi"}`. Require a useful answer and reject anonymous requests before setting VITE_ASSISTANT_API to this endpoint and rebuilding Amplify. Remove that setting and rebuild to disable the button. The endpoint continues to exist until separately decommissioned.
 
 Only predefined public guide content goes to Nova. The API receives up to three topic keys and a language, plus authorization. Daily UTC counters use Cognito subject and date with DynamoDB TTL. Failed model attempts count. The 10 per member and 100 global daily limits constrain model calls, not the full AWS bill. Rebuild the stack after changing guides.
+
+### Gemini guide summaries
+
+Use Node 24 and generate the separate Gemini stack with
+`node backend/rental-stack.mjs --gemini > /tmp/gemini-guides.json`.
+The production stack is `abiliti360-gemini-guides` in us-east-1. Keep PoolId
+and ClientId aligned with the existing Cognito pool. Set GeminiParameter to
+the **name** of a Standard SecureString encrypted with alias/aws/ssm in that
+region. The default is /abiliti360/gemini/secure-key. An existing deployment
+can select /abiliti360/gemini/api-key if it is a SecureString. Verify its type
+using DescribeParameters before deploying. Never include the value in a build,
+template, log, URL, or chat. The Lambda role reads only the selected parameter.
+
+The Gemini variant uses generateContent for Gemini 3.1 Flash-Lite with a bounded
+response. It shares the JWT authorizer, counters and curated text rules with
+the Bedrock version. Use VITE_ASSISTANT_PROVIDER=Gemini for Gemini, or explicitly
+set VITE_ASSISTANT_PROVIDER=Bedrock when restoring a Bedrock endpoint. Set
+VITE_ASSISTANT_API only once English and Hindi smoke tests succeed. The live
+app should keep local matches when the cloud provider is unavailable.
+
+English users with an already available browser Prompt API can also opt into
+on-device summaries. The app never initiates a model download. Test with
+`python backend/test_assistant.py` and `npm run test:providers`. These tests use
+simulated providers and never need production credentials.
