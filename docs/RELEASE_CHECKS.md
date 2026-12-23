@@ -54,3 +54,18 @@ We requested 100 unique HTTPS destinations found in the deployed revision's sour
 ![Abiliti360 landing page in a fresh desktop Chrome session](evidence/abiliti360-live.jpg)
 
 The first three images come from the public site in desktop Chrome. The two mobile images use the production responses in 390 px Chromium emulation.
+
+### Avi voice readiness
+
+On /chat or /ai, open Check mic & speaker on a device with browser speech
+recognition. Start the check, say Hello (नमस्ते in Hindi), and confirm only if
+you hear Avi's sample. The browser may process speech online. Abiliti360
+does not send this check to Gemini, add a turn or execute navigation commands.
+Closing the check during capture, Escape and switching tabs stop the test.
+
+For a physical end-to-end run, use a consenting adult test member. Opt in
+to Gemini, ask a non-personal question by voice, hear the response and ask a
+follow-up. Check that Escape during a delayed response prevents automatic
+playback. The automated tests use simulated Cognito and speech events and
+replay two public Braille answers captured from the deployed Lambda. They
+do not certify an actual device microphone, speaker or live Cognito login.

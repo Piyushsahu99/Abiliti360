@@ -128,3 +128,19 @@
   margin: 0;
   accent-color: var(--accent);
 }
+.aviCheck[open] {
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--soft);
+}
+.aviCheck summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.aviCheck[open] > * + * {
+  margin-top: 0.65rem;
+}
+.aviCheck [role="status"]:empty {
+  display: none;
+}

@@ -1,4 +1,4 @@
-import { greeting } from "./aviGreeting";
+import { greeting, isGreeting } from "./aviGreeting";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 import { Avi } from "./Avi";
@@ -56,6 +56,12 @@ export function Voice({
   const panel = useRef<HTMLDivElement>(null);
   const pulse = useRef(-1000);
   const [away, dock] = useState(false);
+  const [check, setCheck] = useState<
+    "idle" | "listen" | "play" | "confirm" | "ok" | "quiet"
+  >("idle");
+  const skipPlayback = useRef(false);
+  const pending = useRef(false);
+  const checking = check === "listen" || check === "play";
   const [intro, introduce] = useState(false);
   const [auto, setAuto] = useState<boolean>();
   const welcomeText = greeting(hi);
@@ -80,6 +86,7 @@ export function Voice({
   const lang = hi ? "hi-IN" : "en-IN";
   function stop(keepLoop = false) {
     if (!keepLoop) endLoop();
+    setCheck("idle");
     const rec = session.current;
     session.current = null;
     window.clearTimeout(timer.current);
@@ -112,6 +119,7 @@ export function Voice({
       if (document.hidden) {
         stop();
         voiceQuery.current = false;
+        skipPlayback.current = pending.current;
       }
     }
     document.addEventListener("visibilitychange", hidden);
@@ -119,6 +127,7 @@ export function Voice({
       if (e.key === "Escape") {
         stop();
         voiceQuery.current = false;
+        skipPlayback.current = pending.current;
         say("");
       }
     }
@@ -130,9 +139,14 @@ export function Voice({
       stop();
     };
   }, []);
-  function read(welcome = false) {
+  function read(welcome = false, test = false) {
     stop(!welcome && loop.current);
-    const content = welcome ? welcomeText : answer;
+    const content = test
+      ? t("Hello! Avi can hear you.", "नमस्ते! अवि ने आपकी आवाज़ सुनी।")
+      : welcome
+        ? welcomeText
+        : answer;
+    if (test) setCheck("play");
     if (!readable || !content) return;
     introduce(welcome);
     chosen.current = true;
@@ -148,6 +162,7 @@ export function Voice({
         speech.current = null;
         speak(false);
         introduce(false);
+        if (test) setCheck("confirm");
         if (loop.current)
           restart.current = window.setTimeout(() => {
             if (loop.current && !document.hidden) start(true);
@@ -184,6 +199,7 @@ export function Voice({
         if (speech.current === item) {
           speech.current = null;
           endLoop();
+          setCheck("idle");
           speak(false);
           introduce(false);
           say(
@@ -216,6 +232,7 @@ export function Voice({
     if (
       request &&
       !document.hidden &&
+      !skipPlayback.current &&
       (voiceQuery.current || (auto ?? profile?.autoRead))
     )
       read();
@@ -224,13 +241,14 @@ export function Voice({
       say("");
     }
     voiceQuery.current = false;
+    skipPlayback.current = false;
   }, [request]);
   useEffect(() => {
     stop();
     say("");
   }, [hi]);
   useEffect(() => {
-    if (speech.current && !intro && !answer) stop();
+    if (speech.current && !intro && !answer && check !== "play") stop();
   }, [answer]);
   function timeout(rec: Recognition, ms: number) {
     window.clearTimeout(timer.current);
@@ -258,13 +276,15 @@ export function Voice({
       say(t("Please try again.", "फिर कोशिश करें।"));
     }
   }
-  function start(again = false) {
+  function start(again = false, test = false) {
     if (document.hidden) {
       stop();
       return;
     }
     chosen.current = true;
     stop(again);
+    skipPlayback.current = false;
+    if (test) setCheck("listen");
     say("");
     if (!Engine) return;
     try {
@@ -284,6 +304,25 @@ export function Voice({
           /^(stop|stop listening|stop avi|बस|रुको|बंद करो)[.!?।]*$/i.test(value)
         ) {
           stop();
+          return;
+        }
+        if (test) {
+          stop();
+          if (!isGreeting(value))
+            say(
+              t(
+                "Speech detected. Try saying just “Hello”.",
+                "आवाज़ मिली। सिर्फ़ “नमस्ते” बोलकर फिर कोशिश करें।",
+              ),
+            );
+          else if (readable) read(false, true);
+          else
+            say(
+              t(
+                "Microphone worked. This browser cannot read aloud.",
+                "माइक काम कर रहा है। इस ब्राउज़र में आवाज़ सुनाना उपलब्ध नहीं है।",
+              ),
+            );
           return;
         }
         const route = voiceRoute(value);
@@ -349,7 +388,9 @@ export function Voice({
     }
   }
   useEffect(() => {
+    pending.current = busy;
     if (busy) {
+      skipPlayback.current = false;
       if (!voiceQuery.current) stop();
       say("");
     }
@@ -390,7 +431,11 @@ export function Voice({
         </div>
         {intro && <p>{welcomeText}</p>}
         <div className="actions">
-          {Engine ? (
+          {checking ? (
+            <button type="button" onClick={() => stop()}>
+              {t("Cancel check", "जाँच रोकें")}
+            </button>
+          ) : Engine ? (
             <button
               className="primary"
               type="button"
@@ -414,12 +459,12 @@ export function Voice({
               )}
             </p>
           )}
-          {listening && (
+          {!checking && listening && (
             <button type="button" onClick={() => stop()}>
               {t("Cancel voice", "रद्द करें")}
             </button>
           )}
-          {!busy && readable && answer && !intro && (
+          {!busy && !checking && readable && answer && !intro && (
             <button
               className="secondary"
               type="button"
@@ -452,6 +497,7 @@ export function Voice({
               onClick={() => {
                 if (loop.current) {
                   stop();
+                  skipPlayback.current = busy;
                   voiceQuery.current = false;
                   return;
                 }
@@ -473,6 +519,65 @@ export function Voice({
           </>
         )}
         {Engine && (
+          <details
+            className="aviCheck"
+            onToggle={(e) => {
+              if (!e.currentTarget.open && checking) stop();
+            }}
+          >
+            <summary>{t("Check mic & speaker", "माइक और स्पीकर जाँचें")}</summary>
+            <p>
+              {t(
+                "Start the check and say “Hello”. Your browser may process speech online. This check stays out of chat and Gemini.",
+                "जाँच शुरू करके “नमस्ते” बोलें। ब्राउज़र आवाज़ ऑनलाइन प्रोसेस कर सकता है। जाँच की बात चैट या Gemini में नहीं जाएगी।",
+              )}
+            </p>
+            <div role="status">
+              {check === "listen" &&
+                t("Listening for “Hello”…", "“नमस्ते” सुन रहा हूँ…")}
+              {check === "play" &&
+                t(
+                  "Mic detected speech. Playing a sample…",
+                  "माइक ने आवाज़ पकड़ी। नमूना सुनें…",
+                )}
+              {check === "confirm" &&
+                t("Did you hear Avi?", "क्या आपने अवि की आवाज़ सुनी?")}
+              {check === "ok" &&
+                t(
+                  "Mic and speaker check complete.",
+                  "माइक और स्पीकर की जाँच पूरी हुई।",
+                )}
+              {check === "quiet" &&
+                t(
+                  "Mic worked. Check media volume, connected headphones and installed speech voices, then retry.",
+                  "माइक सही है। मीडिया वॉल्यूम, हेडफ़ोन और फ़ोन की बोलने वाली भाषा जाँचकर फिर कोशिश करें।",
+                )}
+            </div>
+            {check === "confirm" ? (
+              <div className="actions">
+                <button type="button" onClick={() => setCheck("ok")}>
+                  {t("Yes, I heard Avi", "हाँ, सुनाई दिया")}
+                </button>
+                <button type="button" onClick={() => setCheck("quiet")}>
+                  {t("No sound", "आवाज़ नहीं आई")}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={
+                  !checking && (busy || listening || speaking || continuous)
+                }
+                onClick={() => (checking ? stop() : start(false, true))}
+              >
+                {checking
+                  ? t("Stop test", "टेस्ट रोकें")
+                  : t("Start check", "जाँच शुरू करें")}
+              </button>
+            )}
+          </details>
+        )}
+        {Engine && (
           <details>
             <summary>{t("Voice commands", "आवाज़ के निर्देश")}</summary>
             <p>
@@ -490,13 +595,15 @@ export function Voice({
           )}
         </p>
         <p role="status">
-          {finishing
-            ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
-            : listening
-              ? t("Listening…", "सुन रहे हैं…")
-              : speaking
-                ? t("Reading aloud…", "जवाब सुना रहे हैं…")
-                : message}
+          {busy
+            ? t("Waiting for Avi…", "अवि के जवाब का इंतज़ार है…")
+            : finishing
+              ? t("Processing speech…", "आवाज़ समझ रहे हैं…")
+              : listening
+                ? t("Listening…", "सुन रहे हैं…")
+                : speaking
+                  ? t("Reading aloud…", "जवाब सुना रहे हैं…")
+                  : message}
         </p>
         <Link to="/account">
           {t("Customize voice in your profile", "प्रोफ़ाइल में आवाज़ की सेटिंग बदलें")}
@@ -508,6 +615,7 @@ export function Voice({
           type="button"
           onClick={() => {
             stop();
+            skipPlayback.current = busy;
             voiceQuery.current = false;
           }}
         >
