@@ -687,6 +687,17 @@ function DotStudio() {
           )}
         </p>
       )}
+      <details className="dotHelp">
+        <summary>
+          {t("Playing with a screen reader", "स्क्रीन रीडर से कैसे खेलें")}
+        </summary>
+        <p>
+          {t(
+            "Tab through the dots in row order, 1 and 4, 2 and 5, then 3 and 6. Space toggles the focused dot. Pressed means raised. Activate Check letter to hear the next target or a hint. If number keys navigate headings, use Tab and Space instead.",
+            "Tab से बिंदुओं पर जाएँ। क्रम है 1 और 4, 2 और 5, फिर 3 और 6। Space से बिंदु उठाएँ या हटाएँ। दबा हुआ बिंदु उठा है। अगला अक्षर या सुझाव सुनने के लिए अक्षर जाँचें चुनें। अगर नंबर दबाने से शीर्षक बदलता है तो Tab और Space इस्तेमाल करें।",
+          )}
+        </p>
+      </details>
       <div className="dotDesk">
         {!done && (
           <div
@@ -711,6 +722,7 @@ function DotStudio() {
                 key={n}
                 ref={n === 1 ? first : undefined}
                 aria-label={t("Dot ", "बिंदु ") + n}
+                aria-describedby={n === 1 ? "dot-target" : undefined}
                 aria-pressed={dots.includes(String(n))}
                 onClick={() => toggle(String(n))}
               >
@@ -720,7 +732,9 @@ function DotStudio() {
           </div>
         )}
         <div className="dotGuide">
-          <strong role="status">{message}</strong>
+          <strong id="dot-target" role="status" aria-atomic="true">
+            {message}
+          </strong>
           <div className="exRow">
             {done ? (
               <button

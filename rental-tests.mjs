@@ -140,6 +140,9 @@ try {
   await owner.field("Daily price in ₹ (0 for free)", "35");
   await owner.check();
   await owner.click("Submit listing");
+  assert.equal(row, null);
+  await owner.p.getByLabel(/I have this real item/).check();
+  await owner.click("Submit listing");
   await owner.show("In review");
   const staff = await actor("staff", 1250);
   await staff.click("Review queue");
@@ -147,6 +150,7 @@ try {
   await staff.show("Listing published.");
   const borrower = await actor("borrower", 390);
   await borrower.show("Folding wheelchair");
+  await borrower.p.getByText(/Owner confirmed/).waitFor();
   await borrower.p.getByLabel(/Donated equipment only/).click();
   await borrower.p.getByText(/No donated equipment matches/).waitFor();
   assert(await borrower.p.getByLabel(/Donated equipment only/).isChecked());

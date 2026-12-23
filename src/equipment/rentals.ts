@@ -49,6 +49,7 @@ export type Booking = Dates & {
 export type Item = Dates & {
   photo?: string;
   charity?: boolean;
+  confirmedOn?: string;
   id: string;
   title: string;
   city: string;

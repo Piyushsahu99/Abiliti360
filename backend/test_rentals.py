@@ -31,9 +31,25 @@ class TestRentals(unittest.TestCase):
     def setUp(self):
         self.table = Table()
         self.id = ""
-        self.id = self.call("owner","create",shape="chair",city="Kanpur",area="Civil Lines",
+        self.id = self.call("owner","create",ownerConfirmed=True,shape="chair",city="Kanpur",area="Civil Lines",
                             condition="Good",title="Wheelchair",rate=25,start="2026-12-14",
                             end="2027-01-15")["item"]["id"]
+
+    def test_owner_confirmation(self):
+        self.assertRaises(Rejected,self.call,"owner","create",shape="chair",city="Kanpur",
+                          area="Park",condition="Good",title="Chair",rate=0,
+                          start="2026-12-14",end="2026-12-18")
+        self.assertRaises(Rejected,transact,self.table,dict(action="publish",id=self.id),
+                          "owner",True,date(2026,12,14))
+        del self.table.item["confirmedOn"]
+        self.assertRaises(Rejected,self.call,"staff","publish")
+        self.assertRaises(Rejected,self.call,"staff","reconfirm",ownerConfirmed=True)
+        self.call("owner","reconfirm",ownerConfirmed=True)
+        self.call("staff","publish")
+        self.assertEqual(self.table.item["confirmedOn"],"2026-12-14")
+        self.call("owner","pause")
+        self.assertRaises(Rejected,transact,self.table,dict(action="resume",id=self.id),
+                          "owner",False,date(2027,1,16))
 
     def test_extended_categories(self):
         for shape in "magnifier display board switch keyboard alert rail seat cushion clock loop cutlery".split():

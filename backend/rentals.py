@@ -135,7 +135,7 @@ def contribution(item, data, sub, staff, today):
         check(item["shape"] not in ("neck","lumbar","back","hearing","knee","wrist") or item["condition"]=="New",
               "Only new personal supports and hearing devices can be released.")
         check(data.get("condition") in ("New","Like new","Good"))
-        item.update(owner=sub, donor=item["owner"], charity=True, status="Listed", rate=0,
+        item.update(owner=sub, donor=item["owner"], charity=True, status="Listed", rate=0, confirmedOn=today.isoformat(),
                     condition=data["condition"], start=today.isoformat(), end=(today+timedelta(days=365)).isoformat(),
                     title=field(data,"title",80), area=field(data,"area",60))
         del item["kind"]
@@ -149,12 +149,13 @@ def change(item, data, sub, staff, today):
     if action in ("donate","suggest") or (item and item.get("kind")):
         return contribution(item, data, sub, staff, today)
     if action == "create":
+        check(data.get("ownerConfirmed") is True, "Confirm you have permission to lend this real item.")
         check(data.get("shape") not in ("neck","lumbar","back","hearing","knee","wrist") or data.get("condition")=="New",
               "List personal supports and hearing devices only when new.")
         rate = data.get("rate")
         check(type(rate) is int and 0 <= rate <= 10000, "Enter a daily price from ₹0 to ₹10,000.")
         check(data.get("shape") in SHAPES and data.get("condition") in ("New", "Like new", "Good", "Used"))
-        return dict(id=str(uuid.uuid4()), owner=sub, status="In review",
+        return dict(id=str(uuid.uuid4()), owner=sub, status="In review", confirmedOn=today.isoformat(),
                     title=field(data, "title", 80), city=field(data, "city", 60),
                     area=field(data, "area", 60), shape=data["shape"], condition=data["condition"],
                     rate=rate, bookings=[], **picture(data), **period(data, today, 366))
@@ -162,10 +163,20 @@ def change(item, data, sub, staff, today):
     own = item["owner"] == sub
     bookings = item["bookings"]
     if action in ("publish", "reject"):
-        check(staff and item["status"] == "In review")
+        check(staff and not own and item["status"] == "In review")
+        if action == "publish":
+            check(item.get("confirmedOn") and item["end"] >= today.isoformat(),
+                  "An unconfirmed or expired listing cannot be published.")
         item["status"] = "Listed" if action == "publish" else "Rejected"
+    elif action == "reconfirm":
+        check(own and item["status"] in ("In review", "Listed", "Paused")
+              and item["end"] >= today.isoformat() and data.get("ownerConfirmed") is True)
+        item["confirmedOn"] = today.isoformat()
     elif action in ("pause", "resume"):
         check(own and item["status"] == ("Listed" if action == "pause" else "Paused"))
+        if action == "resume":
+            check(item.get("confirmedOn") and item["end"] >= today.isoformat(),
+                  "Confirm a real item with valid dates before resuming.")
         item["status"] = "Paused" if action == "pause" else "Listed"
     elif action == "request":
         check(not own and item["status"] == "Listed")

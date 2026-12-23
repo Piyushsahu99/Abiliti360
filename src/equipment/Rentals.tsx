@@ -1,3 +1,4 @@
+import { useLang } from "../language";
 import { EquipmentLinks, PhotoInput } from "./Photo";
 import { useCopy } from "../copy";
 import { useState, useEffect, useRef, type FormEvent } from "react";
@@ -38,6 +39,7 @@ const range = ({ start, end }: Dates) =>
 const open = (b: Booking) =>
   ["Pending", "Approved", "Collected", "Return requested"].includes(b.state);
 const messages: Record<string, string> = {
+  reconfirm: "Availability confirmed.",
   create: "Listing submitted for moderator review.",
   request: "Request sent. The owner can now review your dates.",
   publish: "Listing published.",
@@ -64,6 +66,7 @@ function ListingForm({
   cancel: () => void;
 }) {
   const copy = useCopy();
+  const { t } = useLang();
 
   const item = editor.action === "create" ? null : editor.item;
   const min = item && item.start > today() ? item.start : today();
@@ -77,7 +80,11 @@ function ListingForm({
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     if (editor.action === "create")
-      save({ ...fields, rate: Number(fields.rate) });
+      save({
+        ...fields,
+        ownerConfirmed: fields.ownerConfirmed === "on",
+        rate: Number(fields.rate),
+      });
     else if (editor.action === "approve")
       save({
         id: editor.item.id,
@@ -88,7 +95,7 @@ function ListingForm({
   }
   return (
     <form className="rental-form panel" onSubmit={submit}>
-      <h2>
+      <h2 id="rental-form-title">
         {editor.action === "create"
           ? copy("List equipment")
           : editor.action === "approve"
@@ -264,6 +271,15 @@ function ListingForm({
             )}
           </>
         )}
+        {editor.action === "create" && (
+          <label className="check stockCheck">
+            <input type="checkbox" name="ownerConfirmed" required />
+            {t(
+              "I have this real item and permission to lend it on these dates. The condition and daily price are accurate.",
+              "यह वास्तविक उपकरण मेरे पास है और इन तारीखों पर इसे देने की अनुमति है। स्थिति और रोज़ का किराया सही हैं।",
+            )}
+          </label>
+        )}
         <div className="actions">
           <button
             className="primary"
@@ -286,6 +302,7 @@ function ListingForm({
 
 function Marketplace({ staff }: { staff: boolean }) {
   const copy = useCopy();
+  const { t } = useLang();
 
   const [params, changeParams] = useSearchParams();
   const donated = params.get("source") === "second-life";
@@ -360,7 +377,7 @@ function Marketplace({ staff }: { staff: boolean }) {
   const visible = items.filter((i) => {
     if (view === "My requests") return !i.mine && i.bookings.length > 0;
     if (view === "My listings") return i.mine;
-    if (view === "Review queue") return i.status === "In review";
+    if (view === "Review queue") return !i.mine && i.status === "In review";
     return (
       i.status === "Listed" &&
       i.end >= today() &&
@@ -382,7 +399,14 @@ function Marketplace({ staff }: { staff: boolean }) {
       <button
         className="secondary"
         disabled={busy}
-        onClick={() => void act(action, { id: i.id, booking: b?.id })}
+        aria-describedby={"equipment-" + i.id}
+        onClick={() =>
+          void act(action, {
+            id: i.id,
+            booking: b?.id,
+            ...(action === "reconfirm" ? { ownerConfirmed: true } : {}),
+          })
+        }
       >
         {text}
       </button>
@@ -484,7 +508,12 @@ function Marketplace({ staff }: { staff: boolean }) {
         )}
       </p>
       {editor ? (
-        <div ref={editorTop} tabIndex={-1}>
+        <div
+          ref={editorTop}
+          tabIndex={-1}
+          role="region"
+          aria-labelledby="rental-form-title"
+        >
           <ListingForm
             editor={editor}
             busy={busy}
@@ -594,7 +623,16 @@ function Marketplace({ staff }: { staff: boolean }) {
         </>
       )}
       <div ref={result}>
-        <div role="status">{busy ? copy("Updating equipment…") : notice}</div>
+        <div role="status" aria-atomic="true">
+          {busy
+            ? copy("Updating equipment…")
+            : notice ||
+              (!editor && !error && view === "Browse"
+                ? t("Matching member listings", "मिलती हुई सदस्य लिस्टिंग") +
+                  " · " +
+                  visible.length
+                : "")}
+        </div>
         {error && <p role="alert">{error}</p>}
       </div>
       {!editor && !busy && !error && !visible.length && (
@@ -625,7 +663,7 @@ function Marketplace({ staff }: { staff: boolean }) {
       {!editor && (
         <div className="inventory">
           {visible.map((i) => (
-            <article key={i.id}>
+            <article key={i.id} aria-labelledby={"equipment-" + i.id}>
               <Art item={i} />
               <div className="summary">
                 <div className="row">
@@ -637,7 +675,30 @@ function Marketplace({ staff }: { staff: boolean }) {
                     {i.rate ? copy("/day") : ""}
                   </strong>
                 </div>
-                <h2>{i.title}</h2>
+                <h2 id={"equipment-" + i.id}>{i.title}</h2>
+                {i.confirmedOn ? (
+                  <p>
+                    {i.charity
+                      ? t("Staff checked", "स्टाफ़ जाँच")
+                      : t("Owner confirmed", "मालिक की पुष्टि")}{" "}
+                    · {formatDate(i.confirmedOn)}
+                  </p>
+                ) : (
+                  <p>{t("Availability unconfirmed", "उपलब्धता की पुष्टि बाकी")}</p>
+                )}
+                {view === "My listings" &&
+                  i.mine &&
+                  i.end >= today() &&
+                  i.status !== "Rejected" &&
+                  i.confirmedOn !== today() &&
+                  button(
+                    i,
+                    "reconfirm",
+                    t(
+                      "I confirm this item is available",
+                      "मैं इस उपकरण की उपलब्धता की पुष्टि करता हूँ",
+                    ),
+                  )}
                 <p>
                   {categories[i.shape]} · {i.condition}
                 </p>
@@ -663,6 +724,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                     <button
                       className="primary"
                       disabled={busy}
+                      aria-describedby={"equipment-" + i.id}
                       onClick={() => edit({ action: "request", item: i, date })}
                     >
                       {copy("Request dates")} <ArrowRight size={17} />
@@ -673,10 +735,14 @@ function Marketplace({ staff }: { staff: boolean }) {
                   button(i, "pause", "Pause listing")}
                 {view === "My listings" &&
                   i.status === "Paused" &&
+                  i.confirmedOn &&
+                  i.end >= today() &&
                   button(i, "resume", "Resume listing")}
                 {view === "Review queue" && (
                   <div className="row">
-                    {button(i, "publish", "Publish")}
+                    {i.confirmedOn &&
+                      i.end >= today() &&
+                      button(i, "publish", "Publish")}
                     {button(i, "reject", "Reject")}
                   </div>
                 )}
@@ -692,6 +758,7 @@ function Marketplace({ staff }: { staff: boolean }) {
 }
 export default function Rentals() {
   const copy = useCopy();
+  const { t } = useLang();
 
   const user = useMemberProfile(connected);
   const [params] = useSearchParams();
@@ -724,11 +791,14 @@ export default function Rentals() {
     return (
       <>
         {connected && (
-          <p className="thread">
+          <p className="thread" role="note">
             <Link className="primary" to="/account">
               {copy("Sign in for real listings")}
             </Link>{" "}
-            {copy("The examples below are for practice only.")}
+            {t(
+              "The examples below are for practice only. Sign in to lend a real item or check member availability.",
+              "नीचे सिर्फ़ अभ्यास के उदाहरण हैं। वास्तविक उपकरण देने या उपलब्धता देखने के लिए साइन इन करें।",
+            )}
           </p>
         )}
         <Equipment />

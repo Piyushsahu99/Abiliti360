@@ -402,3 +402,9 @@
 .dotDesk {
   justify-content: center;
 }
+.dotHelp summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  padding-block: 0.6rem;
+}
