@@ -145,3 +145,16 @@
     margin-left: 0;
   }
 }
+.sourceIndex {
+  margin-block: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--bg);
+}
+.sourceIndex summary {
+  cursor: pointer;
+  font-weight: 750;
+  min-height: 44px;
+  padding-block: 0.6rem;
+}

@@ -58,6 +58,9 @@ with patch.dict(sys.modules, {"boto3": sdk, "botocore.config": config}), patch.d
             {"thought": True, "text": "hidden"}, {"text": "Example"}]}}
         response.read.return_value = json.dumps({"candidates": [candidate]})
         assert ask(topics=["work"], lang="hi") == 200
+        count = db.update_item.call_count
+        assert ask(topics=["work","work"], lang="hi") == 200
+        assert connection.return_value.request.call_count == 1 and db.update_item.call_count == count
         request = connection.return_value.request.call_args
         assert "fake-key" not in str(request.args) + request.kwargs["body"]
         assert request.kwargs["headers"]["x-goog-api-key"] == "fake-key"
@@ -70,6 +73,8 @@ with patch.dict(sys.modules, {"boto3": sdk, "botocore.config": config}), patch.d
                     dict(question="x"*1201),dict(profile="private")]:
             assert ask(**{**chat, **bad}) == 400
         assert ask(**chat)==200
+        calls = connection.return_value.request.call_count
+        assert ask(**chat)==200 and connection.return_value.request.call_count == calls+1
         msg=json.loads(connection.return_value.request.call_args.kwargs["body"])
         assert [m["role"] for m in msg["contents"]]==["user","model","user"]
         assert "Hindi" in msg["systemInstruction"]["parts"][0]["text"]
@@ -77,6 +82,7 @@ with patch.dict(sys.modules, {"boto3": sdk, "botocore.config": config}), patch.d
         candidate["finishReason"] = "SAFETY"
         response.read.return_value = json.dumps({"candidates": [candidate]})
         assert ask(topics=["fund"], lang="en") == 503
+        app["summaries"][("hi", ("work",))] = (0, "expired")
         response.status = 429
         assert ask(topics=["work"], lang="hi") == 503
         connection.return_value.request.side_effect = TimeoutError

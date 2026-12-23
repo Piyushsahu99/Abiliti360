@@ -1,3 +1,4 @@
+import { useIndex, IndexStatus } from "../opportunities/live";
 import { useCopy } from "../copy";
 import { useLang, hindiFilter, names } from "../language";
 import { Save } from "../account/store";
@@ -16,7 +17,6 @@ import {
 import {
   campuses,
   inFeed,
-  channels,
   deadlineLabel,
   reviewDate,
   type Source,
@@ -182,6 +182,8 @@ export function Opportunities({
       (filter === "All" || filter === c.city) &&
       match(c.title, c.name, c.city, c.courses, c.access, c.admission, c.fees),
   );
+  const index = useIndex(!education);
+  const { channels } = index;
   const jobs = channels.filter(
     (c) =>
       inFeed(c, now) &&
@@ -232,6 +234,7 @@ export function Opportunities({
         </Link>
       </div>
       <h1>{t(title, names[education ? "education" : "jobs"])}</h1>
+      {!education && <IndexStatus index={index} />}
       {!education ? (
         <Link className="secondary" to="/match?jobs">
           {t("Match jobs to my skills", "कौशल के अनुसार नौकरी खोजें")} →

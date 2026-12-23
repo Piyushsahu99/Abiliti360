@@ -88,34 +88,35 @@ export type Channel = {
   provider?: string;
 };
 
-type Batch = {
+export type Batch = {
   date: string;
   items: { id: string; title: string; area: string; url: string }[];
 };
-export const imported: Channel[] = Object.entries(
-  feed as Record<string, Batch>,
-).flatMap(([provider, batch]) =>
-  batch.items.map((item): Channel => ({
-    id: item.id,
-    title: item.title,
-    provider,
-    imported: batch.date,
-    kind: provider === "Eyeway" ? "Disability employment" : "Employer listings",
-    area: provider + " · " + item.area,
-    description:
-      provider === "Eyeway"
-        ? "Disability-focused notice. Check the original recruitment advertisement for reservations, amendments and closing dates."
-        : "General opening. Confirm accommodations, eligibility and current availability with the employer.",
-    sources: [
-      [
+export const fromBatches = (batches: Record<string, Batch>): Channel[] =>
+  Object.entries(batches).flatMap(([provider, batch]) =>
+    batch.items.map((item): Channel => ({
+      id: item.id,
+      title: item.title,
+      provider,
+      imported: batch.date,
+      kind:
+        provider === "Eyeway" ? "Disability employment" : "Employer listings",
+      area: provider + " · " + item.area,
+      description:
         provider === "Eyeway"
-          ? "Read Eyeway notice"
-          : "View on " + provider + " job board",
-        item.url,
+          ? "Disability-focused notice. Check the original recruitment advertisement for reservations, amendments and closing dates."
+          : "General opening. Confirm accommodations, eligibility and current availability with the employer.",
+      sources: [
+        [
+          provider === "Eyeway"
+            ? "Read Eyeway notice"
+            : "View on " + provider + " job board",
+          item.url,
+        ],
       ],
-    ],
-  })),
-);
+    })),
+  );
+export const imported = fromBatches(feed);
 export const channels: Channel[] = [
   {
     id: "swaraj",

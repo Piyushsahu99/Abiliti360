@@ -13,6 +13,29 @@ const browser = await chromium.launch({
 try {
   for (const width of [320, 1280]) {
     const p = await browser.newPage({ viewport: { width, height: 940 } });
+    await p.route("**.execute-api.us-east-1.amazonaws.com/index", (route) =>
+      route.fulfill({
+        json: {
+          Twilio: {
+            checked: Math.floor(Date.now() / 1000),
+            items: [
+              {
+                id: "feed-00000000000000000001",
+                title: "Support engineer",
+                area: "Remote India",
+                url: "https://job-boards.greenhouse.io/twilio/jobs/12",
+              },
+              {
+                id: "feed-00000000000000000002",
+                title: "Support engineer",
+                area: "Remote India",
+                url: "https://job-boards.greenhouse.io.invalid/twilio/jobs/13",
+              },
+            ],
+          },
+        },
+      }),
+    );
     p.setDefaultTimeout(5500);
     const check = async () => {
       assert(
@@ -68,6 +91,7 @@ try {
     await field("कौशल या पद अंग्रेज़ी में").fill("engineer");
     await field("काम या भर्ती की पसंद").selectOption("remote");
     await p.locator(".matches article").first().waitFor();
+    assert.equal(await p.locator(".matches article").count(), 1);
     assert(
       (await p.locator(".matches article").allTextContents()).every(
         (text) => /Remote/i.test(text) && /engineer/i.test(text),

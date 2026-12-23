@@ -167,3 +167,29 @@
     max-width: 100%;
   }
 }
+.aidTypes {
+  margin-block: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  padding: 1rem;
+  background: var(--bg);
+}
+.aidTypes summary {
+  cursor: pointer;
+  padding: 0.7rem;
+  font-weight: 750;
+}
+.aidTypes > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.aidTypes section {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.aidTypes h3 {
+  margin: 0;
+}

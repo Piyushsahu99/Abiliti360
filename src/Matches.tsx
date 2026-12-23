@@ -1,3 +1,4 @@
+import { useIndex } from "./opportunities/live";
 import { PlatformStats } from "./platform";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -8,7 +9,7 @@ import {
 } from "lucide-react";
 import { names, useLang } from "./language";
 import { resources, stages } from "./resources/catalog";
-import { channels, inFeed } from "./opportunities/data";
+import { inFeed } from "./opportunities/data";
 import { useMemberProfile } from "./account/useMemberProfile";
 import { Save, guideUrl } from "./account/store";
 import { useUpdates } from "./account/Updates";
@@ -387,6 +388,7 @@ function Schemes() {
   );
 }
 function Jobs() {
+  const { channels } = useIndex();
   const { t } = useLang();
   const member = useMemberProfile(!!import.meta.env.VITE_COGNITO_POOL_ID);
   const profile = typeof member === "object" ? member.profile : null;

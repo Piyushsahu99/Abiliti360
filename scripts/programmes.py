@@ -40,7 +40,7 @@ class Directory(HTMLParser):
             self.title += data
 
 
-def refresh():
+def programme_rows():
     rules = RobotFileParser()
     rules.parse(fetch(ROOT + '/robots.txt').splitlines())
     items = {}
@@ -57,6 +57,11 @@ def refresh():
             if 'data-strategy-unit' not in url]
     if not rows:
         raise ValueError('No programmes found')
+    return rows
+
+
+def refresh():
+    rows = programme_rows()
     tmp = OUTPUT.with_suffix('.tmp')
     tmp.write_text(json.dumps(dict(date=NOW.date().isoformat(), items=rows),
                               indent=2, ensure_ascii=False) + '\n', encoding='utf8')

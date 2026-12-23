@@ -251,7 +251,12 @@ export function Academy() {
         ))}
       </div>
       {braille ? (
-        <Braille />
+        <>
+          <Braille />
+          <Link className="dotLink" to="/games?game=dots">
+            {t("Practise spelling in Dot studio →", "बिंदु अभ्यास में शब्द बनाएँ →")}
+          </Link>
+        </>
       ) : (
         <section className="exBox">
           <h2>{t("Your first conversation", "पहली बातचीत")}</h2>
@@ -281,6 +286,28 @@ export function Academy() {
             ? t("Temporary progress", "अस्थायी प्रगति")
             : t("In this browser", "इस ब्राउज़र में")}
       </p>
+      <div
+        className="dotSteps"
+        aria-label={t("Lesson shortcuts", "पाठ चुनें")}
+        role="group"
+      >
+        {videos.map(([, en, hi], i) => (
+          <button
+            key={en}
+            onClick={() =>
+              change({
+                ...(i >= 3 ? { topic: "braille" } : {}),
+                lesson: String(i),
+              })
+            }
+          >
+            {data.done.includes(i)
+              ? t("✓ Complete · ", "✓ पूरा · ")
+              : i + 1 + " · "}
+            {t(en, hi)}
+          </button>
+        ))}
+      </div>
       <div className="exGrid">
         {videos
           .slice(braille ? 3 : 0, braille ? 6 : 3)
@@ -391,6 +418,16 @@ function Quiz() {
       <h2 tabIndex={-1} ref={title}>
         {t("Which letter is this?", "यह कौन सा अक्षर है?")} · {round + 1}/5
       </h2>
+      <div className="roundTrack" aria-hidden>
+        {rounds.map((_, i) => (
+          <span
+            key={i}
+            className={
+              i < round || (i === round && answer >= 0) ? "filled" : ""
+            }
+          />
+        ))}
+      </div>
       <div className="exPattern">
         <Cell pattern={dots} />
         <strong>
@@ -405,10 +442,11 @@ function Quiz() {
           q.options.join(", ")
         }
       />
-      <div className="exRow">
+      <div className="exRow gameTiles">
         {q.options.map((letter, i) => (
           <button
             key={i}
+            data-correct={answer >= 0 && i === q.correct}
             aria-pressed={answer === i}
             disabled={answer >= 0}
             onClick={() => {
@@ -491,7 +529,23 @@ function Echo() {
           "शब्द पढ़ें या स्क्रीन रीडर से सुनें। उन्हें छिपाएँ और उसी क्रम में बटन दबाएँ। एक शब्द कई बार आ सकता है।",
         )}
       </p>
-      <strong role="status">
+      <div className="dotTrail" aria-hidden>
+        {seq.map((n, i) => (
+          <span
+            key={i}
+            data-stage={
+              stage === "won" || (stage === "repeat" && i < pos)
+                ? "won"
+                : stage === "repeat" && i === pos
+                  ? "now"
+                  : "later"
+            }
+          >
+            {stage === "repeat" && i >= pos ? "?" : labels[n]}
+          </span>
+        ))}
+      </div>
+      <strong role="status" className={stage === "show" ? "sr-only" : ""}>
         {stage === "show"
           ? line
           : stage === "won"
@@ -507,7 +561,7 @@ function Echo() {
         <Listen text={seq.map((i) => labels[i]).join(". ") + "."} />
       )}
       {stage === "repeat" ? (
-        <div className="exRow">
+        <div className="exRow gameTiles">
           {labels.map((l, i) => (
             <button
               key={i}
@@ -557,9 +611,163 @@ function Echo() {
     </section>
   );
 }
+function DotStudio() {
+  const { t } = useLang();
+  const words = ["cat", "sun", "book", "world", "quiz"];
+  const [level, setLevel] = useState(0);
+  const [step, advance] = useState(0);
+  const [dots, setDots] = useState("");
+  const [hint, show] = useState(false);
+  const word = words[level],
+    done = step === word.length;
+  const letter = word[step]?.toUpperCase();
+  const goal = patterns[alphabet.indexOf(word[step])] || "";
+  const first = useRef<HTMLButtonElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+  function toggle(n: string) {
+    setDots((old) =>
+      old.includes(n) ? old.replace(n, "") : [...old, n].sort().join(""),
+    );
+    show(false);
+  }
+  function start(i: number, k = 0) {
+    setLevel(i);
+    advance(k);
+    setDots("");
+    show(false);
+    requestAnimationFrame(() =>
+      (k === words[i].length ? next : first).current?.focus(),
+    );
+  }
+  const extra = [...dots].filter((n) => !goal.includes(n)),
+    missing = [...goal].filter((n) => !dots.includes(n));
+  const message = done
+    ? t("Word complete!", "शब्द पूरा हुआ!") + " " + word.toUpperCase()
+    : t("Build", "बनाएँ") +
+      " " +
+      letter +
+      " · " +
+      t("Raised", "उभरे बिंदु") +
+      " " +
+      ([...dots].join(", ") || t("none", "कोई नहीं")) +
+      (hint
+        ? " · " +
+          (extra.length
+            ? t("Lower ", "हटाएँ ") + extra.join(", ")
+            : t("Raise ", "उठाएँ ") + missing.join(", "))
+        : "");
+  return (
+    <section className="exBox dotSpace">
+      <div className="exRow">
+        <span className="exLabel">
+          {t("Word", "शब्द")} {level + 1} / {words.length}
+        </span>
+        <h2>{t("Dot studio", "बिंदु अभ्यास")}</h2>
+      </div>
+      <div className="dotTrail" aria-hidden>
+        {[...word].map((c, i) => (
+          <span
+            key={i}
+            data-stage={i < step ? "won" : i === step ? "now" : "later"}
+          >
+            {i < step ? "✓" : ""}
+            {c.toUpperCase()}
+          </span>
+        ))}
+      </div>
+      <p>
+        {t("Spell", "लिखें")} <strong>{word.toUpperCase()}</strong> · {step}/
+        {word.length}
+      </p>
+      {!done && (
+        <p>
+          {t(
+            "Toggle dots by touch or use keys 1–6 inside the pad. Left column 1, 2, 3. Right column 4, 5, 6. Check each letter at your pace.",
+            "पैड में बिंदु छुएँ या 1–6 दबाएँ। बाएँ 1, 2, 3 और दाएँ 4, 5, 6 हैं। हर अक्षर अपनी गति से जाँचें।",
+          )}
+        </p>
+      )}
+      <div className="dotDesk">
+        {!done && (
+          <div
+            className="dotPad"
+            role="group"
+            aria-label={t("Dot pad", "बिंदु पैड")}
+            onKeyDown={(e) => {
+              if (
+                !e.altKey &&
+                !e.ctrlKey &&
+                !e.metaKey &&
+                !e.repeat &&
+                /^[1-6]$/.test(e.key)
+              ) {
+                e.preventDefault();
+                toggle(e.key);
+              }
+            }}
+          >
+            {[1, 4, 2, 5, 3, 6].map((n) => (
+              <button
+                key={n}
+                ref={n === 1 ? first : undefined}
+                aria-label={t("Dot ", "बिंदु ") + n}
+                aria-pressed={dots.includes(String(n))}
+                onClick={() => toggle(String(n))}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="dotGuide">
+          <strong role="status">{message}</strong>
+          <div className="exRow">
+            {done ? (
+              <button
+                className="primary"
+                ref={next}
+                onClick={() => start((level + 1) % words.length)}
+              >
+                {level === words.length - 1
+                  ? t("Play again", "फिर खेलें")
+                  : t("Next word", "अगला शब्द")}
+              </button>
+            ) : (
+              <>
+                <button
+                  className="primary"
+                  onClick={() =>
+                    dots === goal ? start(level, step + 1) : show(true)
+                  }
+                >
+                  {t("Check letter", "अक्षर जाँचें")}
+                </button>
+                <button
+                  onClick={() => {
+                    setDots("");
+                    show(false);
+                    first.current?.focus();
+                  }}
+                >
+                  {t("Clear dots", "बिंदु हटाएँ")}
+                </button>
+              </>
+            )}
+            <Listen key={message} text={message} />
+          </div>
+          <Link to="/academy?topic=braille">
+            {t("Explore the alphabet", "वर्णमाला सीखें")}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Games() {
   const { t } = useLang(),
     [params, change] = useSearchParams();
+  const studio = params.get("game") === "dots";
   const echo = params.get("game") === "echo";
   const { temporary, data, revision } = usePractice();
   function switchTo(e: boolean) {
@@ -568,30 +776,39 @@ export function Games() {
   return (
     <>
       <div className="exRow">
-        <button aria-pressed={!echo} onClick={() => switchTo(false)}>
+        <button aria-pressed={!echo && !studio} onClick={() => switchTo(false)}>
           {t("Braille quiz", "ब्रेल क्विज़")}
         </button>
         <button aria-pressed={echo} onClick={() => switchTo(true)}>
           {t("Word echo", "शब्द दोहराएँ")}
         </button>
+        <button aria-pressed={studio} onClick={() => change({ game: "dots" })}>
+          {t("Dot studio", "बिंदु अभ्यास")}
+        </button>
       </div>
-      <p>
-        {revision
-          ? t("Account progress", "खाते की प्रगति")
-          : temporary
-            ? t("Progress is temporary.", "प्रगति अस्थायी है।")
-            : t("In this browser", "इस ब्राउज़र में")}{" "}
-        ·{" "}
-        {echo
-          ? t("Highest level cleared", "सबसे ऊँचा पूरा स्तर") +
-            " " +
-            data.level +
-            "/5"
-          : t("Best score", "सर्वश्रेष्ठ अंक") +
-            " " +
-            (data.best === null ? "—" : data.best + "/5")}
-      </p>
-      {echo ? <Echo /> : <Quiz />}
+      {studio ? (
+        <DotStudio />
+      ) : (
+        <>
+          <p>
+            {revision
+              ? t("Account progress", "खाते की प्रगति")
+              : temporary
+                ? t("Progress is temporary.", "प्रगति अस्थायी है।")
+                : t("In this browser", "इस ब्राउज़र में")}{" "}
+            ·{" "}
+            {echo
+              ? t("Highest level cleared", "सबसे ऊँचा पूरा स्तर") +
+                " " +
+                data.level +
+                "/5"
+              : t("Best score", "सर्वश्रेष्ठ अंक") +
+                " " +
+                (data.best === null ? "—" : data.best + "/5")}
+          </p>
+          {echo ? <Echo /> : <Quiz />}
+        </>
+      )}
       <Link to="/dashboard">
         {t("View practice progress", "अभ्यास की प्रगति देखें")}
       </Link>

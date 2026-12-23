@@ -14,7 +14,7 @@ from urllib.robotparser import RobotFileParser
 OUT = Path(__file__).resolve().parents[1] / 'src/opportunities/feed.json'
 AGENT = 'Abiliti360Index'
 EYE = 'https://www.eyeway.org.in'
-BOARDS = {'Twilio': 'twilio', 'Razorpay': 'razorpaysoftwareprivatelimited'}
+BOARDS = {'Cloudflare': 'cloudflare', 'HackerRank': 'hackerrank', 'Twilio': 'twilio', 'Razorpay': 'razorpaysoftwareprivatelimited'}
 NOW = datetime.now(timezone.utc)
 
 
@@ -25,7 +25,7 @@ class DirectOnly(HTTPRedirectHandler):
 
 def fetch(url):
     req = Request(url, headers={'User-Agent': AGENT + '/1.0 (+https://github.com/Piyushsahu99/Abiliti360)'})
-    with build_opener(DirectOnly).open(req, timeout=25) as res:
+    with build_opener(DirectOnly).open(req, timeout=9) as res:
         data = res.read(4_000_001)
         if res.status != 200 or len(data) > 4_000_000:
             raise ValueError('Invalid response')
@@ -134,7 +134,7 @@ def collect(name):
             location += ' · Reported closing date ' + end.isoformat()
         key = 'feed-' + hashlib.sha256(url.encode()).hexdigest()[:20]
         records[key] = dict(id=key, title=title, area=location, url=url)
-    return dict(date=NOW.date().isoformat(), items=list(records.values()))
+    return dict(date=datetime.now(timezone.utc).date().isoformat(), items=list(records.values()))
 
 
 def main():
