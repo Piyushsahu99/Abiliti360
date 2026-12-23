@@ -11,18 +11,7 @@ const stack = JSON.parse(
 const R = stack.Resources,
   sub = (s) => ({ "Fn::Sub": s }),
   get = (r, k = "Arn") => ({ "Fn::GetAtt": [r, k] });
-const tasks = {
-  career:
-    "Practise asking a recruiter for an accessible interview without disclosing a diagnosis.",
-  skills:
-    "Teach a beginner how to test keyboard navigation and report a missing focus indicator.",
-  benefits:
-    "Practise comparing an issuing authority, deadline and required documents in a fictional scholarship notice.",
-  mobility:
-    "Practise asking a provider about loan dates, equipment condition and accessible pickup.",
-  travel:
-    "Practise requesting step-free station assistance and confirming a meeting point.",
-};
+import { tasks } from "./exercises.mjs";
 R.HynesRole = {
   Type: "AWS::IAM::Role",
   Properties: {
@@ -60,7 +49,7 @@ R.HynesRole = {
                 sub(
                   "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.ergo-1.0",
                 ),
-                ...["us-east-1", "us-east-2", "us-west-2"].map(
+                ...["us-east-1", "us-east-2", "us-west-1", "us-west-2"].map(
                   (region) =>
                     "arn:aws:bedrock:" +
                     region +

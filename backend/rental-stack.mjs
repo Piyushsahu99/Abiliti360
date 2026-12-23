@@ -155,6 +155,10 @@ if (assistant) {
   );
   const service = Resources.Service.Properties;
   service.Code.ZipFile += "\nGUIDES = " + JSON.stringify(guides) + "\n";
+  if (gemini) {
+    const { tasks } = await import("./exercises.mjs");
+    service.Code.ZipFile += "EXERCISES = " + JSON.stringify(tasks) + "\n";
+  }
   service.Environment.Variables = {
     TABLE: ref("Inventory"),
     ...(gemini

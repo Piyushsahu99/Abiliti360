@@ -79,6 +79,16 @@ with patch.dict(sys.modules, {"boto3": sdk, "botocore.config": config}), patch.d
         assert [m["role"] for m in msg["contents"]]==["user","model","user"]
         assert "Hindi" in msg["systemInstruction"]["parts"][0]["text"]
         assert "member123" not in json.dumps(msg)
+        for bad in [{"exercise":"unknown"}, {"exercise":[]}, {"exercise":"skills","profile":"x"}]:
+            assert ask(**bad, lang="en") == 400
+        for topic in ("career","skills","mobility","benefits","travel"):
+            for lang in ("en","hi"):
+                calls = connection.return_value.request.call_count
+                assert ask(exercise=topic, lang=lang) == 200
+                assert ask(exercise=topic, lang=lang) == 200
+                assert connection.return_value.request.call_count == calls + 1
+                body = connection.return_value.request.call_args.kwargs["body"]
+                assert app["EXERCISES"][topic] in body and "member123" not in body
         candidate["finishReason"] = "SAFETY"
         response.read.return_value = json.dumps({"candidates": [candidate]})
         assert ask(topics=["fund"], lang="en") == 503

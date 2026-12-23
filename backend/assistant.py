@@ -95,7 +95,7 @@ def conversation(data):
     return messages
 
 
-# Only summaries of the fixed public catalogue. Never cache chat or claims.
+# Only summaries and exercises from the fixed public catalogue. Never cache chat or claims.
 summaries = {}
 
 
@@ -112,7 +112,16 @@ def handler(event, context):
             return reply(400)
         language = "Hindi in Devanagari" if data["lang"] == "hi" else "English"
         chat = None
-        if set(data) == {"topics", "lang"}:
+        exercise = gemini and set(data) == {"exercise", "lang"}
+        if exercise:
+            task = data["exercise"]
+            if not isinstance(task, str) or task not in EXERCISES:
+                return reply(400)
+            prompt = (f"You are Hynes, an accessibility tutor. Write in plain {language} for a screen reader. "
+                      "Give one fictional scenario, a task to try and a sample answer in under 90 words. "
+                      "No Markdown, links, contacts, actual dates, medical advice, eligibility decisions "
+                      "or requests for personal information. " + EXERCISES[task])
+        elif set(data) == {"topics", "lang"}:
             ids = data["topics"]
             if (not isinstance(ids, list) or not 1 <= len(ids) <= 3
                     or not all(isinstance(i, str) and i in GUIDES for i in dict.fromkeys(ids))):
@@ -136,7 +145,7 @@ def handler(event, context):
         return reply(400)
     try:
         if chat is None:
-            key = (data["lang"], tuple(dict.fromkeys(ids)))
+            key = ("exercise", data["lang"], task) if exercise else (data["lang"], tuple(dict.fromkeys(ids)))
             until, cached = summaries.get(key, (0, ""))
             if until > time.monotonic():
                 return reply(200, cached)
@@ -144,7 +153,7 @@ def handler(event, context):
         reserve("member:" + claims["sub"], 10, day)
         reserve("total", 100, day)
         answer = generate(prompt, chat)
-        if not answer or len(answer) > 1500:
+        if not answer or len(answer) > 1500 or (exercise and not public_text(answer, 1500)):
             return reply(503)
         if chat is None:
             if len(summaries) >= 64:
