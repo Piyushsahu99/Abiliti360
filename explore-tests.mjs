@@ -130,7 +130,29 @@ try {
   await click("Check letter");
   await main.getByText(/Raise 1, 4/).waitFor();
   await check("Dot studio");
-  for (const pattern of ["14", "1", "2345"]) {
+  await button("Dot 1").focus();
+  for (const dot of [1, 4]) {
+    assert(
+      await button("Dot " + dot).evaluate(
+        (el) => el === document.activeElement,
+      ),
+    );
+    await p.keyboard.press("Space");
+    assert.equal(
+      await button("Dot " + dot).getAttribute("aria-pressed"),
+      "true",
+    );
+    await p.keyboard.press("Tab");
+  }
+  for (let i = 0; i < 4; i++) await p.keyboard.press("Tab");
+  await p.keyboard.press("Enter");
+  await main.getByText(/Build A/).waitFor();
+  await main.locator(".dotPad button:focus").waitFor();
+  assert.equal(
+    await button("Dot 1").getAttribute("aria-describedby"),
+    "dot-target",
+  );
+  for (const pattern of ["1", "2345"]) {
     await button("Dot 1").focus();
     for (const key of pattern) await p.keyboard.press(key);
     await click("Check letter");

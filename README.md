@@ -27,7 +27,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 
 ## Equipment rentals
 
-Sign in and open [Equipment](https://abiliti360.amplify.app/equipment). Choose **List equipment** to offer one item for local pickup. A moderator must publish it from **Review queue**. Another member can request available dates for up to 30 days. Use **My listings** to approve pickup and record collection. Use **My requests** to request a return. The owner confirms receipt. Refresh to see changes by another member.
+Sign in and open [Equipment](https://abiliti360.amplify.app/equipment). Choose **List equipment** to offer one item for local pickup. Confirm possession, permission to lend, dates, condition and daily price. A different moderator must publish it from **Review queue**. An expired listing cannot be published or resumed. Under **My listings** the owner can reconfirm dated availability or pause an item. The confirmation records the server date in India. It is a member statement, separate from the staff inspection used for donated items. Never submit test equipment to production. Another member can request available dates for up to 30 days. Use **My listings** to approve pickup and record collection. Use **My requests** to request a return. The owner confirms receipt. Refresh to see changes by another member.
 
 The listed price is per day in INR. Zero means free. The app does not collect payments, verify physical condition or dispatch deliveries. See [rental service notes](docs/RENTALS.md).
 
@@ -154,7 +154,7 @@ The build checks TypeScript and writes static assets to `dist`. Browser tests st
 
 **14 December 2026** · The production build passed. Fresh Chrome opened all 25 internal pages from direct URLs and restored each on reload. The local Chromium suite passed across five widths with 175 axe scans and no violations reported for the selected rules. All six crawler tests passed. Eight of 100 external URLs needed review, including one railway PDF returning 404. See the [test matrix and screenshots](docs/RELEASE_CHECKS.md) and [build log excerpt](docs/evidence/build.txt).
 
-Accessibility settings include 200% text, high contrast, dark mode, spacious reading and reduced motion. Automated checks cover selected WCAG rules and keyboard flows. Manual assistive technology and real-device testing remain outstanding.
+Accessibility settings include 200% text, high contrast, dark mode, spacious reading and reduced motion. Automated checks cover selected WCAG rules and keyboard flows. On 23 December 2026 a Windows user running NVDA confirmed Dot Studio announced dot buttons, their pressed state and the next target A after entering C. To reproduce, open [Dot Studio](https://abiliti360.amplify.app/games?game=dots), Tab to Dot 1, press Space, Tab to Dot 4, press Space, then activate Check letter. The updated version also associates the first dot with the target and provides keyboard help. Run `npm run test:explore` to check keyboard focus and state. Virtual reader spot checks covered the pad, lesson shortcuts, roadmap, donation and equipment page labels. These checks do not establish site-wide screen reader compatibility. Other hardware and mobile screen readers remain untested.
 
 ## Project documentation
 
