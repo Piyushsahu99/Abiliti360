@@ -109,6 +109,21 @@ try {
     assert.equal(exchanges, success ? 1 : 0);
     console.log("Passed", mode);
     if (mode === "Google") {
+      // Public test responses captured from the deployed Lambda with test claims.
+      const pairs = [
+        [
+          "Give one tip for learning Braille in ten words.",
+          "Practice feeling the dots daily to build your touch sensitivity.",
+        ],
+        [
+          "Isi tip ko Hindi mein batao",
+          "स्पर्श की समझ बढ़ाने के लिए प्रतिदिन डॉट्स का अभ्यास करें।",
+        ],
+      ];
+      let unblock;
+      const slow = new Promise((resolve) => {
+        unblock = resolve;
+      });
       let calls = 0;
       const messages = [];
       await p.route(
@@ -125,6 +140,12 @@ try {
             ]);
             assert.equal(body.adultConsent, true);
             messages.push(body);
+            const match = pairs.find(([q]) => q === body.question);
+            if (match) return r.fulfill({ json: { answer: match[1] } });
+            if (body.question === "slow")
+              return slow.then(() =>
+                r.fulfill({ json: { answer: "Late reply" } }),
+              );
             return r.fulfill(
               body.question === "limit"
                 ? { status: 429, json: {} }
@@ -143,6 +164,29 @@ try {
         },
       );
       await p.addInitScript(() => {
+        window.SpeechRecognition = class {
+          start() {
+            window.rec = this;
+          }
+          abort() {}
+          stop() {}
+        };
+        window.SpeechSynthesisUtterance = class {
+          constructor(text) {
+            this.text = text;
+          }
+        };
+        window.played = [];
+        Object.defineProperty(window, "speechSynthesis", {
+          value: {
+            speak(item) {
+              window.played.push({ text: item.text, lang: item.lang });
+              window.utterance = item;
+              item.onstart?.();
+            },
+            cancel() {},
+          },
+        });
         Object.defineProperty(window, "LanguageModel", {
           value: {
             availability: async () => "available",
@@ -212,6 +256,60 @@ try {
       assert.equal(messages.length, 0);
       await button("Gemini chat").click();
       await button("I’m 18+ and agree to use Gemini").click();
+      const voice = async (text) =>
+        p.evaluate(
+          (value) =>
+            window.rec.onresult({ results: [[{ transcript: value }]] }),
+          text,
+        );
+      const end = () => p.evaluate(() => window.utterance.onend());
+      await p.locator(".aviCheck summary").click();
+      await button("Start check").click();
+      await voice("open jobs");
+      await p.getByText(/Speech detected/).waitFor();
+      await button("Start check").click();
+      await voice("Hello");
+      await end();
+      await button("Yes, I heard Avi").click();
+      await p.getByText(/Mic and speaker check complete/).waitFor();
+      assert.equal(messages.length, 0);
+      await button("Start hands-free").click();
+      await voice(pairs[0][0]);
+      await p.waitForFunction((t) => window.utterance?.text === t, pairs[0][1]);
+      assert.equal(await p.evaluate(() => window.utterance.lang), "en-IN");
+      await end();
+      await button("Stop listening").waitFor();
+      await voice("stop");
+      await p.locator(".exBox .exRow").first().getByRole("button").click();
+      await button("बोलकर पूछें").click();
+      await voice(pairs[1][0]);
+      await p.waitForFunction((t) => window.utterance?.text === t, pairs[1][1]);
+      assert.equal(await p.evaluate(() => window.utterance.lang), "hi-IN");
+      assert.deepEqual(messages[1].context, [
+        { question: pairs[0][0], answer: pairs[0][1] },
+      ]);
+      assert.equal(messages[1].lang, "hi");
+      await end();
+      await p.locator(".exBox .exRow").first().getByRole("button").click();
+      await p.getByLabel("Read typed replies aloud").check();
+      await button("Ask by voice").click();
+      await voice("slow");
+      await button("Cancel reply").waitFor();
+      await p.keyboard.press("Escape");
+      unblock();
+      await p.getByText("Late reply", { exact: true }).waitFor();
+      assert.equal(
+        await p.evaluate(() =>
+          window.played.some((u) => u.text === "Late reply"),
+        ),
+        false,
+      );
+      await p.getByLabel("Read typed replies aloud").uncheck();
+      await button("Clear chat").click();
+      messages.length = 0;
+      console.log(
+        "Signed-in simulation: local mic isolation, bilingual Gemini speech, hands-free and delayed stop passed",
+      );
       for (const q of ["Braille", "Example", "One more", "Practice"]) {
         await ask(q);
         await p.getByText("Reply to " + q, { exact: true }).waitFor();

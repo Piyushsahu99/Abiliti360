@@ -96,6 +96,22 @@ try {
   await p.evaluate(() => window.rec.onerror({ error: "network" }));
   await p.getByText(/Speech service offline/).waitFor();
   await p.locator(".support").getByText("हिन्दी", { exact: true }).click();
+  await p.locator(".aviCheck summary").click();
+  await click("जाँच शुरू करें");
+  await p.evaluate(() =>
+    window.rec.onresult({ results: [[{ transcript: "नमस्ते" }]] }),
+  );
+  await p.waitForFunction(() =>
+    window.answer?.text.includes("अवि ने आपकी आवाज़ सुनी"),
+  );
+  assert.equal(await p.evaluate(() => window.answer.lang), "hi-IN");
+  await p.evaluate(() => window.answer.onend());
+  await click("आवाज़ नहीं आई");
+  await p.getByText(/मीडिया वॉल्यूम/).waitFor();
+  await click("जाँच शुरू करें");
+  await p.locator(".aviCheck summary").click();
+  await p.getByRole("button", { name: "बोलकर पूछें", exact: true }).waitFor();
+  assert.equal(await p.evaluate(() => window.aborted), true);
   await click("बोलकर पूछें");
   assert.equal(await p.evaluate(() => window.rec.lang), "hi-IN");
   await p.evaluate(() =>
