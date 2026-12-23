@@ -2,7 +2,8 @@ import { greeting } from "./aviGreeting";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 import { Avi } from "./Avi";
-import { Link } from "react-router-dom";
+import { voiceRoute } from "./voiceRoutes";
+import { Link, useNavigate } from "react-router-dom";
 import type { Profile } from "../auth/profile";
 type Recognition = {
   lang: string;
@@ -31,14 +32,27 @@ export function Voice({
   request,
   onQuery,
   onLanguage,
+  busy = false,
+  conversation = false,
 }: {
   hi: boolean;
   answer: string;
   request: number;
   onQuery: (s: string) => void;
   onLanguage: (v: boolean) => void;
+  busy?: boolean;
+  conversation?: boolean;
 }) {
   const t = (a: string, b: string) => (hi ? b : a);
+  const navigate = useNavigate();
+  const [continuous, setContinuous] = useState(false);
+  const loop = useRef(false);
+  const restart = useRef<number | undefined>(undefined);
+  function endLoop() {
+    window.clearTimeout(restart.current);
+    loop.current = false;
+    setContinuous(false);
+  }
   const panel = useRef<HTMLDivElement>(null);
   const pulse = useRef(-1000);
   const [away, dock] = useState(false);
@@ -64,7 +78,8 @@ export function Voice({
   const chosen = useRef(false);
   const [finishing, finish] = useState(false);
   const lang = hi ? "hi-IN" : "en-IN";
-  function stop() {
+  function stop(keepLoop = false) {
+    if (!keepLoop) endLoop();
     const rec = session.current;
     session.current = null;
     window.clearTimeout(timer.current);
@@ -93,21 +108,30 @@ export function Voice({
             onLanguage(p.voiceLanguage === "hi");
         })
         .catch(() => {});
+    function hidden() {
+      if (document.hidden) {
+        stop();
+        voiceQuery.current = false;
+      }
+    }
+    document.addEventListener("visibilitychange", hidden);
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") {
         stop();
+        voiceQuery.current = false;
         say("");
       }
     }
     window.addEventListener("keydown", escape);
     return () => {
       live = false;
+      document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("keydown", escape);
       stop();
     };
   }, []);
   function read(welcome = false) {
-    stop();
+    stop(!welcome && loop.current);
     const content = welcome ? welcomeText : answer;
     if (!readable || !content) return;
     introduce(welcome);
@@ -124,6 +148,10 @@ export function Voice({
         speech.current = null;
         speak(false);
         introduce(false);
+        if (loop.current)
+          restart.current = window.setTimeout(() => {
+            if (loop.current && !document.hidden) start(true);
+          }, 500);
         return;
       }
       const item = new SpeechSynthesisUtterance(text);
@@ -155,6 +183,7 @@ export function Voice({
       const failed = () => {
         if (speech.current === item) {
           speech.current = null;
+          endLoop();
           speak(false);
           introduce(false);
           say(
@@ -184,7 +213,12 @@ export function Voice({
     next();
   }
   useEffect(() => {
-    if (request && (voiceQuery.current || (auto ?? profile?.autoRead))) read();
+    if (
+      request &&
+      !document.hidden &&
+      (voiceQuery.current || (auto ?? profile?.autoRead))
+    )
+      read();
     else if (request) {
       stop();
       say("");
@@ -224,9 +258,13 @@ export function Voice({
       say(t("Please try again.", "फिर कोशिश करें।"));
     }
   }
-  function start() {
+  function start(again = false) {
+    if (document.hidden) {
+      stop();
+      return;
+    }
     chosen.current = true;
-    stop();
+    stop(again);
     say("");
     if (!Engine) return;
     try {
@@ -242,7 +280,19 @@ export function Voice({
           .join(" ")
           .trim()
           .slice(0, 360);
-        stop();
+        if (
+          /^(stop|stop listening|stop avi|बस|रुको|बंद करो)[.!?।]*$/i.test(value)
+        ) {
+          stop();
+          return;
+        }
+        const route = voiceRoute(value);
+        if (route) {
+          stop();
+          navigate(route);
+          return;
+        }
+        stop(Boolean(value) && loop.current);
         if (value) {
           voiceQuery.current = true;
           onQuery(value);
@@ -298,13 +348,20 @@ export function Voice({
       say(t("Microphone unavailable. Type below.", "माइक उपलब्ध नहीं। नीचे लिखें।"));
     }
   }
-  const pose = finishing
-    ? "thinking"
-    : listening
-      ? "listening"
-      : speaking
-        ? "speaking"
-        : "ready";
+  useEffect(() => {
+    if (busy) {
+      if (!voiceQuery.current) stop();
+      say("");
+    }
+  }, [busy]);
+  const pose =
+    finishing || busy
+      ? "thinking"
+      : listening
+        ? "listening"
+        : speaking
+          ? "speaking"
+          : "ready";
   return (
     <div className="voicePanel aviPanel">
       <div className="aviScene" ref={panel}>
@@ -314,18 +371,22 @@ export function Voice({
       <div className="aviControls">
         <div className="aviTop">
           <strong>{t("Talk to Avi", "अवि से बात करें")}</strong>
-          {readable && (!speaking || intro) && !listening && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={intro ? stop : () => read(true)}
-            >
-              <Volume2 size={17} />
-              {intro
-                ? t("Stop reading", "पढ़ना रोकें")
-                : t("Meet Avi", "अवि से मिलें")}
-            </button>
-          )}
+          {!busy &&
+            !continuous &&
+            readable &&
+            (!speaking || intro) &&
+            !listening && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={intro ? () => stop() : () => read(true)}
+              >
+                <Volume2 size={17} />
+                {intro
+                  ? t("Stop reading", "पढ़ना रोकें")
+                  : t("Meet Avi", "अवि से मिलें")}
+              </button>
+            )}
         </div>
         {intro && <p>{welcomeText}</p>}
         <div className="actions">
@@ -335,7 +396,8 @@ export function Voice({
               type="button"
               aria-describedby="voicePrivacy"
               aria-disabled={finishing}
-              onClick={listening ? submitVoice : start}
+              disabled={busy || (continuous && !listening)}
+              onClick={listening ? submitVoice : () => start()}
             >
               {listening ? <Square size={18} /> : <Mic size={19} />}
               {finishing
@@ -353,15 +415,15 @@ export function Voice({
             </p>
           )}
           {listening && (
-            <button type="button" onClick={stop}>
+            <button type="button" onClick={() => stop()}>
               {t("Cancel voice", "रद्द करें")}
             </button>
           )}
-          {readable && answer && !intro && (
+          {!busy && readable && answer && !intro && (
             <button
               className="secondary"
               type="button"
-              onClick={speaking ? stop : () => read()}
+              onClick={speaking ? () => stop() : () => read()}
             >
               <Volume2 size={19} />
               {speaking
@@ -379,6 +441,47 @@ export function Voice({
             />
             {t("Read typed replies aloud", "लिखे सवालों के जवाब सुनाएँ")}
           </label>
+        )}
+        {conversation && Engine && readable && (
+          <>
+            <button
+              type="button"
+              className="secondary"
+              disabled={!continuous && (busy || listening || speaking)}
+              aria-pressed={continuous}
+              onClick={() => {
+                if (loop.current) {
+                  stop();
+                  voiceQuery.current = false;
+                  return;
+                }
+                loop.current = true;
+                setContinuous(true);
+                start(true);
+              }}
+            >
+              {continuous
+                ? t("End hands-free", "हैंड्स-फ़्री बंद करें")
+                : t("Start hands-free", "हैंड्स-फ़्री शुरू करें")}
+            </button>
+            <p>
+              {t(
+                "Hands-free turns the mic back on after each spoken answer. Say “stop” or press Escape to end.",
+                "हर जवाब के बाद माइक फिर चालू होगा। बंद करने के लिए “रुको” कहें या Escape दबाएँ।",
+              )}
+            </p>
+          </>
+        )}
+        {Engine && (
+          <details>
+            <summary>{t("Voice commands", "आवाज़ के निर्देश")}</summary>
+            <p>
+              {t(
+                "Say “Open jobs”, “Open equipment”, “Open scholarships”, “Open my matches” or “Open chat”.",
+                "कहें “नौकरी खोलो”, “उपकरण खोलो”, “छात्रवृत्ति खोलो”, “मेरे सुझाव खोलो” या “चैट खोलो”।",
+              )}
+            </p>
+          </details>
         )}
         <p id="voicePrivacy">
           {t(
@@ -399,8 +502,15 @@ export function Voice({
           {t("Customize voice in your profile", "प्रोफ़ाइल में आवाज़ की सेटिंग बदलें")}
         </Link>
       </div>
-      {away && speaking && (
-        <button className="aviDock" type="button" onClick={stop}>
+      {away && (speaking || continuous) && (
+        <button
+          className="aviDock"
+          type="button"
+          onClick={() => {
+            stop();
+            voiceQuery.current = false;
+          }}
+        >
           <Avi pose={pose} pulse={pulse} />
           <Square size={15} aria-hidden />
           {t("Stop Avi", "अवि को रोकें")}

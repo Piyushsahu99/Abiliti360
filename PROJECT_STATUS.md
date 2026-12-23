@@ -85,3 +85,12 @@ Lesson completion is learner-controlled. Opening a YouTube player does not mark 
 ## Gemini integration
 
 Bedrock retries returned Operation not allowed. The alternate Gemini stack supports signed-in guide summaries using only catalogue text. The browser also supports optional on-device English summaries when its model is already available. Deployed Gemini Lambda smoke tests returned English and Hindi plans with HTTP 200 using synthetic member claims. API Gateway uses the production Cognito JWT authorizer. Verify the full browser flow separately with a member session.
+
+## Avi conversations
+
+The deployed Gemini Lambda answered a Braille question in English and a
+contextual Hindi follow-up with synthetic member claims. A request without
+consent returned 400. Local notice reading, in-browser English chat where
+supported, explicit voice navigation and hands-free follow-ups are separate
+from the opt-in cloud mode. Live signed-in browser and real microphone
+verification remain separate from automated browser tests.

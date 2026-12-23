@@ -234,3 +234,40 @@
     align-items: stretch;
   }
 }
+
+.explore .aviModes {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+  width: 100%;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.aviModes button[aria-pressed="true"] {
+  background: var(--btn);
+  color: var(--on);
+  border-color: var(--btn);
+}
+.aviModes button[aria-pressed="true"]::before {
+  content: "✓";
+  margin-right: 0.3rem;
+}
+.exReply p {
+  white-space: pre-wrap;
+}
+.exReply,
+.exSent {
+  overflow-wrap: anywhere;
+}
+.explore .exLog {
+  max-height: 52vh;
+  overflow: auto;
+  scroll-padding: 1rem;
+}
+.chatConsent {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  line-height: 1.6;
+}

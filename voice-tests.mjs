@@ -125,6 +125,34 @@ try {
   await p.locator(".support textarea").fill("reference 123456789");
   await click("खोजें");
   assert.equal(await p.locator(".webOption").count(), 0);
+  await p.goto(server.resolvedUrls.local[0] + "chat");
+  await click("Read a notice");
+  await p
+    .getByLabel("Public notice text")
+    .fill("Apply by 01-06-2027. Attach a certificate. Generic text.");
+  await click("Highlight key lines");
+  await p.getByText(/Dates — Apply by 01-06-2027/).waitFor();
+  assert.doesNotMatch(await p.locator(".exLog").innerText(), /Generic text/);
+  await click("Local guides");
+  await click("Start hands-free");
+  await p.evaluate(() => {
+    window.firstRec = window.rec;
+    window.rec.onresult({ results: [[{ transcript: "Hi Avi" }]] });
+  });
+  await p.waitForFunction(() => window.answer?.text.includes("Avi"));
+  await p.evaluate(() => window.answer.onend());
+  await p.waitForFunction(() => window.rec !== window.firstRec);
+  await p.evaluate(() =>
+    window.rec.onresult({ results: [[{ transcript: "stop" }]] }),
+  );
+  await p.getByRole("button", { name: "Start hands-free" }).waitFor();
+  await click("Ask by voice");
+  await p.evaluate(() =>
+    window.rec.onresult({
+      results: [[{ transcript: "mujhe wheelchair section mein le chalo" }]],
+    }),
+  );
+  await p.waitForURL("**/equipment");
   assert.deepEqual(errors, []);
   console.log(
     "English and Hindi voice, speech playback, Escape, denied permission, typed fallback and card steps passed",

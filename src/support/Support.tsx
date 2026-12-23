@@ -409,7 +409,12 @@ export function Support({ blocked }: { blocked: string[] }) {
         {t("UDID and railway card help", "यूडीआईडी और रेलवे कार्ड सहायता")}
       </Link>
       <p>
-        <Link to="/chat">{t("Ask the support chatbot", "सहायता चैट में पूछें")}</Link>
+        <Link to="/chat">
+          {t(
+            "Chat with Avi · follow-up questions",
+            "अवि से चैट करें और अगला सवाल पूछें",
+          )}
+        </Link>
       </p>
       <h2 className="ai-try">{t("Try a question", "ये सवाल आज़माएँ")}</h2>
       <div className="actions">

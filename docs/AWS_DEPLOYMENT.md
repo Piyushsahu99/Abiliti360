@@ -93,3 +93,23 @@ The production origin with the production Cognito pool and client defaults to
 the Gemini stack's public API Gateway endpoint. Previews and forks need an
 explicit endpoint. Set VITE_ASSISTANT_API to the empty string to disable the
 production default. Only the public URL is embedded in the client.
+
+### Opt-in conversation on /chat
+
+The Gemini endpoint supports two different requests. The summary button still
+sends topic IDs and language only. Chat defaults to local guides. Members
+must explicitly confirm they are 18+ and agree before sharing a question,
+pasted text or speech transcript. This is self-attestation. The server requires
+adultConsent and accepts up to two prior Gemini exchanges. It rejects
+extra fields and common personal identifiers. Pattern checks cannot remove all
+personal information. Never include real member data in deployment tests.
+
+Chat turns use the same daily limits as summaries. The application stores
+eight turns in page memory and no transcripts in its counters. Clear chat or
+change modes to discard the history. This does not delete data already sent to
+Google. Local notice highlights and profile matching do not require Gemini.
+Browser speech recognition may use an online speech service.
+
+Run npm run test:providers for simulated signed-in conversations and guest
+gating, npm run test:voice for hands-free controls and route commands, and
+npm run test:explore for keyboard, layout and accessibility regression tests.
