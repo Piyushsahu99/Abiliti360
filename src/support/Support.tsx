@@ -1,3 +1,4 @@
+import Hynes from "../hynes/Hynes";
 import { useIndex } from "../opportunities/live";
 import { greeting, isGreeting } from "./aviGreeting";
 import { useMemo, useState, useRef } from "react";
@@ -259,6 +260,15 @@ function match(
   return list;
 }
 export function Support({ blocked }: { blocked: string[] }) {
+  const { hi } = useLang();
+  const location = useLocation();
+  return new URLSearchParams(location.search).get("agent") === "hynes" ? (
+    <Hynes initialHi={hi} />
+  ) : (
+    <AviSupport blocked={blocked} />
+  );
+}
+function AviSupport({ blocked }: { blocked: string[] }) {
   const app = useLang();
   const location = useLocation();
   const [request, increment] = useState(0);
@@ -375,6 +385,16 @@ export function Support({ blocked }: { blocked: string[] }) {
           find(v);
         }}
       />
+      <Link className="hyEntry" to="/ai?agent=hynes">
+        <span>
+          Hynes ·{" "}
+          {t(
+            "Explore jobs, skills, schemes, equipment and travel",
+            "नौकरी, कौशल, योजना, उपकरण और यात्रा",
+          )}
+        </span>
+        <ArrowUpRight aria-hidden />
+      </Link>
       <form
         className="helpBox"
         onSubmit={(e) => {

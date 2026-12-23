@@ -1,0 +1,102 @@
+.hyHero {
+  background:
+    radial-gradient(ellipse at bottom right, #1b756c, transparent 70%), #102d49;
+  color: #fff;
+  border-radius: 1.5rem;
+  padding: clamp(1.2rem, 4vw, 2.3rem) clamp(1rem, 4vw, 2.3rem) 4rem;
+}
+.hynes .hyHero :is(a, h1, p) {
+  color: white;
+}
+.hyHero h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0.4rem;
+}
+.hyHero h1 svg {
+  color: #ffc864;
+  width: 1.2em;
+  height: 1.2em;
+}
+.hyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.7rem;
+}
+.hynes .hyGrid button {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  text-align: left;
+  gap: 0.7rem;
+  min-height: 7rem;
+  padding: 0.85rem;
+  border-radius: 1rem;
+}
+.hyGrid button svg {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+.hynes button[aria-pressed="true"] {
+  background: var(--btn);
+  color: var(--on);
+  box-shadow: 0 3px var(--ink);
+}
+.hynes :is(input:not([type="checkbox"]), select) {
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--text);
+  border-radius: 0.7rem;
+  background: var(--bg);
+  color: var(--ink);
+  margin-block: 0.6rem;
+}
+.hyPractice,
+.hyResult {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1rem 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.hyPractice {
+  padding: 1rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.hyPractice fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.hyPractice legend {
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+.hyPractice label {
+  min-height: 44px;
+}
+.hyPractice p,
+.hyResult h2 {
+  margin: 0;
+}
+.hyResult h2 {
+  scroll-margin-block: 8rem;
+}
+.support a.hyEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 1rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  font-weight: 750;
+}
