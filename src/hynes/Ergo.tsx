@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { chatSession } from "../support/assistantApi";
+import {
+  chatSession,
+  endpoint as assistant,
+  geminiChat,
+} from "../support/assistantApi";
 import type { Agent } from "./agents";
 const endpoint = import.meta.env.VITE_HYNES_API || "";
 const hosted =
@@ -20,7 +24,8 @@ export function Ergo({
     [result, show] = useState("");
   const live = useRef<AbortController | null>(null);
   useEffect(() => () => live.current?.abort(), []);
-  if (!hosted) return null;
+  if (!hosted && (endpoint || !geminiChat)) return null;
+  const name = hosted ? "Amazon Ergo 1.0" : "Google Gemini";
   const t = (a: string, b: string) => (hi ? b : a);
   async function ask() {
     const control = new AbortController();
@@ -33,7 +38,7 @@ export function Ergo({
         set("login");
         return;
       }
-      const r = await fetch(endpoint, {
+      const r = await fetch(hosted ? endpoint : assistant, {
         method: "POST",
         signal: control.signal,
         cache: "no-store",
@@ -43,7 +48,10 @@ export function Ergo({
           "Content-Type": "application/json",
           Authorization: "Bearer " + token.toString(),
         },
-        body: JSON.stringify({ agent: task, lang: hi ? "hi" : "en" }),
+        body: JSON.stringify({
+          [hosted ? "agent" : "exercise"]: task,
+          lang: hi ? "hi" : "en",
+        }),
       });
       if (!r.ok) {
         set(r.status === 401 ? "login" : "error");
@@ -51,7 +59,7 @@ export function Ergo({
       }
       const { answer, provider } = await r.json();
       if (
-        provider !== "ergo" ||
+        (hosted && provider !== "ergo") ||
         typeof answer !== "string" ||
         !answer.trim() ||
         answer.length > 1500
@@ -69,7 +77,7 @@ export function Ergo({
   }
   return (
     <div className="helpBox">
-      <h3>Hynes · Amazon Ergo 1.0</h3>
+      <h3>Hynes · {name}</h3>
       <p>
         {t(
           "Optional for members. Send only the selected topic and language for a short practice exercise. Check AI suggestions with the provider.",
@@ -86,8 +94,8 @@ export function Ergo({
           t("Preparing exercise…", "अभ्यास तैयार हो रहा है…")
         ) : state === "error" ? (
           t(
-            "Ergo is unavailable. Your local plan is still here.",
-            "Ergo उपलब्ध नहीं है। आपकी योजना ऊपर है।",
+            `${name} is unavailable. Your local plan is still here.`,
+            `${name} उपलब्ध नहीं है। आपकी योजना ऊपर है।`,
           )
         ) : state === "login" ? (
           <Link to="/account">{t("Sign in", "साइन इन करें")}</Link>

@@ -404,7 +404,7 @@ export default function Hynes({ initialHi }: { initialHi: boolean }) {
                   </button>
                 ))}
               <Results agent={agent} query={query} hi={hi} />
-              <Ergo task={agent.id} hi={hi} onAnswer={show} />
+              <Ergo key={agent.id} task={agent.id} hi={hi} onAnswer={show} />
               <Plan ids={ids} hi={hi} />
               <HostedPlan ids={ids} hi={hi} onAnswer={show} />
             </>

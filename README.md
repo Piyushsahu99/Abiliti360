@@ -12,13 +12,15 @@ Built for the [AWS Amplify Your Ideas competition](https://builder.aws.com/build
 
 Open [Hynes](https://abiliti360.amplify.app/ai?agent=hynes) from AbilitiAI or chat. Try “learn skills for remote jobs” and switch from the career coach to the skills tutor. The five local tools cover employer notices and interview access requests, role practice and portfolio ideas, DEPwD programmes, equipment comparison and donations, and rail assistance preparation. English, Hindi and Hinglish matching happens in the browser. Practice questions use the English career catalogue. Results depend on published sources. No diagnosis, disability documentation or profile is needed. Voice recognition may use a browser service.
 
+Choose **Get a practice exercise** after picking a topic. With the Gemini assistant configured and VITE_HYNES_API unset, signed-in members can request a fictional scenario, task and sample response in Hindi or English. Only a preset topic and language are used. The assistant shares its existing daily generation limits and caches generic results for 15 minutes per warm instance. No automatic provider switch occurs during a request.
+
 ### Optional Amazon Bedrock AgentCore integration
 
 The five local tools work independently. A separate Hynes harness uses the US inference profile `us.amazon.ergo-1.0` with five task-specific skill directories under `agents/`. It provides optional exercises, separate from Avi’s Gemini summaries. It does not accept arbitrary questions, contact information, audio or chat history. The signed-in client supplies only a task ID and language. The backend enforces a closed schema, fresh sessions, disabled long-term memory, read-only tool access, a 30-minute warm cache for generic exercises and limits of four uncached attempts per account and 30 total per UTC day. The Git skill source follows the public repository default branch. Review skill changes before merging.
 
 1. Run `node backend/hynes-stack.mjs > /tmp/hynes.json`. Deploy as a separate CloudFormation stack in us-east-1 with the existing PoolId and ClientId parameters and CAPABILITY_IAM. Confirm permission to invoke the US Ergo inference profile and use an SDK with InvokeHarness support. Charges can apply.
 2. Check the harness is ready, then run a signed-in POST to the Endpoint output with a Cognito access token and body `{"agent":"skills","lang":"en"}`. Verify a complete exercise and a 401 on unauthenticated access. Never put tokens or keys in the frontend configuration.
-3. Set VITE_HYNES_API to that Endpoint only after the test succeeds and rebuild. Leaving it unset hides the Ergo button. A failed request keeps the local plan and never forwards a question to another model.
+3. Set VITE_HYNES_API to that Endpoint only after the test succeeds and rebuild. Leaving it unset uses the configured Gemini option when available. A failed request keeps the local plan and never forwards a question to another model.
 4. Run `python -B backend/test_hynes.py` for offline SDK simulations and `npm run build && node hynes-tests.mjs` with CHROME_PATH set to Chromium for browser coverage. Neither test establishes live model access.
 
 ## Try the public demo
