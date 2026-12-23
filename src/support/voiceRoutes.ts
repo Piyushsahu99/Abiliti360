@@ -1,5 +1,6 @@
 // Only explicit commands can open a public page. Never treat replies as commands.
 const destinations: [RegExp, string][] = [
+  [/^(?:hynes|hines|हाइन्स|हाइंस)$/, "/ai?agent=hynes"],
   [/^(?:wheel ?chairs?|equipment|व्हीलचेयर|व्हील चेयर|उपकरण)$/, "/equipment"],
   [/^(?:jobs?|naukri|नौकरी|नौकरियाँ|रोज़गार)$/, "/jobs"],
   [/^(?:scholarships?|छात्रवृत्ति)$/, "/scholarships"],

@@ -353,6 +353,9 @@ export default function Chat() {
           {hi ? "English" : "हिन्दी"}
         </button>
       </div>
+      <Link to="/ai?agent=hynes">
+        {t("Plan with Hynes", "Hynes के साथ योजना बनाएँ")} →
+      </Link>
       <div className="aviModes">
         <p>
           {t(
