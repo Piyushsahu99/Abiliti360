@@ -35,6 +35,15 @@ class TestRentals(unittest.TestCase):
                             condition="Good",title="Wheelchair",rate=25,start="2026-12-14",
                             end="2027-01-15")["item"]["id"]
 
+    def test_extended_categories(self):
+        for shape in "magnifier display board switch keyboard alert rail seat cushion clock loop cutlery".split():
+            self.table = Table()
+            self.id = ""
+            self.call("owner", "donate", shape=shape, consent=True, title="Equipment",
+                      condition="New", city="Kanpur", area="Civil Lines")
+            self.assertEqual(self.table.item["shape"],shape)
+            self.assertEqual(self.table.item["status"],"Submitted")
+
     def test_access(self):
         self.assertEqual(self.call("guest","list")["items"],[])
         self.assertEqual(len(self.call("staff","list")["items"]),1)

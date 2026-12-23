@@ -1,3 +1,4 @@
+import { useLang } from "../language";
 import { useCopy } from "../copy";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -78,6 +79,7 @@ function Assessment({ s, close }: { s: LearningStore; close: () => void }) {
 export function Roadmap({ store: s }: { store: LearningStore }) {
   const copy = useCopy();
 
+  const { t } = useLang();
   const [quiz, open] = useState(false);
   const { model, path, plan, edit } = s;
   const checked = plan.answers.length > 0;
@@ -154,6 +156,38 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
             %
           </strong>
         </div>
+        <div
+          className="skillTrail"
+          role="group"
+          aria-label={t("Jump to practice", "अभ्यास चुनें")}
+        >
+          {order.map((i, n) => (
+            <button
+              key={i}
+              data-step={
+                plan.done.includes(i)
+                  ? "done"
+                  : i === remaining[0]
+                    ? "current"
+                    : "later"
+              }
+              onClick={() => {
+                const el = document.getElementById("task-" + i);
+                el?.focus();
+                el?.scrollIntoView({ block: "center" });
+              }}
+            >
+              <strong>
+                {plan.done.includes(i)
+                  ? t("✓ Done", "✓ पूरा")
+                  : i === remaining[0]
+                    ? t("Up next", "अगला कदम")
+                    : t("Step ", "चरण ") + (n + 1)}
+              </strong>
+              {tasks[i].name}
+            </button>
+          ))}
+        </div>
         <progress
           max={5}
           value={plan.done.length}
@@ -212,6 +246,7 @@ export function Roadmap({ store: s }: { store: LearningStore }) {
               <li className="studyBox" key={model.track + "-" + i}>
                 <label className="studyOption">
                   <input
+                    id={"task-" + i}
                     type="checkbox"
                     checked={plan.done.includes(i)}
                     onChange={(e) =>

@@ -126,6 +126,18 @@ try {
   await main.locator("textarea").fill("Data analyst");
   await main.getByText(/Data analyst — Ask/).waitFor();
   await check("ai");
+  await visit("games?game=dots");
+  await click("Check letter");
+  await main.getByText(/Raise 1, 4/).waitFor();
+  await check("Dot studio");
+  for (const pattern of ["14", "1", "2345"]) {
+    await button("Dot 1").focus();
+    for (const key of pattern) await p.keyboard.press(key);
+    await click("Check letter");
+  }
+  await main.getByText(/Word complete/).waitFor();
+  await click("Next word");
+  await main.getByText(/Build S/).waitFor();
   await visit("games");
   for (let i = 1; i <= 5; i++) {
     await main.locator(".exBox .exRow button").first().click();
@@ -170,6 +182,7 @@ try {
     "academy?topic=braille",
     "guides?tab=blog",
     "games",
+    "games?game=dots",
     "chat",
   ]) {
     await visit(page);

@@ -15,9 +15,15 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 | Available today | Scope |
 | --- | --- |
 | Public directories | Browse schemes, scholarships, colleges, job notices, training and travel guidance. Follow the source for current rules and applications. Imported listings are snapshots. |
-| Personal tools | Reading settings, bookmarks, reminders, learning progress and application tracking stay in one browser profile. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
+| Personal tools | Reading settings, bookmarks, reminders and application tracking stay in one browser profile. Account practice sync is optional. AbilitiAI ranks local examples in Hindi, Hinglish and English. |
 | Simulations | Guest community posts, guest equipment availability, offline volunteer examples, mentoring, guest event examples, sample venue reports and offline organisation approvals use demo data. No real orders, sessions, public posts or messages are created. |
-| Planned | Provider verification, hosted AI and scheduled job collection are future work. |
+| Live services | Signed-in equipment exchange, opt-in Gemini and a scheduled public directory. Check each provider before applying or paying. |
+
+## Interactive learning and equipment
+
+- [Dot Studio](https://abiliti360.amplify.app/games?game=dots) lets you spell five English words in uncontracted Braille. Focus any dot and press 1–6, or tap the numbered buttons. Check letter explains which dots to raise or lower. Listen reads the current step. This exercise resets on exit.
+- [Academy](https://abiliti360.amplify.app/academy) has six lesson shortcuts with completion markers. The Braille tab links directly to spelling practice. [Learning Roadmap](https://abiliti360.amplify.app/learning) puts the next task first among unfinished steps and lets you jump to the matching checklist item.
+- [Marketplace](https://abiliti360.amplify.app/marketplace) adds twelve equipment types with comparison tips and a shortcut to offer each type. Search for a magnifier, Braille display, communication board, adaptive switch, large-key keyboard, vibrating alert, grab bar, raised toilet seat, wheelchair cushion, talking clock, hearing loop or adapted cutlery. Signed-in rental, donation and product review forms accept these categories. Category descriptions do not imply available stock. See the [WHO reference list](https://www.who.int/publications/i/item/priority-assistive-products-list) for general background.
 
 ## Equipment rentals
 
@@ -97,13 +103,25 @@ This is a single-browser demonstration. Anyone using the same browser profile ca
 ## How the data works
 
 - **Government index** reads public links from the Department of Empowerment of Persons with Disabilities. Programme pages do not establish current eligibility or open intake.
-- **Jobs index** reads public Eyeway notices and India-related roles from selected Greenhouse boards. Check dates, accommodations and reservations on the original source. General roles do not imply PwBD reservation.
+- **Jobs index** reads India-related roles from selected employer Greenhouse boards. Eyeway remains a separate manual review source. Check dates, accommodations and reservations on the original source. General roles do not imply PwBD reservation.
 - **Directory** contains selected courses, guides and provider links. Check the organiser before applying or travelling. The neighbourhood sketch, guest equipment and event examples, and offline volunteer examples are fictional.
-- **AbilitiAI** ranks Hindi, English and Hinglish examples using weighted character trigrams and word matches. It displays up to three bilingual guides and links from the directory. It can miss context. Queries stay in the browser. Cloud generation is disabled. Run `node guide-tests.mjs` on Node 24 to test routing and source references.
+- **AbilitiAI** ranks Hindi, English and Hinglish examples using weighted character trigrams and word matches. It displays up to three bilingual guides and links from the directory. It can miss context. Local ranking stays in the browser. Opening the guide can fetch the same public directory for everyone without sending the query. Signed-in members can request a Gemini summary of public guide text. Run `node guide-tests.mjs` on Node 24 to test routing and source references.
 
-### Refresh the snapshots
+### Daily public index
 
-Install Python 3.10+ as `python` or run the scripts directly with `python3`. Each refresh is manual and requires internet access. The scripts use the Python standard library.
+[Jobs](https://abiliti360.amplify.app/jobs) and [Opportunity Hub](https://abiliti360.amplify.app/opportunities) show import dates under **Daily index**. Matches, application tracking and local AI job suggestions use the same feed. The crawler never accepts user URLs. It uses HTTPS with redirects disabled and reads only public records. It checks robots rules on the [DEPwD directory](https://depwd.gov.in/en/schemes-and-services/) and uses the Greenhouse board API for Twilio, Razorpay, HackerRank and Cloudflare. Job links must match the employer path and a numeric job ID. Programme links must match a DEPwD English page. The client independently checks links and timestamps.
+
+EventBridge runs at 06:00 IST daily. Lambda stores up to 300 items per source in DynamoDB. Empty, failed or malformed imports leave the last good batch intact. The [read-only endpoint](https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index) excludes batches after 72 hours. The frontend rechecks every five minutes while visible. During an outage, dated bundled programme links and editorial resources remain available. Imported job results can be empty. The checks establish source origin only. Individual deadlines, accommodation, eligibility and current stock still need confirmation.
+
+To reproduce, run `node backend/index-stack.mjs > /tmp/abiliti-index.json` and deploy the template with CloudFormation and CAPABILITY_IAM in us-east-1. The production stack is `abiliti360-trusted-index`. Use the Endpoint output in `src/opportunities/live.tsx` and update the CORS origin in the template for a different deployment. An operator can invoke the Service Lambda with `{"task":"refresh"}` to inspect per-source results. Disable the Daily rule to pause imports. Lambda, API Gateway and DynamoDB usage may incur charges.
+
+### Avi privacy and efficiency
+
+[Chat](https://abiliti360.amplify.app/chat) has local guidance and an optional Gemini mode for signed-in adults who opt in. The latter sends the current text or transcript and up to two prior Gemini exchanges. Never paste private documents. Browser speech recognition may use an external service. The app does not attach raw audio or the member profile to Gemini. The Lambda caches only successful public guide summaries by language and ordered topic IDs for up to 15 minutes in each warm instance, with 64 entries maximum. Chat bypasses the cache. Uncached generation attempts have daily limits of 10 per member and 100 total. Generate the template with `node backend/rental-stack.mjs --gemini`. Keep the key in SSM SecureString.
+
+### Refresh the offline snapshots
+
+Install Python 3.10+ as `python` or run the scripts directly with `python3`. These optional editor commands require internet access. The scripts use the Python standard library.
 
 ```sh
 npm run refresh:programmes
@@ -111,7 +129,7 @@ npm run refresh:jobs
 git diff -- src/hub/programmes.json src/opportunities/feed.json
 ```
 
-Review the changes and [source notes](docs/RESOURCE_REVIEW.md) before rebuilding. Failed programme refreshes leave the previous file intact. A failed job source keeps its last snapshot while other sources can update. There is no scheduled refresh or automatic publication.
+Review the changes and [source notes](docs/RESOURCE_REVIEW.md) before rebuilding. Failed programme refreshes leave the previous file intact. A failed job source keeps its last snapshot while other sources can update. These commands do not update the deployed index.
 
 ## Build and test
 
@@ -123,6 +141,12 @@ npm run test:auth
 npm run test:rentals
 python -B scripts/test_jobs.py
 python -B scripts/test_programmes.py
+python -B backend/test_indexer.py
+python -B backend/test_assistant.py
+npm run test:explore
+npm run test:matches
+npm run test:providers
+npm run test:voice
 npm run preview
 ```
 
@@ -222,10 +246,10 @@ Run npm run build, npm run test:voice, npm run test:auth and npm run test:update
 
 ## Support, lessons and games
 
-- [Support chat](https://abiliti360.amplify.app/chat) uses local guide matching with follow-up suggestions and links to community and planned volunteer assistance. Eight exchanges are kept in page memory. This is an automated guide. No live agent monitors it. Browser speech processing may use an online service.
+- [Support chat](https://abiliti360.amplify.app/chat) uses local guide matching with follow-up suggestions and links to community and volunteer assistance. Eight exchanges are kept in page memory. This is an automated guide. No live agent monitors it. Browser speech processing may use an online service.
 - [Lessons](https://abiliti360.amplify.app/academy) offers six external YouTube lessons. Video players load after selection. Playback and captions depend on the publisher. The [Braille exercise](https://abiliti360.amplify.app/academy?topic=braille) uses uncontracted English letter patterns. It ignores case, punctuation and spaces. It is intended for introductory learning, not document transcription or tactile instruction.
 - [Resource library](https://abiliti360.amplify.app/guides) links to eight government services. The [blog](https://abiliti360.amplify.app/guides?tab=blog) covers jobs, training, scholarships and equipment. Check official notices for deadlines. [AI tools](https://abiliti360.amplify.app/guides?tab=ai) lists external apps and includes a local prompt builder. Pasting the prompt into another service is optional.
-- [Learning games](https://abiliti360.amplify.app/games) includes a five-question Braille quiz and five untimed levels of Word Echo. The dashboard shows six manually checked lessons, the next unfinished lesson, best completed quiz score and highest Word Echo level cleared. A partially answered quiz resumes at the same question. Word Echo restarts with a new sequence at the next unlocked level. Browser progress is visible to anyone using this browser. Signed-in learners can opt into account sync on the dashboard by copying their progress or starting fresh. The separate browser record remains. Reopen the page to see changes from another device. If saves conflict, reload the latest account record before continuing. Under Reset lesson and game progress, choose Delete account copy and stop sync to remove the synced copy on all devices. Speech playback depends on device voices.
+- [Learning games](https://abiliti360.amplify.app/games) includes Dot Studio, a five-question Braille quiz and five untimed levels of Word Echo. The dashboard shows six manually checked lessons, the next unfinished lesson, best completed quiz score and highest Word Echo level cleared. A partially answered quiz resumes at the same question. Word Echo restarts with a new sequence at the next unlocked level. Browser progress is visible to anyone using this browser. Signed-in learners can opt into account sync on the dashboard by copying their progress or starting fresh. The separate browser record remains. Reopen the page to see changes from another device. If saves conflict, reload the latest account record before continuing. Under Reset lesson and game progress, choose Delete account copy and stop sync to remove the synced copy on all devices. Speech playback depends on device voices.
 
 Run npm run build and npm run test:explore with CHROME_PATH pointing to Chromium. The test blocks external traffic and checks the selected YouTube embed address. It does not test video playback or speech quality.
 

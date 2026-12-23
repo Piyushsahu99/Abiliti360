@@ -145,14 +145,36 @@ const products: Product[] = [
 const conditions = ["New", "Like new", "Good", "Used", "Needs repair"];
 const groups: Record<string, Shape[]> = {
   Mobility: ["power", "chair", "walker", "cane", "crutch", "ramp", "transfer"],
-  "Vision & Braille": ["glasses", "braille"],
+  "Vision & Braille": ["glasses", "braille", "display", "magnifier", "clock"],
   "Belts & braces": ["neck", "lumbar", "back", "knee", "wrist"],
-  Hearing: ["hearing"],
+  Hearing: ["hearing", "loop", "alert"],
+  "Communication & controls": ["board", "switch", "keyboard"],
+  "Daily living": ["seat", "rail", "cutlery", "cushion"],
   "Other aids": ["commode", "stretcher", "other"],
 };
 function Catalogue({ extra }: { extra: Product[] }) {
   const [q, search] = useState(""),
     [group, filter] = useState("");
+  const { t } = useLang();
+  const aids: Partial<Record<Shape, string>> = {
+    magnifier: "Check lens size and magnification.",
+    display: "Check cell count and screen reader support.",
+    clock: "Check spoken languages and volume controls.",
+    loop: "Check receiver and venue compatibility.",
+    alert: "Compare vibration and flash settings.",
+    board: "Compare symbol size and language options.",
+    switch: "Check activation force and connector type.",
+    keyboard: "Compare key spacing, contrast and layout.",
+    seat: "Check dimensions and mounting method.",
+    rail: "Check wall compatibility with an installer.",
+    cushion: "Check wheelchair seat dimensions and cover.",
+    cutlery: "Compare handle sizes and grip styles.",
+  };
+  const matches = (Object.keys(aids) as Shape[]).filter(
+    (k) =>
+      (!group || groups[group].includes(k)) &&
+      categories[k].toLowerCase().includes(q.trim().toLowerCase()),
+  );
   const list = [...products, ...extra].filter(
     (p) =>
       (!group || groups[group].includes(p.shape)) &&
@@ -203,6 +225,38 @@ function Catalogue({ extra }: { extra: Product[] }) {
           ? "Confirm price, stock, service and delivery with the seller."
           : "Try a different search or category."}
       </p>
+      {matches.length > 0 && (
+        <details className="aidTypes" open={!!group || !!q.trim()}>
+          <summary>
+            {t("Explore equipment types", "उपकरण के प्रकार देखें")} ({matches.length}
+            )
+          </summary>
+          <p>
+            {t(
+              "Comparison tips only. Availability depends on local offers.",
+              "तुलना के सुझाव। उपलब्धता स्थानीय ऑफ़र पर निर्भर है।",
+            )}
+          </p>
+          <div>
+            {matches.map((k) => (
+              <section key={k}>
+                <h3>{categories[k]}</h3>
+                <p>{aids[k]}</p>
+                <Link to={"/donate?type=" + k}>
+                  {t("Offer this item", "यह उपकरण दें")} ↗
+                </Link>
+              </section>
+            ))}
+          </div>
+          <a href="https://www.who.int/publications/i/item/priority-assistive-products-list">
+            {t(
+              "Further reading · WHO priority assistive products",
+              "अधिक जानकारी · WHO की सहायक उपकरण सूची",
+            )}{" "}
+            ↗
+          </a>
+        </details>
+      )}
       {extra.some((p) => p.affiliate) && (
         <p>Links marked “Affiliate” may earn Abiliti360 a commission.</p>
       )}
@@ -431,7 +485,12 @@ export default function Exchange({ donate }: { donate: boolean }) {
           </label>
           <label>
             Equipment type
-            <select name="shape">
+            <select
+              name="shape"
+              defaultValue={
+                new URLSearchParams(location.search).get("type") || "chair"
+              }
+            >
               {Object.entries(categories).map(([k, v]) => (
                 <option value={k} key={k}>
                   {v}

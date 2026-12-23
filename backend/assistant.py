@@ -95,6 +95,10 @@ def conversation(data):
     return messages
 
 
+# Only summaries of the fixed public catalogue. Never cache chat or claims.
+summaries = {}
+
+
 def handler(event, context):
     claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
     if claims.get("token_use") != "access" or not claims.get("sub"):
@@ -111,12 +115,12 @@ def handler(event, context):
         if set(data) == {"topics", "lang"}:
             ids = data["topics"]
             if (not isinstance(ids, list) or not 1 <= len(ids) <= 3
-                    or not all(isinstance(i, str) and i in GUIDES for i in ids)):
+                    or not all(isinstance(i, str) and i in GUIDES for i in dict.fromkeys(ids))):
                 return reply(400)
             prompt = (f"Write a short numbered action plan in plain {language} for a screen reader. "
                       "Use only the following Abiliti360 guides. Keep warnings. Do not add links, "
                       "dates, contacts, eligibility decisions or medical advice. Under 80 words.\n"
-                      + "\n".join(GUIDES[i] for i in ids))
+                      + "\n".join(GUIDES[i] for i in dict.fromkeys(ids)))
         else:
             chat = conversation(data)
             prompt = (f"You are Avi, the Abiliti360 accessibility guide. Reply in plain {language}. "
@@ -131,12 +135,21 @@ def handler(event, context):
     except (ValueError, TypeError, RecursionError):
         return reply(400)
     try:
+        if chat is None:
+            key = (data["lang"], tuple(dict.fromkeys(ids)))
+            until, cached = summaries.get(key, (0, ""))
+            if until > time.monotonic():
+                return reply(200, cached)
         day = int(time.time()) // 86400
         reserve("member:" + claims["sub"], 10, day)
         reserve("total", 100, day)
         answer = generate(prompt, chat)
         if not answer or len(answer) > 1500:
             return reply(503)
+        if chat is None:
+            if len(summaries) >= 64:
+                summaries.pop(next(iter(summaries)))
+            summaries[key] = (time.monotonic() + 900, answer)
         return reply(200, answer)
     except db.exceptions.ConditionalCheckFailedException:
         return reply(429)

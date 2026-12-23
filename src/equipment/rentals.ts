@@ -19,6 +19,18 @@ export const categories = {
   transfer: "Transfer board or hoist",
   glasses: "AI glasses",
   braille: "Braille device",
+  magnifier: "Handheld magnifier",
+  display: "Refreshable Braille display",
+  board: "Communication board",
+  switch: "Adaptive switch",
+  keyboard: "Large-key keyboard",
+  alert: "Vibrating or visual alert",
+  rail: "Grab bar",
+  seat: "Raised toilet seat",
+  cushion: "Wheelchair cushion",
+  clock: "Talking clock",
+  loop: "Hearing loop",
+  cutlery: "Adapted cutlery",
   other: "Other assistive equipment",
 };
 export type Dates = { start: string; end: string };

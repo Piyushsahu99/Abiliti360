@@ -1,0 +1,140 @@
+import { useEffect, useState } from "react";
+import { useLang } from "../language";
+import { channels, fromBatches, type Batch } from "./data";
+
+const endpoint = "https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index";
+const boards = {
+  Twilio: "twilio",
+  Razorpay: "razorpaysoftwareprivatelimited",
+  Cloudflare: "cloudflare",
+  HackerRank: "hackerrank",
+};
+const base = channels.filter((c) => !c.imported);
+type Snapshot = { checked: number; items: Batch["items"] };
+function parse(data: Record<string, Snapshot>) {
+  const dates: string[] = [];
+  const jobs: Record<string, Batch> = {};
+  let directory;
+  for (const name of ["DEPwD", ...Object.keys(boards)]) {
+    const batch = data[name];
+    if (
+      !batch ||
+      !Number.isSafeInteger(batch.checked) ||
+      !Array.isArray(batch.items)
+    )
+      continue;
+    const age = Date.now() - batch.checked * 1000;
+    if (age < -300000 || age >= 72 * 3600000) continue;
+    const date = new Date(batch.checked * 1000).toISOString().slice(0, 10);
+    const rows = batch.items
+      .slice(0, 300)
+      .filter(
+        (x) =>
+          x &&
+          typeof x.title === "string" &&
+          x.title.length <= 180 &&
+          typeof x.url === "string",
+      );
+    if (name === "DEPwD") {
+      const items = rows.filter((x) =>
+        /^https:\/\/depwd\.gov\.in\/en\/[a-z0-9-]+\/$/.test(x.url),
+      );
+      if (!items.length) continue;
+      directory = { date, items };
+    } else {
+      const prefix =
+        "https://job-boards.greenhouse.io/" +
+        boards[name as keyof typeof boards] +
+        "/jobs/";
+      const items = rows.filter(
+        (x) =>
+          x.url.startsWith(prefix) &&
+          /^\d+$/.test(x.url.slice(prefix.length)) &&
+          /^feed-[0-9a-f]{20}$/.test(x.id) &&
+          typeof x.area === "string",
+      );
+      if (!items.length) continue;
+      jobs[name] = { date, items };
+    }
+    dates.push(name + " · " + date);
+  }
+  const imported = fromBatches(jobs);
+  return { directory, dates, imported, channels: [...base, ...imported] };
+}
+const empty = parse({});
+let pending: Promise<typeof empty> | undefined;
+let until = 0;
+function load() {
+  if (!pending || Date.now() >= until) {
+    until = Date.now() + 300000;
+    pending = fetch(endpoint, {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then(parse)
+      .catch(() => {
+        until = 0;
+        return empty;
+      });
+  }
+  return pending;
+}
+export function useIndex(active = true) {
+  const [snapshot, set] = useState<typeof empty>();
+  useEffect(() => {
+    if (!active) return;
+    let valid = true;
+    const refresh = () => {
+      if (!document.hidden)
+        load().then((v) => {
+          if (valid) set(v);
+        });
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    const id = setInterval(refresh, 300000);
+    return () => {
+      valid = false;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [active]);
+  return { ...(snapshot ?? empty), loading: !snapshot };
+}
+export function IndexStatus({ index }: { index: ReturnType<typeof useIndex> }) {
+  const { t } = useLang();
+  return (
+    <details className="sourceIndex">
+      <summary>
+        {index.loading
+          ? t("Checking sources…", "स्रोत देख रहे हैं…")
+          : index.dates.length
+            ? t("Daily index", "दैनिक सूची") +
+              " · " +
+              index.imported.length +
+              t(" jobs", " नौकरियाँ") +
+              " · " +
+              (index.directory?.items.length ?? 0) +
+              t(" programmes", " योजनाएँ")
+            : t("Daily index unavailable", "दैनिक सूची उपलब्ध नहीं है")}
+      </summary>
+      <p>
+        {t(
+          "Last successful imports (UTC). Check each original notice before applying. General jobs may have no disability reservation.",
+          "अंतिम सफल अपडेट (UTC)। आवेदन से पहले मूल सूचना देखें। सामान्य नौकरियों में आरक्षण ज़रूरी नहीं है।",
+        )}
+      </p>
+      <ul>
+        {index.dates.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <a href="https://depwd.gov.in/en/schemes-and-services/">
+        {t("Open government directory", "सरकारी सूची देखें")} ↗
+      </a>
+    </details>
+  );
+}

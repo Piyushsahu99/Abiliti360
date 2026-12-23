@@ -8,7 +8,8 @@ import os
 IST = timezone(timedelta(hours=5, minutes=30))
 BLOCKING = ("Approved", "Collected", "Return requested")
 ACTIVE = ("Pending",) + BLOCKING
-SHAPES = ("chair", "walker", "cane", "crutch", "ramp", "hearing", "stretcher","power","glasses","braille","neck","lumbar","back","knee","wrist","commode","transfer","other")
+SHAPES = ("chair", "walker", "cane", "crutch", "ramp", "hearing", "stretcher","power","glasses","braille","neck","lumbar","back","knee","wrist","commode","transfer",
+          "magnifier", "display", "board", "switch", "keyboard", "alert", "rail", "seat", "cushion", "clock", "loop", "cutlery","other")
 
 
 class Rejected(Exception):

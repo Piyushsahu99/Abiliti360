@@ -1,5 +1,6 @@
+import { useIndex } from "../opportunities/live";
 import { greeting, isGreeting } from "./aviGreeting";
-import { useState, useRef } from "react";
+import { useMemo, useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { HostedPlan } from "./HostedPlan";
 import { Plan } from "./Plan";
@@ -12,7 +13,7 @@ import { Search, ArrowUpRight, Sparkles, LockKeyhole } from "lucide-react";
 import { catalog } from "../equipment/catalog";
 import { events } from "../discovery/catalog";
 import { people } from "../community/model";
-import { imported, inFeed } from "../opportunities/data";
+import { type Channel, inFeed } from "../opportunities/data";
 import "./support.css";
 
 const vocabulary = [
@@ -25,7 +26,12 @@ const vocabulary = [
   ["stretcher", /stretcher|स्ट्रेचर/],
 ] as const;
 type Result = { title: string; why: string; to: string; demo?: boolean };
-function match(raw: string, hi: boolean, blocked: string[]) {
+function match(
+  raw: string,
+  hi: boolean,
+  blocked: string[],
+  imported: Channel[],
+) {
   const q = raw.toLowerCase().normalize("NFC");
   const t = (en: string, h: string) => (hi ? h : en);
   const list: Result[] = [];
@@ -63,7 +69,7 @@ function match(raw: string, hi: boolean, blocked: string[]) {
   if (/games?|quiz|खेल/.test(q))
     add(
       t("Learning games", "सीखने के खेल"),
-      t("Try two untimed challenges.", "बिना समय सीमा के दो खेल खेलें।"),
+      t("Try three untimed challenges.", "बिना समय सीमा के तीन खेल खेलें।"),
       "/games",
     );
   if (/government sites|websites|ai tools|blog|वेबसाइट|ब्लॉग|एआई/.test(q))
@@ -84,6 +90,8 @@ function match(raw: string, hi: boolean, blocked: string[]) {
     const term = [
       "remote",
       "twilio",
+      "cloudflare",
+      "hackerrank",
       "razorpay",
       "engineer",
       "designer",
@@ -272,12 +280,27 @@ export function Support({ blocked }: { blocked: string[] }) {
       result.current?.scrollIntoView({ block: "start" });
     });
   }
-  const list = isGreeting(sent)
-    ? [{ title: t("Avi", "अवि"), why: greeting(hi), to: "/chat", demo: false }]
-    : sent
-      ? match(sent, hi, blocked)
-      : [];
-  const ids = sent && !isGreeting(sent) ? rank(sent) : [];
+  const { imported } = useIndex(!!sent);
+  const list = useMemo(
+    () =>
+      isGreeting(sent)
+        ? [
+            {
+              title: t("Avi", "अवि"),
+              why: greeting(hi),
+              to: "/chat",
+              demo: false,
+            },
+          ]
+        : sent
+          ? match(sent, hi, blocked, imported)
+          : [],
+    [sent, hi, blocked, imported],
+  );
+  const ids = useMemo(
+    () => (sent && !isGreeting(sent) ? rank(sent) : []),
+    [sent],
+  );
   const cards = sent
     ? ids.some((x) => x === "identity" || x === "rail") ||
       /udid|railway|divyang|concession|rail card|रेल|रियायत|दिव्यांग|यूडीआईडी|यू डी आई डी/i.test(

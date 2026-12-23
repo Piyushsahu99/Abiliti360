@@ -1,3 +1,4 @@
+import { useIndex } from "./live";
 import { useCopy } from "../copy";
 import { useState } from "react";
 import { applicationSteps, channels, type Channel } from "./data";
@@ -128,6 +129,7 @@ export function AddApplication({
   );
 }
 export function Tracker({ store }: { store: Store }) {
+  const { channels } = useIndex();
   const copy = useCopy();
 
   return (

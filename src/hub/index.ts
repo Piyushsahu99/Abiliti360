@@ -1,5 +1,5 @@
-import programmes from "./programmes.json";
-import { channels, inFeed } from "../opportunities/data";
+import fallback from "./programmes.json";
+import { channels as original, inFeed } from "../opportunities/data";
 import { paths } from "../learning/catalog";
 import { events } from "../discovery/catalog";
 import { resources } from "../resources/catalog";
@@ -84,7 +84,11 @@ export function duplicate(a: Card, b: Card) {
       clean(a.provider) === clean(b.provider))
   );
 }
-export function directory(now: number) {
+export function directory(
+  now: number,
+  channels = original,
+  programmes = fallback,
+) {
   const cards: Card[] = [];
   function add(
     category: string,

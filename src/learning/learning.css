@@ -188,3 +188,35 @@
     font-size: 1.22rem;
   }
 }
+.skillTrail {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin: 1rem auto;
+}
+.study .skillTrail button {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  text-align: left;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+  min-height: 6rem;
+}
+.study .skillTrail [data-step="current"] {
+  background: var(--btn);
+  color: var(--on);
+}
+.study .skillTrail [data-step="done"] {
+  border: 2px solid var(--btn);
+  background: color-mix(in srgb, var(--btn) 10%, var(--bg));
+}
+.study .skillTrail button:hover {
+  text-decoration: underline;
+}
+.study .skillTrail button strong {
+  color: inherit;
+}

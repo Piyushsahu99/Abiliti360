@@ -1,3 +1,4 @@
+import { useIndex, IndexStatus } from "../opportunities/live";
 import { useCopy } from "../copy";
 import { usePortal, type Org, type Post } from "./portal";
 import { Save } from "../account/store";
@@ -61,7 +62,8 @@ export function Hub({ page, title }: { page: string; title: string }) {
     submit = page === "organizations",
     browse = !review && !submit;
   const active = rows.filter((r) => r.until >= today(now));
-  const base = directory(now);
+  const index = useIndex(browse);
+  const base = directory(now, index.channels, index.directory);
   const portal = usePortal(browse);
   const cards: (Card & { org?: Org; post?: Post })[] = [
     ...(portal.board?.rows || [])
@@ -125,6 +127,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
         {!review && <Link to="/admin">{copy("Review queue")}</Link>}
       </div>
       <h1>{title}</h1>
+      {browse && <IndexStatus index={index} />}
       <p>
         {browse
           ? copy(
