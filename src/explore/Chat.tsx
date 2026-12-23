@@ -1,11 +1,20 @@
+import { geminiChat, geminiReply, chatSession } from "../support/assistantApi";
+import { noticeHighlights } from "./notice";
 import { greeting, isGreeting } from "../support/aviGreeting";
-import { useRef, useState } from "react";
+import { deviceReply, onDeviceAvailable } from "../support/devicePlan";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Send } from "lucide-react";
 import { useLang } from "../language";
 import { rank, topics } from "../support/guide";
 import { Voice } from "../support/Voice";
-type Reply = { question: string; answer: string; path: string; label: string };
+type Reply = {
+  source?: "device" | "guide" | "cloud";
+  question: string;
+  answer: string;
+  path: string;
+  label: string;
+};
 function respond(question: string, hi: boolean, last?: Reply): Reply {
   const t = (a: string, b: string) => (hi ? b : a);
   const q = question.toLowerCase();
@@ -172,113 +181,448 @@ export default function Chat() {
   const [history, set] = useState<Reply[]>([]),
     [draft, type] = useState(""),
     [request, update] = useState(0);
+  const [reset, remount] = useState(0);
+  const log = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [history]);
   const input = useRef<HTMLTextAreaElement>(null);
   const last = history.at(-1);
-  function send(q: string) {
-    if (!q.trim()) return;
-    const response = respond(q.trim(), hi, last);
-    set([...history.slice(-7), response]);
+  const [mode, selectMode] = useState<
+    "guide" | "device" | "notice" | "cloud" | "consent"
+  >("guide");
+  const [member, identify] = useState<string | null>(null);
+  useEffect(() => {
+    if (mode !== "consent") return;
+    let live = true;
+    identify(null);
+    chatSession()
+      .then((token) => {
+        if (live) identify(token?.payload.sub || "");
+      })
+      .catch(() => {
+        if (live) identify("");
+      });
+    return () => {
+      live = false;
+    };
+  }, [mode]);
+  const [device, setDevice] = useState(false);
+  const [pending, wait] = useState("");
+  const [notice, notify] = useState("");
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => {
+    void onDeviceAvailable().then(setDevice);
+    return () => {
+      active.current?.abort();
+      active.current = null;
+    };
+  }, []);
+  function clear() {
+    active.current?.abort();
+    active.current = null;
+    set([]);
+    type("");
+    wait("");
+    notify("");
+    update(0);
+    remount((n) => n + 1);
+  }
+  useEffect(() => {
+    if (hi && mode === "device") {
+      clear();
+      selectMode("guide");
+    }
+  }, [hi, mode]);
+  function cancel() {
+    active.current?.abort();
+    active.current = null;
+    wait("");
+    remount((n) => n + 1);
+    notify(
+      t(
+        "Stopped. Edit your question or try again.",
+        "रोक दिया। सवाल बदलें या फिर कोशिश करें।",
+      ),
+    );
+  }
+  function append(response: Reply) {
+    set((prev) => [...prev.slice(-7), response]);
     type("");
     update((n) => n + 1);
     requestAnimationFrame(() =>
       input.current?.scrollIntoView({ block: "nearest" }),
     );
   }
+  async function send(q: string) {
+    const question = q.trim();
+    if (!question || active.current || mode === "consent") return;
+    notify("");
+    const local = respond(question, hi, last);
+    if (mode === "guide") {
+      append(local);
+      return;
+    }
+    if (
+      /@|(?:\p{N}[\s.()/-]*){5}|https?:\/\/|www\.|\b(?:password|otp|pin|aadhaar|aadhar|udid|passport|mobile|phone)\s*(?:no\.?|number|is)?\s*[:=\d]/iu.test(
+        mode === "notice"
+          ? question
+              .normalize("NFKC")
+              .replace(
+                /\b(?:\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{4}-\d{2}-\d{2})\b/g,
+                " date ",
+              )
+          : question.normalize("NFKC"),
+      )
+    ) {
+      append({
+        question: t("Private details hidden", "निजी जानकारी छिपाई गई"),
+        answer: t(
+          "Remove contact details, links and private numbers before asking.",
+          "संपर्क जानकारी, लिंक और निजी नंबर हटाकर पूछें।",
+        ),
+        path: "",
+        label: "",
+      });
+      return;
+    }
+    if (mode === "notice") {
+      append({
+        question: t("Public notice", "सार्वजनिक सूचना"),
+        answer: noticeHighlights(question, hi),
+        path: "",
+        label: "",
+      });
+      return;
+    }
+    const control = new AbortController();
+    active.current = control;
+    const timeout = window.setTimeout(() => control.abort(), 30000);
+    const signal = control.signal;
+    wait(question);
+    type(question);
+    try {
+      const context = history
+        .filter((r) => r.source === mode)
+        .slice(-2)
+        .map(({ question, answer }) => ({ question, answer }));
+      const answer =
+        mode === "cloud"
+          ? await geminiReply(question, context, hi, member || "", signal)
+          : await deviceReply(question, context, signal);
+      if (active.current !== control) return;
+      append({ question, answer, source: mode, path: "", label: "" });
+    } catch (e) {
+      if (active.current !== control) return;
+      if (e instanceof Error && e.message === "session") {
+        clear();
+        identify("");
+        selectMode("consent");
+        return;
+      }
+      notify(
+        e instanceof Error && e.message === "429"
+          ? t(
+              "Daily limit reached. Local guides are still available.",
+              "आज की सीमा पूरी हुई। स्थानीय गाइड उपलब्ध हैं।",
+            )
+          : e instanceof Error && e.message === "400"
+            ? t(
+                "Remove private details or clear the conversation before trying again.",
+                "निजी जानकारी हटाएँ या बातचीत साफ़ करें।",
+              )
+            : t(
+                "AI unavailable. Showing a local guide instead.",
+                "एआई उपलब्ध नहीं है। स्थानीय गाइड दिखाई गई है।",
+              ),
+      );
+      append({ ...local, source: "guide" });
+    } finally {
+      window.clearTimeout(timeout);
+      if (active.current === control) {
+        active.current = null;
+        wait("");
+      }
+    }
+  }
   return (
     <section lang={hi ? "hi" : "en"} className="exBox">
       <div className="exRow">
-        <h2>{t("Abiliti360 guide", "Abiliti360 सहायक")}</h2>
-        <button onClick={() => prefer(!hi)}>{hi ? "English" : "हिन्दी"}</button>
+        <h2>{t("Chat with Avi", "अवि से बात करें")}</h2>
+        <button disabled={!!pending} onClick={() => prefer(!hi)}>
+          {hi ? "English" : "हिन्दी"}
+        </button>
       </div>
-      <p>
-        {t(
-          "Automated replies use app guides. Only the last eight exchanges stay on this page. Leave out private details.",
-          "जवाब ऐप की गाइड से मिलते हैं। केवल पिछली आठ बातचीत इसी पेज पर रहती हैं। निजी जानकारी न लिखें।",
-        )}
-      </p>
-      <div
-        role="log"
-        aria-label={t("Conversation", "बातचीत")}
-        aria-relevant="additions"
-        className="exLog"
-      >
-        {history.map((r, i) => (
-          <div key={request - history.length + i}>
-            <p className="exSent">{r.question}</p>
-            <div className="exReply">
-              <p>{r.answer}</p>
-              <Link to={r.path}>{r.label} →</Link>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="exRow">
-        {[
-          t("Find a job", "नौकरी खोजें"),
-          t("Learn Braille", "ब्रेल सीखें"),
-          t("Rail concession", "रेल रियायत"),
-          ...(last ? [t("What next?", "आगे?")] : []),
-        ].map((v) => (
-          <button key={v} onClick={() => send(v)}>
-            {v}
-          </button>
-        ))}
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(draft);
-        }}
-      >
-        <label>
-          {t("Ask a question", "सवाल पूछें")}
-          <textarea
-            ref={input}
-            rows={2}
-            maxLength={360}
-            autoComplete="off"
-            value={draft}
-            onChange={(e) => type(e.target.value)}
-            onKeyDown={(e) => {
-              if (
-                e.key === "Enter" &&
-                !e.shiftKey &&
-                !e.nativeEvent.isComposing
-              ) {
-                e.preventDefault();
-                send(draft);
+      <div className="aviModes">
+        <p>
+          {t(
+            "Ask by voice or type. This page keeps eight exchanges. Switching modes clears them.",
+            "बोलकर या लिखकर पूछें। इस पेज पर आठ बातचीत रहती हैं। मोड बदलने से वे हट जाएँगी।",
+          )}
+        </p>
+        <div className="exRow">
+          <button
+            aria-pressed={mode === "guide"}
+            onClick={() => {
+              if (mode !== "guide") {
+                clear();
+                selectMode("guide");
               }
             }}
-          />
-        </label>
-        <div className="exRow">
-          <button className="primary" disabled={!draft.trim()}>
-            <Send size={17} />
-            {t("Send", "भेजें")}
+          >
+            {t("Local guides", "स्थानीय गाइड")}
           </button>
+          {geminiChat && (
+            <button
+              aria-pressed={mode === "cloud" || mode === "consent"}
+              onClick={() => {
+                if (mode !== "cloud" && mode !== "consent") {
+                  clear();
+                  identify(null);
+                  selectMode("consent");
+                }
+              }}
+            >
+              {t("Gemini chat", "Gemini चैट")}
+            </button>
+          )}
           <button
-            type="button"
+            aria-pressed={mode === "notice"}
             onClick={() => {
-              set([]);
-              type("");
-              update(0);
-              input.current?.focus();
+              if (mode !== "notice") {
+                clear();
+                selectMode("notice");
+              }
             }}
           >
-            {t("Clear chat", "चैट हटाएँ")}
+            {t("Read a notice", "सूचना पढ़ें")}
           </button>
-          <Link to="/assistance">
-            {t("Get volunteer support", "स्वयंसेवक से मदद लें")}
+          {!hi && device && (
+            <button
+              aria-pressed={mode === "device"}
+              onClick={() => {
+                if (mode !== "device") {
+                  clear();
+                  selectMode("device");
+                }
+              }}
+            >
+              On-device AI
+            </button>
+          )}
+          <Link to="/match">
+            {t("Find matches with my profile", "प्रोफ़ाइल से सुझाव खोजें")}
           </Link>
         </div>
-      </form>
-      <Voice
-        hi={hi}
-        answer={last?.answer || ""}
-        request={request}
-        onQuery={send}
-        onLanguage={prefer}
-      />
+        {mode === "consent" && (
+          <div className="chatConsent">
+            <strong>{t("Before you start · 18+", "शुरू करने से पहले · 18+")}</strong>
+            <p>
+              {t(
+                "Google Gemini will receive each question you send, including pasted text or voice transcripts, and up to two previous Gemini exchanges. Google may retain or review this content. Keep personal, medical, financial and ID details out. We exclude your profile, audio and local chat.",
+                "हर सवाल, चिपकाया गया टेक्स्ट या आवाज़ से लिखा सवाल और पिछली दो Gemini बातचीत Google Gemini को जाएँगी। Google इनकी समीक्षा कर सकता है या इन्हें रख सकता है। निजी, मेडिकल, वित्तीय या पहचान की जानकारी न दें। आपकी प्रोफ़ाइल, ऑडियो और स्थानीय चैट शामिल नहीं हैं।",
+              )}
+            </p>
+            {member === null ? (
+              <p role="status">{t("Checking sign-in…", "लॉग इन जाँच रहे हैं…")}</p>
+            ) : member ? (
+              <button
+                type="button"
+                className="primary"
+                onClick={() => selectMode("cloud")}
+              >
+                {t(
+                  "I’m 18+ and agree to use Gemini",
+                  "मैं 18+ हूँ और Gemini के लिए सहमत हूँ",
+                )}
+              </button>
+            ) : (
+              <Link to="/account">
+                {t("Sign in to use Gemini chat", "Gemini चैट के लिए लॉग इन करें")}
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                clear();
+                selectMode("guide");
+              }}
+            >
+              {t("Stay with local guides", "स्थानीय गाइड इस्तेमाल करें")}
+            </button>
+          </div>
+        )}
+        {mode === "cloud" && (
+          <p>
+            {t(
+              "Gemini is on. Leave out private details. Check important answers with official sources. Choose Local guides to stop sharing.",
+              "Gemini चालू है। निजी जानकारी न दें। ज़रूरी जवाब आधिकारिक स्रोत से जाँचें। साझा करना रोकने के लिए स्थानीय गाइड चुनें।",
+            )}
+          </p>
+        )}
+        {mode === "notice" && (
+          <p>
+            {t(
+              "Paste public notice text only, without links or IDs. Avi highlights lines about dates, eligibility and documents on this device.",
+              "सिर्फ़ सार्वजनिक सूचना का टेक्स्ट चिपकाएँ। लिंक या पहचान नंबर हटा दें। अवि इसी डिवाइस पर तारीख, पात्रता और दस्तावेज़ वाली पंक्तियाँ चुनेगा।",
+            )}
+          </p>
+        )}
+        {mode === "device" && (
+          <p>
+            Your browser uses your question and two recent exchanges on this
+            device. Leave out personal data. Verify important details.
+          </p>
+        )}
+        {mode === "guide" && (
+          <p>
+            {t(
+              "Guide answers are matched on this device. Leave out private information.",
+              "गाइड इसी डिवाइस पर खोजी जाती हैं। निजी जानकारी न दें।",
+            )}
+          </p>
+        )}
+      </div>
+      {mode !== "consent" && (
+        <>
+          <div
+            role="log"
+            ref={log}
+            tabIndex={history.length ? 0 : -1}
+            aria-label={t("Conversation", "बातचीत")}
+            aria-relevant="additions"
+            className="exLog"
+          >
+            {history.map((r, i) => (
+              <div key={request - history.length + i}>
+                <p className="exSent">{r.question}</p>
+                <div className="exReply">
+                  {r.source && (
+                    <strong>
+                      {r.source === "cloud"
+                        ? "Avi · Gemini"
+                        : r.source === "device"
+                          ? "Avi · On-device AI"
+                          : t("Local guide", "स्थानीय गाइड")}
+                    </strong>
+                  )}
+                  <p>{r.answer}</p>
+                  {r.path && <Link to={r.path}>{r.label} →</Link>}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="exRow">
+            {(mode === "notice"
+              ? []
+              : mode !== "guide"
+                ? [
+                    t(
+                      "Explain Braille in simple words",
+                      "ब्रेल आसान भाषा में समझाएँ",
+                    ),
+                    t(
+                      "How can I prepare for an interview?",
+                      "इंटरव्यू की तैयारी कैसे करूँ?",
+                    ),
+                    ...(last ? [t("Give an example", "उदाहरण दें")] : []),
+                  ]
+                : [
+                    t("Find a job", "नौकरी खोजें"),
+                    t("Learn Braille", "ब्रेल सीखें"),
+                    t("Rail concession", "रेल रियायत"),
+                    ...(last ? [t("What next?", "आगे?")] : []),
+                  ]
+            ).map((v) => (
+              <button disabled={!!pending} key={v} onClick={() => send(v)}>
+                {v}
+              </button>
+            ))}
+          </div>
+          <div role="status">
+            {pending
+              ? t("Avi is preparing a reply…", "अवि जवाब तैयार कर रहा है…")
+              : notice}
+          </div>
+          {pending && (
+            <button type="button" onClick={cancel}>
+              {t("Cancel reply", "जवाब रोकें")}
+            </button>
+          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(draft);
+            }}
+          >
+            <label>
+              {mode === "notice"
+                ? t("Public notice text", "सूचना का टेक्स्ट")
+                : t("Ask a question", "सवाल पूछें")}
+              <textarea
+                ref={input}
+                rows={mode === "notice" ? 5 : 2}
+                maxLength={
+                  mode === "notice" ? 6000 : mode === "guide" ? 360 : 1200
+                }
+                placeholder={
+                  mode === "guide" || mode === "notice"
+                    ? undefined
+                    : t(
+                        "Ask a follow-up or paste a short public notice to explain…",
+                        "अगला सवाल पूछें या कोई छोटी सार्वजनिक सूचना चिपकाएँ…",
+                      )
+                }
+                readOnly={!!pending}
+                autoComplete="off"
+                value={draft}
+                onChange={(e) => type(e.target.value)}
+                onKeyDown={(e) => {
+                  if (
+                    mode !== "notice" &&
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
+                    e.preventDefault();
+                    send(draft);
+                  }
+                }}
+              />
+            </label>
+            <div className="exRow">
+              <button className="primary" disabled={!!pending || !draft.trim()}>
+                <Send size={17} />
+                {mode === "notice"
+                  ? t("Highlight key lines", "मुख्य पंक्तियाँ चुनें")
+                  : t("Send", "भेजें")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clear();
+                  input.current?.focus();
+                }}
+              >
+                {t("Clear chat", "चैट हटाएँ")}
+              </button>
+              <Link to="/assistance">
+                {t("Get volunteer support", "स्वयंसेवक से मदद लें")}
+              </Link>
+            </div>
+          </form>
+          <Voice
+            conversation
+            busy={!!pending}
+            key={reset}
+            hi={hi}
+            answer={last?.answer || ""}
+            request={request}
+            onQuery={send}
+            onLanguage={prefer}
+          />
+        </>
+      )}
     </section>
   );
 }

@@ -63,6 +63,17 @@ with patch.dict(sys.modules, {"boto3": sdk, "botocore.config": config}), patch.d
         assert request.kwargs["headers"]["x-goog-api-key"] == "fake-key"
         assert "member123" not in request.kwargs["body"] and "Hindi" in request.kwargs["body"]
         assert app["generate"]("public") == "Example"
+        context = [{"question":"What is Braille?", "answer":"A tactile writing system."}]
+        chat = dict(question="Explain with an example", context=context, lang="hi", adultConsent=True)
+        for bad in [dict(adultConsent=False),dict(context=context*3),dict(question="नंबर ९८७६५४३२१०"),
+                    dict(question="a@example.org"),dict(context=[{"question":"hello","answer":"12345"}]),
+                    dict(question="x"*1201),dict(profile="private")]:
+            assert ask(**{**chat, **bad}) == 400
+        assert ask(**chat)==200
+        msg=json.loads(connection.return_value.request.call_args.kwargs["body"])
+        assert [m["role"] for m in msg["contents"]]==["user","model","user"]
+        assert "Hindi" in msg["systemInstruction"]["parts"][0]["text"]
+        assert "member123" not in json.dumps(msg)
         candidate["finishReason"] = "SAFETY"
         response.read.return_value = json.dumps({"candidates": [candidate]})
         assert ask(topics=["fund"], lang="en") == 503

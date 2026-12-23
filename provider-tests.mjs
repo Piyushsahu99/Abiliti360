@@ -110,10 +110,27 @@ try {
     console.log("Passed", mode);
     if (mode === "Google") {
       let calls = 0;
+      const messages = [];
       await p.route(
         "https://abcdefghij.execute-api.us-east-1.amazonaws.com/assistant",
         (r) => {
           const body = r.request().postDataJSON();
+          if (body.question) {
+            assert.ok(r.request().headers().authorization);
+            assert.deepEqual(Object.keys(body).sort(), [
+              "adultConsent",
+              "context",
+              "lang",
+              "question",
+            ]);
+            assert.equal(body.adultConsent, true);
+            messages.push(body);
+            return r.fulfill(
+              body.question === "limit"
+                ? { status: 429, json: {} }
+                : { json: { answer: "Reply to " + body.question } },
+            );
+          }
           assert.deepEqual(Object.keys(body).sort(), ["lang", "topics"]);
           assert.ok(body.topics.includes("work"));
           assert.ok(r.request().headers().authorization);
@@ -130,8 +147,24 @@ try {
           value: {
             availability: async () => "available",
             create: async () => ({
-              prompt: async (text) =>
-                text.includes("private-example") ? "leak" : "Local summary",
+              prompt: async (text) => {
+                if (text.includes("Conversation and latest question:")) {
+                  const payload = JSON.parse(
+                    text.split("Conversation and latest question:\n")[1],
+                  );
+                  if (payload.question === "delay")
+                    return new Promise(() => {});
+                  return (
+                    "Remembered " +
+                    payload.context.map((r) => r.question).join(" and ") +
+                    " for " +
+                    payload.question
+                  );
+                }
+                return text.includes("private-example")
+                  ? "leak"
+                  : "Local summary";
+              },
               destroy() {},
             }),
           },
@@ -151,7 +184,72 @@ try {
         await p.getByText(expected).waitFor();
       }
       assert.equal(calls, 2);
-      console.log("Member summary and offline fallback passed");
+      await p.goto(base + "chat");
+      await p.getByRole("button", { name: /On-device AI/ }).click();
+      const ask = async (q) => {
+        await p.locator("textarea").fill(q);
+        await p.locator("textarea").press("Enter");
+      };
+      for (const q of ["one", "two", "three", "four"]) {
+        await ask(q);
+        await p.getByText(new RegExp(" for " + q + "$")).waitFor();
+      }
+      await p.getByText("Remembered two and three for four").waitFor();
+      await ask("private@example.org");
+      await p.getByText("Private details hidden").waitFor();
+      await ask("delay");
+      await p.getByRole("button", { name: "Cancel reply" }).click();
+      await p.getByRole("button", { name: "Clear chat" }).click();
+      await ask("reset");
+      await p.getByText("Remembered for reset").waitFor();
+      assert.equal(calls, 2);
+      const button = (name) => p.getByRole("button", { name, exact: true });
+      await button("Gemini chat").click();
+      assert.equal(await p.locator("textarea").count(), 0);
+      assert.equal(messages.length, 0);
+      await button("Stay with local guides").click();
+      await ask("Find a job");
+      assert.equal(messages.length, 0);
+      await button("Gemini chat").click();
+      await button("I’m 18+ and agree to use Gemini").click();
+      for (const q of ["Braille", "Example", "One more", "Practice"]) {
+        await ask(q);
+        await p.getByText("Reply to " + q, { exact: true }).waitFor();
+      }
+      assert.deepEqual(messages[0].context, []);
+      assert.deepEqual(
+        messages[3].context.map((x) => x.question),
+        ["Example", "One more"],
+      );
+      await ask("private@example.org");
+      await p.getByText("Private details hidden").waitFor();
+      assert.equal(messages.length, 4);
+      await button("Clear chat").click();
+      await ask("limit");
+      await p.getByText(/Daily limit reached/).waitFor();
+      assert.deepEqual(messages.at(-1).context, []);
+      await button("Local guides").click();
+      await ask("Find a job");
+      assert.equal(messages.length, 5);
+      assert.equal(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+      );
+      console.log(
+        "Gemini opt-in, follow-up window, mode isolation, limits, private text and reset passed",
+      );
+      console.log(
+        "Member summary, device context, reset, privacy and cancellation passed",
+      );
+    }
+    if (mode === "denied") {
+      await p.goto(base + "chat");
+      await p.getByRole("button", { name: "Gemini chat" }).click();
+      await p
+        .getByRole("link", { name: "Sign in to use Gemini chat" })
+        .waitFor();
     }
     await p.close();
   }
