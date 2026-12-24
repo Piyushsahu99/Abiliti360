@@ -12,8 +12,12 @@ const server = await createServer({
     "import.meta.env.VITE_COGNITO_POOL_ID":
       JSON.stringify("us-east-1_TestOnly"),
     "import.meta.env.VITE_COGNITO_CLIENT_ID": JSON.stringify("testonly"),
-    "import.meta.env.VITE_COGNITO_DOMAIN": JSON.stringify(domain),
-    "import.meta.env.VITE_LOGIN_PROVIDERS": JSON.stringify("Google,DigiLocker"),
+    "import.meta.env.VITE_COGNITO_DOMAIN": JSON.stringify(
+      "https://" + domain + "/",
+    ),
+    "import.meta.env.VITE_LOGIN_PROVIDERS": JSON.stringify(
+      " google, DigiLocker ",
+    ),
   },
 });
 await server.listen();

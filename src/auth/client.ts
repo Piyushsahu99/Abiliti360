@@ -22,10 +22,14 @@ const pool = import.meta.env.VITE_COGNITO_POOL_ID;
 const client = import.meta.env.VITE_COGNITO_CLIENT_ID;
 const api = import.meta.env.VITE_STAFF_API;
 export const enabled = Boolean(pool && client);
-const domain = import.meta.env.VITE_COGNITO_DOMAIN || "";
+const domain = String(import.meta.env.VITE_COGNITO_DOMAIN || "")
+  .trim()
+  .toLowerCase()
+  .replace(/^https:\/\//, "")
+  .replace(/\/$/, "");
 const requested = String(import.meta.env.VITE_LOGIN_PROVIDERS || "")
   .split(",")
-  .map((x) => x.trim());
+  .map((x) => x.trim().toLowerCase());
 const origin = location.origin;
 const validDomain =
   /^[a-z0-9][a-z0-9-]{0,62}\.auth\.us-east-1\.amazoncognito\.com$/.test(domain);
@@ -34,7 +38,7 @@ export type Provider = (typeof providers)[number];
 export const available = (name: Provider) =>
   enabled &&
   validDomain &&
-  requested.includes(name) &&
+  requested.includes(name.toLowerCase()) &&
   (origin === "https://abiliti360.amplify.app" ||
     (import.meta.env.DEV && location.hostname === "127.0.0.1"));
 const ready = providers.some(available);
