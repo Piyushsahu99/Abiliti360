@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Landmark } from "lucide-react";
 import { useLang } from "../language";
 import { available, providers, providerLogin, type Provider } from "./client";
@@ -8,6 +8,23 @@ export function ProviderLogin() {
   const [selected, choose] = useState<Provider>(),
     [busy, lock] = useState(false),
     [error, fail] = useState(false);
+  const active = providers.filter(available);
+  useEffect(() => {
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) lock(false);
+    }
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
+  if (!active.length)
+    return (
+      <p className="providerConsent">
+        {t(
+          "Google sign-in is unavailable. Use your Abiliti360 password with your email address, or create an account. Never enter your Google password here.",
+          "Google से लॉग इन अभी उपलब्ध नहीं है। अपने ईमेल और Abiliti360 के पासवर्ड का उपयोग करें या नया खाता बनाएँ। यहाँ Google का पासवर्ड न डालें।",
+        )}
+      </p>
+    );
   async function start(name: Provider) {
     if (!available(name) || busy) return;
     lock(true);
@@ -21,12 +38,12 @@ export function ProviderLogin() {
   }
   return (
     <div className="loginProviders">
-      {providers.map((name) => (
+      {active.map((name) => (
         <button
           key={name}
           type="button"
           className="secondary"
-          disabled={busy || !available(name)}
+          disabled={busy}
           aria-pressed={selected === name}
           onClick={() => {
             choose(name);
@@ -41,7 +58,6 @@ export function ProviderLogin() {
             <Landmark size={19} aria-hidden />
           )}
           {t("Continue with " + name, name + " से लॉग इन करें")}
-          {!available(name) && <small>{t("Unavailable", "अनुपलब्ध")}</small>}
         </button>
       ))}
       {selected && (
