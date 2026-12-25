@@ -1,0 +1,44 @@
+name: Release verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [fix/release-audit-dec25]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install Chromium and OS dependencies
+        run: npx --no-install playwright-core install --with-deps chromium --only-shell
+      - name: Build and typecheck
+        run: npm run build
+      - name: Route recovery and accessibility dialogs
+        run: node resilience-tests.mjs
+      - name: Account and provider simulations
+        run: |
+          npm run test:auth
+          npm run test:providers
+      - name: Guest UI and accessibility regressions
+        run: npm test
+      - name: Backend and crawler checks
+        run: |
+          python -B -m unittest discover -s backend -p 'test_*.py'
+          node backend/test.mjs
+          for file in backend/test_*.cjs; do node "$file"; done
+          python -B scripts/test_jobs.py
+          python -B scripts/test_programmes.py
