@@ -5,8 +5,7 @@ import { available, providers, providerLogin, type Provider } from "./client";
 
 export function ProviderLogin() {
   const { t } = useLang();
-  const [selected, choose] = useState<Provider>(),
-    [busy, lock] = useState(false),
+  const [busy, lock] = useState(false),
     [error, fail] = useState(false);
   const active = providers.filter(available);
   useEffect(() => {
@@ -38,17 +37,30 @@ export function ProviderLogin() {
   }
   return (
     <div className="loginProviders">
+      <div id="provider-terms" className="providerConsent">
+        <p>
+          {t(
+            "By continuing, you agree to store your verified email and private profile in Amazon Cognito in the United States. A new sign-in method may create a separate account. Use your original method to keep your saved records.",
+            "आगे बढ़कर आप अपना सत्यापित ईमेल और निजी प्रोफ़ाइल अमेरिका में Amazon Cognito पर रखने की सहमति देते हैं। नए तरीके से अलग खाता बन सकता है। अपने पुराने रिकॉर्ड के लिए पहले वाला तरीका चुनें।",
+          )}
+        </p>
+        {active.includes("DigiLocker") && (
+          <p>
+            {t(
+              "Signing in does not verify a disability or grant a badge.",
+              "लॉग इन से दिव्यांगता की पुष्टि या बैज नहीं मिलता।",
+            )}
+          </p>
+        )}
+      </div>
       {active.map((name) => (
         <button
           key={name}
           type="button"
           className="secondary"
           disabled={busy}
-          aria-pressed={selected === name}
-          onClick={() => {
-            choose(name);
-            fail(false);
-          }}
+          aria-describedby="provider-terms"
+          onClick={() => void start(name)}
         >
           {name === "Google" ? (
             <span aria-hidden="true" className="googleInitial">
@@ -60,49 +72,7 @@ export function ProviderLogin() {
           {t("Continue with " + name, name + " से लॉग इन करें")}
         </button>
       ))}
-      {selected && (
-        <div className="providerConsent">
-          <p>
-            {t(
-              "By continuing, you agree to store your verified email and private profile in Amazon Cognito in the United States. A new sign-in method may create a separate account. Use your original method to keep your saved records.",
-              "आगे बढ़कर आप अपना सत्यापित ईमेल और निजी प्रोफ़ाइल अमेरिका में Amazon Cognito पर रखने की सहमति देते हैं। नए तरीके से अलग खाता बन सकता है। अपने पुराने रिकॉर्ड के लिए पहले वाला तरीका चुनें।",
-            )}
-          </p>
-          {selected === "DigiLocker" && (
-            <p>
-              {t(
-                "Signing in does not verify a disability or grant a badge.",
-                "लॉग इन से दिव्यांगता की पुष्टि या बैज नहीं मिलता।",
-              )}
-            </p>
-          )}
-          <div className="actions">
-            <button
-              type="button"
-              className="primary"
-              disabled={busy}
-              onClick={() => start(selected)}
-            >
-              {busy
-                ? t("Connecting…", "कनेक्ट हो रहा है…")
-                : t(
-                    "Agree and continue to " + selected,
-                    "सहमत हूँ, " + selected + " खोलें",
-                  )}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                choose(undefined);
-                fail(false);
-              }}
-            >
-              {t("Cancel", "रद्द करें")}
-            </button>
-          </div>
-        </div>
-      )}
+      {busy && <p role="status">{t("Connecting…", "कनेक्ट हो रहा है…")}</p>}
       {error && (
         <p role="alert">
           {t(

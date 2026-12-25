@@ -164,12 +164,26 @@ export function Verification({ staff = false }: { staff?: boolean }) {
           </p>
           {!state.verified && !state.code && (
             <>
-              <p>
-                {t(
-                  "When meeting an Abiliti360 moderator, show your original UDID or Railway Divyangjan card and photo ID. Never upload or message them. Create a 10-minute code only when staff are present.",
-                  "Abiliti360 मॉडरेटर से मिलते समय मूल यूडीआईडी या रेलवे दिव्यांगजन कार्ड व फोटो पहचान दिखाएँ। इन्हें अपलोड या संदेश में न भेजें। स्टाफ़ के सामने ही 10 मिनट का कोड बनाएँ।",
-                )}
-              </p>
+              <ol className="review-steps">
+                <li>
+                  {t(
+                    "Meet an Abiliti360 moderator with your original UDID or Railway Divyangjan card and photo ID. Never upload or message them.",
+                    "मूल यूडीआईडी या रेलवे दिव्यांगजन कार्ड और फोटो पहचान के साथ मॉडरेटर से मिलें। दस्तावेज़ अपलोड या मैसेज न करें।",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "Give consent and create a 10-minute code only when the moderator is present.",
+                    "मॉडरेटर के सामने ही सहमति दें और 10 मिनट का कोड बनाएँ।",
+                  )}
+                </li>
+                <li>
+                  {t(
+                    "Show the code in person. After review, choose Refresh status.",
+                    "सामने कोड दिखाएँ। जाँच के बाद स्थिति देखें चुनें।",
+                  )}
+                </li>
+              </ol>
               <label>
                 <input
                   type="checkbox"

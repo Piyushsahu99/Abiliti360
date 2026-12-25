@@ -1,3 +1,4 @@
+import { equipmentSearch } from "./search";
 import { useLang } from "../language";
 import { EquipmentLinks, PhotoInput } from "./Photo";
 import { useCopy } from "../copy";
@@ -316,6 +317,7 @@ function Marketplace({ staff }: { staff: boolean }) {
     [view, setView] = useState<View>("Browse"),
     [editor, setEditor] = useState<Editor | null>(null);
   const [query, setQuery] = useState(""),
+    [order, sortBy] = useState("default"),
     [category, setCategory] = useState(""),
     [free, setFree] = useState(false),
     [date, setDate] = useState("");
@@ -374,13 +376,15 @@ function Marketplace({ staff }: { staff: boolean }) {
   }
   const views: View[] = ["Browse", "My requests", "My listings"];
   if (staff) views.push("Review queue");
+  const matchesQuery = equipmentSearch(query);
+  const day = today();
   const visible = items.filter((i) => {
     if (view === "My requests") return !i.mine && i.bookings.length > 0;
     if (view === "My listings") return i.mine;
     if (view === "Review queue") return !i.mine && i.status === "In review";
     return (
       i.status === "Listed" &&
-      i.end >= today() &&
+      i.end >= day &&
       (!donated || i.charity === true) &&
       (!category || i.shape === category) &&
       (!free || !i.rate) &&
@@ -388,12 +392,13 @@ function Marketplace({ staff }: { staff: boolean }) {
         (i.start <= date &&
           date <= i.end &&
           !i.reserved.some((r) => r.start <= date && date <= r.end))) &&
-      [i.title, i.city, i.area, categories[i.shape]]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase())
+      matchesQuery(i.shape, i.title, i.city, i.area, categories[i.shape])
     );
   });
+  if (view === "Browse" && order === "price")
+    visible.sort((a, b) => a.rate - b.rate);
+  if (view === "Browse" && order === "ending")
+    visible.sort((a, b) => a.end.localeCompare(b.end));
   function button(i: Item, action: string, text: string, b?: Booking) {
     return (
       <button
@@ -563,14 +568,15 @@ function Marketplace({ staff }: { staff: boolean }) {
                 <input
                   type="search"
                   value={query}
-                  placeholder="Wheelchair, Kanpur…"
+                  placeholder={t("Wheelchair, Kanpur…", "व्हीलचेयर, कानपुर…")}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
               <details className="rent-options">
                 <summary>
                   {copy("More filters")}
-                  {(category || date || free) && copy(" · active")}
+                  {(category || date || free || order !== "default") &&
+                    copy(" · active")}
                 </summary>
                 <div className="rent-pair">
                   <label>
@@ -596,6 +602,23 @@ function Marketplace({ staff }: { staff: boolean }) {
                       onChange={(e) => setDate(e.target.value)}
                     />
                   </label>
+                  <label>
+                    {t("Sort listings", "क्रम चुनें")}
+                    <select
+                      value={order}
+                      onChange={(e) => sortBy(e.target.value)}
+                    >
+                      <option value="default">
+                        {t("Default order", "सामान्य क्रम")}
+                      </option>
+                      <option value="price">
+                        {t("Lowest daily price first", "सबसे कम किराया पहले")}
+                      </option>
+                      <option value="ending">
+                        {t("Ending soonest", "जल्द समाप्त होने वाले पहले")}
+                      </option>
+                    </select>
+                  </label>
                   <label className="check">
                     <input
                       type="checkbox"
@@ -610,6 +633,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   onClick={() => {
                     setDate("");
                     setFree(false);
+                    sortBy("default");
                     showDonated(false);
                     setCategory("");
                     setQuery("");
@@ -688,7 +712,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                 )}
                 {view === "My listings" &&
                   i.mine &&
-                  i.end >= today() &&
+                  i.end >= day &&
                   i.status !== "Rejected" &&
                   i.confirmedOn !== today() &&
                   button(
@@ -736,12 +760,12 @@ function Marketplace({ staff }: { staff: boolean }) {
                 {view === "My listings" &&
                   i.status === "Paused" &&
                   i.confirmedOn &&
-                  i.end >= today() &&
+                  i.end >= day &&
                   button(i, "resume", "Resume listing")}
                 {view === "Review queue" && (
                   <div className="row">
                     {i.confirmedOn &&
-                      i.end >= today() &&
+                      i.end >= day &&
                       button(i, "publish", "Publish")}
                     {button(i, "reject", "Reject")}
                   </div>

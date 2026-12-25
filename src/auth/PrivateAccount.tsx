@@ -43,6 +43,21 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState(false);
+  const [confirmation, confirm] = useState("");
+  const deleteTitle = useRef<HTMLHeadingElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const deleting = useRef(false);
+  const [cleanupVersion, resetReview] = useState(0);
+  useEffect(() => {
+    if (removing) deleteTitle.current?.focus();
+  }, [removing]);
+  function cancelDeletion() {
+    if (deleting.current) return;
+    setRemoving(false);
+    confirm("");
+    setError("");
+    requestAnimationFrame(() => deleteButton.current?.focus());
+  }
   const heading = useRef<HTMLHeadingElement>(null);
   const change = (next: Step, message = "") => {
     setNotice(message);
@@ -93,6 +108,13 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
         setError(
           "Use at least 12 characters with an uppercase letter, a lowercase letter, a number and a symbol such as ! or @.",
         );
+      else if (name === "NotAuthorizedException" && step === "login")
+        setError(
+          t(
+            "Check your email and Abiliti360 password. If you joined with Google, use Continue with Google.",
+            "ईमेल और Abiliti360 पासवर्ड जाँचें। अगर Google से जुड़े थे तो Google से लॉग इन करें।",
+          ),
+        );
       else if (name === "CodeDeliveryFailureException")
         setError(
           "We could not send the email code. Check your address and request another code later.",
@@ -121,6 +143,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
   }, []);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || deleting.current) return;
     const form = e.currentTarget;
     const data = new FormData(form);
     const code = String(data.get("code") || "").trim();
@@ -135,16 +158,53 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     void run(async () => {
       if (user) {
         if (removing) {
-          if (data.get("confirm") !== "DELETE")
-            return setError("Type DELETE to confirm.");
-          if (connected) await deletePracticeAccount();
-          await disconnect().catch(() => {});
-          if (connected) {
-            await platformCall("feedbackClear");
-            await platformCall("trustRemove");
-            await platformCall("identityRemove");
+          if (form.id !== "remove-member" || confirmation.trim() !== "DELETE")
+            return;
+          deleting.current = true;
+          try {
+            const results = await Promise.allSettled([
+              disconnect().catch(() => {}),
+              ...(connected
+                ? [
+                    deletePracticeAccount(),
+                    platformCall("feedbackClear"),
+                    platformCall("trustRemove"),
+                    platformCall("identityRemove"),
+                  ]
+                : []),
+            ]);
+            if (results.some((r) => r.status === "rejected")) {
+              resetReview((v) => v + 1);
+              return setError(
+                t(
+                  "Deletion stopped before removing your sign-in. Some records may already be cleared. Check your connection and retry.",
+                  "लॉग इन हटाने से पहले प्रक्रिया रुक गई। कुछ रिकॉर्ड हट चुके हो सकते हैं। कनेक्शन जाँचकर फिर कोशिश करें।",
+                ),
+              );
+            }
+            try {
+              await auth.deleteUser();
+            } catch (err) {
+              resetReview((v) => v + 1);
+              if (
+                err instanceof Error &&
+                [
+                  "UserUnAuthenticatedException",
+                  "NotAuthorizedException",
+                ].includes(err.name)
+              )
+                throw err;
+              return setError(
+                t(
+                  "Records cleared. We could not confirm account deletion. Check your sign-in before retrying.",
+                  "रिकॉर्ड हट गए। खाता हटने की पुष्टि नहीं हुई। दोबारा कोशिश से पहले लॉग इन जाँचें।",
+                ),
+              );
+            }
+          } finally {
+            deleting.current = false;
+            confirm("");
           }
-          await auth.deleteUser();
           setUser(null);
           setRole(null);
           setEmail("");
@@ -196,7 +256,8 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
   const editing = user && !staff && !removing;
   const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (notice || error) feedback.current?.scrollIntoView({ block: "nearest" });
+    if (!removing && (notice || error))
+      feedback.current?.scrollIntoView({ block: "nearest" });
   }, [notice, error]);
   const newPassword = step === "register" || step === "reset";
   const codeNeeded = step === "verify" || step === "reset";
@@ -253,8 +314,19 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                       }[step],
                     )}
         </h1>
-        {user && (
+        {user && !removing && (
           <div className="actions">
+            {!staff && connected && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() =>
+                  document.getElementById("member-details")?.focus()
+                }
+              >
+                {t("Skip to account settings", "खाता सेटिंग पर जाएँ")}
+              </button>
+            )}
             <Link className="secondary" to="/dashboard">
               {t("Go to dashboard", "डैशबोर्ड खोलें")} <ArrowRight size={17} />
             </Link>
@@ -274,7 +346,112 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           </div>
         ) : (
           <>
-            {!editing && (
+            {user && !staff && connected && (
+              <div hidden={removing} className="member-check">
+                <h2>{t("Divyangjan verification", "दिव्यांगजन सत्यापन")}</h2>
+                <p>
+                  {t(
+                    "You’re signed in. Verification is optional. You can explore equipment and guides now.",
+                    "आप लॉग इन हैं। सत्यापन वैकल्पिक है। आप अभी उपकरण और गाइड देख सकते हैं।",
+                  )}
+                </p>
+                <Verification key={cleanupVersion} />
+                <Link to="/profile">
+                  {t(
+                    "Manage your separate DigiLocker identity badge",
+                    "अपना अलग डिजिलॉकर पहचान बैज देखें",
+                  )}
+                </Link>
+              </div>
+            )}
+            {user && removing && (
+              <form
+                id="remove-member"
+                className="account-panel removal"
+                onSubmit={submit}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") cancelDeletion();
+                }}
+              >
+                <h2 ref={deleteTitle} tabIndex={-1}>
+                  {copy("Delete account permanently")}
+                </h2>
+                <p>
+                  {copy("Signed in as")} <strong>{user.email}</strong>
+                </p>
+                <p>
+                  {t(
+                    "This cannot be undone. Your Google account will remain active.",
+                    "इसे वापस नहीं लिया जा सकता। आपका Google खाता सुरक्षित रहेगा।",
+                  )}
+                </p>
+                <p>
+                  {t(
+                    "Deleting your sign-in and private profile also clears synced practice, feedback and verification. Local demo data and the separate records below remain.",
+                    "लॉग इन और निजी प्रोफ़ाइल हटाने पर सिंक किया अभ्यास, प्रतिक्रिया और सत्यापन भी हटेंगे। इस डिवाइस का डेमो डेटा और नीचे दिए अलग रिकॉर्ड रहेंगे।",
+                  )}
+                </p>
+                <h3>{t("Before you delete", "हटाने से पहले")}</h3>
+                <ol className="review-steps">
+                  <li>
+                    {t(
+                      "Finish rentals, pause equipment listings and volunteering, and close assistance requests. Equipment records, volunteer profiles and request history stay separate.",
+                      "किराये पूरे करें, उपकरण लिस्टिंग और स्वयंसेवा रोकें और सहायता अनुरोध बंद करें। उपकरण रिकॉर्ड, स्वयंसेवक प्रोफ़ाइल और सहायता इतिहास अलग रहते हैं।",
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "End sharing in Caregiver Support. Close your organization in the Organization Portal and review its listings.",
+                      "देखभालकर्ता सहायता में शेयरिंग बंद करें। संगठन पोर्टल में अपनी लिस्टिंग जाँचें और संगठन बंद करें।",
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      "Remove unwanted events and venue reports in My submissions and posts or replies in Community → My activity.",
+                      "मेरे सबमिशन से अनचाहे कार्यक्रम और स्थल रिपोर्ट हटाएँ। समुदाय → मेरी गतिविधि से पोस्ट और जवाब हटाएँ।",
+                    )}
+                  </li>
+                </ol>
+                <fieldset disabled={busy}>
+                  <label>
+                    {copy("Type DELETE to confirm")}
+                    <input
+                      name="confirm"
+                      required
+                      value={confirmation}
+                      onChange={(e) => confirm(e.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                  </label>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={cancelDeletion}
+                    >
+                      {copy("Cancel")}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={confirmation.trim() !== "DELETE"}
+                      className="primary"
+                    >
+                      {copy("Permanently delete account")}
+                    </button>
+                  </div>
+                </fieldset>
+                <div role="status">
+                  {busy &&
+                    t(
+                      "Deleting account… Please keep this page open.",
+                      "खाता हट रहा है… कृपया पेज खुला रखें।",
+                    )}
+                </div>
+                <div role="alert">{copy(error)}</div>
+              </form>
+            )}
+            {!editing && !removing && (
               <>
                 <p role="status">
                   {busy ? t("Please wait…", "कृपया प्रतीक्षा करें…") : copy(notice)}
@@ -283,273 +460,247 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
               </>
             )}
             {!user && busy && !email ? null : (
-              <form
-                className="account-panel"
-                onSubmit={submit}
-                onChange={() => {
-                  if (editing) {
-                    setNotice("");
-                    setError("");
-                  }
-                }}
-                key={user ? String(removing) : step}
-              >
-                <fieldset disabled={busy}>
-                  {!user ? (
-                    <>
-                      {!staff && (step === "login" || step === "register") && (
-                        <ProviderLogin />
-                      )}
-                      {step === "login" && (
-                        <p>
-                          {t(
-                            "Sign in to view your profile and join the conversation.",
-                            "अपनी प्रोफ़ाइल देखने और चर्चा में शामिल होने के लिए लॉग इन करें।",
+              <div hidden={removing} className="account-body">
+                <form
+                  className="account-panel"
+                  onSubmit={submit}
+                  onChange={() => {
+                    if (editing) {
+                      setNotice("");
+                      setError("");
+                    }
+                  }}
+                  key={user ? user.email : step}
+                >
+                  <fieldset disabled={busy}>
+                    {!user ? (
+                      <>
+                        {!staff &&
+                          (step === "login" || step === "register") && (
+                            <ProviderLogin />
                           )}
-                        </p>
-                      )}
-                      <label>
-                        {t("Email", "ईमेल")}
-                        <input
-                          placeholder="you@example.com"
-                          autoComplete="username"
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          required
-                          maxLength={254}
-                        />
-                      </label>
-                      {codeNeeded && (
+                        {step === "login" && (
+                          <p>
+                            {t(
+                              "Sign in to view your profile and join the conversation.",
+                              "अपनी प्रोफ़ाइल देखने और चर्चा में शामिल होने के लिए लॉग इन करें।",
+                            )}
+                          </p>
+                        )}
                         <label>
-                          {t("Email code", "ईमेल पर मिला कोड")}
+                          {t("Email", "ईमेल")}
                           <input
-                            name="code"
-                            autoComplete="one-time-code"
-                            inputMode="numeric"
+                            placeholder="you@example.com"
+                            autoComplete="username"
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                             required
-                            pattern="[0-9]{6}"
+                            maxLength={254}
                           />
                         </label>
-                      )}
-                      {(newPassword || step === "login") && (
-                        <div className="password-field">
-                          <label htmlFor="account-password">
-                            {newPassword
-                              ? t("New password", "नया पासवर्ड")
-                              : t("Password", "पासवर्ड")}
-                          </label>
-                          <div>
+                        {codeNeeded && (
+                          <label>
+                            {t("Email code", "ईमेल पर मिला कोड")}
                             <input
-                              id="account-password"
-                              type={visible ? "text" : "password"}
-                              name="password"
+                              name="code"
+                              autoComplete="one-time-code"
+                              inputMode="numeric"
                               required
-                              autoComplete={
-                                newPassword
-                                  ? "new-password"
-                                  : "current-password"
-                              }
-                              minLength={newPassword ? 12 : 1}
-                              maxLength={256}
-                              aria-describedby={
-                                newPassword ? "policy" : undefined
-                              }
+                              pattern="[0-9]{6}"
                             />
-                            <button
-                              type="button"
-                              aria-label={
-                                visible
-                                  ? t("Hide password", "पासवर्ड छिपाएँ")
-                                  : t("Show password", "पासवर्ड दिखाएँ")
-                              }
-                              onClick={() => reveal(!visible)}
-                            >
-                              {visible ? (
-                                <EyeOff size={20} />
-                              ) : (
-                                <Eye size={20} />
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                      {newPassword && (
-                        <p id="policy">
-                          {t(
-                            "Use at least 12 characters with upper and lower case letters, a number and a symbol such as ! or @.",
-                            "कम से कम 12 अक्षर रखें। अंग्रेज़ी के बड़े और छोटे अक्षर, एक अंक और ! या @ जैसे चिह्न का उपयोग करें।",
-                          )}
-                        </p>
-                      )}
-                      {step === "register" && (
-                        <label>
-                          <input required type="checkbox" />{" "}
-                          {t(
-                            "I agree to store my email and private profile in Amazon Cognito in the United States. I can delete my account here.",
-                            "मैं अपना ईमेल और निजी प्रोफ़ाइल अमेरिका में Amazon Cognito में रखने को सहमत हूँ। मैं यहाँ अपना खाता हटा सकता हूँ।",
-                          )}
-                        </label>
-                      )}
-                      <button className="primary">
-                        {t(
-                          labels[step],
-                          {
-                            login: "लॉग इन",
-                            register: "खाता बनाएँ",
-                            verify: "ईमेल सत्यापित करें",
-                            forgot: "रीसेट कोड भेजें",
-                            reset: "पासवर्ड बदलें",
-                          }[step],
+                          </label>
                         )}
-                      </button>
-                      <div className="actions">
-                        {step === "login" ? (
+                        {(newPassword || step === "login") && (
+                          <div className="password-field">
+                            <label htmlFor="account-password">
+                              {newPassword
+                                ? t("New password", "नया पासवर्ड")
+                                : t("Password", "पासवर्ड")}
+                            </label>
+                            <div>
+                              <input
+                                id="account-password"
+                                type={visible ? "text" : "password"}
+                                name="password"
+                                required
+                                autoComplete={
+                                  newPassword
+                                    ? "new-password"
+                                    : "current-password"
+                                }
+                                minLength={newPassword ? 12 : 1}
+                                maxLength={256}
+                                aria-describedby={
+                                  newPassword ? "policy" : undefined
+                                }
+                              />
+                              <button
+                                type="button"
+                                aria-label={
+                                  visible
+                                    ? t("Hide password", "पासवर्ड छिपाएँ")
+                                    : t("Show password", "पासवर्ड दिखाएँ")
+                                }
+                                onClick={() => reveal(!visible)}
+                              >
+                                {visible ? (
+                                  <EyeOff size={20} />
+                                ) : (
+                                  <Eye size={20} />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        {newPassword && (
+                          <p id="policy">
+                            {t(
+                              "Use at least 12 characters with upper and lower case letters, a number and a symbol such as ! or @.",
+                              "कम से कम 12 अक्षर रखें। अंग्रेज़ी के बड़े और छोटे अक्षर, एक अंक और ! या @ जैसे चिह्न का उपयोग करें।",
+                            )}
+                          </p>
+                        )}
+                        {step === "register" && (
+                          <label>
+                            <input required type="checkbox" />{" "}
+                            {t(
+                              "I agree to store my email and private profile in Amazon Cognito in the United States. I can delete my account here.",
+                              "मैं अपना ईमेल और निजी प्रोफ़ाइल अमेरिका में Amazon Cognito में रखने को सहमत हूँ। मैं यहाँ अपना खाता हटा सकता हूँ।",
+                            )}
+                          </label>
+                        )}
+                        <button className="primary">
+                          {t(
+                            labels[step],
+                            {
+                              login: "लॉग इन",
+                              register: "खाता बनाएँ",
+                              verify: "ईमेल सत्यापित करें",
+                              forgot: "रीसेट कोड भेजें",
+                              reset: "पासवर्ड बदलें",
+                            }[step],
+                          )}
+                        </button>
+                        <div className="actions">
+                          {step === "login" ? (
+                            <>
+                              <button
+                                className="secondary"
+                                type="button"
+                                onClick={() => change("register")}
+                              >
+                                {t("Create account", "खाता बनाएँ")}
+                              </button>
+                              <button
+                                className="secondary"
+                                type="button"
+                                onClick={() => change("verify")}
+                              >
+                                {t("Verify email", "ईमेल सत्यापित करें")}
+                              </button>
+                              <button
+                                className="secondary"
+                                type="button"
+                                onClick={() => change("forgot")}
+                              >
+                                {t("Forgot password?", "पासवर्ड भूल गए?")}
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="secondary"
+                              onClick={() => change("login")}
+                            >
+                              {t("Back to sign in", "लॉग इन पर लौटें")}
+                            </button>
+                          )}
+                          {codeNeeded && (
+                            <button
+                              type="button"
+                              className="secondary"
+                              onClick={(event) => {
+                                if (
+                                  !event.currentTarget.form
+                                    ?.querySelector<HTMLInputElement>(
+                                      "input[type=email]",
+                                    )
+                                    ?.reportValidity()
+                                )
+                                  return;
+                                void run(async () => {
+                                  if (step === "verify")
+                                    await auth.resend(email.trim());
+                                  else await auth.requestReset(email.trim());
+                                  setNotice("Check your email for a new code.");
+                                });
+                              }}
+                            >
+                              {copy("Send another code")}
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p id="member-details" tabIndex={-1}>
+                          {copy("Signed in as")} {user.email}
+                        </p>
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() =>
+                            void run(async () => {
+                              await disconnect().catch(() => {});
+                              await auth.signOut();
+                              clearPracticeSession();
+                              setUser(null);
+                              setRole(null);
+                              setRemoving(false);
+                              setEmail("");
+                              change("login", "Signed out.");
+                            })
+                          }
+                        >
+                          {t("Sign out", "लॉग आउट")}
+                        </button>
+                        {staff ? (
                           <>
-                            <button
-                              className="secondary"
-                              type="button"
-                              onClick={() => change("register")}
-                            >
-                              {t("Create account", "खाता बनाएँ")}
-                            </button>
-                            <button
-                              className="secondary"
-                              type="button"
-                              onClick={() => change("verify")}
-                            >
-                              {t("Verify email", "ईमेल सत्यापित करें")}
-                            </button>
-                            <button
-                              className="secondary"
-                              type="button"
-                              onClick={() => change("forgot")}
-                            >
-                              {t("Forgot password?", "पासवर्ड भूल गए?")}
-                            </button>
+                            {!busy && !error && (
+                              <h2>
+                                {role
+                                  ? role + " access confirmed"
+                                  : copy("Staff access denied")}
+                              </h2>
+                            )}
+                            {role && <Verification staff />}
+                            {role && connected && <FeedbackInbox />}
+                            <Link to="/account">
+                              {copy("Return to account")}
+                            </Link>
                           </>
                         ) : (
-                          <button
-                            type="button"
-                            className="secondary"
-                            onClick={() => change("login")}
-                          >
-                            {t("Back to sign in", "लॉग इन पर लौटें")}
-                          </button>
-                        )}
-                        {codeNeeded && (
-                          <button
-                            type="button"
-                            className="secondary"
-                            onClick={(event) => {
-                              if (
-                                !event.currentTarget.form
-                                  ?.querySelector<HTMLInputElement>(
-                                    "input[type=email]",
-                                  )
-                                  ?.reportValidity()
-                              )
-                                return;
-                              void run(async () => {
-                                if (step === "verify")
-                                  await auth.resend(email.trim());
-                                else await auth.requestReset(email.trim());
-                                setNotice("Check your email for a new code.");
-                              });
-                            }}
-                          >
-                            {copy("Send another code")}
-                          </button>
-                        )}
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <p>
-                        {copy("Signed in as")} {user.email}
-                      </p>
-                      <button
-                        className="secondary"
-                        type="button"
-                        onClick={() =>
-                          void run(async () => {
-                            await disconnect().catch(() => {});
-                            await auth.signOut();
-                            clearPracticeSession();
-                            setUser(null);
-                            setRole(null);
-                            setRemoving(false);
-                            setEmail("");
-                            change("login", "Signed out.");
-                          })
-                        }
-                      >
-                        {t("Sign out", "लॉग आउट")}
-                      </button>
-                      {staff ? (
-                        <>
-                          {!busy && !error && (
+                          <>
                             <h2>
-                              {role
-                                ? role + " access confirmed"
-                                : copy("Staff access denied")}
+                              {user.profile
+                                ? copy("Edit private profile")
+                                : copy("Set up your private profile")}
                             </h2>
-                          )}
-                          {role && <Verification staff />}
-                          {role && connected && <FeedbackInbox />}
-                          <Link to="/account">{copy("Return to account")}</Link>
-                        </>
-                      ) : removing ? (
-                        <>
-                          <h2>{copy("Delete account permanently")}</h2>
-                          <p>
-                            {copy(
-                              "This removes your sign-in and private profile. Close your organization in the Organization Portal first. End sharing in Caregiver Support before deletion. Volunteer profiles, assistance history, equipment records, organization listings, event listings, venue reports and community submissions stay separate. Remove events and reports under My submissions before deletion. Pause volunteering and listings, close assistance requests and finish any active rentals first. Remove any unwanted submissions in Community → My activity before deleting your account. Local demo data stays in this browser.",
-                            )}
-                          </p>
-                          <label>
-                            {copy("Type DELETE to confirm")}
-                            <input
-                              name="confirm"
-                              required
-                              pattern="DELETE"
-                              autoComplete="off"
-                            />
-                          </label>
-                          <button className="primary">
-                            {copy("Permanently delete account")}
-                          </button>
-                          <button
-                            type="button"
-                            className="secondary"
-                            onClick={() => {
-                              setRemoving(false);
-                              setError("");
-                            }}
-                          >
-                            {copy("Cancel")}
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <h2>
-                            {user.profile
-                              ? copy("Edit private profile")
-                              : copy("Set up your private profile")}
-                          </h2>
-                          <p>
-                            {copy("Community member")}
-                            {user.groups.length
-                              ? " · " + user.groups.join(" · ")
-                              : ""}
-                          </p>
-                          <p>
-                            {copy(
-                              "Only a display name is required. Use an alias. Leave out addresses, medical information and identity documents.",
-                            )}
-                          </p>
-                          {(Object.keys(fields) as (keyof typeof fields)[]).map(
-                            (key) => (
+                            <p>
+                              {copy("Community member")}
+                              {user.groups.length
+                                ? " · " + user.groups.join(" · ")
+                                : ""}
+                            </p>
+                            <p>
+                              {copy(
+                                "Only a display name is required. Use an alias. Leave out addresses, medical information and identity documents.",
+                              )}
+                            </p>
+                            {(
+                              Object.keys(fields) as (keyof typeof fields)[]
+                            ).map((key) => (
                               <label key={key}>
                                 {copy(fields[key])}
                                 <input
@@ -559,138 +710,142 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                                   defaultValue={user.profile?.[key] || ""}
                                 />
                               </label>
-                            ),
-                          )}
-                          <label>
-                            {copy("Preferred reading mode")}
-                            <select
-                              name="reading"
-                              defaultValue={user.profile?.reading}
-                            >
-                              {reading.map((value) => (
-                                <option key={value} value={value}>
-                                  {copy(value)}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <p>
-                            {copy(
-                              "This saves a preference. Change this device’s appearance under",
-                            )}{" "}
-                            <Link to="/settings">
-                              {copy("Accessibility settings")}
-                            </Link>
-                            .
-                          </p>
-                          <label>
-                            <input
-                              type="checkbox"
-                              name="reminders"
-                              defaultChecked={user.profile?.reminders}
-                            />{" "}
-                            {copy(
-                              "Allow future opportunity reminders. No messages are sent today.",
-                            )}
-                          </label>
-                          <fieldset className="identityBox">
-                            <legend>
-                              {t("Voice assistant", "आवाज़ सहायक")}
-                            </legend>
+                            ))}
                             <label>
-                              {t("Speech language", "आवाज़ की भाषा")}
+                              {copy("Preferred reading mode")}
                               <select
-                                name="voiceLanguage"
-                                defaultValue={
-                                  user.profile?.voiceLanguage || "auto"
-                                }
+                                name="reading"
+                                defaultValue={user.profile?.reading}
                               >
-                                <option value="auto">
-                                  {t("Follow interface", "इंटरफ़ेस के अनुसार")}
-                                </option>
-                                <option value="hi">हिन्दी</option>
-                                <option value="en">English</option>
+                                {reading.map((value) => (
+                                  <option key={value} value={value}>
+                                    {copy(value)}
+                                  </option>
+                                ))}
                               </select>
                             </label>
-                            <label>
-                              {t("Reading speed", "पढ़ने की गति")}
-                              <select
-                                name="voiceRate"
-                                defaultValue={
-                                  user.profile?.voiceRate || "normal"
-                                }
-                              >
-                                <option value="slow">
-                                  {t("Slow", "धीमी")}
-                                </option>
-                                <option value="normal">
-                                  {t("Normal", "सामान्य")}
-                                </option>
-                                <option value="fast">{t("Fast", "तेज़")}</option>
-                              </select>
-                            </label>
+                            <p>
+                              {copy(
+                                "This saves a preference. Change this device’s appearance under",
+                              )}{" "}
+                              <Link to="/settings">
+                                {copy("Accessibility settings")}
+                              </Link>
+                              .
+                            </p>
                             <label>
                               <input
                                 type="checkbox"
-                                name="autoRead"
-                                defaultChecked={user.profile?.autoRead}
+                                name="reminders"
+                                defaultChecked={user.profile?.reminders}
                               />{" "}
-                              {t(
-                                "Read typed search results aloud too",
-                                "टाइप की हुई खोज के जवाब भी सुनाएँ",
+                              {copy(
+                                "Allow future opportunity reminders. No messages are sent today.",
                               )}
                             </label>
-                            <Link to="/ai">
-                              {t("Open voice assistant", "आवाज़ सहायक खोलें")}
-                            </Link>
-                          </fieldset>
-                          <button className="primary">
-                            {copy("Save private profile")}
-                          </button>
-                          <div ref={feedback}>
-                            <div role="status">
-                              {busy
-                                ? t("Please wait…", "कृपया प्रतीक्षा करें…")
-                                : copy(notice)}
-                            </div>
-                            <div role="alert">{copy(error)}</div>
-                          </div>
-                          <Verification />
-                          <Link to="/dashboard">
-                            {copy("View my dashboard")}
-                          </Link>
-                          <div className="actions">
-                            <Link to="/assistance">
-                              {copy("Request assistance")}
-                            </Link>
-                            <Link to="/volunteers">
-                              {copy("Volunteer network")}
-                            </Link>
-                          </div>
-                          <div className="actions">
-                            <Link to="/staff">
-                              {copy("Check staff access")}
-                            </Link>
-                            <button
-                              type="button"
-                              className="secondary"
-                              onClick={() => {
-                                setRemoving(true);
-                                setNotice("");
-                                heading.current?.focus();
-                              }}
-                            >
-                              {copy("Delete account")}
+                            <fieldset className="identityBox">
+                              <legend>
+                                {t("Voice assistant", "आवाज़ सहायक")}
+                              </legend>
+                              <label>
+                                {t("Speech language", "आवाज़ की भाषा")}
+                                <select
+                                  name="voiceLanguage"
+                                  defaultValue={
+                                    user.profile?.voiceLanguage || "auto"
+                                  }
+                                >
+                                  <option value="auto">
+                                    {t("Follow interface", "इंटरफ़ेस के अनुसार")}
+                                  </option>
+                                  <option value="hi">हिन्दी</option>
+                                  <option value="en">English</option>
+                                </select>
+                              </label>
+                              <label>
+                                {t("Reading speed", "पढ़ने की गति")}
+                                <select
+                                  name="voiceRate"
+                                  defaultValue={
+                                    user.profile?.voiceRate || "normal"
+                                  }
+                                >
+                                  <option value="slow">
+                                    {t("Slow", "धीमी")}
+                                  </option>
+                                  <option value="normal">
+                                    {t("Normal", "सामान्य")}
+                                  </option>
+                                  <option value="fast">
+                                    {t("Fast", "तेज़")}
+                                  </option>
+                                </select>
+                              </label>
+                              <label>
+                                <input
+                                  type="checkbox"
+                                  name="autoRead"
+                                  defaultChecked={user.profile?.autoRead}
+                                />{" "}
+                                {t(
+                                  "Read typed search results aloud too",
+                                  "टाइप की हुई खोज के जवाब भी सुनाएँ",
+                                )}
+                              </label>
+                              <Link to="/ai">
+                                {t("Open voice assistant", "आवाज़ सहायक खोलें")}
+                              </Link>
+                            </fieldset>
+                            <button className="primary">
+                              {copy("Save private profile")}
                             </button>
-                          </div>
-                        </>
-                      )}
-                    </>
-                  )}
-                </fieldset>
-              </form>
+                            <div ref={feedback}>
+                              <div role="status">
+                                {busy
+                                  ? t("Please wait…", "कृपया प्रतीक्षा करें…")
+                                  : copy(notice)}
+                              </div>
+                              <div role="alert">{editing && copy(error)}</div>
+                            </div>
+
+                            <Link to="/dashboard">
+                              {copy("View my dashboard")}
+                            </Link>
+                            <div className="actions">
+                              <Link to="/assistance">
+                                {copy("Request assistance")}
+                              </Link>
+                              <Link to="/volunteers">
+                                {copy("Volunteer network")}
+                              </Link>
+                            </div>
+                            <div className="actions">
+                              <Link to="/staff">
+                                {copy("Check staff access")}
+                              </Link>
+                              <button
+                                ref={deleteButton}
+                                type="button"
+                                className="secondary"
+                                onClick={() => {
+                                  confirm("");
+                                  setError("");
+                                  setRemoving(true);
+                                  setNotice("");
+                                }}
+                              >
+                                {copy("Delete account")}
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </fieldset>
+                </form>
+              </div>
             )}
-            {error && (
+            {error && !removing && (
               <button
                 type="button"
                 className="secondary"

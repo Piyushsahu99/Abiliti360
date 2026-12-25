@@ -100,10 +100,18 @@ if (enabled) {
   cognitoUserPoolsTokenProvider.setKeyValueStorage(sessionStorage);
 }
 
+// Share only concurrent reads for the same signed-in session. Never cache a profile after completion.
+const inFlight = new Map<string, ReturnType<typeof fetchUserAttributes>>();
 export async function current() {
   const session = await fetchAuthSession();
   if (!session.tokens) return null;
-  const attrs = await fetchUserAttributes();
+  const key = session.tokens.accessToken.toString();
+  let request = inFlight.get(key);
+  if (!request) {
+    request = fetchUserAttributes().finally(() => inFlight.delete(key));
+    inFlight.set(key, request);
+  }
+  const attrs = await request;
   if (!attrs.email || attrs.email_verified !== "true") {
     await signOut();
     throw new Error("Unverified email");

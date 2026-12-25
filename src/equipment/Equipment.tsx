@@ -1,3 +1,4 @@
+import { equipmentSearch } from "./search";
 import { Photo, EquipmentLinks } from "./Photo";
 import { useCopy } from "../copy";
 import { Link } from "react-router-dom";
@@ -189,13 +190,11 @@ export function Equipment() {
       </label>
     );
   }
+  const matchesQuery = equipmentSearch(f.query);
   const matches = catalog.filter(
     (x) =>
       x.city === f.city &&
-      [x.name, x.area, x.owner, x.kind, x.shape === "cane" ? "blind stick" : ""]
-        .join(" ")
-        .toLowerCase()
-        .includes(f.query.trim().toLowerCase()) &&
+      matchesQuery(x.shape, x.name, x.area, x.city, x.owner, x.kind) &&
       (f.price === "All prices" ||
         (f.price === "Free loan") === (x.rate === 0)) &&
       (f.method !== "Delivery" || x.delivery) &&

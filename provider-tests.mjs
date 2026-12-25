@@ -100,9 +100,6 @@ try {
     });
     await p.goto(base + "account");
     await p.getByRole("button", { name: "Continue with " + provider }).click();
-    await p
-      .getByRole("button", { name: "Agree and continue to " + provider })
-      .click();
     const success = mode === provider;
     await (
       success
