@@ -269,13 +269,13 @@ try {
   await p.getByText("On this device", { exact: true }).first().waitFor();
   assert(!(await p.locator("main").innerText()).includes("Member Example"));
   await p.goto(base + "account");
-  for (const provider of ["Google", "DigiLocker"]) {
-    assert(
-      await p
-        .getByRole("button", { name: new RegExp("Continue with " + provider) })
-        .isDisabled(),
-    );
-  }
+  await p.getByText(/Google sign-in is unavailable/).waitFor();
+  assert.equal(
+    await p
+      .getByRole("button", { name: /Continue with (Google|DigiLocker)/ })
+      .count(),
+    0,
+  );
   await button("Sign in").waitFor();
   await p.keyboard.press("Tab");
   assert.equal(
@@ -426,6 +426,12 @@ try {
   await p.setViewportSize({ width: 1280, height: 820 });
   await login();
   await check();
+  await field("Display name").fill("Unsaved change");
+  await click("Delete account");
+  await field("Type DELETE to confirm").fill("DEL");
+  assert(await button("Permanently delete account").isDisabled());
+  await click("Cancel");
+  assert.equal(await field("Display name").inputValue(), "Unsaved change");
   await click("Delete account");
   await check();
   await field("Type DELETE to confirm").fill("DELETE");

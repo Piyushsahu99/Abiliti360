@@ -37,7 +37,9 @@ const errors = [],
   actions = [];
 const practiceRecords = new Map();
 const feedback = new Map();
-let unavailable = false;
+let unavailable = false,
+  failRemoval = true,
+  deleteCount = 0;
 async function actor(sub, width) {
   let linked = false,
     visible = false;
@@ -113,6 +115,8 @@ async function actor(sub, width) {
               : { items: [...feedback.values()] },
         });
       }
+      if (data.action === "trustRemove")
+        return route.fulfill({ status: failRemoval ? 503 : 200, json: {} });
       if (data.action === "trustFinish") {
         assert.equal(data.state, "teststate");
         assert.equal(data.code, "mockcode");
@@ -280,6 +284,7 @@ async function actor(sub, width) {
       return route.abort();
     }
     const op = r.headers()["x-amz-target"]?.split(".").pop();
+    if (op === "DeleteUser") deleteCount++;
     const json =
       op === "InitiateAuth"
         ? {
@@ -538,6 +543,18 @@ try {
   await mod.click("Confirm in-person review");
   await mod.p.getByText(/Staff verified until/).waitFor();
   await mod.check();
+  const testAccount = await actor("cleanup", 320);
+  await testAccount.click("Delete account");
+  await testAccount.field("Type DELETE to confirm", "DELETE");
+  await testAccount.click("Permanently delete account");
+  await testAccount.p.getByText(/Deletion stopped before/).waitFor();
+  assert.equal(deleteCount, 0);
+  await testAccount.check();
+  failRemoval = false;
+  await testAccount.field("Type DELETE to confirm", "DELETE");
+  await testAccount.click("Permanently delete account");
+  await testAccount.p.getByText(/Your account was deleted/).waitFor();
+  assert.equal(deleteCount, 1);
   assert.deepEqual(errors, []);
   console.log(
     "Priority, community replies, task changes, read persistence, partial failure and axe checks passed",

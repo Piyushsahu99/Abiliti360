@@ -46,6 +46,15 @@ Sign in and open [Equipment](https://abiliti360.amplify.app/equipment). Choose *
 
 The listed price is per day in INR. Zero means free. The app does not collect payments, verify physical condition or dispatch deliveries. See [rental service notes](docs/RENTALS.md).
 
+## Account and equipment quick start
+
+- Open [Account](https://abiliti360.amplify.app/account). Choose the original sign-in method to keep the same records. When available, **Continue with Google** starts the redirect directly after the on-page disclosure. Email and password still work independently.
+- **Divyangjan verification** is optional. Bring the original UDID or Railway Divyangjan card and photo ID to an in-person moderator review. Create the ten-minute code only with the moderator present. Choose **Refresh status** after review. Never upload documents. The separate DigiLocker identity badge does not establish disability or eligibility.
+- In Equipment, search using an item and place together, such as `Kanpur wheel chair` or `कानपुर व्हीलचेयर`. Real member listings support sorting by daily price and end date under More filters. Guest examples remain separate.
+- **Delete account** opens a separate confirmation. Cancel or Escape preserves profile edits. Only typing `DELETE` enables permanent deletion. Required cleanup must finish before Cognito deletion. Some records may already be cleared if a service fails. Review independent listings, posts and shared tasks first.
+
+Run `npm run test:auth`, `npm run test:providers`, `npm run test:updates` and `npm run test:rentals` with CHROME_PATH set. These use simulated accounts including a cleanup failure and retry.
+
 ## Account release and shared data
 
 The Phase 12 release includes optional email accounts, verification, password reset, a private profile and self-deletion. Dashboard and Profile link to `/account`. Without AWS settings the app collects no credentials. The [account setup and test guide](docs/PRIVATE_ACCOUNTS.md) covers the isolated Cognito Lite test pool, authenticated staff check, permissions, costs and [mobile preview](docs/account-mobile.png). The test stack is live in us-east-1. Production and shared PR previews are disconnected from it. The public demo stays open to judges.
@@ -302,6 +311,6 @@ These tests do not confirm a provider registration.
 
 1. Check for a pre-existing Cognito domain and any unmanaged client settings before updating the existing accounts stack. Review the change set and retain the current pool and client. For a new prefix set `LoginDomainPrefix`, keep `LoginProviders=Email`, and set SiteOrigin to https://abiliti360.amplify.app.
 2. Register the provider callback `https://<prefix>.auth.us-east-1.amazoncognito.com/oauth2/idpresponse`. For Google configure the web OAuth client in Cognito's Google integration. Keep the secret in the provider configuration. For DigiLocker use an approved sign-in integration compatible with Cognito OIDC, named exactly `DigiLocker`. If the approved service only offers document access, leave this off until an approved identity bridge is available. Never reuse the profile verification callback.
-3. Require a stable subject and verified email. Map email and email_verified from trusted claims. Do not map documents, groups or custom profile fields. Never merge accounts by email alone. Federated users see a consent prompt but do not receive the email registration consent attribute or a disability badge.
+3. Require a stable subject and verified email. Map email and email_verified from trusted claims. Do not map documents, groups or custom profile fields. Never merge accounts by email alone. Federated users see a disclosure above the sign-in buttons but do not receive the email registration consent attribute or a disability badge.
 4. Once the corresponding pool providers exist, keep the domain prefix and set LoginProviders to Google, DigiLocker or Both. The app callback and logout URL are https://abiliti360.amplify.app/account. Test with a dedicated account, including sign-out, existing email login and account separation.
 5. Build with VITE_COGNITO_DOMAIN set to the hostname without protocol and VITE_LOGIN_PROVIDERS set to Google, DigiLocker or Google,DigiLocker. Never put secrets in VITE variables. To disable, remove affected providers from the build and client configuration.

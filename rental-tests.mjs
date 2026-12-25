@@ -150,6 +150,20 @@ try {
   await staff.show("Listing published.");
   const borrower = await actor("borrower", 390);
   await borrower.show("Folding wheelchair");
+  const search = borrower.p.getByRole("searchbox");
+  await search.fill("कानपुर व्हीलचेयर");
+  await borrower.show("Folding wheelchair");
+  await search.fill("wheel chair, Lucknow");
+  assert.equal(
+    await borrower.p.getByText("Folding wheelchair", { exact: true }).count(),
+    0,
+  );
+  await search.fill("Kanpur wheel chair");
+  await borrower.show("Folding wheelchair");
+  await borrower.p.getByText("More filters", { exact: true }).click();
+  await borrower.p.getByLabel("Sort listings").selectOption("price");
+  await borrower.click("Reset filters");
+  assert.equal(await search.inputValue(), "");
   await borrower.p.getByText(/Owner confirmed/).waitFor();
   await borrower.p.getByLabel(/Donated equipment only/).click();
   await borrower.p.getByText(/No donated equipment matches/).waitFor();
