@@ -22,13 +22,13 @@ try {
   assert.equal(await page.locator("header").count(), 1);
   await page.getByRole("link", { name: "Go to dashboard" }).click();
   await page.waitForURL(base + "dashboard");
-  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Your dashboard", level: 1 }).waitFor();
   assert.equal(await page.getByText("This page could not open").count(), 0);
   await page.unroute("**/assets/Caregivers-*.js");
   await page.goto(base + "caregivers");
-  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Caregiver Support", level: 1 }).waitFor();
   assert.equal(await page.getByText("This page could not open").count(), 0);
-  await page.getByRole("button", { name: "Search services" }).click();
+  // The workspace search button is hidden in the mobile layout; check its\n  // focus restoration at a viewport where the control is actually visible.\n  await page.setViewportSize({ width: 1024, height: 844 });\n  await page.getByRole("button", { name: "Search services" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.waitFor();
   assert.ok(await dialog.getAttribute("aria-labelledby"));
