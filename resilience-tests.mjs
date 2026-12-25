@@ -11,6 +11,8 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.on("pageerror", (error) => console.log("Browser error:", error.message));
+  page.setDefaultTimeout(10000);
   const base = server.resolvedUrls.local[0];
   // Simulate a failed lazy bundle without contacting a production API.
   await page.route("**/assets/Caregivers-*.js", (r) => r.abort());
