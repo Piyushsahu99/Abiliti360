@@ -30,9 +30,23 @@ try {
   await page.goto(base + "caregivers");
   await page.getByRole("heading", { name: "Caregiver Support", level: 1 }).waitFor();
   assert.equal(await page.getByText("This page could not open").count(), 0);
-  // The workspace search button is hidden in the mobile layout; check its\n  // focus restoration at a viewport where the control is actually visible.\n  await page.setViewportSize({ width: 1024, height: 844 });\n  await page.getByRole("button", { name: "Search services" }).click();
+  // The workspace search button is hidden in the mobile layout; check its\n  // focus restoration at a viewport where the control is actually visible.\n  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.reload();
+  await page.getByRole("heading", { name: "Caregiver Support", level: 1 }).waitFor();
+  const search = page.getByRole("button", { name: "Search services" });
+  await search.focus();
+  await search.press("Enter");
   const dialog = page.getByRole("dialog");
-  await dialog.waitFor();
+  try {
+    await dialog.waitFor();
+  } catch (error) {
+    console.log("Dialog state", await page.evaluate(() => ({
+      dialogs: [...document.querySelectorAll("dialog")].map(d => ({ open: d.open, text: d.textContent?.slice(0, 100) })),
+      active: document.activeElement?.outerHTML.slice(0, 250),
+      body: document.body.innerText.slice(0, 1000)
+    })));
+    throw error;
+  }
   assert.ok(await dialog.getAttribute("aria-labelledby"));
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "detached" });
