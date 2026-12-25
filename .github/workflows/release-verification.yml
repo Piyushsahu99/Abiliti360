@@ -3,8 +3,6 @@ name: Release verification
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [fix/release-audit-dec25]
   workflow_dispatch:
 
 permissions:
@@ -26,16 +24,21 @@ jobs:
       - name: Install Chromium and OS dependencies
         run: npx --no-install playwright-core install --with-deps chromium --only-shell
       - name: Build and typecheck
+        id: build
         run: npm run build
       - name: Route recovery and accessibility dialogs
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: node resilience-tests.mjs
       - name: Account and provider simulations
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           npm run test:auth
           npm run test:providers
       - name: Guest UI and accessibility regressions
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm test
       - name: Backend and crawler checks
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           python -B -m unittest discover -s backend -p 'test_*.py'
           node backend/test.mjs
