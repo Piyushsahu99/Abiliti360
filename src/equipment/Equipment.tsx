@@ -178,13 +178,15 @@ export function Equipment() {
   function filter(key: keyof typeof f, options: string[], label: string) {
     return (
       <label>
-        {label}
+        {copy(label)}
         <select
           value={String(f[key])}
           onChange={(e) => update({ ...f, [key]: e.target.value })}
         >
           {options.map((o) => (
-            <option key={o}>{o}</option>
+            <option key={o} value={o}>
+              {copy(o)}
+            </option>
           ))}
         </select>
       </label>
@@ -216,7 +218,7 @@ export function Equipment() {
           <PackageCheck size={19} />
           {tracking
             ? copy("Browse equipment")
-            : "My requests (" + tickets.length + ")"}
+            : copy("My requests") + " (" + tickets.length + ")"}
         </button>
       </div>
       <h1>{copy("Assistive Equipment")}</h1>
@@ -305,7 +307,7 @@ export function Equipment() {
         </section>
       ) : (
         <>
-          <section aria-label="Equipment filters" className="filters">
+          <section aria-label={copy("Equipment filters")} className="filters">
             <label className="search">
               <span>
                 <Search size={17} />

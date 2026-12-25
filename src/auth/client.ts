@@ -169,6 +169,7 @@ export async function staffAccess() {
   const response = await fetch(api + "/staff", {
     headers: { Authorization: "Bearer " + token.toString() },
     cache: "no-store",
+    signal: AbortSignal.timeout(15000),
     redirect: "error",
   });
   if (response.status === 403) return null;

@@ -1,6 +1,31 @@
-# Abiliti360 · 18 December 2026
+# Abiliti360 · 25 December 2026
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
+
+## Release audit — 25 December 2026
+
+Baseline: GitHub main at `3f55627720d7b30ca8ed73fb5fc057c34bbe2161` (PR #43). The eight edited existing files were verified against their GitHub blob hashes before editing. Earlier sections below are historical, not current release claims.
+
+**Verified in production (read-only):** home, account and equipment routes render. The account presents Google and email options; the guest equipment page clearly marks its six Kanpur examples as fictional and requires sign-in for real listings. No real account, listing, review, or deletion was created. Cloud configuration confirms the existing Amplify Gen 3 app in us-east-1, main push trigger, scoped execution role, five-percent access-log sampling and skew protection. The deployment-list API was unavailable, so the exact running revision was not independently confirmed.
+
+**Changes in this candidate:** a failed route or lazy asset now leaves the navigation available and renders a Hindi/English recovery screen rather than a blank app; reload is explicit and warns about unsaved edits. Dialog titles use unique IDs, Escape invokes the component close handler, and the close button cannot submit its parent form. Route loading messages and equipment filter labels are localized without changing query/filter values. Staff requests have a 15-second fetch timeout. The daily opportunity index retries after unsuccessful HTTP responses instead of caching a failed response as a valid empty result, and an inactive index is not reported as loading.
+
+**Verification:** TypeScript and Vite production build passed; 11 Python unittest cases, packaged assistant/Hynes/indexer assertions, 23 shared-data model policy checks, five Node backend suites (feedback, identity, platform, practice, trust) and six crawler tests passed. The main, auth, provider and new resilience browser suites were attempted but could not start: the local Chromium binary is missing. Run them on a usable Chromium installation before merging. The live guest smoke check covers the existing release only. This audit is not a penetration test, WCAG certification or measured performance benchmark.
+
+**Release gates and remaining work:**
+
+| Priority | Item | State |
+| --- | --- | --- |
+| Critical | Regression browser tests, signed-in Google/email, cancellation and deletion failure/retry | Blocked locally; use an isolated synthetic member, not an existing user's account. |
+| Critical | Full account erasure and retention review across independently managed community, rentals, tasks and organization services | Not verified. The current confirmation describes partial cleanup and independent records. Do not claim comprehensive erasure. |
+| Critical | DigiLocker partner onboarding / issuer confirmation | External approval and credentials required; manual review remains clearly separate. No fake badge. |
+| High | Live accessibility checks with screen reader, physical phone, high contrast and keyboard | Guest page accessibility tree seen; manual assistive technology testing outstanding. |
+| High | Production security and availability | Review role policy scope, actual API authorization, service logs, dependency advisories, CSP, rate limits and cost alerts; not fully verified here. |
+| High | Real equipment and provider onboarding | Needs inventory, partner consent, staff moderation and pickup process; guest data stays fictional. |
+| Medium | Model access and opportunity freshness | Bedrock authorization and end-to-end provider health still require live verification. |
+| Medium | Performance | Lazy-route recovery added; collect real loading timings on mobile before claiming a speed improvement. |
+
+No new AWS resource, IAM change, database mutation, paid infrastructure or production release was made in this audit. A production merge must wait for browser regression checks and explicit approval.
 
 ## Voice and document review
 

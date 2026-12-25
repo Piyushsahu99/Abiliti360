@@ -73,7 +73,10 @@ function load() {
       redirect: "error",
       signal: AbortSignal.timeout(8000),
     })
-      .then((r) => (r.ok ? r.json() : {}))
+      .then((r) => {
+        if (!r.ok) throw Error("Index unavailable");
+        return r.json();
+      })
       .then(parse)
       .catch(() => {
         until = 0;
@@ -102,7 +105,7 @@ export function useIndex(active = true) {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [active]);
-  return { ...(snapshot ?? empty), loading: !snapshot };
+  return { ...(snapshot ?? empty), loading: active && !snapshot };
 }
 export function IndexStatus({ index }: { index: ReturnType<typeof useIndex> }) {
   const { t } = useLang();

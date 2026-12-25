@@ -15,6 +15,7 @@ import "./resources/directory.css";
 import "./community/community.css";
 import { useBoard } from "./community/model";
 import { Dialog } from "./Dialog";
+import { RouteErrorBoundary } from "./RouteErrorBoundary";
 import "./equipment/market.css";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -606,137 +607,174 @@ function App() {
             <Navigation id={id} />
           </aside>
           <main id="main" tabIndex={-1}>
-            <Suspense
-              fallback={<p role="status">{t("Loading…", "लोड हो रहा है…")}</p>}
-            >
-              {privateRoute ? (
-                <Suspense
-                  fallback={
-                    <p role="status">
-                      {t("Loading account…", "खाता खुल रहा है…")}
-                    </p>
-                  }
-                >
-                  <PrivateAccount key={id} staff={id === "staff"} />
-                </Suspense>
-              ) : ["chat", "academy", "guides", "games"].includes(id) ? (
-                <Suspense
-                  fallback={
-                    <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
-                  }
-                >
-                  {id === "games" || id === "academy" ? (
-                    <PracticeGate key={id}>
-                      <Explore page={id} />
-                    </PracticeGate>
-                  ) : (
-                    <Explore key={id} page={id} />
-                  )}
-                </Suspense>
-              ) : id === "match" || id === "impact" ? (
-                <Suspense
-                  fallback={
-                    <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
-                  }
-                >
-                  <Matches key={id} impact={id === "impact"} />
-                </Suspense>
-              ) : id === "caregivers" ? (
-                <Suspense fallback={<p role="status">Loading shared tasks…</p>}>
-                  <Caregivers />
-                </Suspense>
-              ) : id === "dashboard" ? (
-                <Dashboard learning={learning} />
-              ) : ["profile", "saved", "notifications"].includes(id) ? (
-                <>
-                  <Account key={id} title={title} page={id} />
-                </>
-              ) : ["opportunities", "organizations", "admin"].includes(id) ? (
-                import.meta.env.VITE_COGNITO_POOL_ID &&
-                id !== "opportunities" ? (
-                  <Suspense fallback={<p>Loading portal…</p>}>
-                    <Portal key={id} admin={id === "admin"} />
-                  </Suspense>
-                ) : (
-                  <Hub key={id} page={id} title={title} />
-                )
-              ) : id === "ai" ? (
-                <Support blocked={desk.board.blocked} />
-              ) : id === "events" || id === "map" ? (
-                import.meta.env.VITE_COGNITO_POOL_ID ? (
-                  <Suspense fallback={<p>Loading…</p>}>
-                    <LocalDiscovery key={id} map={id === "map"} />
-                  </Suspense>
-                ) : (
-                  <Discovery key={id} map={id === "map"} />
-                )
-              ) : id === "learning" ? (
-                <Roadmap store={learning} />
-              ) : id === "mentors" ? (
-                <Mentorship store={learning} />
-              ) : id === "marketplace" || id === "donate" ? (
-                <Suspense fallback={<p role="status">Loading…</p>}>
-                  <Exchange key={id} donate={id === "donate"} />
-                </Suspense>
-              ) : id === "equipment" ? (
-                import.meta.env.VITE_COGNITO_POOL_ID ? (
+            <RouteErrorBoundary key={pathname} hi={hi}>
+              <Suspense
+                fallback={<p role="status">{t("Loading…", "लोड हो रहा है…")}</p>}
+              >
+                {privateRoute ? (
                   <Suspense
-                    fallback={<p role="status">Opening marketplace…</p>}
+                    fallback={
+                      <p role="status">
+                        {t("Loading account…", "खाता खुल रहा है…")}
+                      </p>
+                    }
                   >
-                    <Rentals />
+                    <PrivateAccount key={id} staff={id === "staff"} />
                   </Suspense>
+                ) : ["chat", "academy", "guides", "games"].includes(id) ? (
+                  <Suspense
+                    fallback={
+                      <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                    }
+                  >
+                    {id === "games" || id === "academy" ? (
+                      <PracticeGate key={id}>
+                        <Explore page={id} />
+                      </PracticeGate>
+                    ) : (
+                      <Explore key={id} page={id} />
+                    )}
+                  </Suspense>
+                ) : id === "match" || id === "impact" ? (
+                  <Suspense
+                    fallback={
+                      <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                    }
+                  >
+                    <Matches key={id} impact={id === "impact"} />
+                  </Suspense>
+                ) : id === "caregivers" ? (
+                  <Suspense
+                    fallback={
+                      <p role="status">
+                        {t("Loading shared tasks…", "साझा काम खुल रहे हैं…")}
+                      </p>
+                    }
+                  >
+                    <Caregivers />
+                  </Suspense>
+                ) : id === "dashboard" ? (
+                  <Dashboard learning={learning} />
+                ) : ["profile", "saved", "notifications"].includes(id) ? (
+                  <>
+                    <Account key={id} title={title} page={id} />
+                  </>
+                ) : ["opportunities", "organizations", "admin"].includes(id) ? (
+                  import.meta.env.VITE_COGNITO_POOL_ID &&
+                  id !== "opportunities" ? (
+                    <Suspense
+                      fallback={
+                        <p role="status">
+                          {t("Loading portal…", "पोर्टल खुल रहा है…")}
+                        </p>
+                      }
+                    >
+                      <Portal key={id} admin={id === "admin"} />
+                    </Suspense>
+                  ) : (
+                    <Hub key={id} page={id} title={title} />
+                  )
+                ) : id === "ai" ? (
+                  <Support blocked={desk.board.blocked} />
+                ) : id === "events" || id === "map" ? (
+                  import.meta.env.VITE_COGNITO_POOL_ID ? (
+                    <Suspense
+                      fallback={
+                        <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                      }
+                    >
+                      <LocalDiscovery key={id} map={id === "map"} />
+                    </Suspense>
+                  ) : (
+                    <Discovery key={id} map={id === "map"} />
+                  )
+                ) : id === "learning" ? (
+                  <Roadmap store={learning} />
+                ) : id === "mentors" ? (
+                  <Mentorship store={learning} />
+                ) : id === "marketplace" || id === "donate" ? (
+                  <Suspense
+                    fallback={
+                      <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                    }
+                  >
+                    <Exchange key={id} donate={id === "donate"} />
+                  </Suspense>
+                ) : id === "equipment" ? (
+                  import.meta.env.VITE_COGNITO_POOL_ID ? (
+                    <Suspense
+                      fallback={
+                        <p role="status">
+                          {t("Opening marketplace…", "बाज़ार खुल रहा है…")}
+                        </p>
+                      }
+                    >
+                      <Rentals />
+                    </Suspense>
+                  ) : (
+                    <Equipment />
+                  )
+                ) : id === "community" &&
+                  import.meta.env.VITE_COGNITO_POOL_ID ? (
+                  <Suspense
+                    fallback={
+                      <p role="status">
+                        {t("Opening community…", "कम्युनिटी खुल रही है…")}
+                      </p>
+                    }
+                  >
+                    <MemberBoard desk={desk} title={title} />
+                  </Suspense>
+                ) : (id === "volunteers" || id === "assistance") &&
+                  import.meta.env.VITE_COGNITO_POOL_ID ? (
+                  <Suspense
+                    fallback={<p role="status">Opening support network…</p>}
+                  >
+                    <Network key={id} mode={id} />
+                  </Suspense>
+                ) : ["assistance", "community", "volunteers"].includes(id) ? (
+                  <Community key={id} desk={desk} title={title} page={id} />
+                ) : ["schemes", "scholarships", "rights", "travel"].includes(
+                    id,
+                  ) ? (
+                  <Directory key={id} page={id} title={title} />
+                ) : id === "education" || id === "jobs" ? (
+                  <Opportunities
+                    title={title}
+                    education={id === "education"}
+                    key={id}
+                  />
+                ) : id === "tools" ? (
+                  <Suspense
+                    fallback={
+                      <p role="status">{t("Loading tools…", "टूल खुल रहे हैं…")}</p>
+                    }
+                  >
+                    <AccessTools />
+                  </Suspense>
+                ) : id === "settings" ? (
+                  <>
+                    <h1>{title}</h1>
+                    {settings}
+                  </>
                 ) : (
-                  <Equipment />
-                )
-              ) : id === "community" && import.meta.env.VITE_COGNITO_POOL_ID ? (
-                <Suspense fallback={<p role="status">Opening community…</p>}>
-                  <MemberBoard desk={desk} title={title} />
-                </Suspense>
-              ) : (id === "volunteers" || id === "assistance") &&
-                import.meta.env.VITE_COGNITO_POOL_ID ? (
-                <Suspense
-                  fallback={<p role="status">Opening support network…</p>}
-                >
-                  <Network key={id} mode={id} />
-                </Suspense>
-              ) : ["assistance", "community", "volunteers"].includes(id) ? (
-                <Community key={id} desk={desk} title={title} page={id} />
-              ) : ["schemes", "scholarships", "rights", "travel"].includes(
-                  id,
-                ) ? (
-                <Directory key={id} page={id} title={title} />
-              ) : id === "education" || id === "jobs" ? (
-                <Opportunities
-                  title={title}
-                  education={id === "education"}
-                  key={id}
-                />
-              ) : id === "tools" ? (
-                <Suspense fallback={<p role="status">Loading tools…</p>}>
-                  <AccessTools />
-                </Suspense>
-              ) : id === "settings" ? (
-                <>
-                  <h1>{title}</h1>
-                  {settings}
-                </>
-              ) : (
-                <>
-                  <span className="badge">
-                    {item ? copy("Planned") : "404"}
-                  </span>
-                  <h1>{title}</h1>
-                  <p>
-                    {item
-                      ? item[3] + " This feature is not available yet."
-                      : copy("We couldn’t find that page.")}
-                  </p>
-                  <Link className="secondary" to="/dashboard">
-                    {copy("Back to dashboard")}
-                  </Link>
-                </>
-              )}
-            </Suspense>
+                  <>
+                    <span className="badge">
+                      {item ? copy("Planned") : "404"}
+                    </span>
+                    <h1>{title}</h1>
+                    <p>
+                      {item
+                        ? item[3] + " This feature is not available yet."
+                        : copy("We couldn’t find that page.")}
+                    </p>
+                    <Link className="secondary" to="/dashboard">
+                      {copy("Back to dashboard")}
+                    </Link>
+                  </>
+                )}
+              </Suspense>
+            </RouteErrorBoundary>
             {(id === "profile" || id === "dashboard") && (
               <p className="mt-6">
                 <Link className="secondary" to="/account">

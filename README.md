@@ -55,6 +55,23 @@ The listed price is per day in INR. Zero means free. The app does not collect pa
 
 Run `npm run test:auth`, `npm run test:providers`, `npm run test:updates` and `npm run test:rentals` with CHROME_PATH set. These use simulated accounts including a cleanup failure and retry.
 
+## Release verification
+
+See [PROJECT_STATUS.md](PROJECT_STATUS.md#release-audit--25-december-2026) for the current audit, release gates and known limitations. The recovery screen in the audit candidate handles failed page modules without removing the global navigation. It offers a reload or dashboard link; unsaved work may be lost on reload.
+
+With a working Chromium binary, run:
+
+```sh
+npm run build
+export CHROME_PATH=/path/to/chromium
+node resilience-tests.mjs
+npm test
+npm run test:auth
+npm run test:providers
+```
+
+The resilience check deliberately blocks a lazy page bundle, verifies the recovery interface, returns to the dashboard, reloads the page and checks Escape/focus behavior in the search dialog. These browser checks are release gates, not a substitute for manual screen reader and signed-in production smoke testing. Always test account deletion with a dedicated synthetic account.
+
 ## Account release and shared data
 
 The Phase 12 release includes optional email accounts, verification, password reset, a private profile and self-deletion. Dashboard and Profile link to `/account`. Without AWS settings the app collects no credentials. The [account setup and test guide](docs/PRIVATE_ACCOUNTS.md) covers the isolated Cognito Lite test pool, authenticated staff check, permissions, costs and [mobile preview](docs/account-mobile.png). The test stack is live in us-east-1. Production and shared PR previews are disconnected from it. The public demo stays open to judges.
