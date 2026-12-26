@@ -2,6 +2,14 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
+## Session and member experience follow-up (release candidate)
+
+- Missing Cognito profile attributes now fail closed without signing out a member. Account, dashboard and community expose a retry; session/profile waits have a 15-second bound; verified profile data is still required, and explicitly unverified email still results in sign-out. Session-only credential storage and AWS token lifetimes are unchanged.
+- Dashboard links display real saved-item and unread counts and direct access to support chat. Private profile shows optional field completion; this is not identity verification.
+- Community keeps previously loaded results during a same-view refresh failure, clears results when switching visibility scopes, and filters only the loaded discussions. Existing moderation and backend permissions remain unchanged.
+- Avi distinguishes failed session checks from actual guest access, uses configured Cognito session access, and offers clearer chat guidance. Gemini remains opt-in; local guides remain available.
+- Regression coverage added for incomplete profile recovery, mocked refresh-token renewal, community filtering and refresh failure. Real-device/session verification is still required; no AWS resources or settings are changed in this candidate.
+
 ## Release audit — 25–26 December 2026
 
 Baseline: GitHub main at `3f55627720d7b30ca8ed73fb5fc057c34bbe2161` (PR #43). The eight edited existing files were verified against their GitHub blob hashes before editing. Earlier sections below are historical, not current release claims.
