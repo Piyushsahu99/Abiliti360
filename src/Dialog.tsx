@@ -20,6 +20,14 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
+      onKeyDown={(event) => {
+        // Chromium search inputs consume the first Escape to clear their value.
+        // A modal must instead close on Escape, including from its search field.
+        if (event.key === "Escape" && !event.defaultPrevented && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          close();
+        }
+      }}
       onCancel={(event) => {
         event.preventDefault();
         close();
