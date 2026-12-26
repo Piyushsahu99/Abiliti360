@@ -125,7 +125,7 @@ try {
   });
   const email = "guest@example.invalid";
   const now = Math.floor(Date.now() / 1000);
-  const jwt = (token_use) =>
+  const jwt = (token_use, expires = now + 600) =>
     "e30." +
     Buffer.from(
       JSON.stringify({
@@ -135,7 +135,7 @@ try {
         "cognito:username": "self",
         token_use,
         iat: now,
-        exp: now + 600,
+        exp: expires,
       }),
     ).toString("base64url") +
     ".test";
@@ -146,6 +146,8 @@ try {
   const failures = ["InvalidPasswordException", "CodeDeliveryFailureException"];
   const entries = [];
   let serial = 0;
+  let incompleteProfile = false;
+  let failCommunity = false;
   await p.route("**/*", async (route) => {
     const request = route.request();
     if (request.url().startsWith(base)) return route.continue();
@@ -154,6 +156,11 @@ try {
       "https://testonly.appsync-api.us-east-1.amazonaws.com/graphql"
     ) {
       assert.equal(request.headers().authorization, jwt("id"));
+      if (failCommunity)
+        return route.fulfill({
+          status: 400,
+          json: { errors: [{ message: "Test failure" }] },
+        });
       const { query, variables: v } = request.postDataJSON();
       const op = query.match(/result:(\w+)/)[1];
       let result;
@@ -230,8 +237,21 @@ try {
         },
       };
     }
+    if (op === "GetTokensFromRefreshToken") {
+      assert.equal(request.postDataJSON().RefreshToken, "dummy");
+      json = {
+        AuthenticationResult: {
+          AccessToken: jwt("access"),
+          IdToken: jwt("id"),
+          ExpiresIn: 600,
+        },
+      };
+    }
     if (op === "GetUser")
-      json = { Username: "self", UserAttributes: attributes };
+      json = {
+        Username: "self",
+        UserAttributes: incompleteProfile ? [] : attributes,
+      };
     if (op === "UpdateUserAttributes")
       attributes = attributes.concat(request.postDataJSON().UserAttributes);
     await route.fulfill({ json });
@@ -352,6 +372,33 @@ try {
   await p.getByText("View my dashboard").click();
   await p.getByText("Welcome, Member Example!").waitFor();
   await p.getByText("Kanpur", { exact: true }).waitFor();
+  incompleteProfile = true;
+  await p.reload();
+  await button("Retry profile").waitFor();
+  assert(!(await p.locator("main").innerText()).includes("Member Example"));
+  incompleteProfile = false;
+  await click("Retry profile");
+  await p.getByText("Welcome, Member Example!").waitFor();
+  const signInsBeforeRefresh = calls.filter(
+    (op) => op === "InitiateAuth",
+  ).length;
+  // Simulate access/ID token expiry while retaining the session refresh token.
+  await p.evaluate(
+    ({ access, id }) => {
+      for (const key of Object.keys(sessionStorage)) {
+        if (key.endsWith(".accessToken")) sessionStorage.setItem(key, access);
+        if (key.endsWith(".idToken")) sessionStorage.setItem(key, id);
+      }
+    },
+    { access: jwt("access", now - 60), id: jwt("id", now - 60) },
+  );
+  await p.reload();
+  await p.getByText("Welcome, Member Example!").waitFor();
+  assert(calls.includes("GetTokensFromRefreshToken"));
+  assert.equal(
+    calls.filter((op) => op === "InitiateAuth").length,
+    signInsBeforeRefresh,
+  );
   await check();
   await p.getByText("Device preferences", { exact: true }).click();
   await p.getByRole("heading", { name: "Member Example" }).waitFor();
@@ -401,6 +448,20 @@ try {
   await click("Review queue");
   await click("Approve");
   await click("Discussion");
+  await p.getByText("Use the north gate.").waitFor();
+  const search = p.getByLabel("Search loaded discussions");
+  await search.fill("nonexistent");
+  await p.getByText("No matching loaded items. Try another search.").waitFor();
+  await search.fill("");
+  failCommunity = true;
+  await click("Refresh");
+  await p
+    .getByRole("alert")
+    .filter({ hasText: "Could not update discussions" })
+    .waitFor();
+  await p.getByText("Use the north gate.").waitFor();
+  failCommunity = false;
+  await click("Refresh");
   await p.getByText("Use the north gate.").waitFor();
   await check();
   await click("Report reply");
