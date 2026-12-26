@@ -23,7 +23,8 @@ import { read as readEvents } from "../discovery/Discovery";
 import { events } from "../discovery/catalog";
 import { Save, cities, guideUrl, useAccount, windows } from "./store";
 import "./account.css";
-import { useMemberProfile } from "./useMemberProfile";
+import { useMemberSession } from "./useMemberProfile";
+import { fields } from "../auth/profile";
 
 function Profile({ signedIn }: { signedIn: boolean }) {
   const copy = useCopy();
@@ -261,11 +262,16 @@ export function Account({ page, title }: { page: string; title: string }) {
   const live = useUpdates();
   const { t } = useLang();
   const isDashboard = page === "dashboard";
-  const member = useMemberProfile(isDashboard || page === "profile");
+  const { member, retry } = useMemberSession(isDashboard || page === "profile");
   const signedIn = typeof member === "object";
   const profile = signedIn ? member.profile : null;
   const displayName = member === "guest" ? data.name : profile?.nickname;
   const total = saved.length + bookmarked.length;
+  const filled = profile
+    ? Object.keys(fields).filter((key) =>
+        profile[key as keyof typeof fields].trim(),
+      ).length
+    : 0;
   function setDate(url: string, date: string) {
     update(
       {
@@ -283,6 +289,9 @@ export function Account({ page, title }: { page: string; title: string }) {
         ) : member === "unavailable" ? (
           <p role="alert">
             {copy("Could not load your private profile.")}{" "}
+            <button type="button" onClick={retry}>
+              {t("Retry profile", "प्रोफ़ाइल फिर लोड करें")}
+            </button>{" "}
             <Link to="/account">{copy("Check your account")}</Link>
           </p>
         ) : (
@@ -323,6 +332,31 @@ export function Account({ page, title }: { page: string; title: string }) {
         )}
       </div>
       {isDashboard && (
+        <section
+          className="dashboard-summary"
+          aria-label={t("Your activity", "आपकी गतिविधि")}
+        >
+          <Link to="/saved">
+            <strong>{total}</strong>
+            <span>{t("Saved items", "सहेजे गए")}</span>
+          </Link>
+          <Link to="/notifications">
+            <strong>{unread.length + live.count}</strong>
+            <span>{t("Unread updates", "अपठित सूचनाएँ")}</span>
+          </Link>
+          <Link to="/profile">
+            <strong>
+              {signedIn ? t("Private", "निजी") : t("Device", "डिवाइस")}
+            </strong>
+            <span>{t("Profile & preferences", "प्रोफ़ाइल और पसंद")}</span>
+          </Link>
+          <Link to="/chat">
+            <strong>{t("Avi", "अवि")}</strong>
+            <span>{t("Support chat", "सहायता चैट")}</span>
+          </Link>
+        </section>
+      )}
+      {isDashboard && (
         <nav aria-label="Quick access" className="launchers">
           {(
             [
@@ -350,6 +384,23 @@ export function Account({ page, title }: { page: string; title: string }) {
               ? t("Private profile", "निजी प्रोफ़ाइल")
               : profile?.nickname || t("Private profile", "निजी प्रोफ़ाइल")}
           </h2>
+          <p>
+            {t(
+              "Your private profile is not shared in community discussions.",
+              "आपकी निजी प्रोफ़ाइल समुदाय में साझा नहीं होती।",
+            )}
+          </p>
+          <label>
+            {t("Profile details filled", "प्रोफ़ाइल विवरण")} · {filled}/
+            {Object.keys(fields).length}
+            <progress value={filled} max={Object.keys(fields).length} />
+          </label>
+          <p>
+            {t(
+              "These details are optional and do not affect identity verification.",
+              "ये विवरण वैकल्पिक हैं और पहचान सत्यापन को प्रभावित नहीं करते।",
+            )}
+          </p>
           {profile ? (
             <>
               <p>

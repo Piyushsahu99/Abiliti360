@@ -21,8 +21,8 @@ export const hosted =
 export const geminiChat = hosted && provider === "Google Gemini";
 
 export async function chatSession() {
-  const { fetchAuthSession } = await import("aws-amplify/auth");
-  return (await fetchAuthSession()).tokens?.accessToken;
+  const auth = await import("../auth/client");
+  return auth.enabled ? (await auth.session()).tokens?.accessToken : undefined;
 }
 
 export async function geminiReply(

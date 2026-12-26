@@ -40,6 +40,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
   const [user, setUser] = useState<auth.User | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [busy, setBusy] = useState(auth.enabled);
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState(false);
@@ -67,7 +68,16 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     heading.current?.focus();
   };
   async function restore() {
-    const account = await auth.current();
+    let account: auth.User | null;
+    try {
+      account = await auth.current();
+    } catch (error) {
+      setSessionUnavailable(true);
+      setUser(null);
+      setRole(null);
+      throw error;
+    }
+    setSessionUnavailable(false);
     if (auth.redirectFailed() && !account)
       setError(
         t(
@@ -90,6 +100,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
         name === "UserUnAuthenticatedException" ||
         (user && name === "NotAuthorizedException")
       ) {
+        setSessionUnavailable(false);
         setUser(null);
         setRole(null);
         setRemoving(false);
@@ -459,7 +470,14 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                 <p role="alert">{copy(error)}</p>
               </>
             )}
-            {!user && busy && !email ? null : (
+            {sessionUnavailable ? (
+              <p role="status">
+                {t(
+                  "Your session could not be checked. Retry when your connection is stable; you do not need to sign in again unless your session has expired.",
+                  "सत्र की जाँच नहीं हो सकी। इंटरनेट ठीक होने पर फिर कोशिश करें।",
+                )}
+              </p>
+            ) : !user && busy && !email ? null : (
               <div hidden={removing} className="account-body">
                 <form
                   className="account-panel"
@@ -845,7 +863,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                 </form>
               </div>
             )}
-            {error && !removing && (
+            {(error || sessionUnavailable) && !removing && (
               <button
                 type="button"
                 className="secondary"
