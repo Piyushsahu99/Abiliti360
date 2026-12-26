@@ -1,8 +1,8 @@
-# Abiliti360 · 25 December 2026
+# Abiliti360 · 26 December 2026
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Release audit — 25 December 2026
+## Release audit — 25–26 December 2026
 
 Baseline: GitHub main at `3f55627720d7b30ca8ed73fb5fc057c34bbe2161` (PR #43). The eight edited existing files were verified against their GitHub blob hashes before editing. Earlier sections below are historical, not current release claims.
 
@@ -11,15 +11,15 @@ Baseline: GitHub main at `3f55627720d7b30ca8ed73fb5fc057c34bbe2161` (PR #43). Th
 
 **AWS stack inventory:** 12 Abiliti360 stacks are CREATE_COMPLETE or UPDATE_COMPLETE, including production auth, community, rentals, network, discovery, organizations, caregivers, platform, Gemini and the trusted index. Two stacks are ROLLBACK_COMPLETE: the historical auth test and Hynes. Hynes failed because the Bedrock AgentCore Runtime `maxAgents` account limit was exceeded (HTTP 402); do not enable its hosted endpoint or retry provisioning without quota resolution and approval. Stack completion does not prove endpoint health.
 
-**Changes in this candidate:** a failed route or lazy asset now leaves the navigation available and renders a Hindi/English recovery screen rather than a blank app; reload is explicit and warns about unsaved edits. Dialog titles use unique IDs, Escape invokes the component close handler, and the close button cannot submit its parent form. Route loading messages and equipment filter labels are localized without changing query/filter values. Staff requests have a 15-second fetch timeout. The daily opportunity index retries after unsuccessful HTTP responses instead of caching a failed response as a valid empty result, and an inactive index is not reported as loading.
+**Changes in this candidate:** a failed route or lazy asset now leaves the navigation available and renders a Hindi/English recovery screen rather than a blank app; reload is explicit and warns about unsaved edits. Dialog titles use unique IDs, Escape invokes the component close handler even from a populated search input (with focus restored), and the close button cannot submit its parent form. Route loading messages and equipment filter labels are localized without changing query/filter values. Staff requests have a 15-second fetch timeout. The daily opportunity index retries after unsuccessful HTTP responses instead of caching a failed response as a valid empty result, and an inactive index is not reported as loading.
 
-**Verification:** TypeScript and Vite production build passed; 11 Python unittest cases, packaged assistant/Hynes/indexer assertions, 23 shared-data model policy checks, five Node backend suites (feedback, identity, platform, practice, trust) and six crawler tests passed. The main, auth, provider and new resilience browser suites were attempted but could not start: the local Chromium binary is missing. Run them on a usable Chromium installation before merging. The live guest smoke check covers the existing release only. This audit is not a penetration test, WCAG certification or measured performance benchmark.
+**Verification:** TypeScript and Vite production build passed; 11 Python unittest cases, packaged assistant/Hynes/indexer assertions, 23 shared-data model policy checks, five Node backend suites (feedback, identity, platform, practice, trust) and six crawler tests passed. GitHub Actions [release verification run #11](https://github.com/Piyushsahu99/Abiliti360/actions/runs/51916768972) at `644582fb1c7dcce2f039d95f49369d22f33ae009` passed all four jobs (guest, accounts, resilience and backend). Guest coverage included 33 routes, responsive navigation, community and marketplace examples, resource filters and 180 axe scans with no reported selected-rule violations. Simulated Cognito flows and nine account axe scans, Gemini consent and voice isolation tests passed. Resilience tests verified failed lazy-route recovery via dashboard and reload, the dialog title relationship, keyboard activation, search results, Escape dismissal and focus restoration. Real signed-in and device/provider tests still need separate verification. The live guest smoke check covers the existing release only: the caregiver route opened with a search dialog and a wheelchair query returned equipment and marketplace links. This audit is not a penetration test, WCAG certification or measured performance benchmark.
 
 **Release gates and remaining work:**
 
 | Priority | Item | State |
 | --- | --- | --- |
-| Critical | Regression browser tests, signed-in Google/email, cancellation and deletion failure/retry | Blocked locally; use an isolated synthetic member, not an existing user's account. |
+| Critical | Regression browser tests, signed-in Google/email, cancellation and deletion failure/retry | Automated guest and simulated account regressions passed; real signed-in Google/email and deletion retry still need a consented isolated test member, not an existing user's account. |
 | Critical | Full account erasure and retention review across independently managed community, rentals, tasks and organization services | Not verified. The current confirmation describes partial cleanup and independent records. Do not claim comprehensive erasure. |
 | Critical | DigiLocker partner onboarding / issuer confirmation | External approval and credentials required; manual review remains clearly separate. No fake badge. |
 | High | Live accessibility checks with screen reader, physical phone, high contrast and keyboard | Guest page accessibility tree seen; manual assistive technology testing outstanding. |
@@ -28,7 +28,7 @@ Baseline: GitHub main at `3f55627720d7b30ca8ed73fb5fc057c34bbe2161` (PR #43). Th
 | Medium | Model access and opportunity freshness | Bedrock authorization and end-to-end provider health still require live verification. |
 | Medium | Performance | Lazy-route recovery added; collect real loading timings on mobile before claiming a speed improvement. |
 
-No new AWS resource, IAM change, database mutation, paid infrastructure or production release was made in this audit. A production merge must wait for browser regression checks and explicit approval.
+No new AWS resource, IAM change, database mutation, paid infrastructure or production release was made in this audit. The tested source revision passed browser regression checks. A production merge still needs explicit approval; verify deployment and live smoke tests after the merge.
 
 ## Voice and document review
 
