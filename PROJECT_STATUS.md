@@ -2,7 +2,15 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Account, equipment and group experience — candidate
+## Next release candidate — moderated group refresh
+
+- Opt-in refresh every minute for an opened city or train discussion, only in the foreground. Pauses during composition or pagination, stops on a read failure or when leaving the group, and preserves moderation. Not instant chat and not a private room.
+- Uses existing AppSync queries. No additional AWS infrastructure required; extra requests may incur normal usage charges.
+- Cognito production audit (26 December): email is the sole auto-verified attribute; phone_number is optional, SMS configuration absent; Google is the only configured identity provider. Separate SMS setup and DigiLocker requester approval remain required. Secure PNR and live courier integrations are not active.
+
+## Account, equipment and group experience — deployed (PR #46)
+
+Release commit `31ee7208fe27f5854bbbac354bc9acf660cf973c`; Amplify production deployment `cce4qb8fqf` succeeded. Platform, rental and community stacks reached UPDATE_COMPLETE. All four CI jobs passed. Public smoke test covered home, account, dashboard, profile, community and equipment. Authenticated member tests remain outstanding. [Rollout record](https://github.com/Piyushsahu99/Abiliti360/pull/46#issuecomment-8093901816).
 
 - Successful email or configured OAuth sign-in returns members to the home page; account settings remain accessible. Email verification comes from Cognito. The account is not publicly editable; only the UI wording is simplified.
 - Optional profile avatar is a bounded, metadata-stripped JPEG saved under the authenticated user's hashed identifier in the existing platform table. It is removed with account deletion. Requires platform Lambda update. No public photo disclosure or identity inference.
@@ -10,7 +18,7 @@
 - Equipment tracking supports optional owner-arranged delivery: preparing, owner confirms dispatch, recipient confirms receipt, then existing return workflow. No automatic driver assignment, GPS or ETA. Location permission is opt-in and uses approximate Kanpur/Lucknow city filtering on the device; no coordinates are stored.
 - Moderated group discussions use the existing shared post region field (city or train number + journey date). These are not private membership rooms or real-time chat; no PNR lookup. The resolver rejects long digit sequences and contact details in new posts/replies.
 - Phone OTP, issuer onboarding, private room membership and secure PNR or courier/GPS integration need separate provider setup, further tests and approval before any billable resource.
-- Backend rollout to existing platform/rental/community stacks before frontend merge; do not deploy a frontend that assumes these APIs until the backend checks succeed. No production changes made by this candidate.
+- Backend rollout to existing platform/rental/community stacks completed before frontend merge; no new billable infrastructure provisioned.
 
 ## Session and member experience follow-up (release candidate)
 
