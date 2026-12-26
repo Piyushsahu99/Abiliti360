@@ -1,5 +1,13 @@
 import { useLang } from "./language";
 const messages: Record<string, string> = {
+  Price: "कीमत",
+  "From centre": "शहर के केंद्र से",
+  "All prices": "सभी कीमतें",
+  "Free loan": "मुफ़्त उधार",
+  Rental: "किराया",
+  "Any handover": "कोई भी तरीका",
+  "Any distance": "कोई भी दूरी",
+  "Equipment filters": "उपकरण फ़िल्टर",
   "Display name": "दिखने वाला नाम",
   "Preferred language": "पसंदीदा भाषा",
   "State or region": "राज्य या क्षेत्र",

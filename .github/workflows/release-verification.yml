@@ -1,0 +1,53 @@
+name: Release verification
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.suite }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [resilience, accounts, guest, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install Chromium and OS dependencies
+        if: matrix.suite != 'backend'
+        run: npx --no-install playwright-core install --with-deps chromium --only-shell
+      - name: Build and typecheck
+        id: build
+        run: npm run build
+      - name: Route recovery and accessibility dialogs
+        if: matrix.suite == 'resilience'
+        run: node resilience-tests.mjs
+      - name: Account and provider simulations
+        if: matrix.suite == 'accounts'
+        run: |
+          npm run test:auth
+          npm run test:providers
+      - name: Guest UI and accessibility regressions
+        if: matrix.suite == 'guest'
+        run: npm test
+      - name: Backend and crawler checks
+        if: matrix.suite == 'backend'
+        run: |
+          python -B -m unittest discover -s backend -p 'test_*.py'
+          node backend/test.mjs
+          for file in backend/test_*.cjs; do node "$file"; done
+          python -B scripts/test_jobs.py
+          python -B scripts/test_programmes.py
