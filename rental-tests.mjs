@@ -18,7 +18,8 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
   args: ["--no-sandbox"],
 });
-let row = null;
+let row = null,
+  locations = {};
 const errors = [];
 async function actor(sub, width) {
   const p = await browser.newPage({ viewport: { width, height: 880 } });
@@ -47,7 +48,7 @@ async function actor(sub, width) {
     if (r.url() === url) {
       assert.equal(r.headers().authorization, "Bearer " + token("access"));
       const data = r.postDataJSON();
-      const [next, json] = JSON.parse(
+      const [next, updatedLocations, json] = JSON.parse(
         execFileSync(
           "python",
           [
@@ -55,22 +56,24 @@ async function actor(sub, width) {
             "-c",
             `
 import json, sys
-from test_rentals import Table
-from rentals import transact, datetime, IST
+from test_rentals import Table, LocationTable
+from rentals import transact, tracking, TRACK_ACTIONS, datetime, IST
 table=Table()
-table.item,user,data=json.load(sys.stdin)
-response=transact(table,data,user,user=="staff",datetime.now(IST).date(),lambda owner: owner in ("owner","staff"))
-print(json.dumps([table.item,response]))
+store=LocationTable()
+table.item,store.rows,user,data=json.load(sys.stdin)
+response=tracking(table,store,data,user,int(datetime.now().timestamp())) if data["action"] in TRACK_ACTIONS else transact(table,data,user,user=="staff",datetime.now(IST).date(),lambda owner: owner in ("owner","staff"))
+print(json.dumps([table.item,store.rows,response]))
 `,
           ],
           {
             cwd: "backend",
-            input: JSON.stringify([row, sub, data]),
+            input: JSON.stringify([row, locations, sub, data]),
             encoding: "utf8",
           },
         ),
       );
       row = next;
+      locations = updatedLocations;
       return route.fulfill({ json });
     }
     if (new URL(r.url()).hostname !== "cognito-idp.us-east-1.amazonaws.com") {
@@ -204,6 +207,47 @@ try {
   await borrower.click("My requests");
   await borrower.show("Returned");
   assert.equal(await borrower.p.getByText(/Library gate/).count(), 0);
+  await borrower.click("Browse");
+  await borrower.click("Request dates");
+  await borrower.click("Send request");
+  await borrower.show("Pending");
+  await owner.click("Refresh");
+  await owner.click("Approve");
+  await owner.field("Public pickup point and time", "Library gate at noon");
+  await owner.p.locator('select[name="handoff"]').selectOption("delivery");
+  await owner.click("Confirm approval");
+  await owner.click("Mark dispatched");
+  const ownerShare = owner.p.getByRole("button", {
+    name: "Share delivery location",
+    exact: true,
+  });
+  assert.equal(await ownerShare.isEnabled(), false);
+  await owner.p.context().grantPermissions(["geolocation"]);
+  await owner.p
+    .context()
+    .setGeolocation({ latitude: 26.45123, longitude: 80.33123, accuracy: 20 });
+  await owner.p.getByLabel(/I am delivering this item/).check();
+  await ownerShare.click();
+  await owner.p.getByText(/Sharing approximate location while/).waitFor();
+  await borrower.click("Refresh");
+  await borrower.click("Check owner location");
+  await borrower.p
+    .getByText(/Approximate coordinates: 26.451, 80.331/)
+    .waitFor();
+  await borrower.check();
+  await owner.click("Stop location sharing");
+  await owner.show("Location sharing stopped.");
+  await borrower.click("Stop checking location");
+  await borrower.click("Check owner location");
+  await borrower.show("No recent location shared by the owner.");
+  await borrower.click("Confirm delivery received");
+  await borrower.show("Collected");
+  assert.equal(
+    await borrower.p
+      .getByRole("button", { name: "Check owner location" })
+      .count(),
+    0,
+  );
   row = null;
   await owner.p.goto(base + "donate");
   await owner.click("Offer equipment");
