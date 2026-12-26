@@ -212,10 +212,52 @@ if (rental) {
       ),
     ],
   });
+  Resources.Role.Metadata = {
+    "com.aws.cloudformation.Context": {
+      why: "Existing rental API may write ephemeral delivery location rows in the platform TTL table without adding infrastructure.",
+      must: [
+        "PutItem is restricted to delivery:* leading keys; no access expansion to verification or profile rows.",
+        "Owner/recipient authorization and expiry are enforced by Lambda.",
+      ],
+      mutable: "change-with-constraints",
+    },
+  };
+  Resources.Service.Metadata = {
+    "com.aws.cloudformation.Context": {
+      why: "Handles authenticated rental transactions and owner-consented approximate location updates.",
+      must: [
+        "Only active dispatched bookings may share; only owner and recipient may read; no route history.",
+        "Expiry hides data immediately; TTL asynchronously removes expired rows.",
+      ],
+      mutable: "change-with-constraints",
+    },
+  };
+  // Location rows are isolated by prefix in the existing TTL-enabled platform table.
+  Resources.Role.Properties.Policies[0].PolicyDocument.Statement.push({
+    Effect: "Allow",
+    Action: "dynamodb:PutItem",
+    Resource: sub(
+      "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${VerificationTable}",
+    ),
+    Condition: {
+      "ForAllValues:StringLike": { "dynamodb:LeadingKeys": ["delivery:*"] },
+      Null: { "dynamodb:LeadingKeys": "false" },
+    },
+  });
 }
 console.log(
   JSON.stringify({
     AWSTemplateFormatVersion: "2010-09-09",
+    ...(rental
+      ? {
+          Description:
+            "Authenticated equipment marketplace, bookings and consent-based delivery updates for Abiliti360.",
+          Metadata: {
+            AWSToolsMetrics: { AWSAgentToolkit: "aws-cloudformation@3" },
+            "com.aws.cloudformation.Context": { ref: ["PROJECT_STATUS.md"] },
+          },
+        }
+      : {}),
     Parameters: {
       ...(rental
         ? {

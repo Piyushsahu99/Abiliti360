@@ -2,7 +2,15 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Next release candidate — moderated group refresh
+## Owner location — candidate, pending backend/IAM rollout
+
+- Owner opts in per dispatched booking. Foreground updates are rounded to ~100 m and sent at most once every 30 seconds; viewing is limited to booking owner and recipient, verified by the server. No automatic courier assignment, ETA or route history. Optional external map link opens only on click; it discloses coordinate sharing.
+- Latest point lives in existing platform TTL table under a delivery-specific key; expires from API visibility after 120 seconds. DynamoDB TTL asynchronously removes expired items (not a guaranteed two-minute physical purge). Stop removes coordinates via a conditional tombstone; completion immediately prevents API reads and writes. Browser hiding/unmount stops updates best-effort; any last point expires.
+- Requires current rental lambda update and only PutItem on delivery:* keys of the existing verification/TTL table, no new resource. Normal read/write usage costs possible. Review exact change set, CI and production permission before frontend merge; physical-device and real-account validation outstanding.
+
+## Moderated group refresh — deployed (PR #47)
+
+Build commit `1e7850cad7f3204ca192e7e5ec2bade090f3e0b9`; Amplify production deployment `zsje2tcb3q` SUCCEEDED. All four release CI jobs passed.
 
 - Opt-in refresh every minute for an opened city or train discussion, only in the foreground. Pauses during composition or pagination, stops on a read failure or when leaving the group, and preserves moderation. Not instant chat and not a private room.
 - Uses existing AppSync queries. No additional AWS infrastructure required; extra requests may incur normal usage charges.

@@ -1,7 +1,7 @@
 import unittest
 from copy import deepcopy
 from datetime import date
-from rentals import transact, Rejected
+from rentals import transact, tracking, Rejected
 
 
 class Table:
@@ -22,6 +22,18 @@ class Table:
             assert kwargs["ConditionExpression"] == "attribute_not_exists(id)"
         self.item = deepcopy(Item)
 
+
+class LocationTable:
+    def __init__(self): self.rows = {}
+    def get_item(self, Key, **kwargs):
+        return {"Item": deepcopy(self.rows.get(Key["id"]))}
+    def put_item(self, Item, **kwargs):
+        old = self.rows.get(Item["id"])
+        if old:
+            assert kwargs["ExpressionAttributeValues"][":old"] == old["revision"]
+        else:
+            assert kwargs["ConditionExpression"] == "attribute_not_exists(id)"
+        self.rows[Item["id"]] = deepcopy(Item)
 
 class TestRentals(unittest.TestCase):
     def call(self, actor, action, **data):
@@ -48,6 +60,42 @@ class TestRentals(unittest.TestCase):
         self.assertRaises(Rejected,self.call,"other","delivered",booking=booking)
         self.call("borrower","delivered",booking=booking)
         self.assertEqual(self.table.item["bookings"][0]["deliveryStatus"],"Received")
+
+    def test_delivery_location_privacy_and_expiry(self):
+        import uuid
+        self.call("staff","publish")
+        self.call("borrower","request",start="2026-12-14",end="2026-12-15")
+        booking=self.table.item["bookings"][0]["id"]
+        self.call("owner","approve",booking=booking,pickup="Public library",handoff="delivery")
+        store=LocationTable()
+        session=str(uuid.uuid4())
+        def call(actor,action,time=1000,**data):
+            return tracking(self.table,store,dict(id=self.id,booking=booking,action=action,session=session,**data),actor,time)
+        coordinates=dict(consent=True,latE3=26450,lonE3=80330)
+        self.assertRaises(Rejected,call,"owner","trackingStart",**coordinates)
+        self.call("owner","dispatch",booking=booking)
+        self.assertRaises(Rejected,call,"borrower","trackingStart",**coordinates)
+        self.assertRaises(Rejected,call,"other","trackingRead")
+        self.assertRaises(Rejected,call,"staff","trackingRead")
+        self.assertRaises(Rejected,call,"owner","trackingStart",consent=False,latE3=26450,lonE3=80330)
+        self.assertRaises(Rejected,call,"owner","trackingStart",consent=True,latE3=90001,lonE3=0)
+        p=call("owner","trackingStart",**coordinates)["point"]
+        self.assertEqual(p, {"latE3":26450,"lonE3":80330,"updated":1000,"expires":1120})
+        self.assertEqual(call("borrower","trackingRead")["point"],p)
+        self.assertRaises(Rejected,call,"borrower","trackingStop")
+        self.assertRaises(Rejected,call,"owner","trackingUpdate",1010,**coordinates)
+        self.assertEqual(call("owner","trackingUpdate",1030,**coordinates)["point"]["expires"],1150)
+        self.assertIsNone(call("borrower","trackingRead",1150)["point"])
+        call("owner","trackingStop",1040)
+        self.assertIsNone(call("borrower","trackingRead",1041)["point"])
+        self.assertRaises(Rejected,call,"owner","trackingUpdate",1070,**coordinates)
+        self.assertRaises(Rejected,call,"owner","trackingStart",1070,**coordinates)
+        session=str(uuid.uuid4())
+        call("owner","trackingStart",1071,**coordinates)
+        self.call("borrower","delivered",booking=booking)
+        self.assertIsNone(call("borrower","trackingRead",1072)["point"])
+        self.assertRaises(Rejected,call,"owner","trackingUpdate",1101,**coordinates)
+        self.assertNotIn("latE3", str(self.call("borrower","list")))
 
     def test_owner_confirmation(self):
         self.assertRaises(Rejected,self.call,"owner","create",shape="chair",city="Kanpur",

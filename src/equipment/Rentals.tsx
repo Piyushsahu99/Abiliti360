@@ -316,6 +316,209 @@ function ListingForm({
   );
 }
 
+type DeliveryPoint = {
+  latE3: number;
+  lonE3: number;
+  updated: number;
+  expires: number;
+};
+function DeliveryLocation({ item, booking }: { item: Item; booking: Booking }) {
+  const [consent, setConsent] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [watching, setWatching] = useState(false);
+  const [point, setPoint] = useState<DeliveryPoint | null>(null);
+  const [message, setMessage] = useState("");
+  const session = useRef<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  const alive = useRef(true);
+  const ids = { id: item.id, booking: booking.id };
+  // The server checks the owner and recipient against this dispatched booking.
+  async function stop(announce = true) {
+    const token = session.current;
+    session.current = null;
+    window.clearTimeout(timer.current);
+    if (alive.current) {
+      setSharing(false);
+      setConsent(false);
+      setPoint(null);
+    }
+    if (!token) return;
+    try {
+      await pending.current.catch(() => {});
+      await api({ ...ids, action: "trackingStop", session: token });
+      if (alive.current && announce) setMessage("Location sharing stopped.");
+    } catch {
+      if (alive.current && announce)
+        setMessage(
+          "Stopped on this device. The last shared point expires within two minutes.",
+        );
+    }
+  }
+  function start() {
+    if (!consent || session.current || document.hidden) return;
+    if (!navigator.geolocation) {
+      setMessage("Location is unavailable on this device.");
+      return;
+    }
+    const token = crypto.randomUUID();
+    session.current = token;
+    setSharing(true);
+    setMessage("Requesting location permission…");
+    async function send(first: boolean) {
+      if (session.current !== token || document.hidden) return;
+      try {
+        const location = await new Promise<GeolocationPosition>(
+          (resolve, reject) =>
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              enableHighAccuracy: false,
+              timeout: 10000,
+              maximumAge: 0,
+            }),
+        );
+        if (session.current !== token || document.hidden) return;
+        if (location.coords.accuracy > 3000)
+          throw Error("Location is too imprecise.");
+        const request = api<{ point: DeliveryPoint }>({
+          ...ids,
+          action: first ? "trackingStart" : "trackingUpdate",
+          session: token,
+          consent: true,
+          latE3: Math.round(location.coords.latitude * 1000),
+          lonE3: Math.round(location.coords.longitude * 1000),
+        });
+        pending.current = request;
+        const result = await request;
+        if (!alive.current || session.current !== token) return;
+        setPoint(result.point);
+        setMessage(
+          "Sharing approximate location while this page remains open.",
+        );
+        timer.current = window.setTimeout(() => void send(false), 30000);
+      } catch {
+        if (session.current !== token) return;
+        await stop(false);
+        if (alive.current)
+          setMessage(
+            "Location update failed or permission was denied. Sharing is stopped; any previous point expires within two minutes.",
+          );
+      }
+    }
+    void send(true);
+  }
+  useEffect(() => {
+    alive.current = true;
+    const hidden = () => {
+      if (document.hidden && session.current) void stop();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      alive.current = false;
+      document.removeEventListener("visibilitychange", hidden);
+      void stop(false);
+    };
+  }, [item.id, booking.id]);
+  useEffect(() => {
+    if (!watching || item.mine) return;
+    let current = true;
+    let task: number | undefined;
+    async function read() {
+      if (!current) return;
+      if (!document.hidden) {
+        try {
+          const result = await api<{ point: DeliveryPoint | null }>({
+            ...ids,
+            action: "trackingRead",
+          });
+          if (!current) return;
+          setPoint(result.point);
+          setMessage(
+            result.point
+              ? "Latest owner-shared point."
+              : "No recent location shared by the owner.",
+          );
+        } catch {
+          if (!current) return;
+          setPoint(null);
+          setMessage("Location could not be updated. Try again later.");
+        }
+      }
+      if (current) task = window.setTimeout(read, 30000);
+    }
+    void read();
+    return () => {
+      current = false;
+      window.clearTimeout(task);
+    };
+  }, [watching, item.mine, item.id, booking.id]);
+  useEffect(() => {
+    if (!point) return;
+    const timeout = window.setTimeout(
+      () => setPoint(null),
+      Math.max(0, point.expires * 1000 - Date.now()),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [point]);
+  return (
+    <div className="rental-ticket" aria-label="Optional owner location">
+      <h4>Owner-shared location</h4>
+      <p>
+        Approximate location only, not a courier or arrival estimate. Only the
+        owner and recipient of this dispatched booking can access the latest
+        point. It expires from view after two minutes.
+      </p>
+      {item.mine ? (
+        <>
+          {!sharing && (
+            <label>
+              <input
+                type="checkbox"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+              />{" "}
+              I am delivering this item and consent to sharing my approximate
+              location with the recipient. Do not share from home or while off
+              duty.
+            </label>
+          )}
+          <button
+            type="button"
+            disabled={!sharing && !consent}
+            onClick={() => (sharing ? void stop() : start())}
+          >
+            {sharing ? "Stop location sharing" : "Share delivery location"}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setWatching(!watching);
+            setPoint(null);
+            setMessage("");
+          }}
+        >
+          {watching ? "Stop checking location" : "Check owner location"}
+        </button>
+      )}
+      <p role="status">{message}</p>
+      {point && point.expires * 1000 > Date.now() && (
+        <p>
+          Approximate coordinates: {point.latE3 / 1000}, {point.lonE3 / 1000}.
+          Updated {new Date(point.updated * 1000).toLocaleTimeString()}.{" "}
+          <a
+            href={`https://www.openstreetmap.org/?mlat=${point.latE3 / 1000}&mlon=${point.lonE3 / 1000}#map=16/${point.latE3 / 1000}/${point.lonE3 / 1000}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open in OpenStreetMap (shares this point with the map provider)
+          </a>
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Marketplace({ staff }: { staff: boolean }) {
   const copy = useCopy();
   const { t } = useLang();
@@ -517,7 +720,12 @@ function Marketplace({ staff }: { staff: boolean }) {
                 </li>
               ))}
             </ol>
-            <p>Updated by the owner and recipient; not live courier GPS.</p>
+            <p>
+              Updated by the owner and recipient; not a courier integration.
+            </p>
+            {b.state === "Approved" && b.deliveryStatus === "Dispatched" && (
+              <DeliveryLocation item={i} booking={b} />
+            )}
           </section>
         )}
         {b.state === "Approved" && b.handoff !== "delivery" && (

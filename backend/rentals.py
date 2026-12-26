@@ -263,6 +263,66 @@ def visible(item, sub, staff, offers=False):
     return result
 
 
+TRACK_ACTIONS = ("trackingRead", "trackingStart", "trackingUpdate", "trackingStop")
+
+
+def tracking(inventory, store, data, sub, now):
+    """Approximate owner location, restricted to one dispatched delivery.
+    Store only the latest point in the existing TTL table. No route history.
+    """
+    action = data.get("action")
+    check(action in TRACK_ACTIONS)
+    try:
+        listing, booking = (str(uuid.UUID(data[k])) for k in ("id", "booking"))
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise Rejected("Delivery tracking is unavailable.")
+    item = inventory.get_item(Key={"id": listing}, ConsistentRead=True).get("Item")
+    b = next((b for b in (item or {}).get("bookings", []) if b["id"] == booking), None)
+    check(item and b and sub in (item["owner"], b["borrower"]), "Delivery tracking is unavailable.")
+    own = item["owner"] == sub
+    active = b["state"] == "Approved" and b.get("handoff") == "delivery" and b.get("deliveryStatus") == "Dispatched"
+    key = "delivery:" + listing + ":" + booking
+    if action == "trackingRead" and not active:
+        return {"point": None}
+    if action != "trackingRead":
+        check(own, "Only the delivery owner can share or stop location.")
+    old = store.get_item(Key={"id": key}, ConsistentRead=True).get("Item")
+    if action == "trackingRead":
+        if not old or old.get("expires", 0) <= now or old.get("revoked"):
+            return {"point": None}
+        return {"point": {k: old[k] for k in ("latE3", "lonE3", "updated", "expires")}}
+    try:
+        session = str(uuid.UUID(data["session"]))
+    except (ValueError, TypeError, KeyError, AttributeError):
+        raise Rejected("Invalid tracking session.")
+    if action == "trackingStop":
+        if not old or old.get("session") != session:
+            return {"stopped": True}
+        # Tombstone prevents a late update from reopening the stopped session.
+        row = dict(id=key, session=session, revoked=True, expires=now+120)
+    else:
+        check(active and data.get("consent") is True, "Share location only during an active delivery.")
+        lat, lon = data.get("latE3"), data.get("lonE3")
+        check(type(lat) is int and type(lon) is int and -90000 <= lat <= 90000 and -180000 <= lon <= 180000,
+              "Invalid approximate location.")
+        if action == "trackingUpdate":
+            check(old and old.get("session")==session and not old.get("revoked") and old.get("expires",0)>now,
+                  "Location sharing expired. Start again.")
+            check(now-old["updated"] >= 25,"Wait before updating the location.")
+        else:
+            check(not old or old.get("expires",0)<=now or old.get("session") != session,
+                  "Start a new sharing session.")
+            check(not old or old.get("revoked") or now-old.get("updated",0)>=25,
+                  "Location is already being shared. Wait before starting again.")
+        row = dict(id=key, session=session, latE3=lat, lonE3=lon, updated=now, expires=now+120)
+    row["revision"] = str(uuid.uuid4())
+    condition = (dict(ConditionExpression="#v = :old", ExpressionAttributeNames={"#v":"revision"},
+                      ExpressionAttributeValues={":old":old["revision"]}) if old else
+                 dict(ConditionExpression="attribute_not_exists(id)"))
+    store.put_item(Item=row, **condition)
+    return {"stopped": True} if action == "trackingStop" else {"point": {k: row[k] for k in ("latE3","lonE3","updated","expires")}}
+
+
 def transact(table, data, sub, staff, today, verified=lambda owner: False):
     action = data.get("action")
     if action == "eligibility":
@@ -343,6 +403,9 @@ def handler(event, context):
             groups = cognito.admin_list_groups_for_user(UserPoolId=os.environ["POOL"], Username=user["Username"])
             staff = any(g["GroupName"] in ("Moderator","Administrator") for g in groups["Groups"])
         table = boto3.resource("dynamodb").Table(os.environ["TABLE"])
+        if data.get("action") in TRACK_ACTIONS:
+            location_table = boto3.resource("dynamodb").Table(os.environ["VERIFICATION_TABLE"])
+            return reply(200, tracking(table, location_table, data, claims["sub"], int(datetime.now(timezone.utc).timestamp())))
         def verified(owner):
             import hashlib
             key = hashlib.sha256(owner.encode()).hexdigest()
