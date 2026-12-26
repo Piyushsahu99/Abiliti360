@@ -46,6 +46,12 @@ const returning =
   location.pathname === "/account" &&
   /[?&](?:code|error|state)=/.test(location.search);
 let failedRedirect = false;
+let pendingProviderHome = returning;
+export function consumeProviderReturn() {
+  const value = pendingProviderHome;
+  pendingProviderHome = false;
+  return value;
+}
 function scrub() {
   history.replaceState(history.state, "", "/account");
 }
