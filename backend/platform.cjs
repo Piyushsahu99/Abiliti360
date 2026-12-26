@@ -98,7 +98,50 @@ function summary({ network, rentals, care, community, organizations }, time) {
     digest: (user) => hash(JSON.stringify((changes.get(user) || []).sort())),
   };
 }
-exports.test = { endpoint, keys, authorization, summary };
+// Avatar payloads are small metadata-free JPEGs, never external URLs or SVGs.
+function validAvatar(value) {
+  if (
+    typeof value !== "string" ||
+    value.length > 10000 ||
+    !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)
+  )
+    return false;
+  const jpeg = Buffer.from(value.split(",")[1], "base64");
+  if (
+    jpeg.length < 16 ||
+    jpeg[0] !== 255 ||
+    jpeg[1] !== 216 ||
+    jpeg.at(-2) !== 255 ||
+    jpeg.at(-1) !== 217
+  )
+    return false;
+  let sizeSeen = false;
+  for (let offset = 2; offset + 4 <= jpeg.length;) {
+    if (jpeg[offset] !== 255) return false;
+    const tag = jpeg[offset + 1],
+      size = jpeg.readUInt16BE(offset + 2);
+    if (
+      size < 2 ||
+      offset + 2 + size > jpeg.length ||
+      (tag >= 225 && tag <= 239) ||
+      tag === 254
+    )
+      return false;
+    if (tag === 192 || tag === 194) {
+      if (
+        size < 8 ||
+        jpeg.readUInt16BE(offset + 5) !== 96 ||
+        jpeg.readUInt16BE(offset + 7) !== 96
+      )
+        return false;
+      sizeSeen = true;
+    }
+    if (tag === 218) return sizeSeen;
+    offset += 2 + size;
+  }
+  return false;
+}
+exports.test = { endpoint, keys, authorization, summary, validAvatar };
 exports.handler = async (event) => {
   const db = require("@aws-sdk/client-dynamodb");
   const { unmarshall, marshall } = require("@aws-sdk/util-dynamodb");
@@ -271,6 +314,30 @@ exports.handler = async (event) => {
   }
   if (!body || typeof body.action !== "string" || event.body.length > 16000)
     return reply(400, {});
+  if (
+    ["profilePhotoGet", "profilePhotoSave", "profilePhotoRemove"].includes(
+      body.action,
+    )
+  ) {
+    const id = "avatar:" + user;
+    try {
+      if (body.action === "profilePhotoGet") {
+        const row = await get(id);
+        return reply(200, { photo: validAvatar(row?.photo) ? row.photo : "" });
+      }
+      if (body.action === "profilePhotoSave") {
+        if (!validAvatar(body.photo)) return reply(400, {});
+        await put({ id, photo: body.photo });
+      } else {
+        await client.send(
+          new db.DeleteItemCommand({ TableName: table, Key: marshall({ id }) }),
+        );
+      }
+      return reply(200, {});
+    } catch {
+      return reply(503, {});
+    }
+  }
   if (body.action.startsWith("feedback")) {
     const feedback = require("./feedback.cjs");
     const groups = String(claims["cognito:groups"] || "").split(/[,\s"\[\]]+/);
