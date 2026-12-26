@@ -104,7 +104,7 @@ print(json.dumps([table.rows,response]))
   await field("Email", sub + "@example.invalid");
   await field("Password", "Only-For-Tests!123");
   await click("Sign in");
-  await p.getByRole("button", { name: "Sign out" }).waitFor();
+  await p.waitForURL(base);
   await p.goto(base + (sub === "staff" ? "admin" : "organizations"));
   await p.getByRole("button", { name: "Refresh", exact: true }).waitFor();
   const check = async () => {
