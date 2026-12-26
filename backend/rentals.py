@@ -199,7 +199,11 @@ def change(item, data, sub, staff, today):
             check(b["start"] >= today.isoformat(), "The requested start date has passed.")
             check(not any(x["state"] in BLOCKING and overlap(x, b) for x in bookings),
                   "Those dates are already booked.")
-            b.update(state="Approved", pickup=field(data, "pickup", 160))
+            mode = data.get("handoff", "pickup")
+            check(mode in ("pickup", "delivery"))
+            b.update(state="Approved", pickup=field(data, "pickup", 160), handoff=mode)
+            if mode == "delivery":
+                b["deliveryStatus"] = "Preparing"
             for other in bookings:
                 if other["state"] == "Pending" and overlap(other, b):
                     other["state"] = "Declined"
@@ -208,8 +212,18 @@ def change(item, data, sub, staff, today):
             b["state"] = "Declined"
         elif action == "cancel":
             check((borrower and state in ("Pending", "Approved")) or (own and state == "Approved"))
+            check(b.get("deliveryStatus") != "Dispatched", "Delivery is already dispatched; coordinate receipt and return.")
             b["state"] = "Cancelled"
+        elif action == "dispatch":
+            check(own and state == "Approved" and b.get("handoff") == "delivery" and b.get("deliveryStatus") == "Preparing")
+            b["deliveryStatus"] = "Dispatched"
+            b["dispatchedAt"] = datetime.now(timezone.utc).isoformat()
+        elif action == "delivered":
+            check(borrower and state == "Approved" and b.get("deliveryStatus") == "Dispatched")
+            check(not any(x["state"] in ("Collected", "Return requested") for x in bookings))
+            b.update(state="Collected", deliveryStatus="Received", receivedAt=datetime.now(timezone.utc).isoformat())
         elif action == "collect":
+            check(b.get("handoff", "pickup") == "pickup")
             check(own and state == "Approved" and b["start"] <= today.isoformat() <= b["end"])
             check(not any(x["state"] in ("Collected", "Return requested") for x in bookings),
                   "Confirm return of the previous rental first.")
@@ -249,7 +263,12 @@ def visible(item, sub, staff, offers=False):
     return result
 
 
-def transact(table, data, sub, staff, today):
+def transact(table, data, sub, staff, today, verified=lambda owner: False):
+    action = data.get("action")
+    if action == "eligibility":
+        return {"eligible": verified(sub)}
+    if action in ("create", "resume", "release"):
+        check(verified(sub), "Verify your identity, PwD credential or organization before listing equipment.")
     if data.get("action") in ("list","offers"):
         params = dict(Limit=25, ConsistentRead=True)
         if data.get("cursor"):
@@ -286,6 +305,8 @@ def transact(table, data, sub, staff, today):
         key = data.get("id")
         check(isinstance(key, str) and len(key) == 36)
         before = table.get_item(Key={"id": key}, ConsistentRead=True).get("Item")
+    if action == "publish":
+        check(before and verified(before["owner"]), "The listing owner needs an active verification.")
     item = change(before, data, sub, staff, today)
     version = item.get("version", 0)
     item["version"] = version + 1
@@ -322,7 +343,19 @@ def handler(event, context):
             groups = cognito.admin_list_groups_for_user(UserPoolId=os.environ["POOL"], Username=user["Username"])
             staff = any(g["GroupName"] in ("Moderator","Administrator") for g in groups["Groups"])
         table = boto3.resource("dynamodb").Table(os.environ["TABLE"])
-        return reply(200, transact(table, data, claims["sub"], staff, datetime.now(IST).date()))
+        def verified(owner):
+            import hashlib
+            key = hashlib.sha256(owner.encode()).hexdigest()
+            resource = boto3.resource("dynamodb")
+            proof_table = resource.Table(os.environ["VERIFICATION_TABLE"])
+            current = int(datetime.now(timezone.utc).timestamp())
+            for source in ("identity", "locker"):
+                proof = proof_table.get_item(Key={"id": source + ":" + key}, ConsistentRead=True).get("Item", {})
+                if proof.get("state") == "approved" and proof.get("expires", 0) > current:
+                    return True
+            org = resource.Table(os.environ["ORGANIZATION_TABLE"]).get_item(Key={"id": key}, ConsistentRead=True).get("Item", {})
+            return org.get("status") == "Approved"
+        return reply(200, transact(table, data, claims["sub"], staff, datetime.now(IST).date(), verified))
     except Rejected as error:
         return reply(400, {"error":str(error)})
     except (TypeError, ValueError):
