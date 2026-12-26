@@ -30,30 +30,33 @@ try {
   await page.goto(base + "caregivers");
   await page.getByRole("heading", { name: "Caregiver Support", level: 1 }).waitFor();
   assert.equal(await page.getByText("This page could not open").count(), 0);
-  // The workspace search button is hidden in the mobile layout; check its\n  // focus restoration at a viewport where the control is actually visible.\n  await page.setViewportSize({ width: 1280, height: 844 });
-  await page.reload();
-  await page.getByRole("heading", { name: "Caregiver Support", level: 1 }).waitFor();
-  const search = page.getByRole("button", { name: "Search services" });
+  // Use the service search on the landing page, where it is available at
+  // every viewport. The workspace header has a separate responsive menu.
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  desktop.setDefaultTimeout(10000);
+  await desktop.goto(base);
+  await desktop.waitForSelector("h1");
+  const search = desktop.getByRole("button", { name: "Search services" });
   await search.focus();
   await search.press("Enter");
-  const dialog = page.getByRole("dialog");
-  try {
-    await dialog.waitFor();
-  } catch (error) {
-    console.log("Dialog state", await page.evaluate(() => ({
-      dialogs: [...document.querySelectorAll("dialog")].map(d => ({ open: d.open, text: d.textContent?.slice(0, 100) })),
-      active: document.activeElement?.outerHTML.slice(0, 250),
-      body: document.body.innerText.slice(0, 1000)
-    })));
-    throw error;
-  }
-  assert.ok(await dialog.getAttribute("aria-labelledby"));
-  await page.keyboard.press("Escape");
+  const dialog = desktop.getByRole("dialog", { name: "Search services" });
+  await dialog.waitFor();
+  const titleId = await dialog.getAttribute("aria-labelledby");
+  assert.ok(titleId);
+  assert.equal(await dialog.evaluate((node) => document.getElementById(node.getAttribute("aria-labelledby"))?.textContent), "Search services");
+  await desktop.getByRole("searchbox", { name: "Find a service" }).fill("wheelchair");
+  await dialog.locator('a[href="/equipment"]').waitFor();
+  await desktop.keyboard.press("Escape");
   await dialog.waitFor({ state: "detached" });
-  assert.equal(
-    await page.evaluate(() => document.activeElement?.textContent?.trim()),
-    "Search services",
-  );
+  assert.equal(await search.evaluate(node => node === document.activeElement), true);
+
+  // Verify the actual reload control independently from dashboard navigation.
+  await page.route("**/assets/Caregivers-*.js", (r) => r.abort());
+  await page.reload();
+  await page.getByRole("heading", { name: "This page could not open" }).waitFor();
+  await page.unroute("**/assets/Caregivers-*.js");
+  await page.getByRole("button", { name: "Reload page" }).click();
+  await page.getByRole("heading", { name: "Caregiver Support", level: 1 }).waitFor();
   console.log(
     "PASS: lazy-route failure, dashboard recovery, reload recovery, accessible dialog and Escape focus restoration",
   );
