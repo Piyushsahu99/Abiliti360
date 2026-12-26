@@ -26,7 +26,7 @@ class Table:
 class TestRentals(unittest.TestCase):
     def call(self, actor, action, **data):
         return transact(self.table, dict(action=action,id=self.id,**data),actor,
-                        actor=="staff",date(2026,12,14))
+                        actor=="staff",date(2026,12,14),lambda owner: owner in ("owner","staff","family","seller"))
 
     def setUp(self):
         self.table = Table()
@@ -34,6 +34,20 @@ class TestRentals(unittest.TestCase):
         self.id = self.call("owner","create",ownerConfirmed=True,shape="chair",city="Kanpur",area="Civil Lines",
                             condition="Good",title="Wheelchair",rate=25,start="2026-12-14",
                             end="2027-01-15")["item"]["id"]
+
+    def test_verification_and_delivery(self):
+        self.assertFalse(transact(self.table, {"action":"eligibility"}, "unverified", False, date(2026,12,14))["eligible"])
+        self.assertRaises(Rejected, transact, self.table, {"action":"create"}, "unverified", False, date(2026,12,14))
+        self.call("staff","publish")
+        self.call("borrower","request",start="2026-12-14",end="2026-12-15")
+        booking=self.table.item["bookings"][0]["id"]
+        self.call("owner","approve",booking=booking,pickup="Public library",handoff="delivery")
+        self.assertRaises(Rejected,self.call,"borrower","dispatch",booking=booking)
+        self.call("owner","dispatch",booking=booking)
+        self.assertRaises(Rejected,self.call,"owner","delivered",booking=booking)
+        self.assertRaises(Rejected,self.call,"other","delivered",booking=booking)
+        self.call("borrower","delivered",booking=booking)
+        self.assertEqual(self.table.item["bookings"][0]["deliveryStatus"],"Received")
 
     def test_owner_confirmation(self):
         self.assertRaises(Rejected,self.call,"owner","create",shape="chair",city="Kanpur",

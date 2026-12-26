@@ -34,11 +34,13 @@ type Cursor = Partial<Record<Kind, string | null>>;
 function Compose({
   kind,
   parent,
+  room,
   done,
   cancel,
 }: {
   kind: Kind;
   parent?: Entry;
+  room?: string;
   done: () => void;
   cancel: () => void;
 }) {
@@ -51,6 +53,7 @@ function Compose({
     const form = new FormData(e.currentTarget);
     const data: Record<string, string> = {};
     for (const [k, v] of form) data[k] = String(v).trim();
+    if (kind === "Post" && room) data.region = room;
     if (!Object.values(data).every(safe))
       return setError("Complete each field without contact details or links.");
     if (parent) {
@@ -85,6 +88,11 @@ function Compose({
             : copy("Report content")}
       </h2>
       {parent && <p>{parent.data.title || parent.data.body}</p>}
+      {kind === "Post" && room && (
+        <p>
+          Group: <strong>{room}</strong>
+        </p>
+      )}
       <p>
         {kind === "ModerationReport"
           ? copy("Only moderators can review your report.")
@@ -193,6 +201,38 @@ function Board({ staff }: { staff: boolean }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
+  const [room, setRoom] = useState("");
+  const [roomType, setRoomType] = useState<"city" | "train">("city");
+  const [city, setCity] = useState("");
+  const [train, setTrain] = useState("");
+  const [tripDate, setTripDate] = useState("");
+  function openGroup(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const value =
+      roomType === "city"
+        ? "City: " + city.trim()
+        : "Train " +
+          train +
+          " on " +
+          new Date(tripDate + "T12:00:00Z").toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC",
+          });
+    if (
+      !safe(value) ||
+      (roomType === "city" && !/^[\p{L} .'-]{2,45}$/u.test(city.trim())) ||
+      (roomType === "train" &&
+        (!/^\d{5}$/.test(train) ||
+          !tripDate ||
+          !Number.isFinite(Date.parse(tripDate))))
+    )
+      return;
+    setRoom(value);
+    setFilter("");
+    if (view !== "shared") void load("shared");
+  }
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState<{ kind: Kind; parent?: Entry } | null>(
     null,
@@ -280,10 +320,13 @@ function Board({ staff }: { staff: boolean }) {
   const query = filter.trim().toLowerCase();
   const visibleRows = rows.filter(
     (i) =>
-      !query ||
-      [i.data.title, i.data.body, i.data.topic].some((value) =>
-        value?.toLowerCase().includes(query),
-      ),
+      (view !== "shared" ||
+        !room ||
+        i.data.region?.toLowerCase() === room.toLowerCase()) &&
+      (!query ||
+        [i.data.title, i.data.body, i.data.topic, i.data.region].some((value) =>
+          value?.toLowerCase().includes(query),
+        )),
   );
   const more = Object.values(cursor).some(Boolean);
   return (
@@ -329,6 +372,7 @@ function Board({ staff }: { staff: boolean }) {
       {draft ? (
         <Compose
           {...draft}
+          room={room}
           cancel={() => setDraft(null)}
           done={() => {
             setDraft(null);
@@ -369,6 +413,95 @@ function Board({ staff }: { staff: boolean }) {
               {copy("Refresh")}
             </button>
           </nav>
+          {view === "shared" && (
+            <section className="thread">
+              <h2>{t("Support groups", "सहायता समूह")}</h2>
+              <p>
+                {t(
+                  "Create or open a moderated discussion group. Train groups use train number and journey date, never PNR, ticket, coach or seat details. Members can see group posts after moderation.",
+                  "शहर या ट्रेन के सहायता समूह खोलें। पीएनआर, टिकट या सीट नंबर साझा न करें।",
+                )}
+              </p>
+              <form onSubmit={openGroup} className="compose">
+                <label>
+                  Group type
+                  <select
+                    value={roomType}
+                    onChange={(e) =>
+                      setRoomType(e.target.value as "city" | "train")
+                    }
+                  >
+                    <option value="city">City support</option>
+                    <option value="train">Train assistance</option>
+                  </select>
+                </label>
+                {roomType === "city" ? (
+                  <label>
+                    City
+                    <input
+                      required
+                      maxLength={45}
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                    />
+                  </label>
+                ) : (
+                  <>
+                    <label>
+                      Train number (5 digits)
+                      <input
+                        required
+                        inputMode="numeric"
+                        pattern="[0-9]{5}"
+                        maxLength={5}
+                        value={train}
+                        onChange={(e) => setTrain(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Journey date
+                      <input
+                        required
+                        type="date"
+                        value={tripDate}
+                        onChange={(e) => setTripDate(e.target.value)}
+                      />
+                    </label>
+                  </>
+                )}
+                <button type="submit" disabled={loading}>
+                  Open group
+                </button>
+              </form>
+              {room && (
+                <p>
+                  <strong>{room}</strong>{" "}
+                  <button type="button" onClick={() => setRoom("")}>
+                    All groups
+                  </button>{" "}
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => compose("Post")}
+                  >
+                    Start group discussion
+                  </button>
+                </p>
+              )}
+              {[...new Set(rows.map((i) => i.data.region).filter(Boolean))].map(
+                (name) => (
+                  <button
+                    type="button"
+                    key={name}
+                    aria-pressed={room === name}
+                    onClick={() => setRoom(name)}
+                  >
+                    {name}
+                  </button>
+                ),
+              )}
+            </section>
+          )}
           <label>
             {t("Search loaded discussions", "लोड हुई चर्चाएँ खोजें")}
             <input
@@ -421,6 +554,7 @@ function Board({ staff }: { staff: boolean }) {
                 <span className="badge">
                   {item.data.topic || names[item.kind]}
                 </span>
+                {item.data.region && <span>{item.data.region}</span>}
                 {mark(item.id)}
                 <span>{item.state}</span>
                 <time dateTime={item.created}>

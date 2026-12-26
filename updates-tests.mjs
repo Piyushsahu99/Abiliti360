@@ -312,7 +312,7 @@ async function actor(sub, width) {
   await field("Email", sub + "@example.invalid");
   await field("Password", "Only-For-Tests!123");
   await click("Sign in");
-  await p.getByRole("button", { name: "Sign out" }).waitFor();
+  await p.waitForURL(base);
   const check = async () => {
     assert(
       await p.evaluate(

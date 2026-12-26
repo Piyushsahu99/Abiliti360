@@ -1,4 +1,4 @@
-import { Trust } from "../auth/Trust";
+import { ProfilePhoto, Trust } from "../auth/Trust";
 import { useCopy } from "../copy";
 import { useLang, names } from "../language";
 import { Inbox, useUpdates, PrioritySummary } from "./Updates";
@@ -288,7 +288,7 @@ export function Account({ page, title }: { page: string; title: string }) {
           <span role="status">{copy("Loading profile…")}</span>
         ) : member === "unavailable" ? (
           <p role="alert">
-            {copy("Could not load your private profile.")}{" "}
+            {copy("Could not load your profile.")}{" "}
             <button type="button" onClick={retry}>
               {t("Retry profile", "प्रोफ़ाइल फिर लोड करें")}
             </button>{" "}
@@ -346,7 +346,7 @@ export function Account({ page, title }: { page: string; title: string }) {
           </Link>
           <Link to="/profile">
             <strong>
-              {signedIn ? t("Private", "निजी") : t("Device", "डिवाइस")}
+              {signedIn ? t("Account", "खाता") : t("Device", "डिवाइस")}
             </strong>
             <span>{t("Profile & preferences", "प्रोफ़ाइल और पसंद")}</span>
           </Link>
@@ -376,13 +376,18 @@ export function Account({ page, title }: { page: string; title: string }) {
           ))}
         </nav>
       )}
-      {signedIn && page === "profile" && <Trust />}
+      {signedIn && page === "profile" && (
+        <>
+          <ProfilePhoto key={member.identity} />
+          <Trust />
+        </>
+      )}
       {signedIn && (
         <section className="guide">
           <h2>
             {isDashboard
-              ? t("Private profile", "निजी प्रोफ़ाइल")
-              : profile?.nickname || t("Private profile", "निजी प्रोफ़ाइल")}
+              ? t("Profile", "प्रोफ़ाइल")
+              : profile?.nickname || t("Profile", "प्रोफ़ाइल")}
           </h2>
           <p>
             {t(
@@ -426,8 +431,8 @@ export function Account({ page, title }: { page: string; title: string }) {
           )}
           <Link to="/account">
             {profile
-              ? t("Edit private profile", "निजी प्रोफ़ाइल बदलें")
-              : t("Set up private profile", "निजी प्रोफ़ाइल बनाएँ")}
+              ? t("Edit profile", "प्रोफ़ाइल बदलें")
+              : t("Set up profile", "प्रोफ़ाइल बनाएँ")}
           </Link>
         </section>
       )}

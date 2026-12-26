@@ -331,3 +331,6 @@ These tests do not confirm a provider registration.
 3. Require a stable subject and verified email. Map email and email_verified from trusted claims. Do not map documents, groups or custom profile fields. Never merge accounts by email alone. Federated users see a disclosure above the sign-in buttons but do not receive the email registration consent attribute or a disability badge.
 4. Once the corresponding pool providers exist, keep the domain prefix and set LoginProviders to Google, DigiLocker or Both. The app callback and logout URL are https://abiliti360.amplify.app/account. Test with a dedicated account, including sign-out, existing email login and account separation.
 5. Build with VITE_COGNITO_DOMAIN set to the hostname without protocol and VITE_LOGIN_PROVIDERS set to Google, DigiLocker or Google,DigiLocker. Never put secrets in VITE variables. To disable, remove affected providers from the build and client configuration.
+
+### Member experience candidate
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the verified listing, photo, owner-arranged delivery and moderated city/train group rollout requirements. PNR, precise coordinates, unverified badges and fake courier tracking are not collected or fabricated.

@@ -112,3 +112,19 @@ assert(Buffer.byteLength(JSON.stringify(stack)) < 51200);
 console.log(
   "Passed 23 model policy checks, validation, pagination and resolver generation",
 );
+
+assert.throws(() =>
+  run("createPost", {
+    data: { title: "PNR 1234567890", body: "Help", topic: "Travel" },
+  }),
+);
+assert(
+  run("createPost", {
+    data: {
+      title: "Need assistance",
+      body: "Step-free station access",
+      topic: "Travel",
+      region: "Train 12345 on 26 Dec 2026",
+    },
+  }),
+);

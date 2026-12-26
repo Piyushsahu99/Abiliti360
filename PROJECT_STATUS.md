@@ -2,6 +2,16 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
+## Account, equipment and group experience — candidate
+
+- Successful email or configured OAuth sign-in returns members to the home page; account settings remain accessible. Email verification comes from Cognito. The account is not publicly editable; only the UI wording is simplified.
+- Optional profile avatar is a bounded, metadata-stripped JPEG saved under the authenticated user's hashed identifier in the existing platform table. It is removed with account deletion. Requires platform Lambda update. No public photo disclosure or identity inference.
+- Verified equipment eligibility checks current reviewed disability / DigiLocker proof, or approved organization record. Existing listed records and active bookings remain; new listings, publication and resume require current evidence. Requires rental Lambda and narrow GetItem grants on the existing proof and organization tables.
+- Equipment tracking supports optional owner-arranged delivery: preparing, owner confirms dispatch, recipient confirms receipt, then existing return workflow. No automatic driver assignment, GPS or ETA. Location permission is opt-in and uses approximate Kanpur/Lucknow city filtering on the device; no coordinates are stored.
+- Moderated group discussions use the existing shared post region field (city or train number + journey date). These are not private membership rooms or real-time chat; no PNR lookup. The resolver rejects long digit sequences and contact details in new posts/replies.
+- Phone OTP, issuer onboarding, private room membership and secure PNR or courier/GPS integration need separate provider setup, further tests and approval before any billable resource.
+- Backend rollout to existing platform/rental/community stacks before frontend merge; do not deploy a frontend that assumes these APIs until the backend checks succeed. No production changes made by this candidate.
+
 ## Session and member experience follow-up (release candidate)
 
 - Missing Cognito profile attributes now fail closed without signing out a member. Account, dashboard and community expose a retry; session/profile waits have a 15-second bound; verified profile data is still required, and explicitly unverified email still results in sign-out. Session-only credential storage and AWS token lifetimes are unchanged.

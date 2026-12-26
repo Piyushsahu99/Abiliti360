@@ -399,7 +399,12 @@ header .voiceLink {
 }
 .trustMark svg {
   flex: none;
-  color: var(--accent);
+  color: #075fcb;
+}
+@media (prefers-contrast: more) {
+  .trustMark svg {
+    color: currentColor;
+  }
 }
 .identityBox h2 {
   font-size: 1.25rem;

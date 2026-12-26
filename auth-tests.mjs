@@ -283,7 +283,9 @@ try {
     await field("Email").fill(email);
     await field("Password").fill(password);
     await click("Sign in");
-    await button("Save private profile").waitFor();
+    await p.waitForURL(base);
+    await p.goto(base + "account");
+    await button("Save profile").waitFor();
   }
   await p.goto(base + "dashboard");
   await p.getByText("On this device", { exact: true }).first().waitFor();
@@ -343,13 +345,13 @@ try {
   await p.getByRole("combobox", { name: "Reading speed" }).selectOption("slow");
   await p.getByRole("combobox", { name: "Speech language" }).selectOption("hi");
   await p.getByLabel("Read typed search results aloud too").check();
-  await click("Save private profile");
-  const confirmation = p.getByText("Private profile saved.");
+  await click("Save profile");
+  const confirmation = p.getByText("Profile saved.");
   await confirmation.waitFor();
   await p.waitForFunction(() =>
     Array.from(document.querySelectorAll("[role=status]")).some(
       (el) =>
-        el.textContent === "Private profile saved." &&
+        el.textContent === "Profile saved." &&
         el.getBoundingClientRect().bottom <= innerHeight &&
         el.getBoundingClientRect().top >= 0,
     ),
@@ -359,8 +361,8 @@ try {
   await p
     .getByRole("combobox", { name: "पढ़ने का पसंदीदा तरीका", exact: true })
     .selectOption({ label: "बड़े अक्षर" });
-  await click("निजी प्रोफ़ाइल सहेजें");
-  await p.getByText("निजी प्रोफ़ाइल सहेजी गई।").waitFor();
+  await click("प्रोफ़ाइल सहेजें");
+  await p.getByText("प्रोफ़ाइल सहेजी गई।").waitFor();
   await check();
   await click("English interface");
   assert.equal(
@@ -411,7 +413,7 @@ try {
     )),
   );
   await check();
-  await p.getByText("Edit private profile", { exact: true }).click();
+  await p.getByText("Edit profile", { exact: true }).click();
   await button("Sign out").waitFor();
   assert(attributes.some(({ Name }) => Name === "custom:memberProfile"));
   await p.reload();

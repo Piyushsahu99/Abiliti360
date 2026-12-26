@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { session } from "./client";
 import { Link } from "react-router-dom";
 import { BadgeCheck } from "lucide-react";
 import { useLang } from "../language";
@@ -89,11 +90,14 @@ export function Trust() {
           t("Checking…", "जाँच जारी है…")
         ) : state?.expires ? (
           <>
-            <span className="trustMark">
+            <span className="trustMark verifiedBlue">
               <BadgeCheck aria-hidden size={20} />
               {state.linked
-                ? t("DigiLocker account verified", "डिजिलॉकर खाता सत्यापित")
-                : t("Staff verified", "स्टाफ़ द्वारा सत्यापित")}
+                ? t(
+                    "Aadhaar availability verified via DigiLocker",
+                    "डिजिलॉकर से ई-आधार उपलब्धता सत्यापित",
+                  )
+                : t("PwD credential reviewed", "दिव्यांगता प्रमाण की जाँच हुई")}
             </span>{" "}
             · {t("Valid until ", "वैधता ")}
             {new Date(state.expires * 1000).toLocaleDateString("en-IN")}
@@ -187,6 +191,142 @@ export function Trust() {
           {t("Refresh verification", "सत्यापन फिर जाँचें")}
         </button>
       </div>
+    </section>
+  );
+}
+
+export function ProfilePhoto() {
+  const [photo, set] = useState("");
+  const [ready, setReady] = useState(false);
+  const [busy, lock] = useState(false);
+  const [error, fail] = useState("");
+  const owner = useRef("");
+  const alive = useRef(true);
+  async function refresh() {
+    lock(true);
+    fail("");
+    try {
+      const id = (await session()).tokens?.accessToken.payload.sub;
+      if (typeof id !== "string") throw Error();
+      owner.current = id;
+      const data = await platformCall("profilePhotoGet", undefined, {}, id);
+      if (alive.current) {
+        set(data.photo || "");
+        setReady(true);
+      }
+    } catch {
+      if (alive.current) fail("Profile photo unavailable. Try again.");
+    } finally {
+      if (alive.current) lock(false);
+    }
+  }
+  useEffect(() => {
+    alive.current = true;
+    if (connected) void refresh();
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  if (!connected) return null;
+  async function save(file: File | undefined) {
+    if (!file || !owner.current || busy) return;
+    const expected = owner.current;
+    lock(true);
+    fail("");
+    try {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 10000000)
+        throw Error();
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 96;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, 96, 96);
+      const side = Math.min(bitmap.width, bitmap.height);
+      ctx.drawImage(
+        bitmap,
+        (bitmap.width - side) / 2,
+        (bitmap.height - side) / 2,
+        side,
+        side,
+        0,
+        0,
+        96,
+        96,
+      );
+      bitmap.close();
+      let image = "";
+      for (const quality of [0.8, 0.6, 0.4, 0.2]) {
+        image = canvas.toDataURL("image/jpeg", quality);
+        if (image.length <= 10000) break;
+      }
+      if (!alive.current || image.length > 10000) throw Error();
+      await platformCall(
+        "profilePhotoSave",
+        undefined,
+        { photo: image },
+        expected,
+      );
+      if (alive.current) set(image);
+    } catch {
+      if (alive.current)
+        fail(
+          "Could not save photo. Choose a smaller JPEG, PNG or WebP and try again.",
+        );
+    } finally {
+      if (alive.current) lock(false);
+    }
+  }
+  async function remove() {
+    lock(true);
+    fail("");
+    try {
+      await platformCall("profilePhotoRemove", undefined, {}, owner.current);
+      if (alive.current) set("");
+    } catch {
+      if (alive.current) fail("Could not remove photo. Try again.");
+    } finally {
+      if (alive.current) lock(false);
+    }
+  }
+  return (
+    <section className="identityBox" aria-label="Profile photo">
+      <h2>Profile photo</h2>
+      {photo && (
+        <img src={photo} alt="Your profile photo" width={96} height={96} />
+      )}
+      <p>
+        Optional. Your photo is saved to your account, not published in
+        community posts.
+      </p>
+      {ready ? (
+        <>
+          <label>
+            Choose profile photo{" "}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={busy}
+              onChange={(e) => {
+                const file = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                void save(file);
+              }}
+            />
+          </label>
+          {photo && (
+            <button disabled={busy} type="button" onClick={remove}>
+              Remove photo
+            </button>
+          )}
+        </>
+      ) : (
+        <button disabled={busy} type="button" onClick={refresh}>
+          Retry photo
+        </button>
+      )}
+      {busy && <p role="status">Updating photo…</p>}
+      <p role="alert">{error}</p>
     </section>
   );
 }

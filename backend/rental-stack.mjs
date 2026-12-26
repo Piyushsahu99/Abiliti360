@@ -194,10 +194,41 @@ if (assistant) {
     ThrottlingRateLimit: 2,
   };
 }
+const rental = !assistant && !network && !discovery && !organizations && !care;
+if (rental) {
+  Object.assign(Resources.Service.Properties.Environment.Variables, {
+    VERIFICATION_TABLE: ref("VerificationTable"),
+    ORGANIZATION_TABLE: ref("OrganizationTable"),
+  });
+  Resources.Role.Properties.Policies[0].PolicyDocument.Statement.push({
+    Effect: "Allow",
+    Action: "dynamodb:GetItem",
+    Resource: [
+      sub(
+        "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${VerificationTable}",
+      ),
+      sub(
+        "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${OrganizationTable}",
+      ),
+    ],
+  });
+}
 console.log(
   JSON.stringify({
     AWSTemplateFormatVersion: "2010-09-09",
     Parameters: {
+      ...(rental
+        ? {
+            VerificationTable: {
+              Type: "String",
+              AllowedPattern: "[A-Za-z0-9_.-]+",
+            },
+            OrganizationTable: {
+              Type: "String",
+              AllowedPattern: "[A-Za-z0-9_.-]+",
+            },
+          }
+        : {}),
       ...(gemini
         ? {
             GeminiParameter: {

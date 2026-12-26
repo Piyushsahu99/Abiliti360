@@ -20,6 +20,7 @@ import {
   type Dates,
   connected,
   listings,
+  api,
   update,
   RentalError,
   categories,
@@ -48,6 +49,8 @@ const messages: Record<string, string> = {
   approve: "Booking approved. The borrower can now see the pickup details.",
   decline: "Request declined.",
   collect: "Collection recorded.",
+  dispatch: "Delivery dispatch recorded.",
+  delivered: "Delivery receipt confirmed.",
   return: "Return requested. The owner will confirm receipt.",
   confirm: "Return confirmed. The item is available again.",
   cancel: "Booking cancelled.",
@@ -91,6 +94,7 @@ function ListingForm({
         id: editor.item.id,
         booking: editor.booking.id,
         pickup: fields.pickup,
+        handoff: fields.handoff,
       });
     else save({ id: editor.item.id, start, end });
   }
@@ -187,6 +191,17 @@ function ListingForm({
             <p>
               {range(editor.booking)} {copy("· Total")}{" "}
               {amount(editor.item.rate * days(editor.booking))}
+            </p>
+            <label>
+              Handoff method
+              <select name="handoff">
+                <option value="pickup">Pickup</option>
+                <option value="delivery">Owner-arranged delivery</option>
+              </select>
+            </label>
+            <p>
+              Agree on a public handoff point. No courier or payment is booked
+              by Abiliti360.
             </p>
             <label>
               {copy("Public pickup point and time")}
@@ -316,6 +331,51 @@ function Marketplace({ staff }: { staff: boolean }) {
   const [items, setItems] = useState<Item[]>([]),
     [view, setView] = useState<View>("Browse"),
     [editor, setEditor] = useState<Editor | null>(null);
+  const [eligible, setEligible] = useState<boolean | null>(null);
+  const [locationMessage, setLocationMessage] = useState("");
+  const [locating, setLocating] = useState(false);
+  function nearby() {
+    if (!navigator.geolocation)
+      return setLocationMessage(
+        "Location is not available. Search by city instead.",
+      );
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        // Approximate supported city centres; no coordinates are transmitted or saved.
+        const cities = [
+          ["Kanpur", 26.45, 80.33],
+          ["Lucknow", 26.85, 80.95],
+        ] as const;
+        const closest = cities
+          .map(([city, lat, lon]) => ({
+            city,
+            distance: Math.hypot(
+              (coords.latitude - lat) * 111,
+              (coords.longitude - lon) * 111 * Math.cos((lat * Math.PI) / 180),
+            ),
+          }))
+          .sort((a, b) => a.distance - b.distance)[0];
+        if (closest.distance < 40 && coords.accuracy < 40000) {
+          setQuery(closest.city);
+          setLocationMessage(
+            "Showing equipment near " + closest.city + " (city-level filter).",
+          );
+        } else
+          setLocationMessage(
+            "No supported city detected. Search for your city manually.",
+          );
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        setLocationMessage(
+          "Location not available or permission denied. Search by city instead.",
+        );
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+    );
+  }
   const [query, setQuery] = useState(""),
     [order, sortBy] = useState("default"),
     [category, setCategory] = useState(""),
@@ -337,7 +397,12 @@ function Marketplace({ staff }: { staff: boolean }) {
     setError("");
     setNotice("");
     try {
-      setItems(await listings());
+      const [items, check] = await Promise.all([
+        listings(),
+        api<{ eligible: boolean }>({ action: "eligibility" }).catch(() => null),
+      ]);
+      setItems(items);
+      setEligible(check?.eligible ?? null);
     } catch {
       setError("Could not load equipment. Try Refresh or sign in again.");
     } finally {
@@ -434,7 +499,28 @@ function Marketplace({ staff }: { staff: boolean }) {
             {copy("Pickup ·")} {b.pickup}
           </p>
         )}
-        {b.state === "Approved" && (
+        {b.handoff === "delivery" && (
+          <section aria-label="Delivery tracking">
+            <h3>Delivery status</h3>
+            <ol>
+              {["Preparing", "Dispatched", "Received"].map((step, n) => (
+                <li
+                  key={step}
+                  aria-current={step === b.deliveryStatus ? "step" : undefined}
+                >
+                  {step}
+                  {["Preparing", "Dispatched", "Received"].indexOf(
+                    b.deliveryStatus || "",
+                  ) >= n
+                    ? " · Recorded"
+                    : " · Pending"}
+                </li>
+              ))}
+            </ol>
+            <p>Updated by the owner and recipient; not live courier GPS.</p>
+          </section>
+        )}
+        {b.state === "Approved" && b.handoff !== "delivery" && (
           <p>
             {copy(
               "Match the request number at pickup. The owner records collection.",
@@ -468,10 +554,20 @@ function Marketplace({ staff }: { staff: boolean }) {
           )}
           {i.mine &&
             b.state === "Approved" &&
+            b.handoff !== "delivery" &&
             b.start <= today() &&
             b.end >= today() &&
             button(i, "collect", "Mark collected", b)}
-          {((!i.mine && b.state === "Pending") || b.state === "Approved") &&
+          {i.mine &&
+            b.state === "Approved" &&
+            b.deliveryStatus === "Preparing" &&
+            button(i, "dispatch", "Mark dispatched", b)}
+          {!i.mine &&
+            b.state === "Approved" &&
+            b.deliveryStatus === "Dispatched" &&
+            button(i, "delivered", "Confirm delivery received", b)}
+          {((!i.mine && b.state === "Pending") ||
+            (b.state === "Approved" && b.deliveryStatus !== "Dispatched")) &&
             button(i, "cancel", "Cancel booking", b)}
           {!i.mine &&
             b.state === "Collected" &&
@@ -495,7 +591,7 @@ function Marketplace({ staff }: { staff: boolean }) {
             )}
           </p>
         </div>
-        {!editor && (
+        {!editor && eligible === true && (
           <button
             className="primary"
             disabled={busy}
@@ -506,10 +602,20 @@ function Marketplace({ staff }: { staff: boolean }) {
           </button>
         )}
       </div>
+      {eligible !== true && !busy && (
+        <p>
+          {eligible === false
+            ? "Only verified members or approved organizations can list equipment."
+            : "Listing eligibility could not be confirmed. Refresh to check again."}{" "}
+          <Link to="/profile">Verify your account</Link>
+          {" · "}
+          <Link to="/organizations">Organization portal</Link>
+        </p>
+      )}
       <EquipmentLinks />
       <p className="rent-note">
         {copy(
-          "Pickup only. Check condition and suitability before accepting. No online payments or delivery.",
+          "Pickup or owner-arranged delivery. Check condition and suitability before accepting. No online payments or courier booking.",
         )}
       </p>
       {editor ? (
@@ -572,6 +678,11 @@ function Marketplace({ staff }: { staff: boolean }) {
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
+              <button type="button" disabled={locating} onClick={nearby}>
+                <MapPin size={17} aria-hidden />
+                {locating ? "Checking location…" : "Use my location"}
+              </button>
+              <p role="status">{locationMessage}</p>
               <details className="rent-options">
                 <summary>
                   {copy("More filters")}

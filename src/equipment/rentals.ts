@@ -45,6 +45,10 @@ export type Booking = Dates & {
     | "Return requested"
     | "Returned";
   pickup?: string;
+  handoff?: "pickup" | "delivery";
+  deliveryStatus?: "Preparing" | "Dispatched" | "Received";
+  dispatchedAt?: string;
+  receivedAt?: string;
 };
 export type Item = Dates & {
   photo?: string;
