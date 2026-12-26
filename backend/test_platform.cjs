@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
-const { summary, authorization, endpoint, keys } =
+const { summary, authorization, endpoint, keys, validAvatar } =
   require("./platform.cjs").test;
 const url = "https://fcm.googleapis.com/fcm/send/test";
 assert(endpoint(url));
@@ -72,3 +72,7 @@ for (const name of ["alice", "bob"])
   assert.notEqual(first.digest(hash(name)), second.digest(hash(name)));
 assert.equal(first.digest(hash("third")), second.digest(hash("third")));
 console.log("Push URL, signature, counts and member isolation passed");
+
+assert(!validAvatar("https://example.org/face.jpg"));
+assert(!validAvatar("data:image/svg+xml;base64,PHN2Zz4="));
+assert(!validAvatar("data:image/jpeg;base64,AAAA"));
