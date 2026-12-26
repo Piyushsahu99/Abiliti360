@@ -192,21 +192,24 @@ export default function Chat() {
     "guide" | "device" | "notice" | "cloud" | "consent"
   >("guide");
   const [member, identify] = useState<string | null>(null);
+  const [sessionError, setSessionError] = useState(false);
+  const [sessionAttempt, retrySession] = useState(0);
   useEffect(() => {
     if (mode !== "consent") return;
     let live = true;
     identify(null);
+    setSessionError(false);
     chatSession()
       .then((token) => {
         if (live) identify(token?.payload.sub || "");
       })
       .catch(() => {
-        if (live) identify("");
+        if (live) setSessionError(true);
       });
     return () => {
       live = false;
     };
-  }, [mode]);
+  }, [mode, sessionAttempt]);
   const [device, setDevice] = useState(false);
   const [pending, wait] = useState("");
   const [notice, notify] = useState("");
@@ -426,7 +429,22 @@ export default function Chat() {
                 "हर सवाल, चिपकाया गया टेक्स्ट या आवाज़ से लिखा सवाल और पिछली दो Gemini बातचीत Google Gemini को जाएँगी। Google इनकी समीक्षा कर सकता है या इन्हें रख सकता है। निजी, मेडिकल, वित्तीय या पहचान की जानकारी न दें। आपकी प्रोफ़ाइल, ऑडियो और स्थानीय चैट शामिल नहीं हैं।",
               )}
             </p>
-            {member === null ? (
+            {sessionError ? (
+              <div>
+                <p role="alert">
+                  {t(
+                    "Could not check your session. Try again without signing out.",
+                    "सत्र की जाँच नहीं हुई। लॉग आउट किए बिना फिर कोशिश करें।",
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => retrySession((n) => n + 1)}
+                >
+                  {t("Retry session", "फिर कोशिश करें")}
+                </button>
+              </div>
+            ) : member === null ? (
               <p role="status">{t("Checking sign-in…", "लॉग इन जाँच रहे हैं…")}</p>
             ) : member ? (
               <button
@@ -488,6 +506,17 @@ export default function Chat() {
       </div>
       {mode !== "consent" && (
         <>
+          {!history.length && (
+            <p>
+              {t(
+                "Start with a suggested question or type your own. For peer advice, visit the community discussion.",
+                "सुझाया गया सवाल चुनें या अपना सवाल लिखें। साथियों की सलाह के लिए समुदाय देखें।",
+              )}{" "}
+              <Link to="/community">
+                {t("Community discussion", "समुदाय चर्चा")}
+              </Link>
+            </p>
+          )}
           <div
             role="log"
             ref={log}
@@ -593,6 +622,15 @@ export default function Chat() {
                 }}
               />
             </label>
+            <p>
+              {draft.length} /{" "}
+              {mode === "notice" ? 6000 : mode === "guide" ? 360 : 1200} ·{" "}
+              {mode !== "notice" &&
+                t(
+                  "Enter to send; Shift+Enter for a new line.",
+                  "भेजने के लिए Enter; नई पंक्ति के लिए Shift+Enter।",
+                )}
+            </p>
             <div className="exRow">
               <button className="primary" disabled={!!pending || !draft.trim()}>
                 <Send size={17} />
