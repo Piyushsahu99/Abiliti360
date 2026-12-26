@@ -501,7 +501,7 @@ function App() {
   const title = privateRoute
     ? id === "staff"
       ? "Staff access"
-      : "Private account"
+      : "Account"
     : id
       ? item?.[1] || "Page not found"
       : "Empowering every ability";
@@ -778,7 +778,7 @@ function App() {
             {(id === "profile" || id === "dashboard") && (
               <p className="mt-6">
                 <Link className="secondary" to="/account">
-                  {copy("Private account")}
+                  {copy("Account")}
                 </Link>
               </p>
             )}
