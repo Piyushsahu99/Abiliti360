@@ -103,10 +103,11 @@ try {
     const success = mode === provider;
     await (
       success
-        ? p.getByRole("button", { name: "Sign out", exact: true })
+        ? p.getByRole("link", { name: "Abiliti360 home" })
         : p.getByText(/Provider sign-in was cancelled/)
     ).waitFor();
-    assert.equal(p.url(), base + "account");
+    if (success) await p.waitForURL(base);
+    else assert.equal(p.url(), base + "account");
     assert.equal(exchanges, success ? 1 : 0);
     console.log("Passed", mode);
     if (mode === "Google") {
