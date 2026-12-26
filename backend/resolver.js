@@ -35,7 +35,12 @@ export function request(ctx) {
         expressionNames: { "#k": mine ? "owner" : "bucket" },
         expressionValues: map({ ":key": partition }),
       },
-      limit: limit > 50 ? 50 : limit !== null && limit !== undefined && limit < 1 ? 1 : limit ?? 20,
+      limit:
+        limit > 50
+          ? 50
+          : limit !== null && limit !== undefined && limit < 1
+            ? 1
+            : (limit ?? 20),
       nextToken: nextToken ?? null,
       scanIndexForward: false,
     };
@@ -63,6 +68,19 @@ export function request(ctx) {
           !util.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}", text)
         )
           util.error("Use YYYY-MM-DD", "Validation");
+        if (
+          ["Post", "Comment"].includes(kind) &&
+          ["title", "body", "region"].includes(key) &&
+          (util.matches(
+            "[\\s\\S]*[0-9](?:[\\s().+\\-]*[0-9]){6}[\\s\\S]*",
+            text,
+          ) ||
+            util.matches("[\\s\\S]*(@|https?://|www[.])[\\s\\S]*", text))
+        )
+          util.error(
+            "Do not include PNR, phone numbers, identity numbers or links.",
+            "Validation",
+          );
         clean[key] = text;
       }
     }
@@ -113,7 +131,7 @@ export function request(ctx) {
         expression: publish
           ? "SET #s = :state, #b = :bucket"
           : "SET #s = :state REMOVE #b",
-        expressionNames: { "#s": "state", "#b":"bucket" },
+        expressionNames: { "#s": "state", "#b": "bucket" },
         expressionValues: map(
           publish
             ? { ":state": "published", ":bucket": published }
