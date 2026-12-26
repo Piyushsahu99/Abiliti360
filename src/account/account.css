@@ -77,3 +77,30 @@
 .accountView button {
   margin-right: 0.5rem;
 }
+
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.dashboard-summary a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 44px;
+}
+.dashboard-summary strong {
+  font-size: 1.35rem;
+}
+.accountView progress {
+  display: block;
+  width: 100%;
+  max-width: 18rem;
+  accent-color: var(--accent);
+}
