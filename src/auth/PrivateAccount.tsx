@@ -10,7 +10,7 @@ import { useLang } from "../language";
 import Horizon from "../Horizon";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import * as auth from "./client";
 import { ProviderLogin } from "./ProviderLogin";
 import { fields, reading, readProfile } from "./profile";
@@ -27,6 +27,8 @@ type Step = keyof typeof labels;
 
 export default function PrivateAccount({ staff }: { staff: boolean }) {
   const copy = useCopy();
+  const navigate = useNavigate();
+  const pendingHome = useRef(false);
 
   const { t } = useLang();
 
@@ -87,6 +89,11 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
       );
     setUser(account);
     setRole(staff && account ? await auth.staffAccess() : null);
+    const providerReturn = auth.consumeProviderReturn();
+    if (!staff && account && (pendingHome.current || providerReturn)) {
+      pendingHome.current = false;
+      navigate("/", { replace: true });
+    }
   }
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -181,6 +188,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                     platformCall("feedbackClear"),
                     platformCall("trustRemove"),
                     platformCall("identityRemove"),
+                    platformCall("profilePhotoRemove"),
                   ]
                 : []),
             ]);
@@ -236,7 +244,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           return setError("Enter a display name and keep your entries short.");
         await auth.save(profile);
         setUser({ ...user, profile });
-        setNotice("Private profile saved.");
+        setNotice("Profile saved.");
       } else if (step === "register") {
         const result = await auth.register(address, password);
         change(
@@ -259,6 +267,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
         if (!(await auth.login(address, password)))
           return change("verify", "Verify your email before signing in.");
         form.reset();
+        pendingHome.current = true;
         await restore();
         heading.current?.focus();
       }
@@ -301,9 +310,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
       <div className="entry-form">
         <div className="entry-label">
           <ShieldCheck size={18} />
-          {staff
-            ? t("Staff access", "कर्मचारी लॉग इन")
-            : t("Private account", "निजी खाता")}
+          {staff ? t("Staff access", "कर्मचारी लॉग इन") : t("Account", "खाता")}
         </div>
         <h1 ref={heading} tabIndex={-1}>
           {staff
@@ -311,7 +318,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
             : user
               ? t("Your account", "आपका खाता")
               : !auth.enabled
-                ? t("Private account", "निजी खाता")
+                ? t("Account", "खाता")
                 : step === "login"
                   ? t("Welcome back", "आपका स्वागत है")
                   : t(
@@ -663,7 +670,11 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                     ) : (
                       <>
                         <p id="member-details" tabIndex={-1}>
-                          {copy("Signed in as")} {user.email}
+                          {copy("Signed in as")} {user.email}{" "}
+                          <span className="trustMark">
+                            <ShieldCheck size={17} aria-hidden />
+                            {t("Email verified", "ईमेल सत्यापित")}
+                          </span>
                         </p>
                         <button
                           className="secondary"
@@ -702,8 +713,8 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           <>
                             <h2>
                               {user.profile
-                                ? copy("Edit private profile")
-                                : copy("Set up your private profile")}
+                                ? copy("Edit profile")
+                                : copy("Set up your profile")}
                             </h2>
                             <p>
                               {copy("Community member")}
@@ -815,7 +826,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                               </Link>
                             </fieldset>
                             <button className="primary">
-                              {copy("Save private profile")}
+                              {copy("Save profile")}
                             </button>
                             <div ref={feedback}>
                               <div role="status">
