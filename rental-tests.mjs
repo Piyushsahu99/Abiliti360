@@ -59,7 +59,7 @@ from test_rentals import Table
 from rentals import transact, datetime, IST
 table=Table()
 table.item,user,data=json.load(sys.stdin)
-response=transact(table,data,user,user=="staff",datetime.now(IST).date())
+response=transact(table,data,user,user=="staff",datetime.now(IST).date(),lambda owner: owner in ("owner","staff"))
 print(json.dumps([table.item,response]))
 `,
           ],
@@ -105,7 +105,7 @@ print(json.dumps([table.item,response]))
   await field("Email", sub + "@example.invalid");
   await field("Password", "Only-For-Tests!123");
   await click("Sign in");
-  await p.getByRole("button", { name: "Sign out" }).waitFor();
+  await p.waitForURL(base);
   await p.goto(base + "equipment");
   await show("Member marketplace");
   const check = async () => {
