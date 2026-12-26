@@ -202,6 +202,8 @@ function Board({ staff }: { staff: boolean }) {
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
   const [room, setRoom] = useState("");
+  const [autoRefresh, setAutoRefresh] = useState(false);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   const [roomType, setRoomType] = useState<"city" | "train">("city");
   const [city, setCity] = useState("");
   const [train, setTrain] = useState("");
@@ -230,6 +232,7 @@ function Board({ staff }: { staff: boolean }) {
     )
       return;
     setRoom(value);
+    setAutoRefresh(false);
     setFilter("");
     if (view !== "shared") void load("shared");
   }
@@ -242,7 +245,9 @@ function Board({ staff }: { staff: boolean }) {
     setError("");
     setLoading(true);
     setDeleting("");
+    if (more || next !== "shared") setAutoRefresh(false);
     if (!more) {
+      setHistoryLoaded(false);
       setView(next);
       if (next !== view) {
         setItems([]);
@@ -263,6 +268,7 @@ function Board({ staff }: { staff: boolean }) {
             ...(await list(next, k, more ? cursor[k] : null)),
           })),
       );
+      if (more) setHistoryLoaded(true);
       setCursor(Object.fromEntries(pages.map((p) => [p.kind, p.nextToken])));
       setItems((prev) =>
         Array.from(
@@ -274,6 +280,7 @@ function Board({ staff }: { staff: boolean }) {
         ).sort((a, b) => b.created.localeCompare(a.created)),
       );
     } catch {
+      setAutoRefresh(false);
       setError(
         "Could not update discussions. Previously loaded items remain visible. Try Refresh.",
       );
@@ -284,6 +291,15 @@ function Board({ staff }: { staff: boolean }) {
   useEffect(() => {
     void load("shared");
   }, []);
+  // Opt-in: only refresh approved shared pages in the foreground, and
+  // never replace a member's draft, review queue or paginated history.
+  useEffect(() => {
+    if (!autoRefresh || !room || view !== "shared" || draft || loading) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void load("shared");
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [autoRefresh, room, view, draft, loading]);
   async function act(item: Entry, approve?: boolean) {
     setLoading(true);
     setError("");
@@ -476,7 +492,13 @@ function Board({ staff }: { staff: boolean }) {
               {room && (
                 <p>
                   <strong>{room}</strong>{" "}
-                  <button type="button" onClick={() => setRoom("")}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRoom("");
+                      setAutoRefresh(false);
+                    }}
+                  >
                     All groups
                   </button>{" "}
                   <button
@@ -488,13 +510,38 @@ function Board({ staff }: { staff: boolean }) {
                   </button>
                 </p>
               )}
+              {room && (
+                <div className="line">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={autoRefresh}
+                      disabled={historyLoaded}
+                      onChange={(e) => setAutoRefresh(e.target.checked)}
+                    />
+                    {t(
+                      "Auto-refresh group every minute",
+                      "हर मिनट समूह अपडेट करें",
+                    )}
+                  </label>
+                  <p>
+                    {t(
+                      "Updates approved posts while this page is visible. Loading more history pauses automatic refresh until you select Refresh. This is not instant chat.",
+                      "यह पेज खुला होने पर स्वीकृत पोस्ट अपडेट होती हैं। पुरानी पोस्ट लोड करने पर अपडेट रुकता है; फिर Refresh चुनें। यह तुरंत चैट नहीं है।",
+                    )}
+                  </p>
+                </div>
+              )}
               {[...new Set(rows.map((i) => i.data.region).filter(Boolean))].map(
                 (name) => (
                   <button
                     type="button"
                     key={name}
                     aria-pressed={room === name}
-                    onClick={() => setRoom(name)}
+                    onClick={() => {
+                      setRoom(name);
+                      setAutoRefresh(false);
+                    }}
                   >
                     {name}
                   </button>
