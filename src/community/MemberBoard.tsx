@@ -5,7 +5,7 @@ import { useCopy } from "../copy";
 import { useState, useEffect, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { MessagesSquare, Plus, RefreshCw } from "lucide-react";
-import { useMemberProfile } from "../account/useMemberProfile";
+import { useMemberSession } from "../account/useMemberProfile";
 import { safe, topics } from "./model";
 import {
   connected,
@@ -192,6 +192,7 @@ function Board({ staff }: { staff: boolean }) {
   const [cursor, setCursor] = useState<Cursor>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("");
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState<{ kind: Kind; parent?: Entry } | null>(
     null,
@@ -203,8 +204,11 @@ function Board({ staff }: { staff: boolean }) {
     setDeleting("");
     if (!more) {
       setView(next);
-      setItems([]);
-      setCursor({});
+      if (next !== view) {
+        setItems([]);
+        setCursor({});
+        setFilter("");
+      }
     }
     try {
       const kinds: Kind[] =
@@ -230,7 +234,9 @@ function Board({ staff }: { staff: boolean }) {
         ).sort((a, b) => b.created.localeCompare(a.created)),
       );
     } catch {
-      setError("Unable to load discussions. Refresh or sign in again.");
+      setError(
+        "Could not update discussions. Previously loaded items remain visible. Try Refresh.",
+      );
     } finally {
       setLoading(false);
     }
@@ -271,6 +277,14 @@ function Board({ staff }: { staff: boolean }) {
     window.scrollTo(0, 0);
   }
   const rows = items.filter((i) => view !== "shared" || i.kind === "Post");
+  const query = filter.trim().toLowerCase();
+  const visibleRows = rows.filter(
+    (i) =>
+      !query ||
+      [i.data.title, i.data.body, i.data.topic].some((value) =>
+        value?.toLowerCase().includes(query),
+      ),
+  );
   const more = Object.values(cursor).some(Boolean);
   return (
     <div className="community">
@@ -305,6 +319,9 @@ function Board({ staff }: { staff: boolean }) {
             </button>
             <Link className="secondary" to="/dashboard">
               {copy("Dashboard")}
+            </Link>
+            <Link className="secondary" to="/chat">
+              {t("Support chat", "सहायता चैट")}
             </Link>
           </div>
         )}
@@ -352,7 +369,31 @@ function Board({ staff }: { staff: boolean }) {
               {copy("Refresh")}
             </button>
           </nav>
-          <p role="status">{loading ? copy("Updating community…") : notice}</p>
+          <label>
+            {t("Search loaded discussions", "लोड हुई चर्चाएँ खोजें")}
+            <input
+              type="search"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </label>
+          <p role="status">
+            {loading
+              ? copy("Updating community…")
+              : notice ||
+                t(
+                  `${visibleRows.length} of ${rows.length} loaded items`,
+                  `${rows.length} में से ${visibleRows.length} लोड हुए परिणाम`,
+                )}
+          </p>
+          {query && !visibleRows.length && rows.length > 0 && (
+            <p>
+              {t(
+                "No matching loaded items. Try another search.",
+                "कोई मिलता-जुलता परिणाम नहीं। दूसरा शब्द खोजें।",
+              )}
+            </p>
+          )}
           <p role="alert">{error}</p>
           {!loading && !error && !rows.length && (
             <section className="thread">
@@ -374,7 +415,7 @@ function Board({ staff }: { staff: boolean }) {
               </p>
             </section>
           )}
-          {rows.map((item) => (
+          {visibleRows.map((item) => (
             <article className="thread" key={item.id}>
               <div className="line">
                 <span className="badge">
@@ -507,13 +548,16 @@ export default function MemberBoard({
 }) {
   const copy = useCopy();
 
-  const member = useMemberProfile(connected);
+  const { member, retry } = useMemberSession(connected);
   if (member === "loading")
     return <p role="status">{copy("Opening community…")}</p>;
   if (member === "unavailable")
     return (
       <p role="alert">
         {copy("Could not load your session.")}{" "}
+        <button type="button" onClick={retry}>
+          {copy("Check session again")}
+        </button>{" "}
         <Link to="/account">{copy("Check your account")}</Link>
       </p>
     );
@@ -533,6 +577,7 @@ export default function MemberBoard({
     );
   return (
     <Board
+      key={member.identity}
       staff={member.groups.some(
         (g) => g === "Moderator" || g === "Administrator",
       )}
