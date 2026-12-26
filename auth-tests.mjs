@@ -113,6 +113,7 @@ const errors = [],
 try {
   const p = await b.newPage({ viewport: { width: 320, height: 840 } });
   p.setDefaultTimeout(7000);
+  await p.clock.install();
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (
@@ -450,6 +451,29 @@ try {
   await click("Review queue");
   await click("Approve");
   await click("Discussion");
+  await p.getByText("Use the north gate.").waitFor();
+  await field("City").fill("Kanpur");
+  await click("Open group");
+  const auto = p.getByLabel("Auto-refresh group every minute");
+  assert.equal(await auto.isChecked(), false);
+  await auto.check();
+  const groupPost = {
+    id: "group-refresh-test",
+    kind: "Post",
+    state: "published",
+    created: new Date().toISOString(),
+    data: JSON.stringify({
+      title: "New approved group question",
+      body: "Test only",
+      region: "City: Kanpur",
+    }),
+  };
+  entries.push(groupPost);
+  await p.clock.fastForward(61000);
+  await p.getByText("New approved group question", { exact: true }).waitFor();
+  await click("All groups");
+  entries.splice(entries.indexOf(groupPost), 1);
+  await click("Refresh");
   await p.getByText("Use the north gate.").waitFor();
   const search = p.getByLabel("Search loaded discussions");
   await search.fill("nonexistent");
