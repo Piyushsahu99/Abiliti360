@@ -102,21 +102,39 @@ if (enabled) {
 
 // Share only concurrent reads for the same signed-in session. Never cache a profile after completion.
 const inFlight = new Map<string, ReturnType<typeof fetchUserAttributes>>();
+// Bound the UI wait without cancelling SDK refresh or deleting session tokens.
+function withDeadline<T>(request: Promise<T>): Promise<T> {
+  let timer: number;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(
+      () => reject(new Error("Session check timed out")),
+      15000,
+    );
+  });
+  return Promise.race([request, timeout]).finally(() => clearTimeout(timer));
+}
+export const session = () => withDeadline(fetchAuthSession());
+
 export async function current() {
-  const session = await fetchAuthSession();
-  if (!session.tokens) return null;
-  const key = session.tokens.accessToken.toString();
+  const active = await session();
+  if (!active.tokens) return null;
+  const key = active.tokens.accessToken.toString();
   let request = inFlight.get(key);
   if (!request) {
-    request = fetchUserAttributes().finally(() => inFlight.delete(key));
+    request = withDeadline(fetchUserAttributes()).finally(() =>
+      inFlight.delete(key),
+    );
     inFlight.set(key, request);
   }
   const attrs = await request;
-  if (!attrs.email || attrs.email_verified !== "true") {
+  if (attrs.email_verified === "false") {
     await signOut();
     throw new Error("Unverified email");
   }
-  const groups = session.tokens.accessToken.payload["cognito:groups"];
+  // Missing attributes may be a transient service response. Fail closed without discarding tokens.
+  if (!attrs.email || attrs.email_verified !== "true")
+    throw new Error("Profile temporarily unavailable");
+  const groups = active.tokens.accessToken.payload["cognito:groups"];
   return {
     email: attrs.email,
     profile: readProfile(attrs["custom:memberProfile"]),
