@@ -481,6 +481,11 @@ try {
   entries.push(groupPost);
   await p.clock.fastForward(61000);
   await p.getByText("New approved group question", { exact: true }).waitFor();
+  await field("Search groups").fill("Kanpur");
+  await p.getByRole("button", { name: "City: Kanpur · 1 post", exact: true }).waitFor();
+  await field("Search groups").fill("no such group");
+  await p.getByText("No matching groups in the loaded discussions.", { exact: false }).waitFor();
+  await field("Search groups").fill("");
   await click("All groups");
   entries.splice(entries.indexOf(groupPost), 1);
   await click("Refresh");
