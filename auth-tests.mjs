@@ -405,6 +405,14 @@ try {
   await check();
   await p.getByText("Device preferences", { exact: true }).click();
   await p.getByRole("heading", { name: "Member Example" }).waitFor();
+  await p.getByRole("heading", { name: "Your profile", exact: true }).waitFor();
+  await p.getByRole("heading", { name: "Device preferences", exact: true }).waitFor();
+  await p.getByRole("link", { name: "Accessibility settings", exact: true }).waitFor();
+  for (const width of [320, 390, 768, 1440]) {
+    await p.setViewportSize({ width, height: 840 });
+    await check();
+  }
+  await p.setViewportSize({ width: 320, height: 840 });
   assert.equal(await p.getByLabel("Nickname").count(), 0);
   await click("Save device preferences");
   await p.getByText("Preferences saved on this device.").waitFor();
