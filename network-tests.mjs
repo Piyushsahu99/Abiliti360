@@ -134,6 +134,7 @@ try {
   await v.click("Become a volunteer");
   await v.field("Public alias", "Mira");
   await v.field("City", "Kanpur");
+  await v.p.getByLabel("Support category").selectOption("Exam scribe");
   await v.p.getByRole("checkbox").check();
   await v.check();
   await v.click("Submit for review");
@@ -143,7 +144,8 @@ try {
   await m.click("Approve volunteer");
   await m.show("Volunteer approved.");
   const r = await actor("member", 320);
-  await r.click("Request help");
+  await r.click("Choose exam scribe support");
+  assert.equal(await r.p.getByLabel("Support category").inputValue(), "Exam scribe");
   await r.field("City", "kanpur");
   await r.p.getByRole("checkbox").check();
   await r.click("Send request");
