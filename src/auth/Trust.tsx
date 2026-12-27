@@ -303,11 +303,9 @@ export function ProfilePhoto() {
     }
   }
   return (
-    <section className="identityBox" aria-label="Profile photo">
+    <section className="identityBox profile-photo-card" aria-label="Profile photo">
       <h2>Profile photo</h2>
-      {photo && (
-        <img src={photo} alt="Your profile photo" width={96} height={96} />
-      )}
+      <div className="profile-photo-avatar">{photo ? <img src={photo} alt="Your profile photo" width={96} height={96} /> : <span aria-hidden="true">＋</span>}</div>
       <p>
         Optional. Your photo is saved to your account, not published in
         community posts.
@@ -338,9 +336,10 @@ export function ProfilePhoto() {
           Retry photo
         </button>
       )}
-      {busy && <p role="status">Updating photo…</p>}
+      <p role="status">{busy ? "Updating photo…" : ready && photo ? "Profile photo saved." : ready ? "No photo added." : ""}</p>
       <p role="alert">{error}</p>
     </section>
   );
 }
+
 
