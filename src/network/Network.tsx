@@ -26,6 +26,8 @@ import {
   specialistTasks,
   languages,
   durations,
+  reportReasons,
+  type SafetyReport,
   ServiceError,
   type Volunteer,
   type Help,
@@ -51,6 +53,10 @@ const labels: Record<string, string> = {
   reopen: "Request reopened for coordination.",
   reschedule: "Request schedule updated.",
   release: "Assignment released. The request is open for matching again.",
+  report: "Safety report sent to moderation.",
+  reviewReport: "Safety report marked reviewed.",
+  restrictVolunteer: "Volunteer matching restricted.",
+  restoreVolunteer: "Volunteer returned to application review.",
 };
 const fmt = (s: string) =>
   new Date(s).toLocaleDateString("en-IN", {
@@ -224,6 +230,7 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
   const [confirm, setConfirm] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState(false);
   const [releaseConfirm, setReleaseConfirm] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const action = (key: string, label: string, primary = false) => (
     <button
       className={primary ? "primary" : "secondary"}
@@ -366,6 +373,17 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
             </button>
           ))}
       </div>
+      {r.reportable && (
+        reportOpen ? <form className="net-planning" onSubmit={async (e) => {
+          const data = fields(e);
+          if (await act("report", { id:r.id, revision:r.updated, reason:data.reason })) setReportOpen(false);
+        }}>
+          <h4>Report a safety concern</h4>
+          <p>Only moderation staff and you can see this report. Private messages and medical or contact details are not included. This is not an emergency response service.</p>
+          <label>Safety concern<select required name="reason" defaultValue=""><option value="" disabled>Choose a concern</option>{reportReasons.map(reason => <option key={reason}>{reason}</option>)}</select></label>
+          <div className="net-buttons"><button className="primary">Send safety report</button><button className="secondary" type="button" onClick={() => setReportOpen(false)}>Close report form</button></div>
+        </form> : <button className="secondary" onClick={() => setReportOpen(true)}>Report safety concern</button>
+      )}
       {r.status === "Completed" &&
         (r.rating ? (
           <p>
@@ -397,6 +415,27 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
         ))}
     </article>
   );
+}
+function ReportCard({ report, staff, act }: { report: SafetyReport; staff: boolean; act: Mutate }) {
+  const [confirm, setConfirm] = useState(false);
+  const p = report.targetProfile;
+  return <article className="net-card">
+    <div className="net-line"><span className="net-tag">{report.status}</span><span>{report.mine ? "Your report" : "Moderation report"}</span></div>
+    <h3>{report.reason}</h3>
+    <p>{report.topic} · Report about {report.targetRole.toLowerCase()}</p>
+    <p>{fmt(report.created)}</p>
+    {staff && report.canReview && <>
+      <p>Review the concern independently. A report is not proof of misconduct.</p>
+      {p && <p>Volunteer profile: {p.alias} · {p.status}</p>}
+      {p && (p.status === "Restricted" || ["Active", "Paused", "In review"].includes(p.status)) && (
+        confirm ? <div className="net-buttons">
+          <button className="secondary" onClick={async () => { if (await act(p.status === "Restricted" ? "restoreVolunteer" : "restrictVolunteer", {id:p.id, revision:p.updated, reportId:report.id})) setConfirm(false); }}>Confirm {p.status === "Restricted" ? "return to review" : "restriction"}</button>
+          <button className="secondary" onClick={() => setConfirm(false)}>Go back</button>
+        </div> : <button className="secondary" onClick={() => setConfirm(true)}>{p.status === "Restricted" ? "Return volunteer to application review" : "Restrict new volunteer matching"}</button>
+      )}
+      {report.status === "Open" && <button className="primary" onClick={() => void act("reviewReport", {id:report.id, revision:report.updated})}>Mark report reviewed</button>}
+    </>}
+  </article>;
 }
 function Person({
   p,
@@ -434,9 +473,9 @@ function Person({
       <div className="net-buttons">
         {p.mine ? (
           <>
-            <button className="secondary" onClick={edit}>
+            {p.status === "Restricted" ? <p>Matching is restricted. Contact support for an independent review.</p> : <button className="secondary" onClick={edit}>
               {copy("Edit registration")}
-            </button>
+            </button>}
             {["Active", "Paused"].includes(p.status) && (
               <button
                 className="secondary"
@@ -521,6 +560,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         if (action === "accept") setTab("Helping");
         if (action === "release") setTab("Matches");
         if (action === "request") setTab("My requests");
+        if (action === "report") setTab("Safety reports");
         if (action === "register") setTab("Registration");
         if (action === "confirm" || action === "cancel") setTab("History");
       }
@@ -562,9 +602,10 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         "Registration",
         "Directory",
         "History",
+        "Safety reports",
         ...(state?.staff ? ["Review queue"] : []),
       ]
-    : ["My requests", "History"];
+    : ["My requests", "History", "Safety reports"];
   const history =
     state?.requests.filter(
       (r) =>
@@ -674,7 +715,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
           <div className="net-buttons">
             <button
               className="primary"
-              disabled={busy || !state}
+              disabled={busy || !state || (volunteer && self?.status === "Restricted")}
               onClick={begin}
             >
               {volunteer
@@ -763,7 +804,12 @@ function Member({ mode, city }: { mode: string; city?: string }) {
                   />
                 </label>
               )}
-              {["Registration", "Directory", "Review queue"].includes(tab) ? (
+              {tab === "Safety reports" ? (
+                <div className="net-grid">
+                  {(state.reports || []).map(report => <ReportCard key={report.id} report={report} staff={state.staff} act={act} />)}
+                  {!state.reports?.length && <p className="net-card">No safety reports to display.</p>}
+                </div>
+              ) : ["Registration", "Directory", "Review queue"].includes(tab) ? (
                 <div className="net-grid">
                   {people.map((p) => (
                     <Person p={p} act={act} edit={begin} key={p.id} />
