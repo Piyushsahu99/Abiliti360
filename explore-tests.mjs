@@ -134,6 +134,9 @@ try {
   await visit("academy?topic=resources");
   await main.getByRole("heading",{name:"Free and accessible tools"}).waitFor();
   await check("free learning resources");
+  await visit("games?game=unknown");
+  await main.getByRole("heading",{name:"How to play"}).waitFor();
+  assert.equal(await main.getByRole("button",{name:"Braille quiz",exact:true}).getAttribute("aria-pressed"),"true");
   await visit("games?game=memory");
   await main.getByRole("heading",{name:"How to play"}).waitFor();
   assert.equal(await main.locator(".memory-card").count(),6);
@@ -263,5 +266,6 @@ try {
   await browser.close();
   await server.close();
 }
+
 
 
