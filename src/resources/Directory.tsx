@@ -1,4 +1,5 @@
 import { useCopy } from "../copy";
+import TravelPlanner from "../discovery/TravelPlanner";
 import { useLang, hindiFilter, names } from "../language";
 import { Save, guideUrl } from "../account/store";
 import { useState } from "react";
@@ -211,6 +212,17 @@ export function Directory({ page, title }: { page: string; title: string }) {
                 "लाभ, दस्तावेज़ और आवेदन प्रक्रिया देखें। अंतिम पात्रता और तिथि आधिकारिक पोर्टल पर जाँचें।",
               )}
       </p>
+      {page === "travel" && <TravelPlanner />}
+      {page === "travel" && (
+        <section className="guide" aria-label={t("Travel assistance", "यात्रा सहायता")}>
+          <h2>{t("Need someone to travel with you?", "यात्रा में किसी साथी की जरूरत है?")}</h2>
+          <p>{t("Request a volunteer companion for a planned journey, or open a city or train discussion group. Confirm accessibility with the transport operator before departure. This is not a paid or emergency transport service.", "यात्रा के लिए स्वयंसेवक साथी का अनुरोध करें, या शहर और ट्रेन के सहायता समूह खोलें। यात्रा से पहले परिवहन सेवा से सुलभता की पुष्टि करें। यह भुगतान वाली या आपातकालीन सेवा नहीं है।")}</p>
+          <div className="choices">
+            <Link className="primary" to="/assistance?topic=Travel%20companion">{t("Request a travel companion", "यात्रा साथी का अनुरोध करें")}</Link>
+            <Link className="secondary" to="/community">{t("Find a travel support group", "यात्रा सहायता समूह खोजें")}</Link>
+          </div>
+        </section>
+      )}
       {page === "rights" && (
         <a href="https://megsocialwelfare.gov.in/acts/rpd_act_2016.pdf">
           {copy("Read the RPwD Act (PDF) ↗")}
@@ -307,3 +319,4 @@ export function Directory({ page, title }: { page: string; title: string }) {
     </div>
   );
 }
+

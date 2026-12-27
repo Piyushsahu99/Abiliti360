@@ -300,3 +300,4 @@ header .account-entry {
 [data-theme="High contrast"] .shell .accountView :is(.dashboard-summary a,nav.launchers a) {
   background: var(--bg); border-color: var(--ink); box-shadow: none;
 }
+

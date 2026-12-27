@@ -233,3 +233,4 @@
 @media(prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .shell .market :is(.filters,nav.row) { background: var(--bg); backdrop-filter: none; }
 }
+

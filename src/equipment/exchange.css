@@ -243,3 +243,4 @@
 [data-theme="High contrast"] .shell .market :is(.eqLinks a,.eqSearch,.eqGrid article,.eqBody a,.giveSteps li,.aidTypes) {
   background: var(--bg); border-color: var(--ink); box-shadow: none;
 }
+

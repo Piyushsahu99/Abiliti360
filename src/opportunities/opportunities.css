@@ -115,3 +115,4 @@ dialog .careerForm button.primary {
 .shell .opportunities .job button.secondary { min-height: 44px; border-radius: .8rem; }
 .shell .opportunities .prep .guide { border-radius: 1.2rem; padding: clamp(.9rem,2vw,1.4rem); }
 [data-theme="High contrast"] .shell .opportunities :is(.switcher,.job .due,.prep .guide) { background: var(--bg); border-color: var(--ink); box-shadow: none; }
+

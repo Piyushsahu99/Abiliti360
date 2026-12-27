@@ -57,3 +57,4 @@
   background: var(--bg); border-color: var(--ink); box-shadow: none;
 }
 [data-theme="High contrast"] .portal .localHero :is(h1,p,a) { color: var(--ink); }
+

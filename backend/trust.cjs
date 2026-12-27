@@ -47,6 +47,7 @@ async function trust(
       id: "badge:" + h,
     }));
     const visible = new Map();
+    const pwdVisible = new Map();
     if (keys.length) {
       const shares = await batch(false, keys);
       const active = shares.filter(
@@ -57,15 +58,21 @@ async function trust(
           false,
           active.map((s) => ({ id: s.source + ":" + s.id.slice(6) })),
         );
+        const optedIn = active.filter(s => typeof s.pwdProof === "string" && s.pwdExpires > now);
+        const pwdProofs = optedIn.length ? await batch(false, optedIn.map(s => ({id:"identity:" + s.id.slice(6)}))) : [];
         for (const s of active) {
           const h = s.id.slice(6);
           const proof = proofs.find((p) => p.id === s.source + ":" + h);
-          if (approved(proof) && proof.revision === s.proof)
+          if (approved(proof) && proof.revision === s.proof) {
             visible.set(h, proof.expires);
+            const pwdProof = pwdProofs.find(p => p.id === "identity:" + h);
+            if (approved(pwdProof) && pwdProof.revision === s.pwdProof && s.pwdExpires > now) pwdVisible.set(h, Math.min(proof.expires, pwdProof.expires, s.pwdExpires));
+          }
         }
       }
     }
     return ok({
+      pwdBadges: Object.fromEntries([...authors].filter(([,h]) => pwdVisible.has(h)).map(([id,h]) => [id,pwdVisible.get(h)])),
       badges: Object.fromEntries(
         [...authors]
           .filter(([, h]) => visible.has(h))
@@ -86,16 +93,15 @@ async function trust(
       ? "identity"
       : null;
   const proof = source === "locker" ? locker : review;
+  const shared = () => !!source && share?.source === source && share.proof === proof.revision && share.expires > now;
   const status = () => ({
     enabled: !!credentials,
     linked: approved(locker),
     reviewed: approved(review),
     expires: source ? proof.expires : null,
-    visible:
-      !!source &&
-      share?.source === source &&
-      share.proof === proof.revision &&
-      share.expires > now,
+    visible: shared(),
+    pwdVisible: shared() && approved(review) && share.pwdProof === review.revision && share.pwdExpires > now,
+    reviewExpires: approved(review) ? review.expires : null,
   });
   if (body.action === "trustStatus") return ok(status());
   if (body.action === "trustShare") {
@@ -107,7 +113,14 @@ async function trust(
         ? { id: badge, source, proof: proof.revision, expires: proof.expires }
         : { id: badge, expires: now + 60 },
     );
-    return ok({ ...status(), visible: body.visible });
+    return ok({ ...status(), visible: body.visible, pwdVisible: false });
+  }
+  if (body.action === "trustSharePwd") {
+    if (typeof body.visible !== "boolean" || !shared() || (body.visible && (!approved(review) || body.consent !== true))) return denied();
+    const next = {id:badge, source, proof:proof.revision, expires:proof.expires};
+    if (body.visible) Object.assign(next,{pwdProof:review.revision,pwdExpires:Math.min(review.expires,proof.expires)});
+    await save(share,next);
+    return ok({ ...status(), pwdVisible:body.visible });
   }
   if (body.action === "trustRemove") {
     if (share) await save(share, { id: badge, expires: now + 60 });
@@ -194,3 +207,4 @@ async function trust(
   return ok();
 }
 module.exports = trust;
+

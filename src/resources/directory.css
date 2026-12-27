@@ -188,3 +188,4 @@
 [data-theme="High contrast"] .shell .directory :is(.directoryIntro,.finder,.guideGrid > .guide) {
   background: var(--bg); border-color: var(--ink); box-shadow: none;
 }
+

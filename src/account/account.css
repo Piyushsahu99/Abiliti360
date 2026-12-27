@@ -104,3 +104,15 @@
   max-width: 18rem;
   accent-color: var(--accent);
 }
+
+
+.accountView .profileIntro { padding:clamp(1rem,3vw,2rem); border:1px solid var(--line); border-radius:1.4rem; background:linear-gradient(140deg,var(--soft),var(--bg)); margin-bottom:1.2rem; }
+.accountView .profileOverview { display:grid; gap:.75rem; padding:clamp(1rem,2.5vw,1.7rem); }
+.accountView .profileOverview h2 { margin:0; overflow-wrap:anywhere; }
+.accountView .profileOverview .primary { justify-self:start; min-height:44px; }
+.accountView .profileSettingsGrid { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; margin-block:1rem; }
+.accountView .profileSettingsGrid > * { min-width:0; margin:0; }
+.accountView .pwdBadgeControls { display:grid; gap:.65rem; padding:1rem; background:var(--soft); border:1px solid var(--line); border-radius:1rem; }
+.accountView .pwdBadgeControls label { display:flex; align-items:flex-start; gap:.6rem; }
+.accountView .pwdBadgeControls input { flex:none; width:1.25rem;height:1.25rem; }
+[data-theme="High contrast"] .accountView .profileIntro { background:var(--bg); }
