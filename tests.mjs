@@ -532,6 +532,15 @@ try {
     .selectOption("Lucknow");
   assert.equal(await p.locator(".community article").count(), 2);
   await p.goto(url + "community");
+  await p.waitForSelector(".demoPerson");
+  assert.equal(await p.locator(".demoPerson").count(), 8);
+  assert.match(await p.locator(".demoPeopleNotice").innerText(), /fictional personas, not registered or verified users/);
+  await p.getByLabel("Profile type").selectOption("volunteer");
+  assert.equal(await p.locator(".demoPerson").count(), 4);
+  await p.getByLabel("Profile type").selectOption("member");
+  assert.equal(await p.locator(".demoPerson").count(), 4);
+  await p.getByRole("button", {name: /Explore sample profiles/}).click();
+  assert.equal(await p.locator(".demoPerson").count(), 0);
   await click("Offer help");
   await visible("Withdraw offer");
   await click("Withdraw offer");
