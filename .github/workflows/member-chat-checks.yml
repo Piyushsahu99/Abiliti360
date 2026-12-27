@@ -14,3 +14,8 @@ jobs:
       - run: node backend/test_member_chat.cjs
       - run: node backend/test_trust.cjs
       - run: node backend/member-chat-stack.mjs > member-chat-template.json
+
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:explore
