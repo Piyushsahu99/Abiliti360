@@ -21,6 +21,7 @@ import {
 import { memberChatReady } from "../chat/api";
 import { Community } from "./Community";
 import { supportSignIn } from "../auth/continueTo";
+import DemoProfiles from "./DemoProfiles";
 import type { Desk } from "./model";
 
 const labels = {
@@ -483,7 +484,7 @@ function Board({ staff }: { staff: boolean }) {
             </button>
           </nav>
           {view === "shared" && (
-            <section className="thread group-discovery">
+            <section className="thread group-discovery groupPanel">
               <h2>{t("Support groups", "सहायता समूह")}</h2>
               <p>
                 {t(
@@ -618,7 +619,7 @@ function Board({ staff }: { staff: boolean }) {
             </section>
           )}
           {!groupsOnly && <section className="community-feed" aria-label="Discussions">
-          <label>
+          <label className="communitySearch">
             {t("Search loaded discussions", "लोड हुई चर्चाएँ खोजें")}
             <input
               type="search"
@@ -645,7 +646,8 @@ function Board({ staff }: { staff: boolean }) {
           )}
           <p role="alert">{error}</p>
           {!loading && !error && !rows.length && (
-            <section className="thread">
+            <section className="thread communityEmpty">
+              <MessagesSquare size={32} aria-hidden="true" />
               <h2>
                 {view === "shared"
                   ? copy("Start the conversation")
@@ -665,7 +667,7 @@ function Board({ staff }: { staff: boolean }) {
             </section>
           )}
           {visibleRows.map((item) => (
-            <article className="thread community-post" key={item.id}>
+            <article className="thread community-post communityPost" key={item.id}>
               <div className="line">
                 <span className="badge">
                   {item.data.topic || names[item.kind]}
@@ -829,14 +831,18 @@ export default function MemberBoard({
       </>
     );
   return (
-    <Board
-      key={member.identity}
-      staff={member.groups.some(
-        (g) => g === "Moderator" || g === "Administrator",
-      )}
-    />
+    <>
+      <Board
+        key={member.identity}
+        staff={member.groups.some(
+          (g) => g === "Moderator" || g === "Administrator",
+        )}
+      />
+      <DemoProfiles />
+    </>
   );
 }
+
 
 
 

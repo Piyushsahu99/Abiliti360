@@ -409,6 +409,101 @@
   padding-block: 0.6rem;
 }
 
+/* Avi / learning workspace: frosted surfaces with a solid theme fallback. */
+.explore {
+  --avi-glass: var(--bg);
+  --avi-shadow: 0 10px 32px #153b4910;
+}
+.explore .exHero {
+  background: radial-gradient(ellipse at 95% 0%, #267e77, transparent 65%),
+    linear-gradient(125deg, #103d49, #12374c);
+  border: 1px solid #347b7d;
+  box-shadow: var(--avi-shadow);
+}
+.explore .exTabs {
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--avi-glass);
+  box-shadow: var(--avi-shadow);
+}
+.explore .aviWorkspace {
+  background: var(--bg);
+  border-radius: 1.6rem;
+  padding: clamp(.8rem, 2.5vw, 1.6rem);
+  gap: 1rem;
+  box-shadow: var(--avi-shadow);
+}
+:root:not([data-theme="High contrast"]) .explore .aviWorkspace {
+  background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 12%, var(--bg)), transparent 55%), var(--bg);
+}
+:root:not([data-theme="High contrast"]) .explore .exBox {
+  --avi-glass: color-mix(in srgb, var(--bg) 94%, transparent);
+}
+.explore .aviHeader { width: 100%; justify-content: space-between; }
+.aviIdentity { display: flex; align-items: center; gap: .75rem; flex: 1 1 12rem; min-width: 0; }
+.aviAvatar {
+  display: grid; place-items: center; flex: none;
+  width: 3.2rem; height: 3.2rem; border-radius: 1rem;
+  background: var(--soft); color: var(--accent);
+  border: 1px solid var(--line);
+}
+.explore .aviWorkspace .aviAgentLink { min-height: 44px; display: inline-flex; align-items: center; }
+.explore .aviWorkspace .aviModes, .explore .aviWorkspace .aviComposer,
+.explore .aviWorkspace .voicePanel {
+  padding: clamp(.75rem, 2vw, 1.2rem);
+  background: var(--avi-glass); border: 1px solid var(--line);
+  border-radius: 1.15rem; margin: 0;
+}
+@supports (backdrop-filter: blur(10px)) {
+  :root:not([data-theme="High contrast"]) .explore :is(.aviModes,.aviComposer,.voicePanel) {
+    backdrop-filter: blur(10px);
+  }
+}
+.aviWorkspace .aviModes .exRow { align-items: stretch; }
+.aviWorkspace .aviModes button { flex: 0 1 auto; }
+.explore .aviWorkspace .aviWelcome {
+  width: 100%; display: grid; justify-items: center; text-align: center; gap: .65rem;
+  background: var(--soft); border: 1px solid var(--line);
+  border-radius: 1.15rem; padding: clamp(1rem,3vw,2rem);
+}
+.aviWelcome svg { color: var(--accent); }
+.aviWelcome p { max-width: 55ch; }
+.explore .aviWorkspace .exLog:not(:empty) {
+  background: var(--wash); border: 1px solid var(--line);
+  padding: .8rem; border-radius: 1.15rem;
+  max-height: 52vh; overflow-y: auto;
+}
+.aviWorkspace .aviExchange { min-width: 0; }
+.explore .aviWorkspace .exLog .exSent {
+  padding: .9rem 1rem; border-radius: 1.1rem 1.1rem .3rem 1.1rem;
+  max-width: min(92%, 43rem); white-space: pre-wrap;
+}
+.explore .aviWorkspace .exReply {
+  padding: 1rem; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 1.1rem 1.1rem 1.1rem .3rem;
+  box-shadow: 0 3px 12px #153b490b; max-width: min(94%, 46rem);
+}
+.aviWorkspace .exReply strong { display: block; color: var(--accent); margin-bottom: .4rem; }
+.explore .aviWorkspace .aviSuggestions { gap: .55rem; width: 100%; }
+.explore .aviWorkspace .aviSuggestions button { border-radius: 1.25rem; color: var(--accent); }
+.explore .aviWorkspace .aviComposer textarea { border-radius: .95rem; min-height: 5rem; resize: vertical; }
+.explore .aviWorkspace .aviComposer p { margin-top: .4rem; font-size: .9em; }
+.explore .aviWorkspace .aviComposer .primary { min-height: 3rem; }
+.explore .aviWorkspace .chatConsent { padding: .8rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--bg); }
+.explore .exGrid .exBox { box-shadow: var(--avi-shadow); border-radius: 1.2rem; }
+@media (max-width: 38rem) {
+  .explore .aviWorkspace .aviSuggestions button { flex: 1 1 10rem; }
+  .explore .aviWorkspace .aviComposer .exRow > button { flex: 1 1 8rem; }
+  .explore .aviWorkspace .exReply, .explore .aviWorkspace .exLog .exSent { max-width: 100%; }
+}
+[data-theme="High contrast"] .explore :is(.exHero,.exTabs,.aviWorkspace,.aviModes,.aviComposer,.aviWelcome,.voicePanel,.exLog,.exReply,.aviAvatar,.chatConsent,.exGrid .exBox) {
+  background: var(--bg); color: var(--ink); border-color: var(--ink); box-shadow: none; backdrop-filter: none;
+}
+[data-theme="High contrast"] .explore .exHero :is(h1,p,svg) { color: var(--ink); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .explore :is(.aviModes,.aviComposer,.voicePanel,.exTabs) { background: var(--bg); backdrop-filter: none; }
+}
 
 .freeResources { display: grid; gap: 1rem; }
 .resourceFilters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.8rem; }
@@ -453,3 +548,9 @@
 .sign-options button { text-align:left; min-height:48px; }
 .game-instructions { border:1px solid var(--line); border-radius:1rem; background:var(--soft); padding:1rem 1.25rem; margin:1.25rem 0; }
 .game-instructions h3 { margin-top:0; }
+
+
+/* Explicit user contrast/transparency preferences override glass rules. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+ .explore :is(.aviModes,.aviComposer,.voicePanel,.exTabs), .shell .community :is(.board-tools,.filters3,.groupPanel) { background: var(--bg) !important; backdrop-filter: none !important; }
+}

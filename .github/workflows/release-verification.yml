@@ -41,6 +41,7 @@ jobs:
           npm run test:auth
           npm run test:providers
           npm run test:rentals
+          npm run test:portal
       - name: Guest UI and accessibility regressions
         if: matrix.suite == 'guest'
         run: npm test
@@ -52,3 +53,4 @@ jobs:
           for file in backend/test_*.cjs; do node "$file"; done
           python -B scripts/test_jobs.py
           python -B scripts/test_programmes.py
+

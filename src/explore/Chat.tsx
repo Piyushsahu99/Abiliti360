@@ -4,7 +4,7 @@ import { greeting, isGreeting } from "../support/aviGreeting";
 import { deviceReply, onDeviceAvailable } from "../support/devicePlan";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Send } from "lucide-react";
+import { Send, MessagesSquare, Sparkles } from "lucide-react";
 import { useLang } from "../language";
 import { rank, topics } from "../support/guide";
 import { Voice } from "../support/Voice";
@@ -349,14 +349,17 @@ export default function Chat() {
     }
   }
   return (
-    <section lang={hi ? "hi" : "en"} className="exBox">
-      <div className="exRow">
-        <h2>{t("Chat with Avi", "अवि से बात करें")}</h2>
+    <section lang={hi ? "hi" : "en"} className="exBox aviWorkspace">
+      <div className="exRow aviHeader">
+        <div className="aviIdentity">
+          <span className="aviAvatar" aria-hidden="true"><Sparkles size={27} /></span>
+          <h2>{t("Chat with Avi", "अवि से बात करें")}</h2>
+        </div>
         <button disabled={!!pending} onClick={() => prefer(!hi)}>
           {hi ? "English" : "हिन्दी"}
         </button>
       </div>
-      <Link to="/ai?agent=hynes">
+      <Link className="aviAgentLink" to="/ai?agent=hynes">
         {t("Plan with Hynes", "Hynes के साथ योजना बनाएँ")} →
       </Link>
       <div className="aviModes">
@@ -507,7 +510,9 @@ export default function Chat() {
       {mode !== "consent" && (
         <>
           {!history.length && (
-            <p>
+            <div className="aviWelcome">
+              <MessagesSquare size={32} aria-hidden="true" />
+              <p>
               {t(
                 "Start with a suggested question or type your own. For peer advice, visit the community discussion.",
                 "सुझाया गया सवाल चुनें या अपना सवाल लिखें। साथियों की सलाह के लिए समुदाय देखें।",
@@ -515,7 +520,8 @@ export default function Chat() {
               <Link to="/community">
                 {t("Community discussion", "समुदाय चर्चा")}
               </Link>
-            </p>
+              </p>
+            </div>
           )}
           <div
             role="log"
@@ -526,7 +532,7 @@ export default function Chat() {
             className="exLog"
           >
             {history.map((r, i) => (
-              <div key={request - history.length + i}>
+              <div className="aviExchange" key={request - history.length + i}>
                 <p className="exSent">{r.question}</p>
                 <div className="exReply">
                   {r.source && (
@@ -544,7 +550,7 @@ export default function Chat() {
               </div>
             ))}
           </div>
-          <div className="exRow">
+          <div className="exRow aviSuggestions">
             {(mode === "notice"
               ? []
               : mode !== "guide"
@@ -582,6 +588,7 @@ export default function Chat() {
             </button>
           )}
           <form
+            className="aviComposer"
             onSubmit={(e) => {
               e.preventDefault();
               send(draft);
@@ -667,3 +674,4 @@ export default function Chat() {
     </section>
   );
 }
+

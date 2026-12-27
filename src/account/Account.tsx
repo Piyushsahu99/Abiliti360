@@ -15,6 +15,8 @@ import {
   Accessibility,
   MessagesSquare,
   ArrowUpRight,
+  UserRound,
+  SlidersHorizontal,
 } from "lucide-react";
 import { directory, kinds, today, type Card } from "../hub";
 import { resources } from "../resources/catalog";
@@ -263,6 +265,7 @@ export function Account({ page, title }: { page: string; title: string }) {
   const live = useUpdates();
   const { t } = useLang();
   const isDashboard = page === "dashboard";
+  const isProfile = page === "profile";
   const { member, retry } = useMemberSession(isDashboard || page === "profile");
   const signedIn = typeof member === "object";
   const profile = signedIn ? member.profile : null;
@@ -282,9 +285,64 @@ export function Account({ page, title }: { page: string; title: string }) {
       date ? "Follow-up saved." : "Follow-up removed.",
     );
   }
+  const memberSummary = signedIn ? (
+        <section className={isProfile ? "guide profile-summary" : "guide"}>
+          <h2>
+            {isProfile && <UserRound size={22} aria-hidden />}
+            {isDashboard
+              ? t("Profile", "प्रोफ़ाइल")
+              : profile?.nickname || t("Profile", "प्रोफ़ाइल")}
+          </h2>
+          <p>
+            {t(
+              "Your private profile is not shared in community discussions.",
+              "आपकी निजी प्रोफ़ाइल समुदाय में साझा नहीं होती।",
+            )}
+          </p>
+          <label className={isProfile ? "profile-progress" : undefined}>
+            {t("Profile details filled", "प्रोफ़ाइल विवरण")} · {filled}/
+            {Object.keys(fields).length}
+            <progress value={filled} max={Object.keys(fields).length} />
+          </label>
+          <p>
+            {t(
+              "These details are optional and do not affect identity verification.",
+              "ये विवरण वैकल्पिक हैं और पहचान सत्यापन को प्रभावित नहीं करते।",
+            )}
+          </p>
+          {profile ? (
+            <>
+              <p>
+                {[profile.city, profile.region, profile.language]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {profile.education && (
+                <p>
+                  <strong>{t("Education interests", "शिक्षा में रुचि")}</strong> ·{" "}
+                  {profile.education}
+                </p>
+              )}
+              {profile.career && (
+                <p>
+                  <strong>{t("Career interests", "करियर में रुचि")}</strong> ·{" "}
+                  {profile.career}
+                </p>
+              )}
+            </>
+          ) : (
+            <p>{copy("Add a display name to personalise your dashboard.")}</p>
+          )}
+          <Link className={isProfile ? "profile-edit secondary" : undefined} to="/account">
+            {profile
+              ? t("Edit profile", "प्रोफ़ाइल बदलें")
+              : t("Set up profile", "प्रोफ़ाइल बनाएँ")}
+          </Link>
+        </section>
+      ) : null;
   return (
-    <div className="directory accountView">
-      <div className={isDashboard ? "welcome-banner" : page === "profile" ? "profileIntro" : ""}>
+    <div className={"directory accountView" + (isProfile ? " profileView" : "")}>
+      <div className={isDashboard ? "welcome-banner" : isProfile ? "profile-heading" : ""}>
         {member === "loading" ? (
           <span role="status">{copy("Loading profile…")}</span>
         ) : member === "unavailable" ? (
@@ -311,6 +369,12 @@ export function Account({ page, title }: { page: string; title: string }) {
               ? t("Your profile", "आपकी प्रोफ़ाइल")
               : title}
         </h1>
+        {isProfile && (
+          <div className="profile-heading-meta">
+            <p>{signedIn ? t("Manage your personal details, verification and preferences.", "अपनी जानकारी, सत्यापन और पसंद सँभालें।") : t("Make Abiliti360 work the way you need.", "Abiliti360 को अपनी ज़रूरत के अनुसार चुनें।")}</p>
+            {member === "guest" && <Link className="secondary" to="/account">{t("Sign in to your account", "अपने खाते में लॉग इन करें")}</Link>}
+          </div>
+        )}
         {isDashboard && (
           <>
             <p>
@@ -384,64 +448,15 @@ export function Account({ page, title }: { page: string; title: string }) {
           <Link className="primary" to="/account">{t("Sign in or create account", "लॉग इन या खाता बनाएँ")}</Link>
         </section>
       )}
-      {signedIn && page === "profile" && <ProfilePhoto key={member.identity}/>}
-      {signedIn && (
-        <section className={page==="profile" ? "guide profileOverview" : "guide"}>
-          <h2>
-            {isDashboard
-              ? t("Profile", "प्रोफ़ाइल")
-              : profile?.nickname || t("Profile", "प्रोफ़ाइल")}
-          </h2>
-          <p>
-            {t(
-              "Your private profile is not shared in community discussions.",
-              "आपकी निजी प्रोफ़ाइल समुदाय में साझा नहीं होती।",
-            )}
-          </p>
-          <label>
-            {t("Profile details filled", "प्रोफ़ाइल विवरण")} · {filled}/
-            {Object.keys(fields).length}
-            <progress value={filled} max={Object.keys(fields).length} />
-          </label>
-          <p>
-            {t(
-              "These details are optional and do not affect identity verification.",
-              "ये विवरण वैकल्पिक हैं और पहचान सत्यापन को प्रभावित नहीं करते।",
-            )}
-          </p>
-          {profile ? (
-            <>
-              <p>
-                {[profile.city, profile.region, profile.language]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {profile.education && (
-                <p>
-                  <strong>{t("Education interests", "शिक्षा में रुचि")}</strong> ·{" "}
-                  {profile.education}
-                </p>
-              )}
-              {profile.career && (
-                <p>
-                  <strong>{t("Career interests", "करियर में रुचि")}</strong> ·{" "}
-                  {profile.career}
-                </p>
-              )}
-            </>
-          ) : (
-            <p>{copy("Add a display name to personalise your dashboard.")}</p>
-          )}
-          <Link className="primary" to="/account">
-            {profile
-              ? t("Edit profile", "प्रोफ़ाइल बदलें")
-              : t("Set up profile", "प्रोफ़ाइल बनाएँ")}
-          </Link>
-        </section>
-      )}
-      {signedIn && page === "profile" && memberChatReady && <Link className="secondary" to="/chat?tab=members">Manage private message permissions</Link>}
-      {signedIn && page === "profile" && <div className="profileSettingsGrid"><Trust key={"trust-"+member.identity}/></div>}
-      <div className="actions">
+      {signedIn && isProfile ? (
+        <div className="profile-grid">
+          <ProfilePhoto key={"photo:" + member.identity} />
+          {memberSummary}
+          <Trust key={"trust:" + member.identity} />
+        </div>
+      ) : memberSummary}
+      {signedIn && isProfile && memberChatReady && <Link className="secondary" to="/chat?tab=members">Manage private message permissions</Link>}
+      <div className={isProfile ? "actions profile-nav" : "actions"}>
         {isDashboard && (
           <>
             <Link to="/match">
@@ -452,6 +467,9 @@ export function Account({ page, title }: { page: string; title: string }) {
         )}
         {!isDashboard && (
           <Link to="/dashboard">{t("Dashboard", "डैशबोर्ड")}</Link>
+        )}
+        {isProfile && (
+          <Link to="/settings"><Accessibility size={18} aria-hidden /> {t("Accessibility settings", "सुगम्यता सेटिंग्स")}</Link>
         )}
         {page !== "profile" && (
           <Link to="/profile">
@@ -485,10 +503,10 @@ export function Account({ page, title }: { page: string; title: string }) {
       )}
       <div role="status">{message}</div>
       {page === "profile" && (signedIn || member === "guest") && (
-        <>
+        <section className="profile-preferences" aria-labelledby="device-preferences-title">
           {signedIn ? (
             <>
-              <h2>{copy("Device preferences")}</h2>
+              <h2 id="device-preferences-title"><SlidersHorizontal size={22} aria-hidden /> {copy("Device preferences")}</h2>
               <p>
                 {copy(
                   "These filters and reminders apply to everyone using this browser. They do not change your private profile.",
@@ -496,14 +514,13 @@ export function Account({ page, title }: { page: string; title: string }) {
               </p>
             </>
           ) : (
-            <p>
-              {copy(
-                "Use a nickname and avoid private information. Anyone sharing this browser profile can see your choices.",
-              )}
-            </p>
+            <>
+              <h2 id="device-preferences-title"><SlidersHorizontal size={22} aria-hidden /> {t("Personalise this device", "इस डिवाइस की पसंद")}</h2>
+              <p>{copy("Use a nickname and avoid private information. Anyone sharing this browser profile can see your choices.")}</p>
+            </>
           )}
           <Profile signedIn={signedIn} />
-        </>
+        </section>
       )}
       {isDashboard && (
         <>
@@ -724,5 +741,6 @@ export function Account({ page, title }: { page: string; title: string }) {
     </div>
   );
 }
+
 
 

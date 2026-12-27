@@ -172,6 +172,99 @@ body:has(.community) dialog {
   }
 }
 
+/* Community glass workspace: preserve real/demo labels and moderation actions. */
+.shell .community {
+  --community-glass: var(--bg);
+  --community-shadow: 0 9px 30px #153b490d;
+  min-width: 0;
+}
+:root:not([data-theme="High contrast"]) .shell .community {
+  --community-glass: color-mix(in srgb, var(--bg) 94%, transparent);
+  --community-halo: color-mix(in srgb, var(--accent) 12%, var(--bg));
+}
+.shell .community :is(.communityIntro,.board-head) {
+  padding: clamp(1rem,3vw,2.2rem);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--bg);
+  box-shadow: var(--community-shadow);
+  margin: 0 0 1.2rem;
+}
+:root:not([data-theme="High contrast"]) .shell .community :is(.communityIntro,.board-head) {
+  background: radial-gradient(ellipse at 100% 0%, var(--community-halo), transparent 70%), var(--bg);
+}
+.shell .community :is(.communityIntro,.board-head) h1 {
+  margin: .6rem 0 .5rem; line-height: 1.18;
+}
+.shell .community :is(.communityIntro,.board-head) p { max-width: 65ch; margin-block: .55rem; }
+.shell .community .communityIntro .links { margin: 1.2rem 0 0; }
+.shell .community :is(.board-tools,.filters3) {
+  padding: .8rem; background: var(--community-glass); border: 1px solid var(--line);
+  border-radius: 1.1rem; box-shadow: var(--community-shadow);
+  gap: .65rem;
+}
+@supports (backdrop-filter: blur(10px)) {
+  :root:not([data-theme="High contrast"]) .shell .community :is(.board-tools,.filters3,.groupPanel) {
+    backdrop-filter: blur(10px);
+  }
+}
+.shell .community .board-tools button { min-height: 44px; flex: 1 1 auto; }
+.shell .community .board-tools button[aria-pressed="true"] { border-color: var(--btn); }
+.shell .community .filters3 label { flex: 1 1 10rem; min-width: 0; }
+.shell .community .filters3 :is(select,input) { max-width: 100%; }
+.shell .community :is(.thread,.groupPanel) {
+  border-radius: 1.25rem; box-shadow: var(--community-shadow);
+}
+.shell .community .communityPost {
+  padding: clamp(.95rem,2.3vw,1.7rem);
+  border: 1px solid var(--line); background: var(--bg);
+}
+.shell .community .communityPost h2 { margin: .85rem 0; line-height: 1.35; }
+.shell .community .communityPost > .line:first-child { gap: .55rem .8rem; align-items: center; }
+.shell .community .communityPost .badge {
+  border: 1px solid var(--line); background: var(--soft); color: var(--accent);
+}
+.shell .community .communityPost time { font-size: .9em; margin-inline-start: auto; }
+.shell .community .communityPost .answer {
+  border: 1px solid var(--line); background: var(--wash);
+  border-inline-start: .23rem solid var(--accent); border-radius: .95rem;
+}
+.shell .community .communityPost .controls { margin-top: .9rem; padding-top: .4rem; }
+.shell .community .communityPost > .line:not(:first-child) button { padding-inline: .55rem; }
+.shell .community .groupPanel { background: var(--community-glass); }
+.shell .community .groupPanel .compose {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  align-items: end; gap: .75rem; margin-top: .9rem;
+}
+.shell .community .groupPanel .compose label { min-width: 0; }
+.shell .community .groupPanel .compose button {
+  background: var(--bg); border: 1px solid var(--line); padding: .65rem .85rem; text-decoration: none;
+}
+.shell .community .communitySearch {
+  display: grid; gap: .45rem; font-weight: 700;
+  background: var(--bg); border: 1px solid var(--line);
+  padding: .85rem; border-radius: 1rem; margin: 1rem 0 .65rem;
+}
+.shell .community .communitySearch input {
+  min-width: 0; width: 100%; min-height: 44px; padding: .7rem;
+  border: 1px solid var(--text); border-radius: .7rem; background: var(--wash); color: var(--ink);
+}
+.shell .community .communityEmpty { text-align: center; padding-block: 2rem; }
+.shell .community .communityEmpty svg { margin: auto; color: var(--accent); }
+.shell .community .communityEmpty p { margin-inline: auto; }
+.shell .community .compose.thread { display: grid; gap: .65rem; }
+.shell .community .compose.thread :is(h2,p) { margin-block: .3rem; }
+@media(max-width: 38rem) {
+  .shell .community .communityPost time { margin-inline-start: 0; }
+  .shell .community .board-head .line > :is(button,a) { flex: 1 1 9rem; }
+  .shell .community .board-tools button { flex: 1 1 8rem; }
+}
+[data-theme="High contrast"] .shell .community :is(.board-head,.communityIntro,.thread,.answer,.board-tools,.filters3,.communitySearch,.communitySearch input,.groupPanel,.communityPost .badge) {
+  background: var(--bg); color: var(--ink); border-color: var(--ink); box-shadow: none; backdrop-filter: none;
+}
+@media(prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .shell .community :is(.board-tools,.filters3,.groupPanel) { background: var(--bg); backdrop-filter: none; }
+}
 
 /* Soft glass-like depth using opaque theme-aware surfaces for readability. */
 .shell .community .board-head.demo-board-head,
@@ -227,3 +320,9 @@ body:has(.community) dialog {
 .community-join { padding:1.4rem; background:var(--soft); border-radius:1.2rem; }
 .community :focus-visible,.community-join :focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 @media(max-width:600px) { .community-post .line time { margin-left:0; } .community .board-tools button { flex:1 1 auto; } }
+
+
+/* Explicit user contrast/transparency preferences override glass rules. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+ .explore :is(.aviModes,.aviComposer,.voicePanel,.exTabs), .shell .community :is(.board-tools,.filters3,.groupPanel) { background: var(--bg) !important; backdrop-filter: none !important; }
+}

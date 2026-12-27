@@ -1,12 +1,15 @@
-# Abiliti360 · 26 December 2026
+# Abiliti360 · 27 December 2026
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Owner location — candidate, pending backend/IAM rollout
+## Owner location — deployed (PR #48)
+
+[Rollout evidence](https://github.com/Piyushsahu99/Abiliti360/pull/48#issuecomment-8094503080) records merge commit `a530fb0668ad463f96d4f5f03601487145bece04`, Amplify production deployment `dcdl7sq8ec` SUCCEEDED, rental stack UPDATE_COMPLETE, Lambda Active/Successful and [CI run 51955639285](https://github.com/Piyushsahu99/Abiliti360/actions/runs/51955639285) with four passing jobs. This is the dated rollout record, not a fresh AWS console check.
 
 - Owner opts in per dispatched booking. Foreground updates are rounded to ~100 m and sent at most once every 30 seconds; viewing is limited to booking owner and recipient, verified by the server. No automatic courier assignment, ETA or route history. Optional external map link opens only on click; it discloses coordinate sharing.
 - Latest point lives in existing platform TTL table under a delivery-specific key; expires from API visibility after 120 seconds. DynamoDB TTL asynchronously removes expired items (not a guaranteed two-minute physical purge). Stop removes coordinates via a conditional tombstone; completion immediately prevents API reads and writes. Browser hiding/unmount stops updates best-effort; any last point expires.
-- Requires current rental lambda update and only PutItem on delivery:* keys of the existing verification/TTL table, no new resource. Normal read/write usage costs possible. Review exact change set, CI and production permission before frontend merge; physical-device and real-account validation outstanding.
+- The rollout record confirms narrow PutItem access to delivery:* keys in the existing verification/TTL table with no resource additions or replacements. Normal read/write usage costs can apply. Physical-device and real-account validation remain outstanding.
+- Follow-up candidate: clear a recipient's displayed coordinates and stop polling when the page is hidden or abandoned; require an explicit action to resume. Disable restart while an owner stop request is pending. Added a simulated browser regression; see this PR's CI before merging. No backend or AWS permission change.
 
 ## Moderated group refresh — deployed (PR #47)
 
@@ -156,3 +159,6 @@ consent returned 400. Local notice reading, in-browser English chat where
 supported, explicit voice navigation and hands-free follow-ups are separate
 from the opt-in cloud mode. Live signed-in browser and real microphone
 verification remain separate from automated browser tests.
+
+
+Location privacy note: hiding or leaving the page stops device sharing immediately; authenticated keepalive revocation is best effort. If networking or browser shutdown prevents confirmation, the latest point remains inaccessible after its two-minute expiry.

@@ -115,10 +115,12 @@ try {
   const p = await b.newPage({ viewport: { width: 320, height: 840 } });
   p.setDefaultTimeout(7000);
   await p.clock.install();
+  let staffStatus = 403;
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (
       m.type() === "error" &&
+      !(staffStatus === 503 && m.text().includes("status of 503") && m.location().url.endsWith("/staff")) &&
       !/^Failed to load resource: the server responded with a status of (400|403)/.test(
         m.text(),
       )
@@ -204,7 +206,7 @@ try {
       request.url() ===
       "https://testonly.execute-api.us-east-1.amazonaws.com/staff"
     )
-      return route.fulfill({ status: 403, json: {} });
+      return route.fulfill({ status: staffStatus, json: staffStatus === 200 ? { role: "Moderator" } : {} });
     if (
       new URL(request.url()).hostname !== "cognito-idp.us-east-1.amazonaws.com"
     ) {
@@ -414,6 +416,14 @@ try {
   await check();
   await p.getByText("Device preferences", { exact: true }).click();
   await p.getByRole("heading", { name: "Member Example" }).waitFor();
+  await p.getByRole("heading", { name: "Your profile", exact: true }).waitFor();
+  await p.getByRole("heading", { name: "Device preferences", exact: true }).waitFor();
+  await p.getByRole("link", { name: "Accessibility settings", exact: true }).waitFor();
+  for (const width of [320, 390, 768, 1440]) {
+    await p.setViewportSize({ width, height: 840 });
+    await check();
+  }
+  await p.setViewportSize({ width: 320, height: 840 });
   assert.equal(await p.getByLabel("Nickname").count(), 0);
   await click("Save device preferences");
   await p.getByText("Preferences saved on this device.").waitFor();
@@ -445,6 +455,13 @@ try {
   );
   await p.goto(base + "community");
   await p.getByText("Start the conversation").waitFor();
+  const demoGallery = p.getByRole("button", { name: /Explore sample profiles/ });
+  assert.equal(await demoGallery.getAttribute("aria-expanded"), "false");
+  await demoGallery.click();
+  assert.equal(await p.locator(".demoPerson").count(), 8);
+  await p.getByText("Start the conversation").waitFor();
+  await check();
+  await demoGallery.click();
   await click("Ask a question");
   await field("Question").fill("Is there step-free access?");
   await field("Details").fill("Looking for a campus entrance.");
@@ -538,6 +555,17 @@ try {
   await p.goto(base + "account");
   await p.getByText("Check staff access").click();
   await p.getByText("Staff access denied").waitFor();
+  staffStatus = 200;
+  await click("Refresh staff access");
+  await p.getByText("Moderator access confirmed").waitFor();
+  await p.getByRole("link", { name: "Open moderation dashboard" }).waitFor();
+  staffStatus = 503;
+  await click("Refresh staff access");
+  await p.getByText("Could not complete this step. Check your details and connection, then try again.").waitFor();
+  assert.equal(await p.getByRole("link", { name: "Open moderation dashboard" }).count(), 0);
+  staffStatus = 403;
+  await click("Refresh staff access");
+  await p.getByText("Staff access denied").waitFor();
   await click("Sign out");
   await button("Sign in").waitFor();
   await p.goto(base + "dashboard");
@@ -586,4 +614,5 @@ try {
   await b.close();
   await server.close();
 }
+
 
