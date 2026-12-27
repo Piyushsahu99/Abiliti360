@@ -9,6 +9,23 @@ from datetime import datetime, timezone, timedelta, date
 IST = timezone(timedelta(hours=5, minutes=30))
 TOPICS = ("Travel", "Education", "Digital access", "Equipment", "Events", "Exam scribe", "Travel companion")
 SLOTS = ("Morning", "Afternoon", "Evening", "Flexible")
+TASKS = {
+    "Exam scribe": ("Written exam", "Entrance exam", "Recruitment exam", "Other approved exam"),
+    "Travel companion": ("Railway station", "Campus or exam centre", "Appointment", "Other planned trip"),
+}
+LANGUAGES = ("Hindi", "English", "Other / discuss")
+DURATIONS = ("Up to 2 hours", "2-4 hours", "More than 4 hours", "Flexible / discuss")
+
+
+def request_date(value, now):
+    try:
+        day = date.fromisoformat(value)
+    except (ValueError, TypeError):
+        raise Rejected("Choose a valid date.")
+    check(now.date() <= day <= now.date()+timedelta(days=60),
+          "Choose a date within the next 60 days.")
+    return day.isoformat()
+
 
 
 class Rejected(Exception):
@@ -75,6 +92,9 @@ def board(records, sub, staff, now):
             continue
         row = {k: r[k] for k in ("id", "city", "topic", "day", "slot", "status", "updated")}
         row.update(mine=mine, assigned=assigned)
+        for key in ("task", "language", "duration"):
+            if key in r:
+                row[key] = r[key]
         if expired:
             row["status"] = "Expired"
         if mine or assigned:
@@ -132,13 +152,15 @@ def transact(table, data, sub, staff, now):
             row = dict(**base, type="profile", public=str(uuid.uuid4()), alias=alias, status="In review")
         else:
             check(not row)
-            try:
-                day = date.fromisoformat(data.get("day"))
-            except (ValueError, TypeError):
-                raise Rejected("Choose a valid date.")
-            check(now.date() <= day <= now.date()+timedelta(days=60),
-                  "Choose a date within the next 60 days.")
-            row = dict(**base, type="request", day=day.isoformat(), status="Open", messages=[])
+            day = request_date(data.get("day"), now)
+            row = dict(**base, type="request", day=day, status="Open", messages=[])
+            for key, options in (("task", TASKS.get(data["topic"], ())),
+                                 ("language", LANGUAGES if data["topic"] in TASKS else ()),
+                                 ("duration", DURATIONS if data["topic"] in TASKS else ())):
+                val = data.get(key, "")
+                if val != "":
+                    check(val in options, "Choose a listed planning preference.")
+                    row[key] = val
     elif action in ("approve", "reject", "pause", "resume"):
         check(row and row["type"] == "profile")
         if action in ("approve", "reject"):
@@ -156,7 +178,19 @@ def transact(table, data, sub, staff, now):
         if action == "accept":
             profile = lookup("v:" + hashlib.sha256(sub.encode()).hexdigest())
             check(state == "Open" and match(profile, row) and row["day"] >= now.date().isoformat())
+            check("revision" not in data or data["revision"] == row["updated"], "Request changed. Refresh before accepting.")
             row.update(status="Accepted", helper=sub, alias=profile["alias"])
+        elif action == "reschedule":
+            check(mine and state == "Open" and row["day"] >= now.date().isoformat())
+            check(data.get("revision") == row["updated"], "Request changed. Refresh before editing.")
+            check(data.get("slot") in SLOTS)
+            row.update(day=request_date(data.get("day"), now), slot=data["slot"], event="Rescheduled")
+        elif action == "release":
+            check(assigned and state == "Accepted" and row["day"] >= now.date().isoformat())
+            check(data.get("revision") == row["updated"], "Request changed. Refresh before releasing.")
+            row.pop("helper", None)
+            row.pop("alias", None)
+            row.update(status="Open", messages=[], event="Volunteer released assignment")
         elif action == "message":
             check((mine or assigned) and state == "Accepted")
             check(len(row["messages"]) < 30, "This conversation has reached 30 messages.")
