@@ -4,3 +4,13 @@ dist
 !.env.example
 .secrets/
 *.local
+
+# Local credential and private deployment artifacts
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+*.tfstate
+*.tfstate.*
+credentials.json
