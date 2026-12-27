@@ -134,6 +134,23 @@ try {
   await visit("academy?topic=resources");
   await main.getByRole("heading",{name:"Free and accessible tools"}).waitFor();
   await check("free learning resources");
+  await visit("games?game=memory");
+  await main.getByRole("heading",{name:"How to play"}).waitFor();
+  assert.equal(await main.locator(".memory-card").count(),6);
+  await main.getByRole("button",{name:"Card 1, hidden",exact:true}).focus();
+  await p.keyboard.press("Space");
+  assert.equal(await main.locator(".memory-card[aria-pressed=true]").count(),1);
+  await click("New round");
+  assert.equal(await main.locator(".memory-card[aria-pressed=true]").count(),0);
+  await click("4 pairs");
+  assert.equal(await main.locator(".memory-card").count(),8);
+  await check("memory game");
+  await visit("games?game=signs");
+  await main.getByRole("heading",{name:"How to play"}).waitFor();
+  assert.equal(await main.locator("iframe").count(),0,"External video loads only on demand");
+  await click("I need additional help");
+  await main.getByText("Correct! Additional help.",{exact:true}).waitFor();
+  await check("sign practice");
   await visit("games?game=safety");
   for (const answer of ["Keep it private","Check the original employer notice","Open the official portal yourself","Keep it private and report pressure"]) {
     await click(answer);
@@ -246,4 +263,5 @@ try {
   await browser.close();
   await server.close();
 }
+
 
