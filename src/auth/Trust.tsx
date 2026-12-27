@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { session } from "./client";
 import { Link } from "react-router-dom";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, ShieldCheck, UserRound, Camera } from "lucide-react";
 import { useLang } from "../language";
 import { platformCall, connected } from "../platform";
 type Status = {
@@ -83,9 +83,12 @@ export function Trust() {
   }, [state]);
   if (!connected) return null;
   return (
-    <section className="identityBox" aria-labelledby="trust-title">
-      <h2 id="trust-title">{t("Profile verification", "प्रोफ़ाइल सत्यापन")}</h2>
-      <p role="status">
+    <section className="identityBox profile-trust" aria-labelledby="trust-title">
+      <div className="profile-card-heading">
+        <span className="profile-icon" aria-hidden><ShieldCheck size={24} /></span>
+        <h2 id="trust-title">{t("Profile verification", "प्रोफ़ाइल सत्यापन")}</h2>
+      </div>
+      <p className="profile-trust-status" role="status">
         {busy ? (
           t("Checking…", "जाँच जारी है…")
         ) : state?.expires ? (
@@ -185,9 +188,9 @@ export function Trust() {
           </p>
         )
       )}
-      <div className="actions">
-        <Link to="/account">{t("Manage in-person review", "प्रत्यक्ष जाँच")}</Link>
-        <button type="button" disabled={busy} onClick={() => run()}>
+      <div className="actions profile-trust-actions">
+        <Link className="secondary" to="/account">{t("Manage in-person review", "प्रत्यक्ष जाँच")}</Link>
+        <button className="secondary" type="button" disabled={busy} onClick={() => run()}>
           {t("Refresh verification", "सत्यापन फिर जाँचें")}
         </button>
       </div>
@@ -290,18 +293,23 @@ export function ProfilePhoto() {
     }
   }
   return (
-    <section className="identityBox" aria-label="Profile photo">
-      <h2>Profile photo</h2>
-      {photo && (
-        <img src={photo} alt="Your profile photo" width={96} height={96} />
-      )}
+    <section className="identityBox profile-photo" aria-label="Profile photo">
+      <div className="profile-card-heading">
+        <span className="profile-icon" aria-hidden><Camera size={23} /></span>
+        <h2>Profile photo</h2>
+      </div>
+      <div className="profile-avatar">
+        {photo ? (
+          <img src={photo} alt="Your profile photo" width={96} height={96} />
+        ) : <UserRound size={50} aria-hidden />}
+      </div>
       <p>
         Optional. Your photo is saved to your account, not published in
         community posts.
       </p>
       {ready ? (
         <>
-          <label>
+          <label className="profile-upload">
             Choose profile photo{" "}
             <input
               type="file"
