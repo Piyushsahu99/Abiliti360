@@ -29,6 +29,7 @@ import {
   type State,
 } from "./api";
 import "./network.css";
+import DemoProfiles from "../community/DemoProfiles";
 
 type Mutate = (action: string, data?: object) => Promise<boolean>;
 const labels: Record<string, string> = {
@@ -805,6 +806,7 @@ export default function Network({ mode }: { mode: string }) {
             </article>
           ))}
         </div>
+        {volunteer && <DemoProfiles volunteersOnly initiallyOpen />}
         <p className="net-utility">
           {copy(
             "For planned, non-emergency support. Volunteer availability and identity are not guaranteed.",
@@ -813,5 +815,10 @@ export default function Network({ mode }: { mode: string }) {
       </section>
     );
   }
-  return <Member mode={mode} city={user.profile?.city} />;
+  return (
+    <>
+      <Member mode={mode} city={user.profile?.city} />
+      {mode === "volunteers" && <DemoProfiles volunteersOnly />}
+    </>
+  );
 }
