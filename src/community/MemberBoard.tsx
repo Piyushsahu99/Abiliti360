@@ -492,7 +492,7 @@ function Board({ staff }: { staff: boolean }) {
                 )}
               </p>
               <div className="community-group-cards" aria-label="Popular discussion groups">
-                {quickGroups.map((name) => <button key={name} aria-label={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}><strong>{name}</strong><span>{t("Open group","समूह खोलें")} →</span></button>)}
+                {quickGroups.map((name) => <button key={name} aria-label={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}><strong>{name}</strong></button>)}
               </div>
               <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
               {networkReady && <section aria-label="Your followed groups">
