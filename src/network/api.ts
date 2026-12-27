@@ -6,6 +6,8 @@ export const topics = [
   "Digital access",
   "Equipment",
   "Events",
+  "Exam scribe",
+  "Travel companion",
 ];
 export const slots = ["Morning", "Afternoon", "Evening", "Flexible"];
 export const day = (offset = 0) =>
