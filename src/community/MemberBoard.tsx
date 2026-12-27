@@ -152,6 +152,7 @@ function Board({ staff }: { staff: boolean }) {
   const copy = useCopy();
 
   const [view, setView] = useState<View>("shared");
+  const [groupsOnly,setGroupsOnly] = useState(false);
   const [items, setItems] = useState<Entry[]>([]);
   const { t } = useLang();
   const [badges, setBadges] = useState<Record<string, number>>({});
@@ -270,6 +271,7 @@ function Board({ staff }: { staff: boolean }) {
     openRoom(value);
   }
   function openRoom(value: string) {
+    setGroupsOnly(false);
     setGroupError("");
     setRoom(value);
     setAutoRefresh(false);
@@ -455,17 +457,19 @@ function Board({ staff }: { staff: boolean }) {
               .map((v) => (
                 <button
                   className="secondary"
-                  aria-pressed={view === v}
+                  aria-pressed={view === v && !groupsOnly}
                   key={v}
                   disabled={loading}
                   onClick={() => {
+                    setGroupsOnly(false);
                     setNotice("");
-                    void load(v);
+                    if(view!==v) void load(v);
                   }}
                 >
                   {labels[v]}
                 </button>
               ))}
+            <button className="secondary" aria-pressed={groupsOnly} disabled={loading} onClick={()=>{setGroupsOnly(true); if(view!=="shared") void load("shared");}}>{t("Groups","समूह")}</button>
             <button
               className="secondary"
               disabled={loading}
@@ -487,8 +491,8 @@ function Board({ staff }: { staff: boolean }) {
                   "शहर या ट्रेन के सहायता समूह खोलें। पीएनआर, टिकट या सीट नंबर साझा न करें।",
                 )}
               </p>
-              <div className="line group-chips" aria-label="Popular discussion groups">
-                {quickGroups.map((name) => <button key={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}>{name}</button>)}
+              <div className="community-group-cards" aria-label="Popular discussion groups">
+                {quickGroups.map((name) => <button key={name} aria-label={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}><strong>{name}</strong><span>{t("Open group","समूह खोलें")} →</span></button>)}
               </div>
               <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
               {networkReady && <section aria-label="Your followed groups">
@@ -613,6 +617,7 @@ function Board({ staff }: { staff: boolean }) {
               {!discovered.length && <p>No matching groups in the loaded discussions. Try a popular topic or open your own group.</p>}
             </section>
           )}
+          {!groupsOnly && <section className="community-feed" aria-label="Discussions">
           <label>
             {t("Search loaded discussions", "लोड हुई चर्चाएँ खोजें")}
             <input
@@ -660,7 +665,7 @@ function Board({ staff }: { staff: boolean }) {
             </section>
           )}
           {visibleRows.map((item) => (
-            <article className="thread" key={item.id}>
+            <article className="thread community-post" key={item.id}>
               <div className="line">
                 <span className="badge">
                   {item.data.topic || names[item.kind]}
@@ -781,6 +786,7 @@ function Board({ staff }: { staff: boolean }) {
               {copy("Load more questions and replies")}
             </button>
           )}
+          </section>}
         </>
       )}
     </div>
@@ -812,12 +818,12 @@ export default function MemberBoard({
     return (
       <>
         {connected && (
-          <p className="thread community-join">
+          <div className="thread community-join"><h2>Connect with your community</h2><p>Join support groups, ask questions and discover practical help.</p>
             <Link className="primary" to={supportSignIn("/community")}>
               {copy("Sign in to join the community")}
             </Link>{" "}
             {copy("You can try the sample discussion below.")}
-          </p>
+          </div>
         )}
         <Community desk={desk} title={title} page="community" />
       </>
@@ -831,5 +837,6 @@ export default function MemberBoard({
     />
   );
 }
+
 
 
