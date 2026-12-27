@@ -204,7 +204,9 @@ function Board({ staff }: { staff: boolean }) {
   const [room, setRoom] = useState("");
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
-  const [roomType, setRoomType] = useState<"city" | "train">("city");
+  const [roomType, setRoomType] = useState<"city" | "train" | "topic">("city");
+  const [groupTopic, setGroupTopic] = useState("");
+  const quickGroups = ["Exam scribes", "Travel companions", "Accessibility and equipment", "Education and careers"];
   const [city, setCity] = useState("");
   const [train, setTrain] = useState("");
   const [tripDate, setTripDate] = useState("");
@@ -213,7 +215,9 @@ function Board({ staff }: { staff: boolean }) {
     const value =
       roomType === "city"
         ? "City: " + city.trim()
-        : "Train " +
+        : roomType === "topic"
+          ? "Topic: " + groupTopic.trim()
+          : "Train " +
           train +
           " on " +
           new Date(tripDate + "T12:00:00Z").toLocaleDateString("en-GB", {
@@ -225,12 +229,16 @@ function Board({ staff }: { staff: boolean }) {
     if (
       !safe(value) ||
       (roomType === "city" && !/^[\p{L} .'-]{2,45}$/u.test(city.trim())) ||
+      (roomType === "topic" && !/^[\p{L} .’&-]{2,40}$/u.test(groupTopic.trim())) ||
       (roomType === "train" &&
         (!/^\d{5}$/.test(train) ||
           !tripDate ||
           !Number.isFinite(Date.parse(tripDate))))
     )
       return;
+    openRoom(value);
+  }
+  function openRoom(value: string) {
     setRoom(value);
     setAutoRefresh(false);
     setFilter("");
@@ -434,21 +442,26 @@ function Board({ staff }: { staff: boolean }) {
               <h2>{t("Support groups", "सहायता समूह")}</h2>
               <p>
                 {t(
-                  "Create or open a moderated discussion group. Train groups use train number and journey date, never PNR, ticket, coach or seat details. Members can see group posts after moderation.",
+                  "Open a group by topic, city or train. Start a discussion to establish a group in the shared board after moderation. Never share PNR, ticket, coach or seat details.",
                   "शहर या ट्रेन के सहायता समूह खोलें। पीएनआर, टिकट या सीट नंबर साझा न करें।",
                 )}
               </p>
+              <div className="line" aria-label="Popular discussion groups">
+                {quickGroups.map((name) => <button key={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}>{name}</button>)}
+              </div>
+              <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
               <form onSubmit={openGroup} className="compose">
                 <label>
                   Group type
                   <select
                     value={roomType}
                     onChange={(e) =>
-                      setRoomType(e.target.value as "city" | "train")
+                      setRoomType(e.target.value as "city" | "train" | "topic")
                     }
                   >
                     <option value="city">City support</option>
                     <option value="train">Train assistance</option>
+                    <option value="topic">Interest or support topic</option>
                   </select>
                 </label>
                 {roomType === "city" ? (
@@ -461,6 +474,8 @@ function Board({ staff }: { staff: boolean }) {
                       onChange={(e) => setCity(e.target.value)}
                     />
                   </label>
+                ) : roomType === "topic" ? (
+                  <label>Group name<input required maxLength={40} value={groupTopic} onChange={(e) => setGroupTopic(e.target.value)} placeholder="Campus accessibility" /></label>
                 ) : (
                   <>
                     <label>
@@ -539,8 +554,7 @@ function Board({ staff }: { staff: boolean }) {
                     key={name}
                     aria-pressed={room === name}
                     onClick={() => {
-                      setRoom(name);
-                      setAutoRefresh(false);
+                      openRoom(name);
                     }}
                   >
                     {name}
