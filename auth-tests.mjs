@@ -452,6 +452,16 @@ try {
   await click("Approve");
   await click("Discussion");
   await p.getByText("Use the north gate.").waitFor();
+  await click("Exam scribes");
+  await p.locator("strong").filter({ hasText: "Topic: Exam scribes" }).waitFor();
+  assert.equal(await p.getByRole("link", { name: "Request an exam scribe" }).getAttribute("href"), "/assistance?topic=Exam%20scribe");
+  await click("All groups");
+  await p.getByLabel("Group type").selectOption("topic");
+  await field("Group name").fill("Campus accessibility");
+  await click("Open group");
+  await p.locator("strong").filter({ hasText: "Topic: Campus accessibility" }).waitFor();
+  await click("All groups");
+  await p.getByLabel("Group type").selectOption("city");
   await field("City").fill("Kanpur");
   await click("Open group");
   const auto = p.getByLabel("Auto-refresh group every minute");
