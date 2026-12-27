@@ -290,7 +290,7 @@ function Listings({ map }: { map: boolean }) {
             {map && <div className="travel-map-panel">
               <h3>Public venue pin (optional)</h3>
               <p>Enter the public venue's map coordinates, never your live location or a home address. Copy them from an existing public map listing. A moderator reviews submissions before publication.</p>
-              <label>Venue type<select name="venueType" defaultValue=""><option value="">Not specified</option>{venueTypes.map(type=><option key={type}>{type}</option>)}</select></label>
+              <label>Venue type<select aria-label="Venue type" name="venueType" defaultValue=""><option value="">Not specified</option>{venueTypes.map(type=><option key={type}>{type}</option>)}</select></label>
               <div className="localGrid">
                 <label>Venue latitude<input name="latitude" type="text" inputMode="decimal" maxLength={12} placeholder="26.0000" /></label>
                 <label>Venue longitude<input name="longitude" type="text" inputMode="decimal" maxLength={12} placeholder="80.0000" /></label>
@@ -364,7 +364,7 @@ function Listings({ map }: { map: boolean }) {
                   ))}
                 </select>
               </label>
-              {map && <label>Venue type<select value={venueType} onChange={e=>setVenueType(e.target.value)}><option value="">All types</option>{venueTypes.map(type=><option key={type}>{type}</option>)}</select></label>}
+              {map && <label>Venue type<select aria-label="Venue type" value={venueType} onChange={e=>setVenueType(e.target.value)}><option value="">All types</option>{venueTypes.map(type=><option key={type}>{type}</option>)}</select></label>}
             </div>
           )}
           {map && tab === "Browse" && <>
