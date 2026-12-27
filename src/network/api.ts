@@ -9,6 +9,12 @@ export const topics = [
   "Exam scribe",
   "Travel companion",
 ];
+export const specialistTasks: Record<string, string[]> = {
+  "Exam scribe": ["Written exam", "Entrance exam", "Recruitment exam", "Other approved exam"],
+  "Travel companion": ["Railway station", "Campus or exam centre", "Appointment", "Other planned trip"],
+};
+export const languages = ["Hindi", "English", "Other / discuss"];
+export const durations = ["Up to 2 hours", "2-4 hours", "More than 4 hours", "Flexible / discuss"];
 export const slots = ["Morning", "Afternoon", "Evening", "Flexible"];
 export const day = (offset = 0) =>
   new Date(Date.now() + 19800000 + offset * 86400000)
@@ -31,6 +37,10 @@ export type Volunteer = Match & {
 };
 export type Help = Match & {
   day: string;
+  updated: string;
+  task?: string;
+  language?: string;
+  duration?: string;
   assigned: boolean;
   alias?: string;
   rating?: number;
