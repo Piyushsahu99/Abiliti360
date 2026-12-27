@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { MessagesSquare, Plus, RefreshCw } from "lucide-react";
 import { useMemberSession } from "../account/useMemberProfile";
 import { safe, topics } from "./model";
+import { network, connected as networkReady, type GroupState } from "../network/api";
 import {
   connected,
   create,
@@ -208,6 +209,26 @@ function Board({ staff }: { staff: boolean }) {
   const [groupTopic, setGroupTopic] = useState("");
   const [groupSearch, setGroupSearch] = useState("");
   const [groupError, setGroupError] = useState("");
+  const [savedGroups, setSavedGroups] = useState<string[]>([]);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [followReady, setFollowReady] = useState(false);
+  const [followError, setFollowError] = useState("");
+  async function loadFollows() {
+    setFollowBusy(true); setFollowError("");
+    try { const result = await network<GroupState>("groups"); setSavedGroups(result.savedGroups || []); setFollowReady(true); }
+    catch { setFollowError("Could not load your followed groups. Try again."); }
+    finally { setFollowBusy(false); }
+  }
+  useEffect(() => { if (networkReady) void loadFollows(); }, []);
+  async function toggleFollow(name: string) {
+    setFollowBusy(true); setFollowError("");
+    try {
+      const following = savedGroups.some(group => group.toLowerCase() === name.toLowerCase());
+      const result = await network<GroupState>(following ? "unfollowGroup" : "followGroup", {group:name});
+      setSavedGroups(result.savedGroups || []);
+    } catch { setFollowError("Could not confirm the change. Refresh followed groups and try again."); }
+    finally { setFollowBusy(false); }
+  }
   const quickGroups = ["Exam scribes", "Travel companions", "Accessibility and equipment", "Education and careers"];
   const [city, setCity] = useState("");
   const [train, setTrain] = useState("");
@@ -231,8 +252,8 @@ function Board({ staff }: { staff: boolean }) {
           });
     if (
       !safe(value) ||
-      (roomType === "city" && !/^[\p{L} .'-]{2,45}$/u.test(city.trim())) ||
-      (roomType === "topic" && !/^[\p{L} .’&-]{2,40}$/u.test(groupTopic.trim())) ||
+      (roomType === "city" && !/^[\p{L}\p{M} .'-]{2,45}$/u.test(city.trim())) ||
+      (roomType === "topic" && !/^[\p{L}\p{M} .’'&-]{2,40}$/u.test(groupTopic.trim())) ||
       (roomType === "train" &&
         (!/^\d{5}$/.test(train) ||
           !tripDate ||
@@ -465,6 +486,16 @@ function Board({ staff }: { staff: boolean }) {
                 {quickGroups.map((name) => <button key={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}>{name}</button>)}
               </div>
               <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
+              {networkReady && <section aria-label="Your followed groups">
+                <h3>Your followed groups</h3>
+                <p>Saved to your signed-in account, visible only to you. Groups remain public discussions; following does not grant private membership.</p>
+                {followError && <p role="alert">{followError}</p>}
+                {!followReady && <button disabled={followBusy} onClick={() => void loadFollows()}>Load followed groups</button>}
+                {followReady && <div className="line">
+                  {savedGroups.map(name => <button type="button" key={name} aria-pressed={name.toLowerCase() === room.toLowerCase()} onClick={() => openRoom(name)}>{name}</button>)}
+                  {!savedGroups.length && <p>Open a group and follow it to find it here next time.</p>}
+                </div>}
+              </section>}
               <form onSubmit={openGroup} className="compose">
                 <label>
                   Group type
@@ -523,6 +554,7 @@ function Board({ staff }: { staff: boolean }) {
               {room && (
                 <p>
                   <strong>{room}</strong>{" "}
+                  {networkReady && followReady && <button type="button" disabled={followBusy} onClick={() => void toggleFollow(room)}>{savedGroups.some(name => name.toLowerCase() === room.toLowerCase()) ? "Unfollow group" : "Follow group"}</button>}{" "}
                   <button
                     type="button"
                     onClick={() => {
