@@ -55,9 +55,10 @@ export function SignPractice() {
     <p><a href="https://www.youtube.com/watch?v=Pgk7goTiMz0" target="_blank" rel="noreferrer">{t("Open original ISLRTC clip","मूल ISLRTC वीडियो खोलें")}</a></p>
     <h3>{t("What does this sign express?","यह संकेत क्या बताता है?")}</h3>
     <div className="sign-options">{choices.map(([en,hi],i)=><button key={i} aria-pressed={answer===i} onClick={()=>setAnswer(i)}>{t(en,hi)}</button>)}</div>
-    {answer!==null&&<p role="status">{answer===0?t("Correct! Additional help.","सही! अतिरिक्त मदद।"):t("Try again. Watch the hand movement and expression.","फिर कोशिश करें। हाथ की गति और भाव देखें।")}</p>}
+    <p role="status">{answer===null?"":answer===0?t("Correct! Additional help.","सही! अतिरिक्त मदद।"):t("Try again. Watch the hand movement and expression.","फिर कोशिश करें। हाथ की गति और भाव देखें।")}</p>
     <h3>{t("Continue with official visual quizzes","आधिकारिक दृश्य क्विज़ से आगे सीखें")}</h3>
     <div className="exRow"><a href="https://www.youtube.com/watch?v=s-4jpblFYQk" target="_blank" rel="noreferrer">ISLRTC · Module 1 quiz</a><a href="https://www.youtube.com/watch?v=PN-PUV1UTAQ" target="_blank" rel="noreferrer">ISLRTC · Module 2 quiz</a></div>
     <p>{t("Source: Indian Sign Language Research and Training Centre (Government of India). This activity needs sight; text-based Communication practice is available in the games menu.","स्रोत: भारतीय सांकेतिक भाषा अनुसंधान एवं प्रशिक्षण केंद्र। दृश्य अभ्यास के लिए दृष्टि चाहिए; टेक्स्ट आधारित बातचीत अभ्यास भी उपलब्ध है।")}</p>
   </section>;
 }
+
