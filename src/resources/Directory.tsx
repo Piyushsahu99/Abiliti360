@@ -187,6 +187,7 @@ export function Directory({ page, title }: { page: string; title: string }) {
   });
   return (
     <div className="directory">
+      <div className="directoryIntro">
       <div className="guideTop">
         <span className="badge">{copy("India · Resource guide")}</span>
         {!all && <Link to="/schemes">{copy("All resources →")}</Link>}
@@ -227,6 +228,7 @@ export function Directory({ page, title }: { page: string; title: string }) {
           {copy("Read the RPwD Act (PDF) ↗")}
         </a>
       )}
+      </div>
       <section className="finder" aria-label="Filter resources">
         <div className="choices">
           <label>
@@ -317,3 +319,4 @@ export function Directory({ page, title }: { page: string; title: string }) {
     </div>
   );
 }
+

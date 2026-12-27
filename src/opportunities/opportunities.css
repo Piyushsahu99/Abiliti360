@@ -103,3 +103,16 @@
 dialog .careerForm button.primary {
   color: var(--on);
 }
+
+.shell .opportunities .directoryIntro .opLine { justify-content: space-between; }
+.shell .opportunities .switcher {
+  padding: .7rem; border: 1px solid var(--line); border-radius: 1.1rem;
+  background: var(--bg); box-shadow: 0 7px 24px #173b430c;
+}
+.shell .opportunities .switcher button { flex: 1 1 9rem; min-height: 44px; }
+.shell .opportunities .job .due { border: 1px solid var(--line); border-radius: .75rem; }
+.shell .opportunities .job .opSources { border-top: 1px solid var(--line); }
+.shell .opportunities .job button.secondary { min-height: 44px; border-radius: .8rem; }
+.shell .opportunities .prep .guide { border-radius: 1.2rem; padding: clamp(.9rem,2vw,1.4rem); }
+[data-theme="High contrast"] .shell .opportunities :is(.switcher,.job .due,.prep .guide) { background: var(--bg); border-color: var(--ink); box-shadow: none; }
+

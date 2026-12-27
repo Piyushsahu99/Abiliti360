@@ -224,6 +224,7 @@ export function Opportunities({
   };
   return (
     <div className="directory opportunities">
+      <div className="directoryIntro">
       <div className="opLine">
         <span className="badge">
           {education ? copy("Campus guide") : copy("Career guide")}
@@ -249,6 +250,7 @@ export function Opportunities({
               "Dated notices have published deadlines. Career portals are places to search, not confirmed vacancies. Imported listings are snapshots. Search by provider, city or role. Only the PwBD reservation filter requires an explicit reservation.",
             )}
       </p>
+      </div>
       {!education && (
         <>
           <div className="opLine switcher">
@@ -400,3 +402,4 @@ export function Opportunities({
     </div>
   );
 }
+

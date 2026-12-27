@@ -206,6 +206,7 @@ export function Equipment() {
   const active = (id: string) => tickets.some((t) => t.id === id && t.step < 3);
   return (
     <section className="market">
+      <div className="marketIntro">
       <div className="row">
         <span className="badge">{copy("Demo marketplace")}</span>
         <button
@@ -228,6 +229,7 @@ export function Equipment() {
           "Borrow or rent near you. Providers, distances and availability are fictional.",
         )}
       </p>
+      </div>
       {warning && (
         <p role="alert">
           {copy(
@@ -474,3 +476,4 @@ export function Equipment() {
     </section>
   );
 }
+
