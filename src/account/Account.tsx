@@ -442,9 +442,9 @@ export function Account({ page, title }: { page: string; title: string }) {
       )}
       {signedIn && isProfile ? (
         <div className="profile-grid">
-          <ProfilePhoto key={member.identity} />
+          <ProfilePhoto key={"photo:" + member.identity} />
           {memberSummary}
-          <Trust key={member.identity} />
+          <Trust key={"trust:" + member.identity} />
         </div>
       ) : memberSummary}
       <div className={isProfile ? "actions profile-nav" : "actions"}>
