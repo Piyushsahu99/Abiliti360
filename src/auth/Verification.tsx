@@ -18,6 +18,7 @@ export function Verification({ staff = false }: { staff?: boolean }) {
   async function run(action: string) {
     lock(true);
     fail(false);
+    if (staff) set({});
     try {
       const data = await platformCall(
         action,
@@ -41,6 +42,8 @@ export function Verification({ staff = false }: { staff?: boolean }) {
       type("");
       date("");
     } catch {
+      // A failed status read is not evidence that an old approval is still valid.
+      set((prev) => prev.code ? { code: prev.code, expires: prev.expires } : {});
       fail(true);
     } finally {
       lock(false);
@@ -71,9 +74,12 @@ export function Verification({ staff = false }: { staff?: boolean }) {
       <p role="status">
         {busy
           ? t("Checking…", "जाँच जारी है…")
-          : state.verified
-            ? t("Staff verified until ", "स्टाफ़ द्वारा सत्यापित, अवधि समाप्त ") +
-              expiry
+          : error
+            ? t("Current verification status could not be confirmed.", "वर्तमान सत्यापन की पुष्टि नहीं हो सकी।")
+            : state.verified
+            ? (staff
+                ? t("Review recorded. Member can refresh their status. Valid until ", "जाँच दर्ज हुई। सदस्य स्थिति फिर देख सकता है। वैधता ")
+                : t("Staff verified until ", "स्टाफ़ द्वारा सत्यापित, अवधि समाप्त ")) + expiry
             : staff
               ? ""
               : state.code
@@ -205,7 +211,7 @@ export function Verification({ staff = false }: { staff?: boolean }) {
               </button>
             </>
           )}
-          {state.code && (
+          {state.code && !error && (
             <strong aria-live="polite">
               {state.code.match(/.{4}/g)?.join(" ")}
             </strong>
