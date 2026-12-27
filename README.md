@@ -44,7 +44,7 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 
 Sign in and open [Equipment](https://abiliti360.amplify.app/equipment). Choose **List equipment** to offer one item for local pickup. Confirm possession, permission to lend, dates, condition and daily price. A different moderator must publish it from **Review queue**. An expired listing cannot be published or resumed. Under **My listings** the owner can reconfirm dated availability or pause an item. The confirmation records the server date in India. It is a member statement, separate from the staff inspection used for donated items. Never submit test equipment to production. Another member can request available dates for up to 30 days. Use **My listings** to approve pickup and record collection. Use **My requests** to request a return. The owner confirms receipt. Refresh to see changes by another member.
 
-The listed price is per day in INR. Zero means free. The app does not collect payments, verify physical condition or dispatch deliveries. See [rental service notes](docs/RENTALS.md).
+The listed price is per day in INR. Zero means free. The app does not collect payments, verify physical condition or dispatch couriers. For owner-arranged delivery, the owner marks dispatch and the recipient confirms receipt. An owner may explicitly share an approximate location for the active booking; only the owner and recipient can request the latest point, which expires from API visibility after 120 seconds. There is no route history or ETA. See [rental service notes](docs/RENTALS.md).
 
 ## Account and equipment quick start
 
@@ -57,7 +57,7 @@ Run `npm run test:auth`, `npm run test:providers`, `npm run test:updates` and `n
 
 ## Release verification
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md#release-audit--25-december-2026) for the current audit, release gates and known limitations. The recovery screen in the audit candidate handles failed page modules without removing the global navigation. It offers a reload or dashboard link; unsaved work may be lost on reload.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md#release-audit--2526-december-2026) for the current audit, release gates and known limitations. The recovery screen in the audit candidate handles failed page modules without removing the global navigation. It offers a reload or dashboard link; unsaved work may be lost on reload.
 
 With a working Chromium binary, run:
 
@@ -332,5 +332,5 @@ These tests do not confirm a provider registration.
 4. Once the corresponding pool providers exist, keep the domain prefix and set LoginProviders to Google, DigiLocker or Both. The app callback and logout URL are https://abiliti360.amplify.app/account. Test with a dedicated account, including sign-out, existing email login and account separation.
 5. Build with VITE_COGNITO_DOMAIN set to the hostname without protocol and VITE_LOGIN_PROVIDERS set to Google, DigiLocker or Google,DigiLocker. Never put secrets in VITE variables. To disable, remove affected providers from the build and client configuration.
 
-### Member experience candidate
-See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the verified listing, photo, owner-arranged delivery and moderated city/train group rollout requirements. PNR, precise coordinates, unverified badges and fake courier tracking are not collected or fabricated.
+### Current member experience
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the verified listing, photo, owner-arranged delivery and moderated city/train group rollout evidence. PNR, precise coordinates, unverified badges and fake courier tracking are not collected or fabricated. Real-account, physical-device and issuer/provider checks remain outstanding.
