@@ -26,3 +26,8 @@
   border-inline-start: 4px solid currentColor;
   padding: 1rem;
 }
+
+.adminOverview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: .75rem; margin: 1rem 0; }
+.adminOverview > div { border: 1px solid currentColor; border-radius: .75rem; padding: .875rem; min-width: 0; }
+.adminOverview dt { overflow-wrap: anywhere; }
+.adminOverview dd { margin: .25rem 0 0; font-size: 1.6em; font-weight: 700; }
