@@ -110,6 +110,8 @@ function Form({
   const copy = useCopy();
 
   const [agree, setAgree] = useState(false);
+  const [formCity, setFormCity] = useState(() => city || profile?.city || "");
+  useEffect(() => { if (city) setFormCity(previous => previous || city); }, [city]);
   const [topic, setTopic] = useState(topicHint || profile?.topic || topics[0]);
   return (
     <form
@@ -150,7 +152,8 @@ function Form({
             placeholder="Kanpur"
             required
             maxLength={48}
-            defaultValue={profile?.city || city}
+            value={formCity}
+            onChange={e => setFormCity(e.target.value)}
           />
         </label>
         <label>
@@ -955,6 +958,6 @@ export default function Network({ mode }: { mode: string }) {
       </section>
     );
   }
-  return <Member mode={mode} city={user.profile?.city} />;
+  return <Member key={mode + location.search} mode={mode} city={user.profile?.city} />;
 }
 
