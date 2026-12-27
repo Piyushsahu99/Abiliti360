@@ -5,6 +5,12 @@ import "./travel-map.css";
 
 export const venueTypes = ["Public transport", "Hospital or clinic", "Education", "Equipment provider", "Government office", "Public toilet", "Community or NGO", "Other public venue"];
 const searches = ["Railway stations", "Bus stations", "Wheelchair and assistive equipment providers", "Public toilets", "Hospitals", "Government disability support offices", "Accessible hotels"];
+const officialPlaces = [
+  {name:"ALIMCO registered office",city:"Kanpur",address:"G.T. Road, Naramau, Kanpur 209217, Uttar Pradesh",source:"https://alimco.in/WriteReadData/UserFiles/file/2024-25_New.pdf#page=6"},
+  {name:"Pt. Deendayal Upadhyaya National Institute for Persons with Physical Disabilities",city:"New Delhi",address:"4 Vishnu Digamber Marg, New Delhi 110002",source:"https://depwd.gov.in/en/organization/national-institutes/"},
+  {name:"National Institute for the Empowerment of Persons with Intellectual Disabilities",city:"Secunderabad",address:"Manovikas Nagar, Bowenpally, Secunderabad 500009, Telangana",source:"https://depwd.gov.in/en/organization/national-institutes/"},
+  {name:"National Institute for Empowerment of Persons with Multiple Disabilities",city:"Chennai",address:"East Coast Road, Muttukadu, Kovalam Post, Chennai",source:"https://depwd.gov.in/en/organization/national-institutes/"},
+];
 export type Point = { id: string; name: string; latitude: number; longitude: number };
 
 export const mapsSearch = (query: string) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
@@ -67,6 +73,18 @@ export default function TravelPlanner({ showMap = true }: { showMap?: boolean })
       <Link to="/map">Community access reports</Link>
     </div>
     <p className="travel-map-note">Routes and search results come from external maps; wheelchair access, lifts, accessible vehicles and current availability are not guaranteed. Confirm before travelling.</p>
+    <section className="travel-map-panel" aria-label="Official disability support locations">
+      <h3>Official disability support locations</h3>
+      <p>Public addresses from ALIMCO and the Department of Empowerment of Persons with Disabilities. These are directory references, not accessibility inspections or appointment availability.</p>
+      <div className="travel-map-fields">
+        {officialPlaces.filter(place => !validCity || place.city.toLowerCase().includes(city.trim().toLowerCase())).map(place => <article key={place.name}>
+          <h4>{place.name}</h4><p>{place.address}</p>
+          <div className="travel-map-actions"><a href={mapsSearch(place.name+", "+place.address+", India")} target="_blank" rel="noreferrer">Find on map <ArrowUpRight size={16} aria-hidden="true"/></a><a href={place.source} target="_blank" rel="noreferrer">Official source</a></div>
+        </article>)}
+      </div>
+      {validCity && !officialPlaces.some(place => place.city.toLowerCase().includes(city.trim().toLowerCase())) && <p>No selected official directory entry for this city. Try the map search or the national institute directory.</p>}
+      <a href="https://depwd.gov.in/en/organization/national-institutes/" target="_blank" rel="noreferrer">Browse all national institutes <ArrowUpRight size={16} aria-hidden="true"/></a>
+    </section>
     {showMap && <PublicMap/>}
   </section>;
 }
