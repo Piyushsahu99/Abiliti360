@@ -49,6 +49,20 @@ class Network(unittest.TestCase):
         self.call("helper","cancel",id=self.id)
         self.assertNotIn("Library",str(self.table.rows))
 
+    def test_specialist_matching(self):
+        for helper, topic in [("scribe", "Exam scribe"), ("companion", "Travel companion")]:
+            self.call(helper,"register",alias="Specialist",city="Kanpur",topic=topic,slot="Flexible")
+            p = next(p for p in self.call(helper)["profiles"] if p["mine"])
+            self.call("staff","approve",id=p["id"],revision=p["revision"])
+            self.call("member","request",city="Kanpur",topic=topic,slot="Morning",day=datetime.now(IST).date().isoformat())
+        for helper, topic in [("scribe", "Exam scribe"), ("companion", "Travel companion")]:
+            matches = self.call(helper)["requests"]
+            self.assertEqual([r["topic"] for r in matches], [topic])
+            other = next(r for r in self.call("member")["requests"] if r["topic"] != topic and r["topic"] != "Education")
+            self.assertRaises(Rejected,self.call,helper,"accept",id=other["id"])
+            self.call(helper,"accept",id=matches[0]["id"])
+        self.assertEqual([r["topic"] for r in self.call("helper")["requests"]], ["Education"])
+
     def test_rating(self):
         self.call("helper","accept",id=self.id)
         self.assertRaises(Rejected,self.call,"member","rate",id=self.id,rating=5)
