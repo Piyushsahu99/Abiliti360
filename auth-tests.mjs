@@ -93,6 +93,7 @@ const server = await createServer({
     "import.meta.env.VITE_LOGIN_PROVIDERS": JSON.stringify(""),
     "import.meta.env.VITE_COGNITO_POOL_ID":
       JSON.stringify("us-east-1_TestOnly"),
+    "import.meta.env.VITE_NETWORK_API": JSON.stringify("https://testonly.execute-api.us-east-1.amazonaws.com/network"),
     "import.meta.env.VITE_COMMUNITY_API": JSON.stringify(
       "https://testonly.appsync-api.us-east-1.amazonaws.com/graphql",
     ),
@@ -149,9 +150,17 @@ try {
   let serial = 0;
   let incompleteProfile = false;
   let failCommunity = false;
+  let followed = [];
   await p.route("**/*", async (route) => {
     const request = route.request();
     if (request.url().startsWith(base)) return route.continue();
+    if (request.url() === "https://testonly.execute-api.us-east-1.amazonaws.com/network") {
+      assert.equal(request.headers().authorization, "Bearer " + jwt("access"));
+      const d = request.postDataJSON();
+      if (d.action === "followGroup" && !followed.includes(d.group)) followed.push(d.group);
+      if (d.action === "unfollowGroup") followed = followed.filter(g => g !== d.group);
+      return route.fulfill({json:{savedGroups:followed, staff:true, now:new Date().toISOString(), profiles:[], requests:[], reports:[], updates:[]}});
+    }
     if (
       request.url() ===
       "https://testonly.appsync-api.us-east-1.amazonaws.com/graphql"
@@ -454,6 +463,14 @@ try {
   await p.getByText("Use the north gate.").waitFor();
   await click("Exam scribes");
   await p.locator("strong").filter({ hasText: "Topic: Exam scribes" }).waitFor();
+  await click("Follow group");
+  await click("Unfollow group");
+  await click("Follow group");
+  await p.reload();
+  await p.getByRole("button", {name:"Topic: Exam scribes", exact:true}).waitFor();
+  await click("Topic: Exam scribes");
+  await click("Unfollow group");
+  await p.getByText("Open a group and follow it to find it here next time.").waitFor();
   assert.equal(await p.getByRole("link", { name: "Request an exam scribe" }).getAttribute("href"), "/assistance?topic=Exam%20scribe");
   await click("All groups");
   await p.getByLabel("Group type").selectOption("topic");
