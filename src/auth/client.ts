@@ -188,7 +188,7 @@ export async function staffAccess() {
     !/^https:\/\/[a-z0-9]+\.execute-api\.us-east-1\.amazonaws\.com$/.test(api)
   )
     throw new Error("Missing staff API");
-  const token = (await fetchAuthSession()).tokens?.accessToken;
+  const token = (await session()).tokens?.accessToken;
   if (!token) return null;
   const response = await fetch(api + "/staff", {
     headers: { Authorization: "Bearer " + token.toString() },
