@@ -77,7 +77,7 @@ print(json.dumps([table.rows,response]))
       return route.fulfill({ json });
     }
     if (new URL(r.url()).hostname !== "cognito-idp.us-east-1.amazonaws.com") {
-      errors.push("Unexpected remote request");
+      errors.push("Unexpected remote request: " + new URL(r.url()).origin + new URL(r.url()).pathname);
       return route.abort();
     }
     const op = r.headers()["x-amz-target"]?.split(".").pop();
