@@ -63,6 +63,40 @@ class Network(unittest.TestCase):
             self.call(helper,"accept",id=matches[0]["id"])
         self.assertEqual([r["topic"] for r in self.call("helper")["requests"]], ["Education"])
 
+    def test_plan_reschedule_and_release(self):
+        today = datetime.now(IST).date().isoformat()
+        self.call("scribe","register",alias="Scribe",city="Kanpur",topic="Exam scribe",slot="Flexible")
+        profile = next(p for p in self.call("scribe")["profiles"] if p["mine"])
+        self.call("staff","approve",id=profile["id"],revision=profile["revision"])
+        base = dict(city="Kanpur",topic="Exam scribe",slot="Morning",day=today)
+        self.assertRaises(Rejected,self.call,"student","request",**base,task="Private phone number")
+        self.call("student","request",**base,task="Written exam",language="Hindi",duration="2-4 hours")
+        request = self.call("scribe")["requests"][0]
+        key, revision = request["id"], request["updated"]
+        self.assertEqual(request["task"],"Written exam")
+        self.assertEqual(request["language"],"Hindi")
+        self.assertFalse(self.call("other")["requests"])
+        self.assertFalse(self.call("staff")["requests"])
+        self.assertRaises(Rejected,self.call,"scribe","reschedule",id=key,revision=revision,day=today,slot="Evening")
+        self.assertRaises(Rejected,self.call,"student","reschedule",id=key,revision="stale",day=today,slot="Evening")
+        self.call("student","reschedule",id=key,revision=revision,day=today,slot="Evening")
+        self.assertRaises(Rejected,self.call,"scribe","accept",id=key,revision=revision)
+        latest = self.call("scribe")["requests"][0]
+        self.assertEqual(latest["slot"],"Evening")
+        self.call("scribe","accept",id=key,revision=latest["updated"])
+        self.call("student","message",id=key,body="Meet in the library")
+        latest = self.call("student")["requests"][0]
+        self.assertRaises(Rejected,self.call,"student","release",id=key,revision=latest["updated"])
+        self.assertRaises(Rejected,self.call,"student","reschedule",id=key,revision=latest["updated"],day=today,slot="Morning")
+        self.call("scribe","release",id=key,revision=latest["updated"])
+        reopened = self.call("student")["requests"][0]
+        self.assertEqual(reopened["status"],"Open")
+        self.assertIsNone(reopened["alias"])
+        self.assertNotIn("library",str(self.table.rows))
+        self.assertRaises(Rejected,self.call,"scribe","message",id=key,body="Hello")
+        self.call("scribe","accept",id=key,revision=reopened["updated"])
+        self.assertEqual(self.call("student")["requests"][0]["status"],"Accepted")
+
     def test_rating(self):
         self.call("helper","accept",id=self.id)
         self.assertRaises(Rejected,self.call,"member","rate",id=self.id,rating=5)
