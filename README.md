@@ -209,7 +209,7 @@ The app uses React, TypeScript, React Router, Tailwind CSS and Vite. The local b
 
 ## Volunteer network
 
-Sign in at `/account`. Use `/volunteers` to register an alias and availability. A different Moderator or Administrator can review applications in the Review queue. Approval does not establish identity or background checks. Use `/assistance` for planned, non-emergency requests up to 60 days ahead. Matches require the same city and category and compatible time slots. Availability is not guaranteed.
+Sign in at `/account`. Use `/volunteers` to register an alias and availability. A different Moderator or Administrator can review applications in the Review queue. Approval does not establish identity or background checks. Use `/assistance` for planned, non-emergency requests up to 60 days ahead. Matches require the same city and category and compatible time slots. Availability is not guaranteed. Exam scribe and travel companion are separate volunteer categories; exam authorities must approve any scribe arrangement. No payments or paid companion booking are provided. Community groups can be opened by city, train or topic; first approved discussion makes a new group discoverable. These additions require deploying the updated network Lambda before releasing the frontend.
 
 An accepted pair can coordinate privately. Messages are cleared on cancellation or confirmed completion. Ratings are available once per completed request. Use Refresh to see changes. The assistance section in `/notifications` shows the latest status per item separately from device reminders. Members can opt into generic account alerts. Pause a profile and close requests before account deletion. Separate network records are retained.
 
