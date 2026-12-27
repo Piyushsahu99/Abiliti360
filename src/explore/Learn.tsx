@@ -803,7 +803,7 @@ export function Games() {
     memory:["Choose two cards. Matching cards stay open. If different, review them and press Continue. Match every pair.","दो कार्ड खोलें। मिलती जोड़ी खुली रहेगी। अलग हों तो आगे बढ़ें। सभी जोड़ियाँ मिलाएँ।"],
     signs:["Show the official clip, observe the sign, choose its meaning, then practise with the linked quizzes.","आधिकारिक वीडियो दिखाएँ, संकेत देखें, अर्थ चुनें और अन्य क्विज़ का अभ्यास करें।"]
   };
-  const active = memory || signs || skill || studio || echo ? currentGame : "quiz";
+  const active = Object.prototype.hasOwnProperty.call(instructions,currentGame) ? currentGame : "quiz";
   const { temporary, data, revision } = usePractice();
   function switchTo(e: boolean) {
     change(e ? { game: "echo" } : {});
@@ -848,12 +848,13 @@ export function Games() {
           {echo ? <Echo /> : <Quiz />}
         </>
       )}
-      <section className="game-instructions"><h3>{t("How to play","कैसे खेलें")}</h3><p>{t(...instructions[active])}</p></section>
+      <section className="game-instructions"><h3>{t("How to play","कैसे खेलें")}</h3><p>{t(...(instructions[active] ?? instructions.quiz))}</p></section>
       <Link to="/dashboard">
         {t("View practice progress", "अभ्यास की प्रगति देखें")}
       </Link>
     </>
   );
 }
+
 
 
