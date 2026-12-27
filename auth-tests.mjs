@@ -436,6 +436,13 @@ try {
   );
   await p.goto(base + "community");
   await p.getByText("Start the conversation").waitFor();
+  const demoGallery = p.getByRole("button", { name: /Explore sample profiles/ });
+  assert.equal(await demoGallery.getAttribute("aria-expanded"), "false");
+  await demoGallery.click();
+  assert.equal(await p.locator(".demoPerson").count(), 8);
+  await p.getByText("Start the conversation").waitFor();
+  await check();
+  await demoGallery.click();
   await click("Ask a question");
   await field("Question").fill("Is there step-free access?");
   await field("Details").fill("Looking for a campus entrance.");
