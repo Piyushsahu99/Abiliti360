@@ -1,6 +1,6 @@
 import { useCopy } from "../copy";
 import { useEffect, useState, useRef, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -23,12 +23,19 @@ import {
   day,
   topics,
   slots,
+  specialistTasks,
+  languages,
+  durations,
+  reportReasons,
+  type SafetyReport,
   ServiceError,
   type Volunteer,
   type Help,
   type State,
 } from "./api";
 import "./network.css";
+import { safeContinue, supportSignIn } from "../auth/continueTo";
+import DemoProfiles from "../community/DemoProfiles";
 
 type Mutate = (action: string, data?: object) => Promise<boolean>;
 const labels: Record<string, string> = {
@@ -46,6 +53,12 @@ const labels: Record<string, string> = {
   message: "Message sent.",
   read: "Updates marked as read.",
   reopen: "Request reopened for coordination.",
+  reschedule: "Request schedule updated.",
+  release: "Assignment released. The request is open for matching again.",
+  report: "Safety report sent to moderation.",
+  reviewReport: "Safety report marked reviewed.",
+  restrictVolunteer: "Volunteer matching restricted.",
+  restoreVolunteer: "Volunteer returned to application review.",
 };
 const fmt = (s: string) =>
   new Date(s).toLocaleDateString("en-IN", {
@@ -59,22 +72,48 @@ const fields = (e: FormEvent<HTMLFormElement>) => {
   return Object.fromEntries(new FormData(e.currentTarget));
 };
 
+const supportChoices = [
+  { topic: "Exam scribe", title: "Exam scribe support", icon: CalendarDays, description: "Arrange a volunteer who may help with an exam. Confirm eligibility and permission with your exam authority first." },
+  { topic: "Travel companion", title: "Travel companion", icon: MapPin, description: "Request a companion for a planned station, campus or appointment journey. No paid booking or guaranteed transport." },
+  { topic: "Digital access", title: "Everyday assistance", icon: HeartHandshake, description: "Find help with digital services or choose another category for education, equipment and events." },
+];
+function SupportChoices({ choose, city }: { choose?: (topic: string) => void; city?: string }) {
+  return <section className="net-choices" aria-label="Choose support">
+    <h2>What support do you need?</h2>
+    <div className="net-grid">
+      {supportChoices.map(({ topic, title, icon: Icon, description }) => (
+        <article className="net-card net-choice" key={topic}>
+          <span className="net-choice-icon"><Icon size={26} aria-hidden="true" /></span>
+          <h3>{title}</h3><p>{description}</p>
+          {choose ? <button type="button" className="secondary" onClick={() => choose(topic)}>Choose {title.toLowerCase()}</button> : <Link className="secondary" to={supportSignIn("/assistance?" + new URLSearchParams({topic, ...(city ? {city} : {})}))}>Sign in to get started <ArrowRight size={16} aria-hidden="true" /></Link>}
+        </article>
+      ))}
+    </div>
+    <p>Volunteer support only. Exam approval, identity checks and availability must be confirmed separately.</p>
+  </section>;
+}
+
 function Form({
   volunteer,
   profile,
   city,
+  topicHint,
   act,
   cancel,
 }: {
   volunteer: boolean;
   profile?: Volunteer;
   city?: string;
+  topicHint?: string;
   act: Mutate;
   cancel: () => void;
 }) {
   const copy = useCopy();
 
   const [agree, setAgree] = useState(false);
+  const [formCity, setFormCity] = useState(() => city || profile?.city || "");
+  useEffect(() => { if (city) setFormCity(previous => previous || city); }, [city]);
+  const [topic, setTopic] = useState(topicHint || profile?.topic || topics[0]);
   return (
     <form
       className="net-card net-form"
@@ -91,7 +130,7 @@ function Form({
               "Your alias, city, category and time slot will be visible to members after review. Editing pauses matching until a moderator approves your changes.",
             )
           : copy(
-              "Only matching volunteers can see the city, category, date and time slot. You can share more after someone accepts.",
+              "Only matching volunteers can see the city, category, date, time slot and optional planning preferences. You can coordinate privately after someone accepts.",
             )}
       </p>
       {volunteer && (
@@ -114,12 +153,13 @@ function Form({
             placeholder="Kanpur"
             required
             maxLength={48}
-            defaultValue={profile?.city || city}
+            value={formCity}
+            onChange={e => setFormCity(e.target.value)}
           />
         </label>
         <label>
           {copy("Support category")}
-          <select name="topic" defaultValue={profile?.topic}>
+          <select name="topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
             {topics.map((t) => (
               <option key={t}>{t}</option>
             ))}
@@ -147,6 +187,24 @@ function Form({
           </select>
         </label>
       </div>
+      {!volunteer && specialistTasks[topic] && (
+        <div className="net-planning">
+          <h3>Plan your support</h3>
+          <p>Optional preferences help volunteers decide whether they can assist. They do not guarantee availability or eligibility.</p>
+          <div className="net-fields">
+            {([["Task type", "task", specialistTasks[topic]], ["Preferred language", "language", languages], ["Expected duration", "duration", durations]] as const).map(([label, name, options]) => (
+              <label key={name}>{label}
+                <select name={name} key={topic + name} defaultValue="">
+                  <option value="">Not specified</option>
+                  {options.map((option) => <option key={option}>{option}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+      {topic === "Exam scribe" && <p className="net-utility" role="status">Check the exam authority’s scribe eligibility, registration and approval process. Do not share admit cards, exam credentials or questions here.</p>}
+      {topic === "Travel companion" && <p className="net-utility" role="status">Agree on a public meeting point after matching. Do not share PNR, ticket numbers or home addresses. This is not paid transport or emergency assistance.</p>}
       <label className="net-check">
         <input
           type="checkbox"
@@ -175,10 +233,13 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
 
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [editingSchedule, setEditingSchedule] = useState(false);
+  const [releaseConfirm, setReleaseConfirm] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const action = (key: string, label: string, primary = false) => (
     <button
       className={primary ? "primary" : "secondary"}
-      onClick={() => void act(key, { id: r.id })}
+      onClick={() => void act(key, { id: r.id, revision: r.updated })}
     >
       {label}
     </button>
@@ -203,6 +264,13 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
         {r.city} <CalendarDays size={16} />
         {fmt(r.day)} · {r.slot}
       </p>
+      {(r.task || r.language || r.duration) && (
+        <dl className="net-preferences">
+          {r.task && <div><dt>Task</dt><dd>{r.task}</dd></div>}
+          {r.language && <div><dt>Language</dt><dd>{r.language}</dd></div>}
+          {r.duration && <div><dt>Duration</dt><dd>{r.duration}</dd></div>}
+        </dl>
+      )}
       {r.mine && r.alias && (
         <p>
           {copy("Volunteer ·")} <strong>{r.alias}</strong>
@@ -257,7 +325,22 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
           )}
         </div>
       )}
+      {r.mine && r.status === "Open" && editingSchedule && (
+        <form className="net-planning" onSubmit={async (e) => {
+          const detail = fields(e);
+          if (await act("reschedule", { ...detail, id: r.id, revision: r.updated })) setEditingSchedule(false);
+        }}>
+          <h4>Change request schedule</h4>
+          <label>New date<input name="day" type="date" required min={day()} max={day(60)} defaultValue={r.day} /></label>
+          <label>New time slot (IST)<select name="slot" defaultValue={r.slot}>{slots.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
+          <div className="net-buttons">
+            <button className="primary">Save schedule</button>
+            <button className="secondary" type="button" onClick={() => setEditingSchedule(false)}>Keep current schedule</button>
+          </div>
+        </form>
+      )}
       <div className="net-buttons">
+        {r.mine && r.status === "Open" && !editingSchedule && <button className="secondary" onClick={() => setEditingSchedule(true)}>Change schedule</button>}
         {r.status === "Open" &&
           !r.mine &&
           action("accept", "Accept request", true)}
@@ -274,7 +357,14 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
             {action("reopen", "Still need help")}
           </>
         )}
-        {((r.mine && r.status === "Open") || r.status === "Accepted") &&
+        {r.assigned && r.status === "Accepted" && r.day >= day() && (
+          releaseConfirm ? <>
+            <p>Release this assignment? The requester can match with someone else, and this conversation will be cleared.</p>
+            {action("release", "Confirm release")}
+            <button className="secondary" onClick={() => setReleaseConfirm(false)}>Keep assignment</button>
+          </> : <button className="secondary" onClick={() => setReleaseConfirm(true)}>Release assignment</button>
+        )}
+        {((r.mine && ["Open", "Accepted"].includes(r.status)) || (r.assigned && r.status === "Accepted" && r.day < day())) &&
           (confirm ? (
             <>
               {action("cancel", "Confirm cancellation")}
@@ -288,6 +378,17 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
             </button>
           ))}
       </div>
+      {r.reportable && (
+        reportOpen ? <form className="net-planning" onSubmit={async (e) => {
+          const data = fields(e);
+          if (await act("report", { id:r.id, revision:r.updated, reason:data.reason })) setReportOpen(false);
+        }}>
+          <h4>Report a safety concern</h4>
+          <p>Only moderation staff and you can see this report. Private messages and medical or contact details are not included. This is not an emergency response service.</p>
+          <label>Safety concern<select required name="reason" defaultValue=""><option value="" disabled>Choose a concern</option>{reportReasons.map(reason => <option key={reason}>{reason}</option>)}</select></label>
+          <div className="net-buttons"><button className="primary">Send safety report</button><button className="secondary" type="button" onClick={() => setReportOpen(false)}>Close report form</button></div>
+        </form> : <button className="secondary" onClick={() => setReportOpen(true)}>Report safety concern</button>
+      )}
       {r.status === "Completed" &&
         (r.rating ? (
           <p>
@@ -319,6 +420,27 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
         ))}
     </article>
   );
+}
+function ReportCard({ report, staff, act }: { report: SafetyReport; staff: boolean; act: Mutate }) {
+  const [confirm, setConfirm] = useState(false);
+  const p = report.targetProfile;
+  return <article className="net-card">
+    <div className="net-line"><span className="net-tag">{report.status}</span><span>{report.mine ? "Your report" : "Moderation report"}</span></div>
+    <h3>{report.reason}</h3>
+    <p>{report.topic} · Report about {report.targetRole.toLowerCase()}</p>
+    <p>{fmt(report.created)}</p>
+    {staff && report.canReview && <>
+      <p>Review the concern independently. A report is not proof of misconduct.</p>
+      {p && <p>Volunteer profile: {p.alias} · {p.status}</p>}
+      {p && (p.status === "Restricted" || ["Active", "Paused", "In review"].includes(p.status)) && (
+        confirm ? <div className="net-buttons">
+          <button className="secondary" onClick={async () => { if (await act(p.status === "Restricted" ? "restoreVolunteer" : "restrictVolunteer", {id:p.id, revision:p.updated, reportId:report.id})) setConfirm(false); }}>Confirm {p.status === "Restricted" ? "return to review" : "restriction"}</button>
+          <button className="secondary" onClick={() => setConfirm(false)}>Go back</button>
+        </div> : <button className="secondary" onClick={() => setConfirm(true)}>{p.status === "Restricted" ? "Return volunteer to application review" : "Restrict new volunteer matching"}</button>
+      )}
+      {report.status === "Open" && <button className="primary" onClick={() => void act("reviewReport", {id:report.id, revision:report.updated})}>Mark report reviewed</button>}
+    </>}
+  </article>;
 }
 function Person({
   p,
@@ -356,9 +478,9 @@ function Person({
       <div className="net-buttons">
         {p.mine ? (
           <>
-            <button className="secondary" onClick={edit}>
+            {p.status === "Restricted" ? <p>Matching is restricted. Contact support for an independent review.</p> : <button className="secondary" onClick={edit}>
               {copy("Edit registration")}
-            </button>
+            </button>}
             {["Active", "Paused"].includes(p.status) && (
               <button
                 className="secondary"
@@ -407,7 +529,12 @@ function Member({ mode, city }: { mode: string; city?: string }) {
   const [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
-  const [form, setForm] = useState(false),
+  const requestQuery = new URLSearchParams(useLocation().search);
+  const hint = requestQuery.get("topic") || "";
+  const requestedCity = requestQuery.get("city") || "";
+  const cityHint = /^[\p{L}\p{M} .\x27-]{2,48}$/u.test(requestedCity) ? requestedCity : city;
+  const [topicHint, setTopicHint] = useState(topics.includes(hint) ? hint : "");
+  const [form, setForm] = useState(topics.includes(hint) && mode !== "notifications"),
     [filter, setFilter] = useState("");
   const [tab, setTab] = useState(
     mode === "assistance" ? "My requests" : "Matches",
@@ -439,7 +566,9 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         setForm(false);
         setNotice(labels[action]);
         if (action === "accept") setTab("Helping");
+        if (action === "release") setTab("Matches");
         if (action === "request") setTab("My requests");
+        if (action === "report") setTab("Safety reports");
         if (action === "register") setTab("Registration");
         if (action === "confirm" || action === "cancel") setTab("History");
       }
@@ -481,9 +610,10 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         "Registration",
         "Directory",
         "History",
+        "Safety reports",
         ...(state?.staff ? ["Review queue"] : []),
       ]
-    : ["My requests", "History"];
+    : ["My requests", "History", "Safety reports"];
   const history =
     state?.requests.filter(
       (r) =>
@@ -587,13 +717,13 @@ function Member({ mode, city }: { mode: string; city?: string }) {
                   "Offer your time for a specific task. We match requests by city, category and time slot.",
                 )
               : copy(
-                  "Find a volunteer for travel, education, events, equipment or digital access.",
+                  "Find a volunteer for exam scribe support, travel companionship, education, equipment or digital access.",
                 )}
           </p>
           <div className="net-buttons">
             <button
               className="primary"
-              disabled={busy || !state}
+              disabled={busy || !state || (volunteer && self?.status === "Restricted")}
               onClick={begin}
             >
               {volunteer
@@ -638,13 +768,20 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         </div>
       </div>
       {feedbackBox}
+      {!form && state && <section className="net-overview" aria-label="Request overview">
+        <button type="button" onClick={() => setTab(volunteer ? "Helping" : "My requests")}><strong>{active.filter(r => volunteer ? r.assigned : r.mine).length}</strong><span>{volunteer ? "Active assignments" : "Your active requests"}</span></button>
+        <button type="button" onClick={() => setTab("History")}><strong>{history.length}</strong><span>Request history</span></button>
+        <button type="button" onClick={() => setTab(volunteer ? "Matches" : "Safety reports")}><strong>{volunteer ? matches.length : (state.reports || []).length}</strong><span>{volunteer ? "Matching requests" : "Your reports"}</span></button>
+      </section>}
+      {!form && state && !busy && !volunteer && <SupportChoices choose={(topic) => { setTopicHint(topic); begin(); }} />}
       <fieldset disabled={busy}>
         {form ? (
           <div tabIndex={-1} ref={formStart}>
             <Form
               volunteer={volunteer}
               profile={self}
-              city={city}
+              city={cityHint}
+              topicHint={topicHint}
               act={act}
               cancel={() => setForm(false)}
             />
@@ -680,7 +817,12 @@ function Member({ mode, city }: { mode: string; city?: string }) {
                   />
                 </label>
               )}
-              {["Registration", "Directory", "Review queue"].includes(tab) ? (
+              {tab === "Safety reports" ? (
+                <div className="net-grid">
+                  {(state.reports || []).map(report => <ReportCard key={report.id} report={report} staff={state.staff} act={act} />)}
+                  {!state.reports?.length && <p className="net-card">No safety reports to display.</p>}
+                </div>
+              ) : ["Registration", "Directory", "Review queue"].includes(tab) ? (
                 <div className="net-grid">
                   {people.map((p) => (
                     <Person p={p} act={act} edit={begin} key={p.id} />
@@ -710,6 +852,9 @@ function Member({ mode, city }: { mode: string; city?: string }) {
 export default function Network({ mode }: { mode: string }) {
   const copy = useCopy();
 
+  const location = useLocation();
+  const resumePath = safeContinue(location.pathname + location.search);
+  const guestCity = new URLSearchParams(resumePath.split("?")[1] || "").get("city") || undefined;
   const user = useMemberProfile(connected);
   if (user === "loading")
     return <p role="status">{copy("Opening support network…")}</p>;
@@ -742,11 +887,11 @@ export default function Network({ mode }: { mode: string }) {
                     "Share your time with someone in your city. Choose a support category and when you’re free.",
                   )
                 : copy(
-                    "Find a local volunteer for a planned trip, an event, a course or help with technology.",
+                    "Find a local volunteer for an exam, planned trip, an event, a course or help with technology.",
                   )}
             </p>
             <div className="net-buttons">
-              <Link className="primary" to="/account">
+              <Link className="primary" to={supportSignIn(resumePath)}>
                 {volunteer
                   ? copy("Sign in to volunteer")
                   : copy("Sign in to request help")}{" "}
@@ -766,8 +911,9 @@ export default function Network({ mode }: { mode: string }) {
             alt="Two students planning their route on campus"
           />
         </div>
+        {!volunteer && <SupportChoices city={guestCity} />}
         <h2>{copy("How it works")}</h2>
-        <div className="net-grid">
+        <div className="net-grid net-steps">
           {(volunteer
             ? [
                 [
@@ -799,12 +945,13 @@ export default function Network({ mode }: { mode: string }) {
               ]
           ).map(([t, d], i) => (
             <article className="net-card" key={t}>
-              <span className="net-avatar">0{i + 1}</span>
+              <span className="net-avatar">{i + 1}</span>
               <h3>{t}</h3>
               <p>{d}</p>
             </article>
           ))}
         </div>
+        {volunteer && <DemoProfiles volunteersOnly initiallyOpen />}
         <p className="net-utility">
           {copy(
             "For planned, non-emergency support. Volunteer availability and identity are not guaranteed.",
@@ -813,5 +960,12 @@ export default function Network({ mode }: { mode: string }) {
       </section>
     );
   }
-  return <Member mode={mode} city={user.profile?.city} />;
+  return (
+    <>
+      <Member key={mode + location.search} mode={mode} city={user.profile?.city} />
+      {mode === "volunteers" && <DemoProfiles volunteersOnly />}
+    </>
+  );
 }
+
+

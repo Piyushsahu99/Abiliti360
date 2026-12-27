@@ -90,6 +90,7 @@ try {
       "donate",
       "equipment",
       "community",
+      "chat",
       "assistance",
       "volunteers",
       "rights",
@@ -116,6 +117,14 @@ try {
     }
     await p.getByLabel("Colour theme").selectOption("High contrast");
     await check("contrast" + width);
+    if (width === 320) {
+      for (const [route, selector] of [["chat", ".aviWorkspace"], ["community", ".communityIntro"]]) {
+        await p.goto(url + route);
+        await p.waitForSelector(selector);
+        await check(route + "-high-contrast-200");
+      }
+      await p.goto(url + "settings");
+    }
     await p.getByText("Reset preferences").click();
     await p.goto(url + "profile");
     await p.getByLabel("Nickname").fill("Asha");
@@ -233,6 +242,13 @@ try {
     await p.getByText("Returned", { exact: true }).waitFor();
     await p.getByText("Delete record").click();
     await p.getByText("No requests yet.", { exact: false }).waitFor();
+    await p.goto(url + "chat");
+    await p.waitForSelector(".aviWorkspace");
+    await p.getByRole("button", { name: "Find a job", exact: true }).click();
+    await p.locator(".aviExchange .exReply").waitFor();
+    await check("chat-glass" + width);
+    await p.getByRole("button", { name: "Clear chat", exact: true }).click();
+    assert.equal(await p.locator(".aviExchange").count(), 0);
     for (const path of ["community", "volunteers", "assistance"]) {
       await p.goto(url + path);
       await p.waitForSelector(".community h1");
@@ -532,6 +548,15 @@ try {
     .selectOption("Lucknow");
   assert.equal(await p.locator(".community article").count(), 2);
   await p.goto(url + "community");
+  await p.waitForSelector(".demoPerson");
+  assert.equal(await p.locator(".demoPerson").count(), 8);
+  assert.match(await p.locator(".demoPeopleNotice").innerText(), /fictional personas, not registered or verified users/);
+  await p.getByLabel("Profile type").selectOption("volunteer");
+  assert.equal(await p.locator(".demoPerson").count(), 4);
+  await p.getByLabel("Profile type").selectOption("member");
+  assert.equal(await p.locator(".demoPerson").count(), 4);
+  await p.getByRole("button", {name: /Explore sample profiles/}).click();
+  assert.equal(await p.locator(".demoPerson").count(), 0);
   await click("Offer help");
   await visible("Withdraw offer");
   await click("Withdraw offer");
@@ -562,3 +587,4 @@ try {
   await browser.close();
   await server.close();
 }
+

@@ -220,3 +220,38 @@
 .support .webOption a {
   text-decoration: underline;
 }
+
+/* Consistent visual treatment for the separate AbilitiAI guide workspace. */
+.support .ai-banner {
+  background: radial-gradient(ellipse at 100% 0%, #25786e, transparent 65%), linear-gradient(130deg,#103e49,#103b40);
+  border: 1px solid #347b7d;
+  box-shadow: 0 12px 28px #153b4915;
+}
+.support .helpBox, .support .voicePanel, .support .webOption {
+  background: var(--bg);
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 24px #153b490d;
+}
+:root:not([data-theme="High contrast"]) .support :is(form.helpBox,.voicePanel) {
+  background: color-mix(in srgb,var(--bg) 95%,transparent);
+}
+@supports(backdrop-filter: blur(10px)) {
+  :root:not([data-theme="High contrast"]) .support :is(form.helpBox,.voicePanel) {
+    backdrop-filter: blur(10px);
+  }
+}
+.support form textarea { min-height: 6rem; border-radius: .9rem; resize: vertical; }
+.support .ai-plan article { border: 1px solid var(--line); background: var(--bg); border-radius: 1rem; padding: 1rem; }
+[data-theme="High contrast"] .support :is(.ai-banner,.helpBox,.voicePanel,.webOption,.ai-plan article) {
+  background: var(--bg); border-color: var(--ink); box-shadow: none; backdrop-filter: none;
+}
+[data-theme="High contrast"] .support .ai-banner :is(p,.ai-question,.ai-label) { color: var(--ink); }
+@media(prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .support :is(form.helpBox,.voicePanel) { background: var(--bg); backdrop-filter: none; }
+}
+
+
+/* Explicit user contrast/transparency preferences override glass rules. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+ .explore :is(.aviModes,.aviComposer,.voicePanel,.exTabs), .shell .community :is(.board-tools,.filters3,.groupPanel) { background: var(--bg) !important; backdrop-filter: none !important; }
+}

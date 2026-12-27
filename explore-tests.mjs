@@ -126,6 +126,48 @@ try {
   await main.locator("textarea").fill("Data analyst");
   await main.getByText(/Data analyst — Ask/).waitFor();
   await check("ai");
+  await visit("guides?tab=free");
+  assert.equal(await main.locator(".freeCard").count(),11);
+  await main.getByLabel("Search assistive resources").fill("NVDA");
+  assert.equal(await main.locator(".freeCard").count(),2);
+  await check("free resource directory");
+  await visit("academy?topic=resources");
+  await main.getByRole("heading",{name:"Free and accessible tools"}).waitFor();
+  await check("free learning resources");
+  await visit("games?game=unknown");
+  await main.getByRole("heading",{name:"How to play"}).waitFor();
+  assert.equal(await main.getByRole("button",{name:"Braille quiz",exact:true}).getAttribute("aria-pressed"),"true");
+  await visit("games?game=memory");
+  await main.getByRole("heading",{name:"How to play"}).waitFor();
+  assert.equal(await main.locator(".memory-card").count(),6);
+  await main.getByRole("button",{name:"Card 1, hidden",exact:true}).focus();
+  await p.keyboard.press("Space");
+  assert.equal(await main.locator(".memory-card[aria-pressed=true]").count(),1);
+  await click("New round");
+  assert.equal(await main.locator(".memory-card[aria-pressed=true]").count(),0);
+  await click("4 pairs");
+  assert.equal(await main.locator(".memory-card").count(),8);
+  await check("memory game");
+  await visit("games?game=signs");
+  await main.getByRole("heading",{name:"How to play"}).waitFor();
+  assert.equal(await main.locator("iframe").count(),0,"External video loads only on demand");
+  await click("I need additional help");
+  await main.getByText("Correct! Additional help.",{exact:true}).waitFor();
+  await check("sign practice");
+  await visit("games?game=safety");
+  for (const answer of ["Keep it private","Check the original employer notice","Open the official portal yourself","Keep it private and report pressure"]) {
+    await click(answer);
+    await main.getByText("Correct!",{exact:true}).waitFor();
+    await check("digital safety game");
+    await p.keyboard.press("Enter");
+  }
+  await main.getByText("Score: 4/4",{exact:true}).waitFor();
+  await visit("games?game=communication");
+  await click("Please write the instructions");
+  await check("communication game");
+  await visit("games?game=sequence");
+  await click("8");
+  await check("sequence game");
   await visit("games?game=dots");
   await click("Check letter");
   await main.getByText(/Raise 1, 4/).waitFor();
@@ -205,6 +247,8 @@ try {
     "guides?tab=blog",
     "games",
     "games?game=dots",
+    "games?game=safety",
+    "guides?tab=free",
     "chat",
   ]) {
     await visit(page);
@@ -222,3 +266,6 @@ try {
   await browser.close();
   await server.close();
 }
+
+
+

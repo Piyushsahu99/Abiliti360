@@ -268,3 +268,111 @@
     border-color: currentColor;
   }
 }
+
+.net-planning {
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--soft);
+}
+.net-preferences {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .75rem;
+  padding: .8rem;
+  border-radius: .8rem;
+  background: var(--soft);
+}
+.net-preferences dt { font-size: .85rem; color: var(--text); }
+.net-preferences dd { margin: .2rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+
+
+/* Support workspace: a clear action hierarchy, without expensive backdrop blur. */
+.network .net-hero {
+  box-shadow: 0 12px 32px #102e351f;
+}
+.network .net-hero .net-link {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.network .net-choices { margin-block: 1.8rem; }
+.network .net-choices h2 { margin-block: 0 1rem; }
+.network .net-choices .net-grid { align-items: stretch; }
+.network .net-choice {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  border-color: var(--line);
+  background: linear-gradient(150deg, var(--soft), var(--bg) 49%);
+}
+.network .net-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--bg);
+  color: var(--accent);
+}
+.network .net-choice h3 { margin: .35rem 0 0; }
+.network .net-choice p { margin: 0 0 .75rem; }
+.network .net-choice :is(a,button) { margin-top: auto; align-self: start; text-align: left; }
+.network .net-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem 1.5rem;
+}
+.network .net-overview button {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: .85rem 1rem;
+  border-radius: 1rem;
+  display: grid;
+  gap: .2rem;
+  text-align: start;
+  min-width: 0;
+  min-height: 4.5rem;
+}
+.network .net-overview strong { font-size: 1.7rem; line-height: 1.2; color: var(--accent); }
+.network .net-overview span { color: var(--text); }
+.network .net-tabs {
+  padding: .35rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  gap: .3rem;
+}
+.network .net-tabs button {
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  min-height: 44px;
+  white-space: normal;
+}
+.network .net-tabs button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--accent);
+  font-weight: 750;
+}
+.network .net-steps { align-items: stretch; }
+.network .net-steps .net-card { box-shadow: none; }
+.network .net-empty { color: var(--text); grid-column: 1 / -1; }
+.network .net-chat .net-message { border: 1px solid var(--line); overflow-wrap: anywhere; }
+.network :is(a,button,input,select):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.network .net-hero :is(a,button):focus-visible { outline-color: #ffcf70; }
+[data-theme="High contrast"] .network .net-hero,
+[data-theme="High contrast"] .network .net-choice { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+[data-theme="High contrast"] .network .net-hero :is(p,.net-kicker,.net-link) { color: var(--ink); }
+[data-theme="High contrast"] .network .net-hero .primary { background: var(--btn); color: var(--on); border-color: var(--btn); }
+[data-theme="High contrast"] .network .net-hero :is(a,button):focus-visible { outline-color: var(--accent); }
+@container (width < 32rem) {
+  .network .net-choice :is(a,button) { width: 100%; justify-content: space-between; }
+}
+@media (forced-colors: active) {
+  .network .net-tabs button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

@@ -3,7 +3,9 @@ import { Landmark } from "lucide-react";
 import { useLang } from "../language";
 import { available, providers, providerLogin, type Provider } from "./client";
 
-export function ProviderLogin() {
+import { rememberProviderContinue, takeProviderContinue } from "./continueTo";
+
+export function ProviderLogin({ continueTo = "/" }: { continueTo?: string }) {
   const { t } = useLang();
   const [busy, lock] = useState(false),
     [error, fail] = useState(false);
@@ -29,8 +31,10 @@ export function ProviderLogin() {
     lock(true);
     fail(false);
     try {
+      rememberProviderContinue(continueTo);
       await providerLogin(name);
     } catch {
+      takeProviderContinue();
       fail(true);
       lock(false);
     }
@@ -87,3 +91,4 @@ export function ProviderLogin() {
     </div>
   );
 }
+

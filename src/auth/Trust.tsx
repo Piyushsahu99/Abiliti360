@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { session } from "./client";
 import { Link } from "react-router-dom";
-import { BadgeCheck, ShieldCheck, UserRound, Camera } from "lucide-react";
+import { Accessibility, BadgeCheck, ShieldCheck, UserRound, Camera } from "lucide-react";
 import { useLang } from "../language";
 import { platformCall, connected } from "../platform";
 type Status = {
@@ -10,6 +10,8 @@ type Status = {
   reviewed: boolean;
   visible: boolean;
   expires: number | null;
+  pwdVisible?: boolean;
+  reviewExpires?: number | null;
 };
 const key = "abiliti360.locker.state";
 const params = new URLSearchParams(location.search);
@@ -26,6 +28,7 @@ export function Trust() {
   const { t } = useLang();
   const [state, set] = useState<Status>();
   const [agree, consent] = useState(false);
+  const [sharePwd, setSharePwd] = useState(false);
   const [busy, lock] = useState(true);
   const [error, fail] = useState(false);
   async function run(action = "trustStatus") {
@@ -58,9 +61,11 @@ export function Trust() {
       }
       if (action === "trustShare")
         await platformCall(action, undefined, { visible: !state?.visible });
+      if (action === "trustSharePwd") await platformCall(action, undefined, {visible: !state?.pwdVisible, consent: sharePwd});
       if (action === "trustRemove") await platformCall(action);
       set(await platformCall("trustStatus"));
       consent(false);
+      setSharePwd(false);
     } catch {
       fail(true);
       set(undefined);
@@ -74,7 +79,7 @@ export function Trust() {
   useEffect(() => {
     if (!state?.expires) return;
     const id = window.setInterval(() => {
-      if (state.expires! <= Date.now() / 1000) {
+      if (state.expires! <= Date.now() / 1000 || (!!state.reviewExpires && state.reviewExpires <= Date.now()/1000)) {
         set(undefined);
         void run();
       }
@@ -94,7 +99,7 @@ export function Trust() {
         ) : state?.expires ? (
           <>
             <span className="trustMark verifiedBlue">
-              <BadgeCheck aria-hidden size={20} />
+              {state.reviewed && !state.linked ? <Accessibility aria-hidden size={20}/> : <BadgeCheck aria-hidden size={20}/>} 
               {state.linked
                 ? t(
                     "Aadhaar availability verified via DigiLocker",
@@ -144,6 +149,14 @@ export function Trust() {
               : t("Show my community badge", "कम्युनिटी बैज दिखाएँ")}
           </button>
         </>
+      )}
+      {state?.reviewed && state.visible && typeof state.pwdVisible === "boolean" && (
+        <div className="pwdBadgeControls">
+          <p><Accessibility size={20} aria-hidden="true"/> <strong>{t("Optional Divyangjan badge", "वैकल्पिक दिव्यांगजन बैज")}</strong></p>
+          <p>{t("This badge discloses that your disability credential was reviewed. It is not a government certificate or entitlement. Your disability type and documents remain private.", "यह बैज बताता है कि आपके दिव्यांगता प्रमाण की जाँच हुई। यह सरकारी प्रमाणपत्र या लाभ की पात्रता नहीं है।")}</p>
+          {!state.pwdVisible && <label><input type="checkbox" checked={sharePwd} onChange={e=>setSharePwd(e.target.checked)}/> {t("I choose to display the Divyangjan badge on my public community questions and replies.", "मैं समुदाय के सवालों और जवाबों पर दिव्यांगजन बैज दिखाना चाहता हूँ।")}</label>}
+          <button type="button" className="secondary" disabled={busy || (!state.pwdVisible && !sharePwd)} onClick={()=>run("trustSharePwd")}>{state.pwdVisible?t("Hide Divyangjan badge", "दिव्यांगजन बैज छिपाएँ"):t("Show Divyangjan badge", "दिव्यांगजन बैज दिखाएँ")}</button>
+        </div>
       )}
       {state?.linked ? (
         <button
@@ -333,8 +346,11 @@ export function ProfilePhoto() {
           Retry photo
         </button>
       )}
-      {busy && <p role="status">Updating photo…</p>}
+      <p role="status">{busy ? "Updating photo…" : ready && photo ? "Profile photo saved." : ready ? "No photo added." : ""}</p>
       <p role="alert">{error}</p>
     </section>
   );
 }
+
+
+

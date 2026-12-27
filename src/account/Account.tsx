@@ -1,3 +1,4 @@
+import { memberChatReady } from "../chat/api";
 import { ProfilePhoto, Trust } from "../auth/Trust";
 import { useCopy } from "../copy";
 import { useLang, names } from "../language";
@@ -440,6 +441,13 @@ export function Account({ page, title }: { page: string; title: string }) {
           ))}
         </nav>
       )}
+      {!signedIn && member === "guest" && (page === "profile" || isDashboard) && (
+        <section className="guide profile-login">
+          <h2>{t("Make this space yours", "अपनी जगह बनाएँ")}</h2>
+          <p>{t("Sign in to save your profile and photo to your account. You can keep exploring without signing in.", "प्रोफ़ाइल और फ़ोटो सहेजने के लिए लॉग इन करें। बिना लॉगिन भी सेवाएँ देखें।")}</p>
+          <Link className="primary" to="/account">{t("Sign in or create account", "लॉग इन या खाता बनाएँ")}</Link>
+        </section>
+      )}
       {signedIn && isProfile ? (
         <div className="profile-grid">
           <ProfilePhoto key={"photo:" + member.identity} />
@@ -447,6 +455,7 @@ export function Account({ page, title }: { page: string; title: string }) {
           <Trust key={"trust:" + member.identity} />
         </div>
       ) : memberSummary}
+      {signedIn && isProfile && memberChatReady && <Link className="secondary" to="/chat?tab=members">Manage private message permissions</Link>}
       <div className={isProfile ? "actions profile-nav" : "actions"}>
         {isDashboard && (
           <>
@@ -732,3 +741,6 @@ export function Account({ page, title }: { page: string; title: string }) {
     </div>
   );
 }
+
+
+

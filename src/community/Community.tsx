@@ -22,6 +22,7 @@ import {
   type Post,
 } from "./model";
 import "./community.css";
+import DemoProfiles from "./DemoProfiles";
 
 function Thread({
   post: p,
@@ -44,7 +45,7 @@ function Thread({
       v.city === p.city && v.topic === p.topic && !b.blocked.includes(v.name),
   );
   return (
-    <article className="thread">
+    <article className="thread communityPost">
       <div className="line">
         <span className="person">
           <b aria-hidden="true">{p.author[0]}</b>
@@ -346,6 +347,7 @@ export function Community({
   const fromMarket = location.state?.equipment === true;
   return (
     <div className="community">
+      <div className="board-head demo-board-head communityIntro">
       <div className="line">
         <span className="badge">{copy("Local demo · Fictional profiles")}</span>
         <button className="plain" onClick={() => open("Moderation")}>
@@ -390,6 +392,12 @@ export function Community({
           </button>
         )}
       </nav>
+      {feed && <div className="community-group-cards" aria-label="Support options">
+        <Link to="/assistance?topic=Exam%20scribe"><strong>{copy("Request an exam scribe")}</strong><span>Exam access →</span></Link>
+        <Link to="/assistance?topic=Travel%20companion"><strong>{copy("Request a travel companion")}</strong><span>Travel support →</span></Link>
+        <Link to="/volunteers"><strong>{copy("Find volunteers")}</strong><span>Community help →</span></Link>
+      </div>}
+      </div>
       {desk.failed && (
         <p role="alert">
           {copy(
@@ -507,6 +515,8 @@ export function Community({
           )}
         </>
       )}
+      {feed && <DemoProfiles initiallyOpen />}
+      {!feed && !help && <DemoProfiles volunteersOnly />}
       {modal && (
         <Dialog title={modal} close={close}>
           {modal === "Ask a question" ? (
@@ -586,3 +596,6 @@ export function Community({
     </div>
   );
 }
+
+
+
