@@ -26,7 +26,7 @@ import {
   ChevronDown,
   Menu,
   Accessibility,
-  CircleUserRound,
+  LayoutDashboard,
   Bell,
   Mic,
   HandHeart,
@@ -170,8 +170,8 @@ function Landing({
                 {t("Ask by voice", "बोलकर पूछें")}
               </Link>
             </div>
-            <Link className="homeText" to="/dashboard">
-              {t("Explore dashboard", "डैशबोर्ड खोलें")}
+            <Link className="primary home-dashboard" to="/dashboard">
+              {t("Open dashboard", "डैशबोर्ड खोलें")}
               <ArrowRight size={17} />
             </Link>
           </div>
@@ -374,6 +374,8 @@ function Navigation({ id, close }: { id: string; close?: () => void }) {
           {entries.map(([key, title, Icon]) => (
             <Link
               onClick={close}
+              onFocus={() => warmRoute(key)}
+              onPointerEnter={() => warmRoute(key)}
               aria-current={key === id ? "page" : undefined}
               to={"/" + key}
               key={key}
@@ -413,7 +415,8 @@ function Dashboard({ learning }: { learning: LearningStore }) {
     </>
   );
 }
-const Explore = lazy(() => import("./explore/Explore"));
+const loadExplore = () => import("./explore/Explore");
+const Explore = lazy(loadExplore);
 const Matches = lazy(() => import("./Matches"));
 const AccessTools = lazy(() => import("./AccessTools"));
 const Caregivers = lazy(() => import("./Caregivers"));
@@ -422,7 +425,16 @@ const LocalDiscovery = lazy(() => import("./discovery/Local"));
 const Network = lazy(() => import("./network/Network"));
 const Exchange = lazy(() => import("./equipment/Exchange"));
 const Rentals = lazy(() => import("./equipment/Rentals"));
-const MemberBoard = lazy(() => import("./community/MemberBoard"));
+const loadCommunity = () => import("./community/MemberBoard");
+const MemberBoard = lazy(loadCommunity);
+function warmRoute(key: string) {
+  const load = ["games", "academy", "guides", "chat"].includes(key) ? loadExplore : key === "community" ? loadCommunity : key === "account" ? loadAccount : undefined;
+  if (load) void load().catch(() => {});
+}
+function RouteLoading() {
+  const { t } = useLang();
+  return <div className="route-loading" role="status"><strong>{t("Opening your workspace…", "आपका पेज खुल रहा है…")}</strong><div aria-hidden="true"/><div aria-hidden="true"/></div>;
+}
 const Hub = lazy(() =>
   import("./hub/Hub").then((module) => ({ default: module.Hub })),
 );
@@ -583,16 +595,10 @@ function App() {
           {id && !privateRoute && <NotificationBell />}
           <Link
             className="primary account-entry"
-            onFocus={privateRoute ? undefined : warmAccount}
-            onPointerEnter={privateRoute ? undefined : warmAccount}
-            to={privateRoute ? "/dashboard" : "/account"}
+            to="/dashboard"
           >
-            <CircleUserRound size={19} />
-            {privateRoute
-              ? t("Dashboard", "डैशबोर्ड")
-              : id || homeMember
-                ? t("Account", "खाता")
-                : t("Sign in", "लॉग इन")}
+            <LayoutDashboard size={19} />
+            {t("Dashboard", "डैशबोर्ड")}
           </Link>
         </div>
       </header>
@@ -609,7 +615,7 @@ function App() {
           <main id="main" tabIndex={-1}>
             <RouteErrorBoundary key={pathname} hi={hi}>
               <Suspense
-                fallback={<p role="status">{t("Loading…", "लोड हो रहा है…")}</p>}
+                fallback={<RouteLoading />}
               >
                 {privateRoute ? (
                   <Suspense
@@ -624,7 +630,7 @@ function App() {
                 ) : ["chat", "academy", "guides", "games"].includes(id) ? (
                   <Suspense
                     fallback={
-                      <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                      <RouteLoading />
                     }
                   >
                     {id === "games" || id === "academy" ? (
@@ -638,7 +644,7 @@ function App() {
                 ) : id === "match" || id === "impact" ? (
                   <Suspense
                     fallback={
-                      <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                      <RouteLoading />
                     }
                   >
                     <Matches key={id} impact={id === "impact"} />
@@ -680,7 +686,7 @@ function App() {
                   import.meta.env.VITE_COGNITO_POOL_ID ? (
                     <Suspense
                       fallback={
-                        <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                        <RouteLoading />
                       }
                     >
                       <LocalDiscovery key={id} map={id === "map"} />
@@ -695,7 +701,7 @@ function App() {
                 ) : id === "marketplace" || id === "donate" ? (
                   <Suspense
                     fallback={
-                      <p role="status">{t("Loading…", "लोड हो रहा है…")}</p>
+                      <RouteLoading />
                     }
                   >
                     <Exchange key={id} donate={id === "donate"} />
@@ -778,7 +784,7 @@ function App() {
             {(id === "profile" || id === "dashboard") && (
               <p className="mt-6">
                 <Link className="secondary" to="/account">
-                  {copy("Account")}
+                  {t("Sign-in & account settings", "लॉगिन और खाता सेटिंग")}
                 </Link>
               </p>
             )}
@@ -834,3 +840,4 @@ createRoot(document.getElementById("root")!).render(
     </AccountProvider>
   </BrowserRouter>,
 );
+
