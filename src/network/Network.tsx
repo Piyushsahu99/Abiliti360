@@ -1,6 +1,6 @@
 import { useCopy } from "../copy";
 import { useEffect, useState, useRef, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -59,22 +59,46 @@ const fields = (e: FormEvent<HTMLFormElement>) => {
   return Object.fromEntries(new FormData(e.currentTarget));
 };
 
+const supportChoices = [
+  { topic: "Exam scribe", title: "Exam scribe support", icon: CalendarDays, description: "Arrange a volunteer who may help with an exam. Confirm eligibility and permission with your exam authority first." },
+  { topic: "Travel companion", title: "Travel companion", icon: MapPin, description: "Request a companion for a planned station, campus or appointment journey. No paid booking or guaranteed transport." },
+  { topic: "Digital access", title: "Everyday assistance", icon: HeartHandshake, description: "Find help with digital services or choose another category for education, equipment and events." },
+];
+function SupportChoices({ choose }: { choose?: (topic: string) => void }) {
+  return <section aria-label="Choose support">
+    <h2>What support do you need?</h2>
+    <div className="net-grid">
+      {supportChoices.map(({ topic, title, icon: Icon, description }) => (
+        <article className="net-card" key={topic}>
+          <Icon size={26} aria-hidden="true" />
+          <h3>{title}</h3><p>{description}</p>
+          {choose ? <button type="button" className="secondary" onClick={() => choose(topic)}>Choose {title.toLowerCase()}</button> : <Link to="/account">Sign in to get started</Link>}
+        </article>
+      ))}
+    </div>
+    <p>Volunteer support only. Exam approval, identity checks and availability must be confirmed separately.</p>
+  </section>;
+}
+
 function Form({
   volunteer,
   profile,
   city,
+  topicHint,
   act,
   cancel,
 }: {
   volunteer: boolean;
   profile?: Volunteer;
   city?: string;
+  topicHint?: string;
   act: Mutate;
   cancel: () => void;
 }) {
   const copy = useCopy();
 
   const [agree, setAgree] = useState(false);
+  const [topic, setTopic] = useState(topicHint || profile?.topic || topics[0]);
   return (
     <form
       className="net-card net-form"
@@ -119,7 +143,7 @@ function Form({
         </label>
         <label>
           {copy("Support category")}
-          <select name="topic" defaultValue={profile?.topic}>
+          <select name="topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
             {topics.map((t) => (
               <option key={t}>{t}</option>
             ))}
@@ -147,6 +171,8 @@ function Form({
           </select>
         </label>
       </div>
+      {topic === "Exam scribe" && <p className="net-utility" role="status">Check the exam authority’s scribe eligibility, registration and approval process. Do not share admit cards, exam credentials or questions here.</p>}
+      {topic === "Travel companion" && <p className="net-utility" role="status">Agree on a public meeting point after matching. Do not share PNR, ticket numbers or home addresses. This is not paid transport or emergency assistance.</p>}
       <label className="net-check">
         <input
           type="checkbox"
@@ -407,7 +433,9 @@ function Member({ mode, city }: { mode: string; city?: string }) {
   const [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
-  const [form, setForm] = useState(false),
+  const hint = new URLSearchParams(useLocation().search).get("topic") || "";
+  const [topicHint, setTopicHint] = useState(topics.includes(hint) ? hint : "");
+  const [form, setForm] = useState(topics.includes(hint) && mode !== "notifications"),
     [filter, setFilter] = useState("");
   const [tab, setTab] = useState(
     mode === "assistance" ? "My requests" : "Matches",
@@ -587,7 +615,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
                   "Offer your time for a specific task. We match requests by city, category and time slot.",
                 )
               : copy(
-                  "Find a volunteer for travel, education, events, equipment or digital access.",
+                  "Find a volunteer for exam scribe support, travel companionship, education, equipment or digital access.",
                 )}
           </p>
           <div className="net-buttons">
@@ -638,6 +666,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         </div>
       </div>
       {feedbackBox}
+      {!form && state && !busy && !volunteer && <SupportChoices choose={(topic) => { setTopicHint(topic); begin(); }} />}
       <fieldset disabled={busy}>
         {form ? (
           <div tabIndex={-1} ref={formStart}>
@@ -645,6 +674,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
               volunteer={volunteer}
               profile={self}
               city={city}
+              topicHint={topicHint}
               act={act}
               cancel={() => setForm(false)}
             />
@@ -742,7 +772,7 @@ export default function Network({ mode }: { mode: string }) {
                     "Share your time with someone in your city. Choose a support category and when you’re free.",
                   )
                 : copy(
-                    "Find a local volunteer for a planned trip, an event, a course or help with technology.",
+                    "Find a local volunteer for an exam, planned trip, an event, a course or help with technology.",
                   )}
             </p>
             <div className="net-buttons">
@@ -766,6 +796,7 @@ export default function Network({ mode }: { mode: string }) {
             alt="Two students planning their route on campus"
           />
         </div>
+        {!volunteer && <SupportChoices />}
         <h2>{copy("How it works")}</h2>
         <div className="net-grid">
           {(volunteer
