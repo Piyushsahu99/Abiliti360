@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { MessagesSquare, Plus, RefreshCw } from "lucide-react";
 import { useMemberSession } from "../account/useMemberProfile";
 import { safe, topics } from "./model";
+import { network, connected as networkReady, type GroupState } from "../network/api";
 import {
   connected,
   create,
@@ -204,16 +205,43 @@ function Board({ staff }: { staff: boolean }) {
   const [room, setRoom] = useState("");
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
-  const [roomType, setRoomType] = useState<"city" | "train">("city");
+  const [roomType, setRoomType] = useState<"city" | "train" | "topic">("city");
+  const [groupTopic, setGroupTopic] = useState("");
+  const [groupSearch, setGroupSearch] = useState("");
+  const [groupError, setGroupError] = useState("");
+  const [savedGroups, setSavedGroups] = useState<string[]>([]);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [followReady, setFollowReady] = useState(false);
+  const [followError, setFollowError] = useState("");
+  async function loadFollows() {
+    setFollowBusy(true); setFollowError("");
+    try { const result = await network<GroupState>("groups"); setSavedGroups(result.savedGroups || []); setFollowReady(true); }
+    catch { setFollowError("Could not load your followed groups. Try again."); }
+    finally { setFollowBusy(false); }
+  }
+  useEffect(() => { if (networkReady) void loadFollows(); }, []);
+  async function toggleFollow(name: string) {
+    setFollowBusy(true); setFollowError("");
+    try {
+      const following = savedGroups.some(group => group.toLowerCase() === name.toLowerCase());
+      const result = await network<GroupState>(following ? "unfollowGroup" : "followGroup", {group:name});
+      setSavedGroups(result.savedGroups || []);
+    } catch { setFollowError("Could not confirm the change. Refresh followed groups and try again."); }
+    finally { setFollowBusy(false); }
+  }
+  const quickGroups = ["Exam scribes", "Travel companions", "Accessibility and equipment", "Education and careers"];
   const [city, setCity] = useState("");
   const [train, setTrain] = useState("");
   const [tripDate, setTripDate] = useState("");
   function openGroup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setGroupError("");
     const value =
       roomType === "city"
         ? "City: " + city.trim()
-        : "Train " +
+        : roomType === "topic"
+          ? "Topic: " + groupTopic.trim()
+          : "Train " +
           train +
           " on " +
           new Date(tripDate + "T12:00:00Z").toLocaleDateString("en-GB", {
@@ -224,13 +252,20 @@ function Board({ staff }: { staff: boolean }) {
           });
     if (
       !safe(value) ||
-      (roomType === "city" && !/^[\p{L} .'-]{2,45}$/u.test(city.trim())) ||
+      (roomType === "city" && !/^[\p{L}\p{M} .'-]{2,45}$/u.test(city.trim())) ||
+      (roomType === "topic" && !/^[\p{L}\p{M} .’'&-]{2,40}$/u.test(groupTopic.trim())) ||
       (roomType === "train" &&
         (!/^\d{5}$/.test(train) ||
           !tripDate ||
           !Number.isFinite(Date.parse(tripDate))))
-    )
+    ) {
+      setGroupError("Enter a valid city, topic name or five-digit train number and journey date. Do not include personal details.");
       return;
+    }
+    openRoom(value);
+  }
+  function openRoom(value: string) {
+    setGroupError("");
     setRoom(value);
     setAutoRefresh(false);
     setFilter("");
@@ -333,6 +368,15 @@ function Board({ staff }: { staff: boolean }) {
     window.scrollTo(0, 0);
   }
   const rows = items.filter((i) => view !== "shared" || i.kind === "Post");
+  const groups = new Map<string, { name: string; count: number }>();
+  if (view === "shared") for (const row of rows) {
+    const name = row.data.region;
+    if (!name) continue;
+    const key = name.toLowerCase();
+    const old = groups.get(key);
+    groups.set(key, { name: old?.name || name, count: (old?.count || 0) + 1 });
+  }
+  const discovered = [...groups.values()].filter(({ name }) => name.toLowerCase().includes(groupSearch.trim().toLowerCase())).sort((a,b) => b.count - a.count || a.name.localeCompare(b.name));
   const query = filter.trim().toLowerCase();
   const visibleRows = rows.filter(
     (i) =>
@@ -434,21 +478,36 @@ function Board({ staff }: { staff: boolean }) {
               <h2>{t("Support groups", "सहायता समूह")}</h2>
               <p>
                 {t(
-                  "Create or open a moderated discussion group. Train groups use train number and journey date, never PNR, ticket, coach or seat details. Members can see group posts after moderation.",
+                  "Open a group by topic, city or train. Start a discussion to establish a group in the shared board after moderation. Never share PNR, ticket, coach or seat details.",
                   "शहर या ट्रेन के सहायता समूह खोलें। पीएनआर, टिकट या सीट नंबर साझा न करें।",
                 )}
               </p>
+              <div className="line" aria-label="Popular discussion groups">
+                {quickGroups.map((name) => <button key={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}>{name}</button>)}
+              </div>
+              <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
+              {networkReady && <section aria-label="Your followed groups">
+                <h3>Your followed groups</h3>
+                <p>Saved to your signed-in account, visible only to you. Groups remain public discussions; following does not grant private membership.</p>
+                {followError && <p role="alert">{followError}</p>}
+                {!followReady && <button disabled={followBusy} onClick={() => void loadFollows()}>Load followed groups</button>}
+                {followReady && <div className="line">
+                  {savedGroups.map(name => <button type="button" key={name} aria-pressed={name.toLowerCase() === room.toLowerCase()} onClick={() => openRoom(name)}>{name}</button>)}
+                  {!savedGroups.length && <p>Open a group and follow it to find it here next time.</p>}
+                </div>}
+              </section>}
               <form onSubmit={openGroup} className="compose">
                 <label>
                   Group type
                   <select
                     value={roomType}
                     onChange={(e) =>
-                      setRoomType(e.target.value as "city" | "train")
+                      setRoomType(e.target.value as "city" | "train" | "topic")
                     }
                   >
                     <option value="city">City support</option>
                     <option value="train">Train assistance</option>
+                    <option value="topic">Interest or support topic</option>
                   </select>
                 </label>
                 {roomType === "city" ? (
@@ -461,6 +520,8 @@ function Board({ staff }: { staff: boolean }) {
                       onChange={(e) => setCity(e.target.value)}
                     />
                   </label>
+                ) : roomType === "topic" ? (
+                  <label>Group name<input required maxLength={40} value={groupTopic} onChange={(e) => setGroupTopic(e.target.value)} placeholder="Campus accessibility" /></label>
                 ) : (
                   <>
                     <label>
@@ -489,9 +550,11 @@ function Board({ staff }: { staff: boolean }) {
                   Open group
                 </button>
               </form>
+              {groupError && <p role="alert">{groupError}</p>}
               {room && (
                 <p>
                   <strong>{room}</strong>{" "}
+                  {networkReady && followReady && <button type="button" disabled={followBusy} onClick={() => void toggleFollow(room)}>{savedGroups.some(name => name.toLowerCase() === room.toLowerCase()) ? "Unfollow group" : "Follow group"}</button>}{" "}
                   <button
                     type="button"
                     onClick={() => {
@@ -532,21 +595,17 @@ function Board({ staff }: { staff: boolean }) {
                   </p>
                 </div>
               )}
-              {[...new Set(rows.map((i) => i.data.region).filter(Boolean))].map(
-                (name) => (
-                  <button
-                    type="button"
-                    key={name}
-                    aria-pressed={room === name}
-                    onClick={() => {
-                      setRoom(name);
-                      setAutoRefresh(false);
-                    }}
-                  >
-                    {name}
+              <h3>Discover active discussions</h3>
+              <label>Search groups<input type="search" value={groupSearch} onChange={(e) => setGroupSearch(e.target.value)} placeholder="City, train or support topic" /></label>
+              <p role="status">{discovered.length} matching groups in loaded approved posts</p>
+              <div className="line">
+                {discovered.map(({name, count}) => (
+                  <button type="button" key={name.toLowerCase()} aria-pressed={room.toLowerCase() === name.toLowerCase()} onClick={() => openRoom(name)}>
+                    {name} · {count} {count === 1 ? "post" : "posts"}
                   </button>
-                ),
-              )}
+                ))}
+              </div>
+              {!discovered.length && <p>No matching groups in the loaded discussions. Try a popular topic or open your own group.</p>}
             </section>
           )}
           <label>

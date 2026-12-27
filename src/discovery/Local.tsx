@@ -1,5 +1,6 @@
 import { useCopy } from "../copy";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import TravelPlanner, { PublicMap, pointFor, distanceKm, mapsDirections, mapsSearch, venueTypes } from "./TravelPlanner";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   MapPin,
@@ -61,6 +62,7 @@ export default function Local({ map }: { map: boolean }) {
           {map ? <MapPin /> : <CalendarDays />}
         </div>
       </section>
+      {map && <TravelPlanner showMap={typeof member !== "object"} />}
       {typeof member === "object" ? (
         <Listings map={map} />
       ) : member === "loading" ? (
@@ -104,6 +106,24 @@ function Listings({ map }: { map: boolean }) {
     [filter, search] = useState(""),
     [access, select] = useState(""),
     [confirm, ask] = useState("");
+  const [venueType, setVenueType] = useState("");
+  const [origin, setOrigin] = useState<{latitude:number;longitude:number}>();
+  const [locationStatus, setLocationStatus] = useState("");
+  const locationAttempt = useRef(0);
+  useEffect(() => () => { locationAttempt.current++; }, []);
+  function locate() {
+    const attempt = ++locationAttempt.current;
+    if (!navigator.geolocation) { setLocationStatus("Location unavailable. Search by city instead."); return; }
+    setLocationStatus("Requesting your location…");
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      if (attempt !== locationAttempt.current) return;
+      setOrigin({latitude:coords.latitude,longitude:coords.longitude});
+      setLocationStatus("Distance sorting is on. Your location stays in this page.");
+    }, () => {
+      if (attempt === locationAttempt.current) setLocationStatus("Location unavailable or denied. Search by city instead.");
+    }, {enableHighAccuracy:false, timeout:10000, maximumAge:60000});
+  }
+  function clearLocation() { locationAttempt.current++; setOrigin(undefined); setLocationStatus("Location cleared."); }
   const kind = map ? "map" : "events";
   async function act(action: string, values: object = {}) {
     wait(true);
@@ -120,6 +140,7 @@ function Listings({ map }: { map: boolean }) {
           view("My submissions");
           search("");
           select("");
+          setVenueType("");
         }
         say(
           action === "submit"
@@ -162,8 +183,14 @@ function Listings({ map }: { map: boolean }) {
                 .join(" ")
                 .toLowerCase()
                 .includes(filter.trim().toLowerCase()) &&
-              (!access || r.access[features.indexOf(access)] === "Yes"),
+              (!access || r.access[features.indexOf(access)] === "Yes") &&
+              (!map || !venueType || (r.venueType || "Other public venue") === venueType),
           );
+  const sorted = map && origin && tab === "Browse" ? [...visible].sort((a,b)=>{
+    const pa=pointFor(a), pb=pointFor(b);
+    return (pa ? distanceKm(origin,pa) : Infinity) - (pb ? distanceKm(origin,pb) : Infinity) || 0;
+  }) : visible;
+  const pins = sorted.flatMap(row=>{const pin=pointFor(row);return pin ? [pin] : [];});
   const add = map ? "Report a venue" : "Share an event";
   function change(action: string, r: Row) {
     void act(action, { id: r.id, version: r.version });
@@ -260,6 +287,16 @@ function Listings({ map }: { map: boolean }) {
                 </label>
               )}
             </div>
+            {map && <div className="travel-map-panel">
+              <h3>Public venue pin (optional)</h3>
+              <p>Enter the public venue's map coordinates, never your live location or a home address. Copy them from an existing public map listing. A moderator reviews submissions before publication.</p>
+              <label>Venue type<select aria-label="Venue type" name="venueType" defaultValue=""><option value="">Not specified</option>{venueTypes.map(type=><option key={type}>{type}</option>)}</select></label>
+              <div className="localGrid">
+                <label>Venue latitude<input name="latitude" type="text" inputMode="decimal" maxLength={12} placeholder="26.0000" /></label>
+                <label>Venue longitude<input name="longitude" type="text" inputMode="decimal" maxLength={12} placeholder="80.0000" /></label>
+              </div>
+              <label className="travel-map-actions"><input style={{width:"1.25rem",minHeight:"1.25rem",margin:0}} type="checkbox" name="publicPinConsent" value="yes" />I confirm the coordinates identify a public venue, not a person's location.</label>
+            </div>}
             <h3>{copy("Venue access")}</h3>
             <div className="localGrid">
               {features.map((f) => (
@@ -327,8 +364,21 @@ function Listings({ map }: { map: boolean }) {
                   ))}
                 </select>
               </label>
+              {map && <label>Venue type<select aria-label="Venue type" value={venueType} onChange={e=>setVenueType(e.target.value)}><option value="">All types</option>{venueTypes.map(type=><option key={type}>{type}</option>)}</select></label>}
             </div>
           )}
+          {map && tab === "Browse" && <>
+            <section className="travel-map-panel" aria-label="Nearby venue distance">
+              <h3>Find nearby reported venues</h3>
+              <p>Optional device location is used only to sort published public pins by straight-line distance. It is never sent to the server, shared with members, or stored.</p>
+              <div className="travel-map-actions">
+                <button type="button" className="secondary" onClick={locate}>Use my location to sort</button>
+                <button type="button" className="secondary" onClick={clearLocation}>Clear location</button>
+              </div>
+              <p role="status">{locationStatus}</p>
+            </section>
+            <PublicMap points={pins}/>
+          </>}
           {data && (
             <p>
               {map
@@ -347,7 +397,7 @@ function Listings({ map }: { map: boolean }) {
                   ? copy("All caught up")
                   : tab === "My submissions"
                     ? copy("No submissions yet")
-                    : filter || access
+                    : filter || access || venueType
                       ? copy("No matching listings")
                       : map
                         ? copy("No published reports yet")
@@ -356,14 +406,14 @@ function Listings({ map }: { map: boolean }) {
               <p>
                 {tab === "Review"
                   ? copy("New submissions will appear here.")
-                  : filter || access
+                  : filter || access || venueType
                     ? copy("Try another city or access feature.")
                     : "Use “" + add + "” to contribute."}
               </p>
             </section>
           )}
           <div className="eventGrid">
-            {visible.map((r) => (
+            {sorted.map((r) => (
               <article className="localBox" key={r.id}>
                 <strong>
                   {map ? copy("Visited ") : ""}
@@ -382,6 +432,8 @@ function Listings({ map }: { map: boolean }) {
                 <p>
                   {r.area}, {r.city}
                 </p>
+                {map && r.venueType && <p>{r.venueType}</p>}
+                {map && origin && pointFor(r) && <p>Approx. {distanceKm(origin,pointFor(r)!).toFixed(1)} km straight-line distance</p>}
                 <p>{r.note}</p>
                 <div className="localFeatures">
                   {features.map((f, i) => (
@@ -397,16 +449,18 @@ function Listings({ map }: { map: boolean }) {
                 </div>
                 <a
                   href={
-                    "https://www.google.com/maps/search/?api=1&query=" +
-                    encodeURIComponent(
-                      [r.venue, r.area, r.city, "India"].join(", "),
-                    )
+                    mapsSearch(pointFor(r) ? r.latitude+","+r.longitude : [r.venue,r.area,r.city,"India"].join(", "))
                   }
                   target="_blank"
                   rel="noreferrer"
                 >
                   {copy("Find venue on Google Maps")} <ArrowUpRight size={16} />
                 </a>
+                {map && tab === "Browse" && <div className="travel-map-actions">
+                  <a href={mapsDirections(pointFor(r) ? r.latitude+","+r.longitude : [r.venue,r.area,r.city,"India"].join(", "))} target="_blank" rel="noreferrer">Directions <ArrowUpRight size={16}/></a>
+                  <Link to={"/assistance?"+new URLSearchParams({topic:"Travel companion",city:r.city})}>Request companion in {r.city}</Link>
+                </div>}
+                {map && tab === "Review" && pointFor(r) && <p>Public pin: {r.latitude}, {r.longitude} — verify against the venue before approving.</p>}
                 {tab !== "Browse" && <strong>{r.status}</strong>}
                 {tab === "Review" ? (
                   <div className="actions">

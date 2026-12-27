@@ -6,6 +6,7 @@ import json
 from datetime import datetime, timezone, timedelta, date
 
 IST = timezone(timedelta(hours=5, minutes=30))
+VENUE_TYPES = ("Public transport", "Hospital or clinic", "Education", "Equipment provider", "Government office", "Public toilet", "Community or NGO", "Other public venue")
 
 
 class Rejected(Exception):
@@ -60,6 +61,17 @@ def transact(table, data, sub, staff, now):
         else:
             check(today-timedelta(days=90) <= day <= today, "Use a visit date from the last 90 days.")
             extra = {}
+            category = data.get("venueType", "")
+            if category:
+                check(category in VENUE_TYPES, "Choose a listed venue type.")
+                extra["venueType"] = category
+            lat, lon = data.get("latitude", ""), data.get("longitude", "")
+            if lat != "" or lon != "":
+                check(data.get("publicPinConsent") == "yes", "Confirm that the pin is a public venue, not a personal location.")
+                check(all(isinstance(v, str) and re.fullmatch(r"[0-9]{1,3}(?:\.[0-9]{1,8})?", v) for v in (lat,lon)), "Enter both coordinates as decimal numbers.")
+                y, x = float(lat), float(lon)
+                check(6 <= y <= 38 and 67 <= x <= 98, "Enter public venue coordinates in the India service area.")
+                extra.update(latitude=f"{y:.4f}", longitude=f"{x:.4f}")
         access = data.get("access")
         check(isinstance(access,list) and len(access)==5 and all(v in ("Yes","No","Unknown") for v in access))
         check(kind=="events" or any(v!="Unknown" for v in access), "Record at least one observation.")
