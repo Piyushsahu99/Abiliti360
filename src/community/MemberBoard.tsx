@@ -469,7 +469,7 @@ function Board({ staff }: { staff: boolean }) {
                   {labels[v]}
                 </button>
               ))}
-            <button className="secondary" aria-pressed={groupsOnly} disabled={loading} onClick={()=>{setGroupsOnly(true); if(view!=="shared") void load("shared");}}>{t("Groups","समूह")}</button>
+            <button className="secondary" aria-pressed={groupsOnly} aria-disabled={loading} onClick={(e)=>{if(loading)return; e.currentTarget.focus(); setGroupsOnly(true); if(view!=="shared"){setView("shared"); void load("shared");}}}>{t("Groups","समूह")}</button>
             <button
               className="secondary"
               disabled={loading}
@@ -837,6 +837,7 @@ export default function MemberBoard({
     />
   );
 }
+
 
 
 
