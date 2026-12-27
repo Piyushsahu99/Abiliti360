@@ -334,3 +334,8 @@ These tests do not confirm a provider registration.
 
 ### Member experience candidate
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the verified listing, photo, owner-arranged delivery and moderated city/train group rollout requirements. PNR, precise coordinates, unverified badges and fake courier tracking are not collected or fabricated.
+
+
+### Support workspace UX
+
+Guests choosing an exam scribe, travel companion or digital access assistance now carry their selected public support category (and optional city) through sign-in. The account redirect accepts only an allowlist of support pages and limited public query fields; it does not accept external URLs. For provider sign-in, the sanitized intent is kept in tab session storage for at most 15 minutes of usable lifetime and consumed on return (or cleared if the sign-in fails to start). No request is sent by selecting a category or signing in. The member confirms all fields and consent before submitting. Member request overview uses counts from the current authenticated response, not invented metrics. Community samples remain fictional and local; travel directions remain external and are not verified accessible routes. The support cards, discussion groups, and source directory use responsive theme-aware surfaces rather than costly blur effects. No backend resource or permission change is required.

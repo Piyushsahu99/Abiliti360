@@ -34,6 +34,7 @@ import {
   type State,
 } from "./api";
 import "./network.css";
+import { safeContinue, supportSignIn } from "../auth/continueTo";
 
 type Mutate = (action: string, data?: object) => Promise<boolean>;
 const labels: Record<string, string> = {
@@ -75,15 +76,15 @@ const supportChoices = [
   { topic: "Travel companion", title: "Travel companion", icon: MapPin, description: "Request a companion for a planned station, campus or appointment journey. No paid booking or guaranteed transport." },
   { topic: "Digital access", title: "Everyday assistance", icon: HeartHandshake, description: "Find help with digital services or choose another category for education, equipment and events." },
 ];
-function SupportChoices({ choose }: { choose?: (topic: string) => void }) {
-  return <section aria-label="Choose support">
+function SupportChoices({ choose, city }: { choose?: (topic: string) => void; city?: string }) {
+  return <section className="net-choices" aria-label="Choose support">
     <h2>What support do you need?</h2>
     <div className="net-grid">
       {supportChoices.map(({ topic, title, icon: Icon, description }) => (
-        <article className="net-card" key={topic}>
-          <Icon size={26} aria-hidden="true" />
+        <article className="net-card net-choice" key={topic}>
+          <span className="net-choice-icon"><Icon size={26} aria-hidden="true" /></span>
           <h3>{title}</h3><p>{description}</p>
-          {choose ? <button type="button" className="secondary" onClick={() => choose(topic)}>Choose {title.toLowerCase()}</button> : <Link to="/account">Sign in to get started</Link>}
+          {choose ? <button type="button" className="secondary" onClick={() => choose(topic)}>Choose {title.toLowerCase()}</button> : <Link className="secondary" to={supportSignIn("/assistance?" + new URLSearchParams({topic, ...(city ? {city} : {})}))}>Sign in to get started <ArrowRight size={16} aria-hidden="true" /></Link>}
         </article>
       ))}
     </div>
@@ -109,6 +110,8 @@ function Form({
   const copy = useCopy();
 
   const [agree, setAgree] = useState(false);
+  const [formCity, setFormCity] = useState(() => city || profile?.city || "");
+  useEffect(() => { if (city) setFormCity(previous => previous || city); }, [city]);
   const [topic, setTopic] = useState(topicHint || profile?.topic || topics[0]);
   return (
     <form
@@ -149,7 +152,8 @@ function Form({
             placeholder="Kanpur"
             required
             maxLength={48}
-            defaultValue={profile?.city || city}
+            value={formCity}
+            onChange={e => setFormCity(e.target.value)}
           />
         </label>
         <label>
@@ -763,6 +767,11 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         </div>
       </div>
       {feedbackBox}
+      {!form && state && <section className="net-overview" aria-label="Request overview">
+        <button type="button" onClick={() => setTab(volunteer ? "Helping" : "My requests")}><strong>{active.filter(r => volunteer ? r.assigned : r.mine).length}</strong><span>{volunteer ? "Active assignments" : "Your active requests"}</span></button>
+        <button type="button" onClick={() => setTab("History")}><strong>{history.length}</strong><span>Request history</span></button>
+        <button type="button" onClick={() => setTab(volunteer ? "Matches" : "Safety reports")}><strong>{volunteer ? matches.length : (state.reports || []).length}</strong><span>{volunteer ? "Matching requests" : "Your reports"}</span></button>
+      </section>}
       {!form && state && !busy && !volunteer && <SupportChoices choose={(topic) => { setTopicHint(topic); begin(); }} />}
       <fieldset disabled={busy}>
         {form ? (
@@ -842,6 +851,9 @@ function Member({ mode, city }: { mode: string; city?: string }) {
 export default function Network({ mode }: { mode: string }) {
   const copy = useCopy();
 
+  const location = useLocation();
+  const resumePath = safeContinue(location.pathname + location.search);
+  const guestCity = new URLSearchParams(resumePath.split("?")[1] || "").get("city") || undefined;
   const user = useMemberProfile(connected);
   if (user === "loading")
     return <p role="status">{copy("Opening support network…")}</p>;
@@ -878,7 +890,7 @@ export default function Network({ mode }: { mode: string }) {
                   )}
             </p>
             <div className="net-buttons">
-              <Link className="primary" to="/account">
+              <Link className="primary" to={supportSignIn(resumePath)}>
                 {volunteer
                   ? copy("Sign in to volunteer")
                   : copy("Sign in to request help")}{" "}
@@ -898,9 +910,9 @@ export default function Network({ mode }: { mode: string }) {
             alt="Two students planning their route on campus"
           />
         </div>
-        {!volunteer && <SupportChoices />}
+        {!volunteer && <SupportChoices city={guestCity} />}
         <h2>{copy("How it works")}</h2>
-        <div className="net-grid">
+        <div className="net-grid net-steps">
           {(volunteer
             ? [
                 [
@@ -932,7 +944,7 @@ export default function Network({ mode }: { mode: string }) {
               ]
           ).map(([t, d], i) => (
             <article className="net-card" key={t}>
-              <span className="net-avatar">0{i + 1}</span>
+              <span className="net-avatar">{i + 1}</span>
               <h3>{t}</h3>
               <p>{d}</p>
             </article>
@@ -946,5 +958,6 @@ export default function Network({ mode }: { mode: string }) {
       </section>
     );
   }
-  return <Member mode={mode} city={user.profile?.city} />;
+  return <Member key={mode + location.search} mode={mode} city={user.profile?.city} />;
 }
+

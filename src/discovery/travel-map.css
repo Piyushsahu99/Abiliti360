@@ -12,3 +12,28 @@
 .travel-map-panel .travel-map-panel{padding:.8rem;margin-top:1.1rem;background:var(--soft)}
 
 .travel-map-panel article,.travel-map-panel h4{min-width:0;overflow-wrap:anywhere}
+
+
+.journey-planner {
+  background: linear-gradient(150deg, var(--soft), var(--bg) 35%);
+  border-radius: 1.35rem;
+}
+.travel-map-heading h2 { font-size: clamp(1.4rem, 2.7vw, 2rem); }
+.travel-map-heading p { margin: .3rem 0 0; }
+.journey-planner .travel-map-fields label { font-weight: 650; color: var(--ink); min-width: 0; }
+.journey-planner .travel-map-actions .primary { justify-content: center; }
+.travel-map-panel .official-directory { background: var(--bg); padding: clamp(.9rem, 2vw, 1.5rem); }
+.official-directory .travel-map-fields { align-items: stretch; }
+.official-directory .official-place {
+  display: flex;
+  flex-direction: column;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: .95rem;
+  padding: 1rem;
+}
+.official-directory .official-place h4 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.official-directory .official-place p { margin: 0 0 .65rem; }
+.official-directory .official-place .travel-map-actions { margin-top: auto; margin-bottom: 0; }
+.travel-map-panel :is(a,button,input,select):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[data-theme="High contrast"] .journey-planner { background: var(--bg); }

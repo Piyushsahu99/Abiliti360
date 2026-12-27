@@ -40,7 +40,7 @@ export function PublicMap({ points = [] }: { points?: Point[] }) {
     <p>{points.length ? "Choose a moderator-published venue pin. The coordinates are member-reported, not independently verified." : "Explore the India map. No published venue coordinates are available for this view."}</p>
     {points.length > 0 && <label>Choose public venue pin<select aria-label="Choose public venue pin" value={pin?.id || ""} onChange={e => setSelected(e.target.value)}>{points.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
     <div className="travel-map-actions">
-      <button type="button" className="secondary" onClick={() => setShow(!show)}>{show ? "Hide interactive map" : "Load interactive map"}</button>
+      <button type="button" className="secondary" aria-expanded={show} onClick={() => setShow(!show)}>{show ? "Hide interactive map" : "Load interactive map"}</button>
       <a href={external} target="_blank" rel="noreferrer">Open in OpenStreetMap <ArrowUpRight size={16} aria-hidden="true"/></a>
     </div>
     {show ? <iframe className="travel-map-frame" title={pin ? "OpenStreetMap of "+pin.name : "OpenStreetMap of India"} src={"https://www.openstreetmap.org/export/embed.html?"+params.toString()} loading="lazy" referrerPolicy="no-referrer" /> : <p>Map loads from OpenStreetMap only when requested. You can use the place list and directions links instead.</p>}
@@ -56,7 +56,7 @@ export default function TravelPlanner({ showMap = true }: { showMap?: boolean })
   const validCity = /^[\p{L}\p{M} .'-]{2,50}$/u.test(city.trim());
   const query = [destination.trim() || category,city.trim(),"India"].join(", ");
   const companion = "/assistance?"+new URLSearchParams({topic:"Travel companion",...(validCity ? {city:city.trim()} : {})});
-  return <section className="travel-map-panel" aria-label="Accessible travel planner">
+  return <section className="travel-map-panel journey-planner" aria-label="Accessible travel planner">
     <div className="travel-map-heading"><span className="travel-map-icon"><Route size={25} aria-hidden="true"/></span><div><h2>Plan your journey</h2><p>Search real public places, compare directions and arrange voluntary travel assistance.</p></div></div>
     <div className="travel-map-fields">
       <label>City or town<input value={city} maxLength={50} onChange={e=>setCity(e.target.value)} placeholder="e.g. Kanpur"/></label>
@@ -73,11 +73,11 @@ export default function TravelPlanner({ showMap = true }: { showMap?: boolean })
       <Link to="/map">Community access reports</Link>
     </div>
     <p className="travel-map-note">Routes and search results come from external maps; wheelchair access, lifts, accessible vehicles and current availability are not guaranteed. Confirm before travelling.</p>
-    <section className="travel-map-panel" aria-label="Official disability support locations">
+    <section className="travel-map-panel official-directory" aria-label="Official disability support locations">
       <h3>Official disability support locations</h3>
       <p>Public addresses from ALIMCO and the Department of Empowerment of Persons with Disabilities. These are directory references, not accessibility inspections or appointment availability.</p>
       <div className="travel-map-fields">
-        {officialPlaces.filter(place => !validCity || place.city.toLowerCase().includes(city.trim().toLowerCase())).map(place => <article key={place.name}>
+        {officialPlaces.filter(place => !validCity || place.city.toLowerCase().includes(city.trim().toLowerCase())).map(place => <article className="official-place" key={place.name}>
           <h4>{place.name}</h4><p>{place.address}</p>
           <div className="travel-map-actions"><a href={mapsSearch(place.name+", "+place.address+", India")} target="_blank" rel="noreferrer">Find on map <ArrowUpRight size={16} aria-hidden="true"/></a><a href={place.source} target="_blank" rel="noreferrer">Official source</a></div>
         </article>)}
@@ -88,3 +88,4 @@ export default function TravelPlanner({ showMap = true }: { showMap?: boolean })
     {showMap && <PublicMap/>}
   </section>;
 }
+

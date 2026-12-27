@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
+import { safeContinue } from "./src/auth/continueTo.ts";
+assert.equal(safeContinue("/assistance?topic=Exam+scribe&city=Kanpur&secret=ignored"), "/assistance?topic=Exam+scribe&city=Kanpur");
+for (const unsafe of ["https://example.invalid", "//example.invalid", "/staff", "/account", "/assistance/../staff"]) assert.equal(safeContinue(unsafe), "/");
 const url = "https://testonly.execute-api.us-east-1.amazonaws.com/network";
 const server = await createServer({
   server: { host: "127.0.0.1", port: 4233, strictPort: true },
@@ -99,12 +102,23 @@ print(json.dumps([table.rows,response]))
     p.getByLabel(name, { exact: true }).fill(value);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const show = (name) => p.getByText(name, { exact: true }).first().waitFor();
-  await p.goto(base + "account");
+  if (sub === "member") {
+    await p.goto(base + "assistance?city=Kanpur");
+    await p.getByRole("article").filter({has: p.getByRole("heading", {name: "Exam scribe support"})}).getByRole("link", {name: "Sign in to get started"}).click();
+    await p.getByText("Sign in to continue where you left off. Your selected support request will open next.").waitFor();
+  } else await p.goto(base + "account");
   await field("Email", sub + "@example.invalid");
   await field("Password", "Only-For-Tests!123");
   await click("Sign in");
-  await p.waitForURL(base);
-  await p.goto(base + (sub === "member" ? "assistance" : "volunteers"));
+  if (sub === "member") {
+    await p.waitForURL(base + "assistance?topic=Exam+scribe&city=Kanpur");
+    await p.getByRole("button", {name:"Send request", exact:true}).waitFor();
+    await p.waitForFunction(() => document.querySelector('input[name="city"]')?.value === "Kanpur");
+    assert.equal(await p.getByLabel("City", {exact:true}).inputValue(), "Kanpur");
+  } else {
+    await p.waitForURL(base);
+    await p.goto(base + "volunteers");
+  }
   await p.getByRole("button", { name: "Refresh", exact: true }).waitFor();
   const check = async () => {
     assert(
@@ -144,7 +158,6 @@ try {
   await m.click("Approve volunteer");
   await m.show("Volunteer approved.");
   const r = await actor("member", 320);
-  await r.click("Choose exam scribe support");
   assert.equal(await r.p.getByLabel("Support category").inputValue(), "Exam scribe");
   await r.field("City", "kanpur");
   await r.p.getByLabel("Task type").selectOption("Written exam");
@@ -214,3 +227,4 @@ try {
   await browser.close();
   await server.close();
 }
+
