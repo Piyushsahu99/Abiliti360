@@ -467,7 +467,7 @@ header .voiceLink {
   padding: .7rem .85rem;
   overflow-wrap: anywhere;
 }
-.auth-shell .entry-form .member-check .identityBox [role=status]:empty { display: none; }
+.auth-shell .entry-form .member-check .identityBox [role=status]:empty { margin: 0; min-height: 0; }
 .auth-shell .entry-form .member-check .review-steps {
   margin: 0;
   padding-inline-start: 1.75rem;
