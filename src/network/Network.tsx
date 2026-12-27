@@ -524,7 +524,10 @@ function Member({ mode, city }: { mode: string; city?: string }) {
   const [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
-  const hint = new URLSearchParams(useLocation().search).get("topic") || "";
+  const requestQuery = new URLSearchParams(useLocation().search);
+  const hint = requestQuery.get("topic") || "";
+  const requestedCity = requestQuery.get("city") || "";
+  const cityHint = /^[\p{L}\p{M} .\x27-]{2,48}$/u.test(requestedCity) ? requestedCity : city;
   const [topicHint, setTopicHint] = useState(topics.includes(hint) ? hint : "");
   const [form, setForm] = useState(topics.includes(hint) && mode !== "notifications"),
     [filter, setFilter] = useState("");
@@ -767,7 +770,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
             <Form
               volunteer={volunteer}
               profile={self}
-              city={city}
+              city={cityHint}
               topicHint={topicHint}
               act={act}
               cancel={() => setForm(false)}
