@@ -112,6 +112,8 @@ print(json.dumps([table.rows,response]))
   await click("Sign in");
   if (sub === "member") {
     await p.waitForURL(base + "assistance?topic=Exam+scribe&city=Kanpur");
+    await p.getByRole("button", {name:"Send request", exact:true}).waitFor();
+    await p.waitForFunction(() => document.querySelector('input[name="city"]')?.value === "Kanpur");
     assert.equal(await p.getByLabel("City", {exact:true}).inputValue(), "Kanpur");
   } else {
     await p.waitForURL(base);
