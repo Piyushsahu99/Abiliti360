@@ -391,6 +391,11 @@ export function Community({
           </button>
         )}
       </nav>
+      {feed && <div className="community-group-cards" aria-label="Support options">
+        <Link to="/assistance?topic=Exam%20scribe"><strong>{copy("Request an exam scribe")}</strong><span>Exam access →</span></Link>
+        <Link to="/assistance?topic=Travel%20companion"><strong>{copy("Request a travel companion")}</strong><span>Travel support →</span></Link>
+        <Link to="/volunteers"><strong>{copy("Find volunteers")}</strong><span>Community help →</span></Link>
+      </div>}
       </div>
       {desk.failed && (
         <p role="alert">
@@ -588,4 +593,5 @@ export function Community({
     </div>
   );
 }
+
 

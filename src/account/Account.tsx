@@ -377,6 +377,14 @@ export function Account({ page, title }: { page: string; title: string }) {
           ))}
         </nav>
       )}
+      {!signedIn && member === "guest" && (page === "profile" || isDashboard) && (
+        <section className="guide profile-login">
+          <h2>{t("Make this space yours", "अपनी जगह बनाएँ")}</h2>
+          <p>{t("Sign in to save your profile and photo to your account. You can keep exploring without signing in.", "प्रोफ़ाइल और फ़ोटो सहेजने के लिए लॉग इन करें। बिना लॉगिन भी सेवाएँ देखें।")}</p>
+          <Link className="primary" to="/account">{t("Sign in or create account", "लॉग इन या खाता बनाएँ")}</Link>
+        </section>
+      )}
+      {signedIn && page === "profile" && <ProfilePhoto key={member.identity}/>}
       {signedIn && (
         <section className={page==="profile" ? "guide profileOverview" : "guide"}>
           <h2>
@@ -432,7 +440,7 @@ export function Account({ page, title }: { page: string; title: string }) {
         </section>
       )}
       {signedIn && page === "profile" && memberChatReady && <Link className="secondary" to="/chat?tab=members">Manage private message permissions</Link>}
-      {signedIn && page === "profile" && <div className="profileSettingsGrid"><ProfilePhoto key={member.identity}/><Trust key={"trust-"+member.identity}/></div>}
+      {signedIn && page === "profile" && <div className="profileSettingsGrid"><Trust key={"trust-"+member.identity}/></div>}
       <div className="actions">
         {isDashboard && (
           <>
@@ -716,4 +724,5 @@ export function Account({ page, title }: { page: string; title: string }) {
     </div>
   );
 }
+
 

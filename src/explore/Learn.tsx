@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { PlayCircle, ExternalLink, RotateCcw } from "lucide-react";
 import { useLang } from "../language";
 import { FreeResources } from "./FreeResources";
+import { MemoryMatch, SignPractice } from "./AccessibleGames";
 import SkillGames, { skillTitles, type SkillGame } from "./SkillGames";
 
 const videos = [
@@ -790,15 +791,28 @@ export function Games() {
   const currentGame = params.get("game") || "";
   const skill = Object.prototype.hasOwnProperty.call(skillTitles,currentGame) ? currentGame as SkillGame : null;
   const studio = currentGame === "dots";
-  const echo = params.get("game") === "echo";
+  const echo = currentGame === "echo";
+  const memory = currentGame === "memory", signs = currentGame === "signs";
+  const instructions: Record<string,[string,string]> = {
+    quiz:["Choose the matching letter for each Braille pattern; check feedback and continue.","ब्रेल पैटर्न का अक्षर चुनें, प्रतिक्रिया देखें और आगे बढ़ें।"],
+    echo:["Listen or read the word sequence, then recall the words in order. Repeat at your pace.","शब्द क्रम सुनें या पढ़ें, फिर उसी क्रम में दोहराएँ।"],
+    dots:["Select the raised dots for the target letter and choose Check letter.","दिए अक्षर के उभरे बिंदु चुनें और जाँचें।"],
+    safety:["Read each situation, choose the safest action and review the explanation.","स्थिति पढ़ें, सुरक्षित विकल्प चुनें और कारण देखें।"],
+    communication:["Choose a clear, respectful request for each situation and review feedback.","हर स्थिति में स्पष्ट और सम्मानजनक अनुरोध चुनें।"],
+    sequence:["Identify the next item in the pattern, then check your answer.","क्रम में अगला विकल्प पहचानें और उत्तर जाँचें।"],
+    memory:["Choose two cards. Matching cards stay open. If different, review them and press Continue. Match every pair.","दो कार्ड खोलें। मिलती जोड़ी खुली रहेगी। अलग हों तो आगे बढ़ें। सभी जोड़ियाँ मिलाएँ।"],
+    signs:["Show the official clip, observe the sign, choose its meaning, then practise with the linked quizzes.","आधिकारिक वीडियो दिखाएँ, संकेत देखें, अर्थ चुनें और अन्य क्विज़ का अभ्यास करें।"]
+  };
+  const active = Object.prototype.hasOwnProperty.call(instructions,currentGame) ? currentGame : "quiz";
   const { temporary, data, revision } = usePractice();
   function switchTo(e: boolean) {
     change(e ? { game: "echo" } : {});
   }
   return (
     <>
-      <div className="exRow">
-        <button aria-pressed={!echo && !studio && !skill} onClick={() => switchTo(false)}>
+      <h2>{t("Choose a practice activity", "अभ्यास चुनें")}</h2>
+      <div className="game-picker" aria-label={t("Games", "खेल")}>
+        <button aria-pressed={!echo && !studio && !skill && !memory && !signs} onClick={() => switchTo(false)}>
           {t("Braille quiz", "ब्रेल क्विज़")}
         </button>
         <button aria-pressed={echo} onClick={() => switchTo(true)}>
@@ -807,9 +821,11 @@ export function Games() {
         <button aria-pressed={studio} onClick={() => change({ game: "dots" })}>
           {t("Dot studio", "बिंदु अभ्यास")}
         </button>
+        <button aria-pressed={memory} onClick={()=>change({game:"memory"})}>{t("Memory match","याददाश्त की जोड़ियाँ")}</button>
+        <button aria-pressed={signs} onClick={()=>change({game:"signs"})}>{t("Sign language practice","सांकेतिक भाषा अभ्यास")}</button>
         {(Object.keys(skillTitles) as SkillGame[]).map(id=><button key={id} aria-pressed={skill===id} onClick={()=>change({game:id})}>{t(...skillTitles[id])}</button>)}
       </div>
-      {skill ? <SkillGames game={skill} key={skill}/> : studio ? (
+      {memory ? <MemoryMatch/> : signs ? <SignPractice/> : skill ? <SkillGames game={skill} key={skill}/> : studio ? (
         <DotStudio />
       ) : (
         <>
@@ -832,10 +848,13 @@ export function Games() {
           {echo ? <Echo /> : <Quiz />}
         </>
       )}
+      <section className="game-instructions"><h3>{t("How to play","कैसे खेलें")}</h3><p>{t(...(instructions[active] ?? instructions.quiz))}</p></section>
       <Link to="/dashboard">
         {t("View practice progress", "अभ्यास की प्रगति देखें")}
       </Link>
     </>
   );
 }
+
+
 
