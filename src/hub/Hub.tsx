@@ -112,6 +112,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
   }
   return (
     <div className="directory hub">
+      <div className="directoryIntro">
       <div className="guideTop">
         <span className="badge">
           {browse
@@ -137,6 +138,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
               "Use fictional submissions only. Anyone using this browser can review them. No identity checks, public posts or external messages.",
             )}
       </p>
+      </div>
       {browse && typeof portal.member === "object" && (
         <div className="guideTop">
           <button
