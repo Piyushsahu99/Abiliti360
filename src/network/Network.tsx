@@ -23,6 +23,9 @@ import {
   day,
   topics,
   slots,
+  specialistTasks,
+  languages,
+  durations,
   ServiceError,
   type Volunteer,
   type Help,
@@ -46,6 +49,8 @@ const labels: Record<string, string> = {
   message: "Message sent.",
   read: "Updates marked as read.",
   reopen: "Request reopened for coordination.",
+  reschedule: "Request schedule updated.",
+  release: "Assignment released. The request is open for matching again.",
 };
 const fmt = (s: string) =>
   new Date(s).toLocaleDateString("en-IN", {
@@ -115,7 +120,7 @@ function Form({
               "Your alias, city, category and time slot will be visible to members after review. Editing pauses matching until a moderator approves your changes.",
             )
           : copy(
-              "Only matching volunteers can see the city, category, date and time slot. You can share more after someone accepts.",
+              "Only matching volunteers can see the city, category, date, time slot and optional planning preferences. You can coordinate privately after someone accepts.",
             )}
       </p>
       {volunteer && (
@@ -171,6 +176,22 @@ function Form({
           </select>
         </label>
       </div>
+      {!volunteer && specialistTasks[topic] && (
+        <div className="net-planning">
+          <h3>Plan your support</h3>
+          <p>Optional preferences help volunteers decide whether they can assist. They do not guarantee availability or eligibility.</p>
+          <div className="net-fields">
+            {([["Task type", "task", specialistTasks[topic]], ["Preferred language", "language", languages], ["Expected duration", "duration", durations]] as const).map(([label, name, options]) => (
+              <label key={name}>{label}
+                <select name={name} key={topic + name} defaultValue="">
+                  <option value="">Not specified</option>
+                  {options.map((option) => <option key={option}>{option}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
       {topic === "Exam scribe" && <p className="net-utility" role="status">Check the exam authority’s scribe eligibility, registration and approval process. Do not share admit cards, exam credentials or questions here.</p>}
       {topic === "Travel companion" && <p className="net-utility" role="status">Agree on a public meeting point after matching. Do not share PNR, ticket numbers or home addresses. This is not paid transport or emergency assistance.</p>}
       <label className="net-check">
@@ -201,10 +222,12 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
 
   const [message, setMessage] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [editingSchedule, setEditingSchedule] = useState(false);
+  const [releaseConfirm, setReleaseConfirm] = useState(false);
   const action = (key: string, label: string, primary = false) => (
     <button
       className={primary ? "primary" : "secondary"}
-      onClick={() => void act(key, { id: r.id })}
+      onClick={() => void act(key, { id: r.id, revision: r.updated })}
     >
       {label}
     </button>
@@ -229,6 +252,13 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
         {r.city} <CalendarDays size={16} />
         {fmt(r.day)} · {r.slot}
       </p>
+      {(r.task || r.language || r.duration) && (
+        <dl className="net-preferences">
+          {r.task && <div><dt>Task</dt><dd>{r.task}</dd></div>}
+          {r.language && <div><dt>Language</dt><dd>{r.language}</dd></div>}
+          {r.duration && <div><dt>Duration</dt><dd>{r.duration}</dd></div>}
+        </dl>
+      )}
       {r.mine && r.alias && (
         <p>
           {copy("Volunteer ·")} <strong>{r.alias}</strong>
@@ -283,7 +313,22 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
           )}
         </div>
       )}
+      {r.mine && r.status === "Open" && editingSchedule && (
+        <form className="net-planning" onSubmit={async (e) => {
+          const detail = fields(e);
+          if (await act("reschedule", { ...detail, id: r.id, revision: r.updated })) setEditingSchedule(false);
+        }}>
+          <h4>Change request schedule</h4>
+          <label>New date<input name="day" type="date" required min={day()} max={day(60)} defaultValue={r.day} /></label>
+          <label>New time slot (IST)<select name="slot" defaultValue={r.slot}>{slots.map((slot) => <option key={slot}>{slot}</option>)}</select></label>
+          <div className="net-buttons">
+            <button className="primary">Save schedule</button>
+            <button className="secondary" type="button" onClick={() => setEditingSchedule(false)}>Keep current schedule</button>
+          </div>
+        </form>
+      )}
       <div className="net-buttons">
+        {r.mine && r.status === "Open" && !editingSchedule && <button className="secondary" onClick={() => setEditingSchedule(true)}>Change schedule</button>}
         {r.status === "Open" &&
           !r.mine &&
           action("accept", "Accept request", true)}
@@ -300,7 +345,14 @@ function Ticket({ r, act }: { r: Help; act: Mutate }) {
             {action("reopen", "Still need help")}
           </>
         )}
-        {((r.mine && r.status === "Open") || r.status === "Accepted") &&
+        {r.assigned && r.status === "Accepted" && r.day >= day() && (
+          releaseConfirm ? <>
+            <p>Release this assignment? The requester can match with someone else, and this conversation will be cleared.</p>
+            {action("release", "Confirm release")}
+            <button className="secondary" onClick={() => setReleaseConfirm(false)}>Keep assignment</button>
+          </> : <button className="secondary" onClick={() => setReleaseConfirm(true)}>Release assignment</button>
+        )}
+        {((r.mine && ["Open", "Accepted"].includes(r.status)) || (r.assigned && r.status === "Accepted" && r.day < day())) &&
           (confirm ? (
             <>
               {action("cancel", "Confirm cancellation")}
@@ -467,6 +519,7 @@ function Member({ mode, city }: { mode: string; city?: string }) {
         setForm(false);
         setNotice(labels[action]);
         if (action === "accept") setTab("Helping");
+        if (action === "release") setTab("Matches");
         if (action === "request") setTab("My requests");
         if (action === "register") setTab("Registration");
         if (action === "confirm" || action === "cancel") setTab("History");
