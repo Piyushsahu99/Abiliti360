@@ -70,6 +70,8 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     heading.current?.focus();
   };
   async function restore() {
+    // Do not retain a previous staff grant while checking a new session or role.
+    setRole(null);
     let account: auth.User | null;
     try {
       account = await auth.current();
@@ -703,8 +705,16 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                                   : copy("Staff access denied")}
                               </h2>
                             )}
-                            {role && <Verification staff />}
-                            {role && connected && <FeedbackInbox />}
+                            <button type="button" className="secondary" disabled={busy} onClick={() => void run(restore)}>
+                              {t("Refresh staff access", "स्टाफ़ अनुमति फिर जाँचें")}
+                            </button>
+                            {role && !busy && !error && (
+                              <>
+                                <Link to="/admin">{t("Open moderation dashboard", "समीक्षा डैशबोर्ड खोलें")}</Link>
+                                <Verification staff />
+                                {connected && <FeedbackInbox />}
+                              </>
+                            )}
                             <Link to="/account">
                               {copy("Return to account")}
                             </Link>
