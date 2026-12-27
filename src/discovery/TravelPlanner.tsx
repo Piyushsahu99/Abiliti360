@@ -38,7 +38,7 @@ export function PublicMap({ points = [] }: { points?: Point[] }) {
   return <section className="travel-map-panel" aria-label="Interactive public venue map">
     <h3><MapPin aria-hidden="true" size={20}/> Public venue map</h3>
     <p>{points.length ? "Choose a moderator-published venue pin. The coordinates are member-reported, not independently verified." : "Explore the India map. No published venue coordinates are available for this view."}</p>
-    {points.length > 0 && <label>Choose public venue pin<select value={pin?.id || ""} onChange={e => setSelected(e.target.value)}>{points.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+    {points.length > 0 && <label>Choose public venue pin<select aria-label="Choose public venue pin" value={pin?.id || ""} onChange={e => setSelected(e.target.value)}>{points.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
     <div className="travel-map-actions">
       <button type="button" className="secondary" onClick={() => setShow(!show)}>{show ? "Hide interactive map" : "Load interactive map"}</button>
       <a href={external} target="_blank" rel="noreferrer">Open in OpenStreetMap <ArrowUpRight size={16} aria-hidden="true"/></a>
