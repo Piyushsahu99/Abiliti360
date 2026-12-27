@@ -1,3 +1,4 @@
+import { memberChatReady } from "../chat/api";
 import { ProfilePhoto, Trust } from "../auth/Trust";
 import { useCopy } from "../copy";
 import { useLang, names } from "../language";
@@ -283,7 +284,7 @@ export function Account({ page, title }: { page: string; title: string }) {
   }
   return (
     <div className="directory accountView">
-      <div className={isDashboard ? "welcome-banner" : ""}>
+      <div className={isDashboard ? "welcome-banner" : page === "profile" ? "profileIntro" : ""}>
         {member === "loading" ? (
           <span role="status">{copy("Loading profile…")}</span>
         ) : member === "unavailable" ? (
@@ -376,14 +377,8 @@ export function Account({ page, title }: { page: string; title: string }) {
           ))}
         </nav>
       )}
-      {signedIn && page === "profile" && (
-        <>
-          <ProfilePhoto key={member.identity} />
-          <Trust />
-        </>
-      )}
       {signedIn && (
-        <section className="guide">
+        <section className={page==="profile" ? "guide profileOverview" : "guide"}>
           <h2>
             {isDashboard
               ? t("Profile", "प्रोफ़ाइल")
@@ -429,13 +424,15 @@ export function Account({ page, title }: { page: string; title: string }) {
           ) : (
             <p>{copy("Add a display name to personalise your dashboard.")}</p>
           )}
-          <Link to="/account">
+          <Link className="primary" to="/account">
             {profile
               ? t("Edit profile", "प्रोफ़ाइल बदलें")
               : t("Set up profile", "प्रोफ़ाइल बनाएँ")}
           </Link>
         </section>
       )}
+      {signedIn && page === "profile" && memberChatReady && <Link className="secondary" to="/chat?tab=members">Manage private message permissions</Link>}
+      {signedIn && page === "profile" && <div className="profileSettingsGrid"><ProfilePhoto key={member.identity}/><Trust key={"trust-"+member.identity}/></div>}
       <div className="actions">
         {isDashboard && (
           <>
@@ -719,3 +716,4 @@ export function Account({ page, title }: { page: string; title: string }) {
     </div>
   );
 }
+
