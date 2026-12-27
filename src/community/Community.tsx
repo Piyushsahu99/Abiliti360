@@ -22,6 +22,7 @@ import {
   type Post,
 } from "./model";
 import "./community.css";
+import DemoProfiles from "./DemoProfiles";
 
 function Thread({
   post: p,
@@ -507,6 +508,8 @@ export function Community({
           )}
         </>
       )}
+      {feed && <DemoProfiles initiallyOpen />}
+      {!feed && !help && <DemoProfiles volunteersOnly />}
       {modal && (
         <Dialog title={modal} close={close}>
           {modal === "Ask a question" ? (
