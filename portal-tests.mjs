@@ -45,6 +45,14 @@ async function actor(sub, width) {
   await p.route("**/*", async (route) => {
     const r = route.request();
     if (r.url().startsWith(base)) return route.continue();
+    // Opportunity Hub loads the public read-only trusted index. Mock only this
+    // exact GET and assert that the request never carries member credentials.
+    if (r.url() === "https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index") {
+      assert.equal(r.method(), "GET");
+      assert.equal(r.headers().authorization, undefined);
+      assert.equal(r.headers().cookie, undefined);
+      return route.fulfill({json:{}});
+    }
     if (r.url() === url) {
       assert.equal(r.headers().authorization, "Bearer " + token("access"));
       const data = r.postDataJSON();
