@@ -116,3 +116,17 @@
 .accountView .pwdBadgeControls label { display:flex; align-items:flex-start; gap:.6rem; }
 .accountView .pwdBadgeControls input { flex:none; width:1.25rem;height:1.25rem; }
 [data-theme="High contrast"] .accountView .profileIntro { background:var(--bg); }
+
+
+/* Dashboard-first navigation and private profile */
+.home-dashboard { display:inline-flex; margin-top: .8rem; align-items:center; gap:.6rem; }
+.route-loading { padding:clamp(1rem,3vw,2rem); max-width:52rem; border:1px solid var(--line); border-radius:1.2rem; background:var(--bg); }
+.route-loading div { height:1rem; margin-top:1rem; border-radius:.5rem; background:var(--soft); width:85%; }
+.route-loading div:last-child { width:55%; }
+.profile-photo-card { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.8rem 1.3rem; align-items:center; border-radius:1.2rem; padding:clamp(1rem,3vw,2rem); margin-block:1.25rem; }
+.profile-photo-card h2,.profile-photo-card p,.profile-photo-card label,.profile-photo-card button { grid-column:2; margin:0; }
+.profile-photo-avatar { grid-column:1; grid-row:1 / span 4; width:96px; height:96px; display:grid; place-items:center; background:var(--soft); border:2px solid var(--line); border-radius:50%; overflow:hidden; font-size:2rem; color:var(--ink); }
+.profile-photo-avatar img { object-fit:cover; border-radius:50%; }
+.profile-photo-card input { max-width:100%; }
+.profile-login { border-radius:1.2rem; padding:1.25rem; margin-block:1rem; }
+@media(max-width:540px) { .profile-photo-card { grid-template-columns:1fr; } .profile-photo-card > * { grid-column:1!important; grid-row:auto!important; } }
