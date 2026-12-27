@@ -268,3 +268,21 @@
     border-color: currentColor;
   }
 }
+
+.net-planning {
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--soft);
+}
+.net-preferences {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .75rem;
+  padding: .8rem;
+  border-radius: .8rem;
+  background: var(--soft);
+}
+.net-preferences dt { font-size: .85rem; color: var(--text); }
+.net-preferences dd { margin: .2rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
