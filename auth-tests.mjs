@@ -528,6 +528,9 @@ try {
   await click("Review queue");
   await click("Mark reviewed");
   await click("My activity");
+  await click("Groups");
+  await p.getByRole("heading",{name:"Support groups"}).waitFor();
+  await click("My activity");
   await button("Remove").first().click();
   await click("Confirm removal");
   await p.getByText("Removed from your activity.").waitFor();
@@ -583,3 +586,4 @@ try {
   await b.close();
   await server.close();
 }
+
