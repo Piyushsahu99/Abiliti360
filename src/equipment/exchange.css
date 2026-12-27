@@ -212,3 +212,34 @@
   margin-top: 1rem;
   flex-wrap: wrap;
 }
+
+/* Product cards keep their original official/illustrative image labels. */
+.shell .market .eqLinks a {
+  padding: .9rem; background: var(--bg); border-radius: 1rem; box-shadow: var(--market-shadow);
+  min-height: 48px;
+}
+.shell .market .eqLinks a svg { flex: none; }
+.shell .market .eqSearch {
+  background: var(--bg); padding: clamp(.85rem,2vw,1.25rem);
+  border: 1px solid var(--line); border-radius: 1.2rem; box-shadow: var(--market-shadow);
+}
+.shell .market .eqSearch input, .shell .market .eqSearch select {
+  background: var(--bg); color: var(--ink); min-height: 44px; border-color: var(--text);
+}
+.shell .market .eqGrid { gap: 1.1rem; }
+.shell .market .eqGrid article {
+  background: var(--bg); border-radius: 1.25rem; box-shadow: var(--market-shadow);
+}
+.shell .market .eqGrid .eqImage { border-bottom: 1px solid var(--line); }
+.shell .market .eqBody { gap: .55rem; padding: 1rem; }
+.shell .market .eqBody > strong { font-size: .9rem; color: var(--accent); margin: 0; }
+.shell .market .eqBody a {
+  margin-top: auto; padding: .7rem .8rem; min-height: 44px;
+  background: var(--soft); border: 1px solid var(--line); border-radius: .8rem;
+}
+.shell .market .eqBody a svg { flex: none; }
+.shell .market .giveSteps li { background: var(--bg); box-shadow: var(--market-shadow); border-radius: 1rem; }
+.shell .market .aidTypes { border-radius: 1.2rem; }
+[data-theme="High contrast"] .shell .market :is(.eqLinks a,.eqSearch,.eqGrid article,.eqBody a,.giveSteps li,.aidTypes) {
+  background: var(--bg); border-color: var(--ink); box-shadow: none;
+}
