@@ -206,12 +206,15 @@ function Board({ staff }: { staff: boolean }) {
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [roomType, setRoomType] = useState<"city" | "train" | "topic">("city");
   const [groupTopic, setGroupTopic] = useState("");
+  const [groupSearch, setGroupSearch] = useState("");
+  const [groupError, setGroupError] = useState("");
   const quickGroups = ["Exam scribes", "Travel companions", "Accessibility and equipment", "Education and careers"];
   const [city, setCity] = useState("");
   const [train, setTrain] = useState("");
   const [tripDate, setTripDate] = useState("");
   function openGroup(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setGroupError("");
     const value =
       roomType === "city"
         ? "City: " + city.trim()
@@ -234,11 +237,14 @@ function Board({ staff }: { staff: boolean }) {
         (!/^\d{5}$/.test(train) ||
           !tripDate ||
           !Number.isFinite(Date.parse(tripDate))))
-    )
+    ) {
+      setGroupError("Enter a valid city, topic name or five-digit train number and journey date. Do not include personal details.");
       return;
+    }
     openRoom(value);
   }
   function openRoom(value: string) {
+    setGroupError("");
     setRoom(value);
     setAutoRefresh(false);
     setFilter("");
@@ -341,6 +347,15 @@ function Board({ staff }: { staff: boolean }) {
     window.scrollTo(0, 0);
   }
   const rows = items.filter((i) => view !== "shared" || i.kind === "Post");
+  const groups = new Map<string, { name: string; count: number }>();
+  if (view === "shared") for (const row of rows) {
+    const name = row.data.region;
+    if (!name) continue;
+    const key = name.toLowerCase();
+    const old = groups.get(key);
+    groups.set(key, { name: old?.name || name, count: (old?.count || 0) + 1 });
+  }
+  const discovered = [...groups.values()].filter(({ name }) => name.toLowerCase().includes(groupSearch.trim().toLowerCase())).sort((a,b) => b.count - a.count || a.name.localeCompare(b.name));
   const query = filter.trim().toLowerCase();
   const visibleRows = rows.filter(
     (i) =>
@@ -504,6 +519,7 @@ function Board({ staff }: { staff: boolean }) {
                   Open group
                 </button>
               </form>
+              {groupError && <p role="alert">{groupError}</p>}
               {room && (
                 <p>
                   <strong>{room}</strong>{" "}
@@ -547,20 +563,17 @@ function Board({ staff }: { staff: boolean }) {
                   </p>
                 </div>
               )}
-              {[...new Set(rows.map((i) => i.data.region).filter(Boolean))].map(
-                (name) => (
-                  <button
-                    type="button"
-                    key={name}
-                    aria-pressed={room === name}
-                    onClick={() => {
-                      openRoom(name);
-                    }}
-                  >
-                    {name}
+              <h3>Discover active discussions</h3>
+              <label>Search groups<input type="search" value={groupSearch} onChange={(e) => setGroupSearch(e.target.value)} placeholder="City, train or support topic" /></label>
+              <p role="status">{discovered.length} matching groups in loaded approved posts</p>
+              <div className="line">
+                {discovered.map(({name, count}) => (
+                  <button type="button" key={name.toLowerCase()} aria-pressed={room.toLowerCase() === name.toLowerCase()} onClick={() => openRoom(name)}>
+                    {name} · {count} {count === 1 ? "post" : "posts"}
                   </button>
-                ),
-              )}
+                ))}
+              </div>
+              {!discovered.length && <p>No matching groups in the loaded discussions. Try a popular topic or open your own group.</p>}
             </section>
           )}
           <label>
