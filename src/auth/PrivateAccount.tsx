@@ -1,3 +1,4 @@
+import { chat, memberChatReady } from "../chat/api";
 import { FeedbackInbox } from "../Feedback";
 import {
   clearPracticeSession,
@@ -185,6 +186,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
           try {
             const results = await Promise.allSettled([
               disconnect().catch(() => {}),
+              ...(memberChatReady ? [chat.erase(user.email)] : []),
               ...(connected
                 ? [
                     deletePracticeAccount(),
@@ -412,6 +414,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                     "लॉग इन और निजी प्रोफ़ाइल हटाने पर सिंक किया अभ्यास, प्रतिक्रिया और सत्यापन भी हटेंगे। इस डिवाइस का डेमो डेटा और नीचे दिए अलग रिकॉर्ड रहेंगे।",
                   )}
                 </p>
+                {memberChatReady && <p>Private conversation histories and requests will be cleared. Pseudonymous safety reports remain for up to 30 days, block references for up to one year.</p>}
                 <h3>{t("Before you delete", "हटाने से पहले")}</h3>
                 <ol className="review-steps">
                   <li>
@@ -908,4 +911,5 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     </section>
   );
 }
+
 

@@ -1,12 +1,15 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { findItem } from "../modules";
 import { useLang, names, desc } from "../language";
 import { Academy, Games } from "./Learn";
 import Library from "./Library";
 import Chat from "./Chat";
+import MemberChat from "../chat/MemberChat";
+import { memberChatReady } from "../chat/api";
 import "./explore.css";
 export default function Explore({ page }: { page: string }) {
   const { t } = useLang();
+  const [params] = useSearchParams();
   const [, title, Icon, summary] = findItem(page)!;
   return (
     <div className="explore">
@@ -43,7 +46,10 @@ export default function Explore({ page }: { page: string }) {
         })}
       </nav>
       {page === "chat" ? (
-        <Chat />
+        <>
+          {memberChatReady && <nav className="exRow" aria-label="Chat modes"><Link to="/chat" aria-current={params.get("tab")!=="members"?"page":undefined}>AI and support guide</Link><Link to="/chat?tab=members" aria-current={params.get("tab")==="members"?"page":undefined}>Member conversations</Link></nav>}
+          {params.get("tab")==="members" ? <MemberChat /> : <Chat />}
+        </>
       ) : page === "academy" ? (
         <Academy />
       ) : page === "games" ? (
@@ -54,3 +60,4 @@ export default function Explore({ page }: { page: string }) {
     </div>
   );
 }
+

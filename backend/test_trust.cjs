@@ -83,10 +83,25 @@ async function test() {
   });
   await show();
   assert.equal((await badges())[post.id], 110);
+  const pwd = async () => (await call("trustBadges",{entries:[post]}))[1].pwdBadges;
+  assert.deepEqual(await pwd(), {});
+  assert.equal((await call("trustSharePwd",{visible:true}))[0],400);
+  assert.equal((await call("trustSharePwd",{visible:true,consent:true}))[0],200);
+  assert.equal((await pwd())[post.id],110);
+  assert.equal((await call("trustSharePwd",{visible:false}))[0],200);
+  assert.deepEqual(await pwd(),{});
+  await call("trustSharePwd",{visible:true,consent:true});
+  await call("trustShare",{visible:false});
+  assert.deepEqual(await pwd(),{});
+  await show();
+  assert.deepEqual(await pwd(),{});
+  await call("trustSharePwd",{visible:true,consent:true});
   opts.now = 111;
   assert.deepEqual(await badges(), {});
+  assert.deepEqual(await pwd(), {});
   console.log(
     "PKCE, account binding, replay, unconfirmed token, opt-in badges, removal and expiry passed",
   );
 }
 test();
+
