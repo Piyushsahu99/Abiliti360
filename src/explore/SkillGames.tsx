@@ -23,7 +23,7 @@ const sequences:Round[]=[
 ];
 export type SkillGame = "safety" | "communication" | "sequence";
 export const skillTitles: Record<SkillGame,Pair> = {safety:["Digital safety","डिजिटल सुरक्षा"],communication:["Communication practice","बातचीत अभ्यास"],sequence:["Sequence challenge","क्रम चुनौती"]};
-const games={safety,communication,sequence};
+const games: Record<SkillGame,Round[]>={safety,communication,sequence:sequences};
 export default function SkillGames({game}:{game:SkillGame}) {
  const {t}=useLang();
  const rounds=games[game];
