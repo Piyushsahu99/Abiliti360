@@ -1,6 +1,6 @@
 # Private member chat — deployment candidate
 
-**Not deployed or live tested.** Public resource and games UI does not require this service. New messaging controls are disabled unless the build has a valid VITE_MEMBER_CHAT_API. Do not enable before isolated AWS integration, authorization, abuse, lifecycle, accessibility and cost checks.
+**Backend provisioned; browser chat not enabled yet.** Public resource and games UI does not require this service. New messaging controls are disabled unless the build has a valid VITE_MEMBER_CHAT_API. Do not enable before isolated AWS integration, authorization, abuse, lifecycle, accessibility and cost checks.
 
 ## Architecture
 
@@ -16,3 +16,11 @@ AppSync's secure WebSocket subscription sends **only thread ID and revision** to
 4. Review observed test costs. AppSync charges depend on GraphQL operations, real-time updates and connection minutes; Lambda and DynamoDB usage can add cost. Free-tier/credits are not assumed. Only then enable the production build.
 
 Sources: AWS AppSync GraphQL real-time subscriptions (https://docs.aws.amazon.com/appsync/latest/devguide/aws-appsync-real-time-data.html), WebSocket client protocol (https://docs.aws.amazon.com/appsync/latest/devguide/real-time-websocket-client.html), and pricing (https://aws.amazon.com/appsync/pricing/).
+
+## Recovery and observed verification (27 December 2026)
+
+- Production source PRs #56 and #57 merged and Amplify production deployment succeeded; Sequence Challenge verified in the live browser.
+- First chat stack rolled back because the AWS account has a total Lambda concurrency limit of ten and requires ten unreserved slots. Its empty, retained encrypted TTL table was imported into a recovery stack. The recovered stack reached UPDATE_COMPLETE; all 19 resources are present, with shared concurrency and the existing table. No duplicate table was created.
+- To regenerate the recovery template, use `node backend/member-chat-stack.mjs --shared-concurrency --retained-table=<existing-table-name> > member-chat-template.json` only after the target stack owns the table. Do not publish the physical name.
+- CloudFormation validation and change set review passed. Deployed Lambda/DynamoDB integration passed twelve checks using isolated synthetic identities and a seeded thread: verified-email gate, opt-in both sides, outsider read/subscription rejection, accept, send, receive, participant subscription resolver, block, blocked send rejection, and erase. Six synthetic records were cleaned up. This was a direct Lambda test, not an authenticated AppSync WebSocket handshaking test.
+- Amplify preview reached its 48 branch/pull-request alias limit (build never started); production chat flag remains unset pending an isolated end-to-end WebSocket test, preview recovery and full release gate. No production user data was used for the tests. Actual billed cost has not yet been measured.

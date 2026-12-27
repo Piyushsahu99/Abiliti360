@@ -30,6 +30,23 @@ const resources={
  DataRole:role("appsync.amazonaws.com",[{Effect:"Allow",Action:"lambda:InvokeFunction",Resource:attr("Function","Arn")}]),
  Source:{Type:"AWS::AppSync::DataSource",Properties:{ApiId:attr("Api","ApiId"),Name:"MemberChatLambda",Type:"AWS_LAMBDA",ServiceRoleArn:attr("DataRole","Arn"),LambdaConfig:{LambdaFunctionArn:attr("Function","Arn")}}},
 };
+// Small AWS accounts may have a concurrency quota of ten, all of which must remain unreserved.
+// Use shared concurrency only after reviewing the account-wide limit. An imported retained table
+// must be owned by the target stack before this template is applied as an UPDATE.
+const args=process.argv.slice(2);
+let shared=false, retained;
+for(const arg of args){
+ if(arg==="--shared-concurrency"){
+  if(shared)throw Error("Duplicate --shared-concurrency flag");
+  shared=true;
+ }else if(arg.startsWith("--retained-table=")){
+  if(retained!==undefined)throw Error("Duplicate --retained-table flag");
+  retained=arg.slice("--retained-table=".length);
+  if(!/^[A-Za-z0-9_.-]{3,255}$/.test(retained))throw Error("Invalid retained table name");
+ }else throw Error("Invalid flag: expected --shared-concurrency or --retained-table=NAME");
+}
+if(shared)delete resources.Function.Properties.ReservedConcurrentExecutions;
+if(retained!==undefined)resources.Table.Properties.TableName=retained;
 for(const [type,fields] of Object.entries({Query:["chatProfile","chatList","chatRead","chatReports"],Mutation:["chatOptIn","chatRequest","chatRespond","chatSend","chatBlock","chatReport","chatErase"],Subscription:["onChatChange"]})){
  for(const field of fields) resources["Resolver"+field]={Type:"AWS::AppSync::Resolver",DependsOn:["Schema","Source"],Properties:{ApiId:attr("Api","ApiId"),TypeName:type,FieldName:field,DataSourceName:attr("Source","Name"),RequestMappingTemplate:'{"version":"2018-05-29","operation":"Invoke","payload":{"identity":$util.toJson($ctx.identity),"arguments":$util.toJson($ctx.arguments),"info":{"fieldName":$util.toJson($ctx.info.fieldName)}}}',ResponseMappingTemplate:'#if($ctx.error) $util.error("Request unavailable","CHAT") #end $util.toJson($ctx.result)'}};
 }
@@ -38,3 +55,4 @@ for(const [name,resource] of Object.entries(resources)){
  resource.Metadata={"com.aws.cloudformation.Context":{why,must:"No public access, no confidential values or message bodies in metadata; preserve participant authorization and least privilege"}};
 }
 console.log(JSON.stringify({Metadata:{AWSToolsMetrics:{AWSAgentToolkit:"aws-cloudformation@3"}},AWSTemplateFormatVersion:"2010-09-09",Description:"Candidate: consent-based private member chat and AppSync WebSocket updates",Parameters:{UserPoolId:{Type:"String",AllowedPattern:"[a-z0-9-]+_[A-Za-z0-9]+"},ClientId:{Type:"String",AllowedPattern:"[a-z0-9]+"},CommunityTableName:{Type:"String",AllowedPattern:"[A-Za-z0-9_.-]+"}},Resources:resources,Outputs:{GraphQL:{Value:attr("Api","GraphQLUrl")},Realtime:{Value:attr("Api","RealtimeUrl")}}},null,2));
+
