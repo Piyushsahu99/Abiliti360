@@ -149,6 +149,7 @@ try {
   let serial = 0;
   let incompleteProfile = false;
   let failCommunity = false;
+  let staffStatus = 403;
   await p.route("**/*", async (route) => {
     const request = route.request();
     if (request.url().startsWith(base)) return route.continue();
@@ -195,7 +196,7 @@ try {
       request.url() ===
       "https://testonly.execute-api.us-east-1.amazonaws.com/staff"
     )
-      return route.fulfill({ status: 403, json: {} });
+      return route.fulfill({ status: staffStatus, json: staffStatus === 200 ? { role: "Moderator" } : {} });
     if (
       new URL(request.url()).hostname !== "cognito-idp.us-east-1.amazonaws.com"
     ) {
@@ -502,6 +503,17 @@ try {
   assert.equal(entries.length, 2);
   await p.goto(base + "account");
   await p.getByText("Check staff access").click();
+  await p.getByText("Staff access denied").waitFor();
+  staffStatus = 200;
+  await click("Refresh staff access");
+  await p.getByText("Moderator access confirmed").waitFor();
+  await p.getByRole("link", { name: "Open moderation dashboard" }).waitFor();
+  staffStatus = 503;
+  await click("Refresh staff access");
+  await p.getByText("Could not complete this step. Check your details and connection, then try again.").waitFor();
+  assert.equal(await p.getByRole("link", { name: "Open moderation dashboard" }).count(), 0);
+  staffStatus = 403;
+  await click("Refresh staff access");
   await p.getByText("Staff access denied").waitFor();
   await click("Sign out");
   await button("Sign in").waitFor();
