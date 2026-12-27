@@ -42,6 +42,7 @@ async function actor(sub, width) {
   await p.route("**/*", async (route) => {
     const r = route.request();
     if (r.url().startsWith(base)) return route.continue();
+    if (r.url().startsWith("https://www.openstreetmap.org/export/embed.html?")) return route.fulfill({contentType:"text/html",body:"<html><title>Simulated map</title><body>Test map frame</body></html>"});
     if (r.url() === url) {
       assert.equal(r.headers().authorization, "Bearer " + token("access"));
       const data = r.postDataJSON();
@@ -148,6 +149,12 @@ try {
     await a.field("Locality", "Central");
     await a.field("Venue", "Campus library");
     await a.field(map ? "Visit date" : "Event date", date);
+    if (map) {
+      await a.p.getByLabel("Venue type", {exact:true}).selectOption("Education");
+      await a.field("Venue latitude", "26.512345");
+      await a.field("Venue longitude", "80.234567");
+      await a.p.getByLabel("I confirm the coordinates identify a public venue, not a person\u0027s location.").check();
+    }
     await a.p
       .getByRole("combobox", { name: "Ramp", exact: true })
       .selectOption("Yes");
@@ -162,6 +169,30 @@ try {
     await m.show("Published to members.");
     await r.click("Refresh");
     await r.show("Use east gate");
+    if (map) {
+      await r.p.getByLabel("Choose public venue pin").waitFor();
+      await r.click("Load interactive map");
+      const frame = r.p.locator('iframe[title="OpenStreetMap of Campus library"]');
+      await frame.waitFor();
+      assert.equal(new URL(await frame.getAttribute("src")).searchParams.get("marker"), "26.5123,80.2346");
+      await r.click("Hide interactive map");
+      await r.p.context().grantPermissions(["geolocation"]);
+      await r.p.context().setGeolocation({latitude:26.5,longitude:80.2});
+      await r.click("Use my location to sort");
+      await r.show("Distance sorting is on. Your location stays in this page.");
+      await r.p.getByText(/km straight-line distance/).waitFor();
+      await r.click("Clear location");
+      await r.show("Location cleared.");
+      assert.equal(await r.p.getByText(/km straight-line distance/).count(),0);
+      await r.field("City or town","Kanpur");
+      await r.field("Public destination (optional)","Railway station");
+      const href = await r.p.getByRole("link",{name:"Open directions",exact:true}).getAttribute("href");
+      assert.equal(new URL(href).searchParams.get("destination"),"Railway station, Kanpur, India");
+      await r.p.getByRole("combobox",{name:"Venue type",exact:true}).selectOption("Public toilet");
+      await r.show("No matching listings");
+      await r.p.getByRole("combobox",{name:"Venue type",exact:true}).selectOption("Education");
+      await r.show("Use east gate");
+    }
     await r.check();
     await r.p
       .getByRole("combobox", { name: "Venue access", exact: true })
