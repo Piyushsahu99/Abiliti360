@@ -1,4 +1,5 @@
 import { useCopy } from "../copy";
+import TravelPlanner from "../discovery/TravelPlanner";
 import { useLang, hindiFilter, names } from "../language";
 import { Save, guideUrl } from "../account/store";
 import { useState } from "react";
@@ -210,6 +211,7 @@ export function Directory({ page, title }: { page: string; title: string }) {
                 "लाभ, दस्तावेज़ और आवेदन प्रक्रिया देखें। अंतिम पात्रता और तिथि आधिकारिक पोर्टल पर जाँचें।",
               )}
       </p>
+      {page === "travel" && <TravelPlanner />}
       {page === "travel" && (
         <section className="guide" aria-label={t("Travel assistance", "यात्रा सहायता")}>
           <h2>{t("Need someone to travel with you?", "यात्रा में किसी साथी की जरूरत है?")}</h2>
