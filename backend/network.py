@@ -7,7 +7,7 @@ import json
 from datetime import datetime, timezone, timedelta, date
 
 IST = timezone(timedelta(hours=5, minutes=30))
-TOPICS = ("Travel", "Education", "Digital access", "Equipment", "Events")
+TOPICS = ("Travel", "Education", "Digital access", "Equipment", "Events", "Exam scribe", "Travel companion")
 SLOTS = ("Morning", "Afternoon", "Evening", "Flexible")
 
 
