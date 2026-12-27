@@ -1,5 +1,5 @@
 import { platformCall, connected as platformReady } from "../platform";
-import { BadgeCheck } from "lucide-react";
+import { Accessibility, BadgeCheck } from "lucide-react";
 import { useLang } from "../language";
 import { useCopy } from "../copy";
 import { useState, useEffect, type FormEvent } from "react";
@@ -18,6 +18,7 @@ import {
   type Kind,
   type View,
 } from "./api";
+import { memberChatReady } from "../chat/api";
 import { Community } from "./Community";
 import { supportSignIn } from "../auth/continueTo";
 import type { Desk } from "./model";
@@ -154,12 +155,15 @@ function Board({ staff }: { staff: boolean }) {
   const [items, setItems] = useState<Entry[]>([]);
   const { t } = useLang();
   const [badges, setBadges] = useState<Record<string, number>>({});
+  const [pwdBadges, setPwdBadges] = useState<Record<string, number>>({});
   useEffect(() => {
     setBadges({});
+    setPwdBadges({});
     if (!platformReady || view !== "shared" || !items.length) return;
     let live = true;
     async function refresh() {
       const verified: Record<string, number> = {};
+      const pwd: Record<string, number> = {};
       try {
         for (let i = 0; i < items.length; i += 100) {
           const entries = items
@@ -169,10 +173,11 @@ function Board({ staff }: { staff: boolean }) {
             entries,
           });
           Object.assign(verified, data.badges);
+          Object.assign(pwd, data.pwdBadges || {});
         }
-        if (live) setBadges(verified);
+        if (live) {setBadges(verified);setPwdBadges(pwd);}
       } catch {
-        if (live) setBadges({});
+        if (live) {setBadges({});setPwdBadges({});}
       }
     }
     void refresh();
@@ -181,7 +186,7 @@ function Board({ staff }: { staff: boolean }) {
     }, 60000);
     const resume = () => {
       if (!document.hidden) {
-        setBadges({});
+        setBadges({});setPwdBadges({});
         void refresh();
       }
     };
@@ -195,8 +200,7 @@ function Board({ staff }: { staff: boolean }) {
   const mark = (id: string) =>
     view === "shared" && badges[id] > Date.now() / 1000 ? (
       <span className="trustMark">
-        <BadgeCheck aria-hidden size={17} />
-        {t("Verified member", "सत्यापित सदस्य")}
+        {pwdBadges[id] > Date.now()/1000 ? <><Accessibility aria-hidden size={17}/>{t("Divyangjan · credential reviewed","दिव्यांगजन · प्रमाण जाँचा गया")}</> : <><BadgeCheck aria-hidden size={17} />{t("Verified member", "सत्यापित सदस्य")}</>}
       </span>
     ) : null;
   const [cursor, setCursor] = useState<Cursor>({});
@@ -704,6 +708,7 @@ function Board({ staff }: { staff: boolean }) {
                         <strong>{copy("Community reply")}</strong>
                         {mark(reply.id)}
                         <p>{reply.data.body}</p>
+                        {memberChatReady && <Link to={"/chat?"+new URLSearchParams({tab:"members",member:reply.id,kind:"Comment"})}>Request private chat with this member</Link>}
                         <button
                           disabled={loading}
                           onClick={() => compose("ModerationReport", reply)}
@@ -713,6 +718,7 @@ function Board({ staff }: { staff: boolean }) {
                       </div>
                     ))}
                   <div className="line">
+                    {memberChatReady && <Link to={"/chat?"+new URLSearchParams({tab:"members",member:item.id,kind:"Post"})}>Request private chat</Link>}
                     <button
                       disabled={loading}
                       onClick={() => compose("Comment", item)}
@@ -825,4 +831,5 @@ export default function MemberBoard({
     />
   );
 }
+
 
