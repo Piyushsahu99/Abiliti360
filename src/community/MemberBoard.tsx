@@ -18,6 +18,7 @@ import {
   type View,
 } from "./api";
 import { Community } from "./Community";
+import DemoProfiles from "./DemoProfiles";
 import type { Desk } from "./model";
 
 const labels = {
@@ -757,11 +758,14 @@ export default function MemberBoard({
       </>
     );
   return (
-    <Board
-      key={member.identity}
-      staff={member.groups.some(
-        (g) => g === "Moderator" || g === "Administrator",
-      )}
-    />
+    <>
+      <Board
+        key={member.identity}
+        staff={member.groups.some(
+          (g) => g === "Moderator" || g === "Administrator",
+        )}
+      />
+      <DemoProfiles />
+    </>
   );
 }
