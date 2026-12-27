@@ -348,3 +348,12 @@ Open /guides?tab=free for a curated directory of 11 provider/government websites
 The profile shows account details first and separates photo, document review and browser preferences. Existing generic verification remains opt-in. The new Divyangjan-specific symbol requires a separate explicit opt-in and a valid staff-reviewed disability credential; generic DigiLocker verification is not sufficient. The API checks proof revision/expiry and the share flag on each badge query. Hiding the generic badge also hides the disability badge. No credential type, disability detail or document is published. The updated platform Lambda is required for this new optional badge.
 
 See [Private member chat candidate](docs/MEMBER_CHAT.md) for consent-based direct conversations and real AppSync WebSocket subscription implementation. It is feature-gated until AWS resources, integration tests and deployment are approved.
+
+
+
+### Phase 59 — Dashboard, accessible games and community UX (proposed)
+- Header leads to Dashboard; guest dashboard/profile retain sign-in and account-security routes. Profile photo upload/removal uses the existing signed-in private photo API, not a public avatar.
+- Eight learning activities including a calm memory matching game (3, 4 or 6 pairs, no time limit or sound) and ISL visual practice. Every game has instructions. Memory and sign practice are session-only; not medical tests or therapy.
+- ISL practice uses the original public ISLRTC clip ([Additional help](https://www.youtube.com/watch?v=Pgk7goTiMz0)) and official [Module 1](https://www.youtube.com/watch?v=s-4jpblFYQk) / [Module 2](https://www.youtube.com/watch?v=PN-PUV1UTAQ) quizzes. Video is opt-in, not autoplay. Still-image question bank needs reviewed, licensed ISL images; video title can reveal the practice answer. No generated signs or invented gesture labels.
+- Member community adds a Groups view, support cards, and distinct discussion/activity/review navigation; existing permissions, review and reporting unchanged. Guest examples remain fictional and tab-local.
+- Route prefetch on focus/hover and a static loading placeholder avoid unnecessary loading animations; performance improvement not yet benchmarked. No new dependency or AWS resource. Tests extended in explore-tests.mjs.
