@@ -44,7 +44,7 @@ function Thread({
       v.city === p.city && v.topic === p.topic && !b.blocked.includes(v.name),
   );
   return (
-    <article className="thread">
+    <article className="thread communityPost">
       <div className="line">
         <span className="person">
           <b aria-hidden="true">{p.author[0]}</b>
@@ -346,6 +346,7 @@ export function Community({
   const fromMarket = location.state?.equipment === true;
   return (
     <div className="community">
+      <div className="communityIntro">
       <div className="line">
         <span className="badge">{copy("Local demo · Fictional profiles")}</span>
         <button className="plain" onClick={() => open("Moderation")}>
@@ -390,6 +391,7 @@ export function Community({
           </button>
         )}
       </nav>
+      </div>
       {desk.failed && (
         <p role="alert">
           {copy(
