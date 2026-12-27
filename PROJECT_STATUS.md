@@ -159,3 +159,6 @@ consent returned 400. Local notice reading, in-browser English chat where
 supported, explicit voice navigation and hands-free follow-ups are separate
 from the opt-in cloud mode. Live signed-in browser and real microphone
 verification remain separate from automated browser tests.
+
+
+Location privacy note: hiding or leaving the page stops device sharing immediately; authenticated keepalive revocation is best effort. If networking or browser shutdown prevents confirmation, the latest point remains inaccessible after its two-minute expiry.

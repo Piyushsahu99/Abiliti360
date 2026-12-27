@@ -6,7 +6,15 @@ export const topics = [
   "Digital access",
   "Equipment",
   "Events",
+  "Exam scribe",
+  "Travel companion",
 ];
+export const specialistTasks: Record<string, string[]> = {
+  "Exam scribe": ["Written exam", "Entrance exam", "Recruitment exam", "Other approved exam"],
+  "Travel companion": ["Railway station", "Campus or exam centre", "Appointment", "Other planned trip"],
+};
+export const languages = ["Hindi", "English", "Other / discuss"];
+export const durations = ["Up to 2 hours", "2-4 hours", "More than 4 hours", "Flexible / discuss"];
 export const slots = ["Morning", "Afternoon", "Evening", "Flexible"];
 export const day = (offset = 0) =>
   new Date(Date.now() + 19800000 + offset * 86400000)
@@ -27,9 +35,20 @@ export type Volunteer = Match & {
   average: number | null;
   reviews: number;
 };
+export const reportReasons = ["Unsafe conduct", "Harassment or discrimination", "Pressure for payment", "Did not attend", "Other safety concern"];
+export type SafetyReport = {
+  id: string; topic: string; reason: string; status: string; created: string; updated: string; mine: boolean; targetRole: string; canReview: boolean;
+  targetProfile?: { id: string; alias: string; status: string; updated: string };
+};
+export type GroupState = { savedGroups: string[] };
 export type Help = Match & {
   day: string;
+  updated: string;
+  task?: string;
+  language?: string;
+  duration?: string;
   assigned: boolean;
+  reportable?: boolean;
   alias?: string;
   rating?: number;
   messages?: { mine: boolean; body: string }[];
@@ -39,6 +58,7 @@ export type State = {
   now: string;
   profiles: Volunteer[];
   requests: Help[];
+  reports?: SafetyReport[];
   updates: { id: string; time: string; label: string; unread: boolean }[];
 };
 const url =
@@ -52,10 +72,10 @@ export const connected =
     url,
   );
 export class ServiceError extends Error {}
-export async function network(
+export async function network<T = State>(
   action: string,
   data: object = {},
-): Promise<State> {
+): Promise<T> {
   const token = (await fetchAuthSession()).tokens?.accessToken;
   if (!connected || !token)
     throw new ServiceError("Sign in again to continue.");

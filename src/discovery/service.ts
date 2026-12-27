@@ -8,6 +8,9 @@ export type Row = {
   venue: string;
   city: string;
   area: string;
+  venueType?: string;
+  latitude?: string;
+  longitude?: string;
   day: string;
   time?: string;
   title?: string;

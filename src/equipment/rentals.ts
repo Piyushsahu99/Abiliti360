@@ -128,3 +128,20 @@ export async function listings() {
 export async function update(data: object) {
   return (await api<{ item: Item }>(data)).item;
 }
+
+
+// Capture a short-lived access token only in the sharing component's memory.
+// This permits the tiny authenticated stop request to be queued on pagehide
+// without awaiting Cognito. A browser can still discard the request; TTL applies.
+export async function prepareTrackingStop() {
+  const token = (await fetchAuthSession()).tokens?.accessToken;
+  if (!connected || !token) throw new RentalError("Sign in again to share delivery location.");
+  const authorization = "Bearer " + token.toString();
+  return async (body: object): Promise<void> => {
+    const response = await fetch(endpoint, {
+      method: "POST", headers: {"content-type":"application/json", authorization},
+      body: JSON.stringify(body), keepalive: true, redirect: "error", cache: "no-store",
+    });
+    if (!response.ok) throw new RentalError("Could not confirm location stop.");
+  };
+}

@@ -21,6 +21,7 @@ import {
   connected,
   listings,
   api,
+  prepareTrackingStop,
   update,
   RentalError,
   categories,
@@ -332,6 +333,7 @@ function DeliveryLocation({ item, booking }: { item: Item; booking: Booking }) {
   const session = useRef<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const pending = useRef<Promise<unknown>>(Promise.resolve());
+  const stopSender = useRef<((body: object) => Promise<void>) | null>(null);
   const alive = useRef(true);
   const ids = { id: item.id, booking: booking.id };
   // The server checks the owner and recipient against this dispatched booking.
@@ -346,9 +348,16 @@ function DeliveryLocation({ item, booking }: { item: Item; booking: Booking }) {
     }
     if (!token) return;
     if (alive.current) setStopping(true);
+    const send = stopSender.current;
+    stopSender.current = null;
+    const body = { ...ids, action: "trackingStop", session: token };
+    // Queue a keepalive stop synchronously, before waiting on an in-flight point.
+    // Retry after the pending request if the page is still running.
+    const immediate = send ? send(body).catch(() => {}) : Promise.resolve();
     try {
-      await pending.current.catch(() => {});
-      await api({ ...ids, action: "trackingStop", session: token });
+      await Promise.all([pending.current.catch(() => {}), immediate]);
+      if (send) await send(body);
+      else await api(body);
       if (alive.current && announce) setMessage("Location sharing stopped.");
     } catch {
       if (alive.current && announce)
@@ -408,7 +417,17 @@ function DeliveryLocation({ item, booking }: { item: Item; booking: Booking }) {
           );
       }
     }
-    void send(true);
+    void prepareTrackingStop().then(sender => {
+      if (session.current !== token || document.hidden) return;
+      stopSender.current = sender;
+      void send(true);
+    }).catch(() => {
+      if (session.current !== token) return;
+      session.current = null;
+      setSharing(false);
+      setConsent(false);
+      setMessage("Could not prepare secure location sharing. Sign in again.");
+    });
   }
   useEffect(() => {
     alive.current = true;
@@ -478,7 +497,7 @@ function DeliveryLocation({ item, booking }: { item: Item; booking: Booking }) {
         Approximate location only, not a courier or arrival estimate. Only the
         owner and recipient of this dispatched booking can access the latest
         point. It expires from view after two minutes. Leaving this tab stops
-        sharing or checking; choose the relevant control again to resume.
+        sharing or checking on this device. The stop request is best effort; the last server point expires within two minutes. Choose the relevant control again to resume.
       </p>
       {item.mine ? (
         <>
@@ -1169,3 +1188,4 @@ export default function Rentals() {
     />
   );
 }
+

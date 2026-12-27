@@ -346,6 +346,7 @@ export function Community({
   const fromMarket = location.state?.equipment === true;
   return (
     <div className="community">
+      <div className="board-head demo-board-head">
       <div className="line">
         <span className="badge">{copy("Local demo · Fictional profiles")}</span>
         <button className="plain" onClick={() => open("Moderation")}>
@@ -390,6 +391,7 @@ export function Community({
           </button>
         )}
       </nav>
+      </div>
       {desk.failed && (
         <p role="alert">
           {copy(
@@ -586,3 +588,4 @@ export function Community({
     </div>
   );
 }
+

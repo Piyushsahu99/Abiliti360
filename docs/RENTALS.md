@@ -21,3 +21,6 @@ For an approved, dispatched owner-arranged delivery, the owner can consent to sh
 Run `CHROME_PATH=/path/to/chromium npm run test:rentals` with Node 24 and Python 3.10+. Browser tests isolate three sessions and use the real Python state transitions with simulated Cognito and storage. No cloud test entries are created.
 
 The first release reads the catalog in pages of 25 with a consistent scan and caps each listing at 200 historical requests. Monitor read costs as inventory grows. Add indexed search and archival before scaling. API Gateway, Lambda, and DynamoDB usage can incur charges. Stack deletion retains the inventory table.
+
+
+Location privacy note: hiding or leaving the page stops device sharing immediately; authenticated keepalive revocation is best effort. If networking or browser shutdown prevents confirmation, the latest point remains inaccessible after its two-minute expiry.

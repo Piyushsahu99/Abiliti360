@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, BookOpen, Landmark, Sparkles } from "lucide-react";
 import { useLang } from "../language";
+import { FreeResources } from "./FreeResources";
 const portals = [
   [
     "DEPwD",
@@ -222,8 +223,8 @@ export default function Library() {
   return (
     <>
       <div className="exRow">
-        {(["sites", "blog", "ai"] as const).map((v, i) => {
-          const Icon = [Landmark, BookOpen, Sparkles][i];
+        {(["sites", "blog", "ai", "free"] as const).map((v, i) => {
+          const Icon = [Landmark, BookOpen, Sparkles, BookOpen][i];
           return (
             <button
               key={v}
@@ -236,13 +237,14 @@ export default function Library() {
                   t("Government sites", "सरकारी वेबसाइट"),
                   t("Blog", "ब्लॉग"),
                   t("AI tools", "एआई साधन"),
+                  t("Free assistive tools", "निःशुल्क सहायक साधन"),
                 ][i]
               }
             </button>
           );
         })}
       </div>
-      {tab === "blog" ? (
+      {tab === "free" ? <FreeResources /> : tab === "blog" ? (
         <>
           <label>
             {t("Show articles", "लेख दिखाएँ")}
@@ -308,3 +310,4 @@ export default function Library() {
     </>
   );
 }
+
