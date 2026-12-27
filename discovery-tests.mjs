@@ -150,7 +150,7 @@ try {
     await a.field("Venue", "Campus library");
     await a.field(map ? "Visit date" : "Event date", date);
     if (map) {
-      await a.p.getByLabel("Venue type", {exact:true}).selectOption("Education");
+      await a.p.getByRole("combobox", {name:"Venue type",exact:true}).selectOption("Education");
       await a.field("Venue latitude", "26.512345");
       await a.field("Venue longitude", "80.234567");
       await a.p.getByLabel("I confirm the coordinates identify a public venue, not a person\u0027s location.").check();
@@ -185,6 +185,8 @@ try {
       await r.show("Location cleared.");
       assert.equal(await r.p.getByText(/km straight-line distance/).count(),0);
       await r.field("City or town","Kanpur");
+      await r.show("ALIMCO registered office");
+      assert.match(await r.p.getByRole("link",{name:"Official source",exact:true}).getAttribute("href"), /alimco\.in/);
       await r.field("Public destination (optional)","Railway station");
       const href = await r.p.getByRole("link",{name:"Open directions",exact:true}).getAttribute("href");
       assert.equal(new URL(href).searchParams.get("destination"),"Railway station, Kanpur, India");
