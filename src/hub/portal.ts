@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useMemberProfile } from "../account/useMemberProfile";
+import { useState, useEffect, useRef } from "react";
+import { useMemberSession } from "../account/useMemberProfile";
 export type Post = {
   id: string;
   title: string;
@@ -55,18 +55,30 @@ export async function send(action: string, data: object = {}): Promise<Board> {
     );
   return json;
 }
-export function usePortal(active: boolean) {
-  const member = useMemberProfile(
+export function usePortal(active: boolean, requireStaff = false) {
+  const { member, retry } = useMemberSession(
     active && !!import.meta.env.VITE_COGNITO_POOL_ID,
   );
-  const [board, update] = useState<Board>(),
+  const scope = typeof member === "object" ? member : null;
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const sequence = useRef(0);
+  const [snapshot, update] = useState<{ scope: NonNullable<typeof scope>; board: Board }>(),
     [error, warn] = useState(""),
     [notice, say] = useState(""),
     [busy, wait] = useState(false);
+  // A late request from a previous account cannot display its private queue.
+  const board = scope && snapshot?.scope === scope ? snapshot.board : undefined;
   async function act(action: string, o?: Org, x?: Post, values: object = {}) {
+    if (!scope || scopeRef.current !== scope) return false;
+    if (requireStaff && action !== "list" && !board?.staff) return false;
+    const request = ++sequence.current;
+    const current = () => scopeRef.current === scope && sequence.current === request;
     wait(true);
     warn("");
     say("");
+    // Never keep previously authorised moderation data visible during a fresh role check.
+    if (requireStaff && action === "list") update(undefined);
     let saved = false;
     try {
       if (action !== "list") {
@@ -76,6 +88,7 @@ export function usePortal(active: boolean) {
           version: o?.version,
           item: x?.id,
         });
+        if (!current()) return false;
         saved = true;
         say(
           action === "report"
@@ -85,9 +98,13 @@ export function usePortal(active: boolean) {
               : "Changes saved.",
         );
       }
-      update(await send("list"));
+      const next = await send("list");
+      if (!current()) return false;
+      update({ scope, board: next });
       return true;
     } catch (e) {
+      if (!current()) return false;
+      if (requireStaff || board?.staff) update(undefined);
       warn(
         saved
           ? "Saved. Refresh to load the latest status."
@@ -97,11 +114,17 @@ export function usePortal(active: boolean) {
       );
       return saved;
     } finally {
-      wait(false);
+      if (current()) wait(false);
     }
   }
   useEffect(() => {
-    if (typeof member === "object") void act("list");
-  }, [member]);
-  return { member, board, busy, error, notice, act };
+    update(undefined);
+    warn("");
+    say("");
+    if (scope) void act("list");
+    else wait(false);
+    return () => { sequence.current++; };
+  }, [scope, requireStaff]);
+  return { member, board, busy, error, notice, act, retry };
 }
+

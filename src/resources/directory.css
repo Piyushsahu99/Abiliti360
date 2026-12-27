@@ -158,3 +158,34 @@
   min-height: 44px;
   padding-block: 0.6rem;
 }
+
+/* Shared discovery workspace without changing source or eligibility labels. */
+.shell .directory .directoryIntro {
+  padding: clamp(1rem,3vw,2rem); border: 1px solid var(--line);
+  border-radius: 1.5rem; background: var(--bg); box-shadow: 0 9px 28px #173b4310;
+}
+:root:not([data-theme="High contrast"]) .shell .directory .directoryIntro {
+  background: radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 12%,var(--bg)),transparent 65%),var(--bg);
+}
+.shell .directory .directoryIntro h1 { margin: .7rem 0; line-height: 1.2; }
+.shell .directory .directoryIntro p { max-width: 72ch; margin-block: .6rem; }
+.shell .directory .directoryIntro .secondary { margin-block: .45rem; }
+.shell .directory:has(.directoryIntro) .finder {
+  border-radius: 1.2rem; padding: clamp(.9rem,2vw,1.35rem);
+  box-shadow: 0 9px 28px #173b430d;
+}
+.shell .directory:has(.directoryIntro) .choices label { min-width: 0; }
+.shell .directory:has(.directoryIntro) .choices :is(input,select) { border-radius: .8rem; min-height: 44px; }
+.shell .directory:has(.directoryIntro) .guideGrid { gap: 1.15rem; }
+.shell .directory:has(.directoryIntro) .guideGrid > .guide {
+  border-radius: 1.25rem; padding: clamp(.85rem,2vw,1.4rem);
+  box-shadow: 0 8px 22px #173b430b;
+}
+.shell .directory:has(.directoryIntro) .guideGrid > .guide h2 { line-height: 1.35; margin-block: .9rem .6rem; }
+.shell .directory:has(.directoryIntro) .guideGrid > .guide .guideTop { gap: .55rem; }
+.shell .directory:has(.directoryIntro) .guideGrid > .guide summary { min-height: 44px; }
+.shell .directory:has(.directoryIntro) .guideGrid > .guide a { min-height: 44px; }
+[data-theme="High contrast"] .shell .directory :is(.directoryIntro,.finder,.guideGrid > .guide) {
+  background: var(--bg); border-color: var(--ink); box-shadow: none;
+}
+

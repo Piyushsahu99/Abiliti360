@@ -208,7 +208,16 @@ try {
     await p.goto(url + "organizations");
     await p.getByText("Remove submission").click();
     await p.getByText("No current submissions.").waitFor();
+    if (width === 1440 || width === 320) {
+      await p.goto(url + "marketplace");
+      await p.waitForSelector(".eqGrid article");
+      await check("product-marketplace" + width);
+      await p.goto(url + "donate");
+      await p.waitForSelector(".giveSteps");
+      await check("donation" + width);
+    }
     await p.goto(url + "equipment");
+    await p.waitForSelector(".marketIntro");
     await check("market" + width);
     const search = p.getByRole("searchbox");
     await search.fill("zzz");
@@ -287,6 +296,7 @@ try {
     await p.locator(".school summary").click();
     await p.getByText(/₹4,105/).waitFor();
     await p.goto(url + "jobs");
+    await p.waitForSelector(".directoryIntro");
     await p.waitForSelector(".job");
     const total = await p.locator(".job").count();
     const sourceType = p.getByRole("combobox", { name: "Source type" });

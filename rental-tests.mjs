@@ -235,6 +235,20 @@ try {
     .getByText(/Approximate coordinates: 26.451, 80.331/)
     .waitFor();
   await borrower.check();
+  // A hidden recipient must not retain a location or resume polling automatically.
+  await borrower.p.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await borrower.p.getByRole("button", { name: "Check owner location" }).waitFor();
+  assert.equal(await borrower.p.getByText(/Approximate coordinates:/).count(), 0);
+  await borrower.p.evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  assert.equal(await borrower.p.getByText(/Approximate coordinates:/).count(), 0);
+  await borrower.click("Check owner location");
+  await borrower.p.getByText(/Approximate coordinates: 26.451, 80.331/).waitFor();
   await owner.click("Stop location sharing");
   await owner.show("Location sharing stopped.");
   await borrower.click("Stop checking location");
@@ -330,3 +344,4 @@ try {
   await browser.close();
   await server.close();
 }
+

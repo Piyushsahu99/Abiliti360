@@ -8,20 +8,25 @@ type Kind = "suggestion" | "review";
 type Entry = { type: Kind; message: string; rating: number; updated: number };
 export function FeedbackInbox() {
   const [items, set] = useState<Entry[]>(),
-    [status, tell] = useState("");
+    [status, tell] = useState(""),
+    [busy, lock] = useState(false);
   async function load() {
+    lock(true);
+    set(undefined);
     tell("Loading…");
     try {
       set((await platformCall("feedbackInbox")).items);
       tell("");
     } catch {
       tell("Could not load feedback. Try again.");
+    } finally {
+      lock(false);
     }
   }
   return (
     <section className="identityBox">
       <h3>Private platform feedback</h3>
-      <button className="secondary" type="button" onClick={load}>
+      <button className="secondary" type="button" disabled={busy} onClick={load}>
         View latest feedback
       </button>
       <p role="status">{status}</p>
@@ -293,3 +298,4 @@ export function Feedback({ onMember }: { onMember: (value: boolean) => void }) {
     </section>
   );
 }
+

@@ -73,6 +73,8 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     heading.current?.focus();
   };
   async function restore() {
+    // Do not retain a previous staff grant while checking a new session or role.
+    setRole(null);
     let account: auth.User | null;
     try {
       account = await auth.current();
@@ -513,9 +515,11 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                         {continueTo !== "/" && <p className="entry-resume">{t("Sign in to continue where you left off. Your selected support request will open next.", "जहाँ आपने छोड़ा था, वहीं से जारी रखने के लिए लॉग इन करें।")}</p>}
                         {step === "login" && (
                           <p>
-                            {t(
-                              "Sign in to view your profile and join the conversation.",
-                              "अपनी प्रोफ़ाइल देखने और चर्चा में शामिल होने के लिए लॉग इन करें।",
+                            {staff
+                              ? t("Sign in with an existing staff account. Staff access is assigned separately; creating an account never grants moderation.", "मौजूदा स्टाफ़ खाते से लॉग इन करें। स्टाफ़ अनुमति अलग से मिलती है; नया खाता बनाने से मॉडरेशन अनुमति नहीं मिलती।")
+                              : t("Sign in to view your profile and join the conversation.", "अपनी प्रोफ़ाइल देखने और चर्चा में शामिल होने के लिए लॉग इन करें।")}
+                            {staff && (
+                              <>{" "}<Link to="/account">{t("Use your original Google or email sign-in", "मूल Google या ईमेल लॉग इन का उपयोग करें")}</Link></>
                             )}
                           </p>
                         )}
@@ -617,13 +621,14 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                         <div className="actions">
                           {step === "login" ? (
                             <>
-                              <button
+                              {!staff && (<button
                                 className="secondary"
                                 type="button"
                                 onClick={() => change("register")}
                               >
                                 {t("Create account", "खाता बनाएँ")}
                               </button>
+                              )}
                               <button
                                 className="secondary"
                                 type="button"
@@ -710,8 +715,16 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                                   : copy("Staff access denied")}
                               </h2>
                             )}
-                            {role && <Verification staff />}
-                            {role && connected && <FeedbackInbox />}
+                            <button type="button" className="secondary" disabled={busy} onClick={() => void run(restore)}>
+                              {t("Refresh staff access", "स्टाफ़ अनुमति फिर जाँचें")}
+                            </button>
+                            {role && !busy && !error && (
+                              <>
+                                <Link to="/admin">{t("Open moderation dashboard", "समीक्षा डैशबोर्ड खोलें")}</Link>
+                                <Verification staff />
+                                {connected && <FeedbackInbox />}
+                              </>
+                            )}
                             <Link to="/account">
                               {copy("Return to account")}
                             </Link>
@@ -911,5 +924,6 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     </section>
   );
 }
+
 
 

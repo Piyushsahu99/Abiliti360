@@ -280,3 +280,24 @@ header .account-entry {
   color: black;
   background: yellow;
 }
+
+/* Member dashboard: strong information hierarchy and predictable controls. */
+.shell .accountView .dashboard-summary {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  gap: .9rem;
+}
+.shell .accountView .dashboard-summary a {
+  padding: 1rem; border-radius: 1.15rem; box-shadow: 0 8px 25px #153b490b;
+  text-decoration: none; min-width: 0;
+}
+.shell .accountView .dashboard-summary a strong { color: var(--accent); line-height: 1.3; }
+.shell .accountView .dashboard-summary a span { text-decoration: underline; text-underline-offset: 3px; }
+.shell .accountView .dashboard-summary a:hover { border-color: var(--accent); background: var(--soft); }
+.shell .accountView nav.launchers a {
+  border-radius: 1.05rem; border: 1px solid var(--line); background: var(--bg);
+}
+.shell .accountView .welcome-banner { border-radius: 1.5rem; }
+[data-theme="High contrast"] .shell .accountView :is(.dashboard-summary a,nav.launchers a) {
+  background: var(--bg); border-color: var(--ink); box-shadow: none;
+}
+

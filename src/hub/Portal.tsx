@@ -1,4 +1,5 @@
 import { useCopy } from "../copy";
+import { useLang } from "../language";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Building2, ShieldCheck, ArrowUpRight } from "lucide-react";
@@ -9,8 +10,8 @@ import "../discovery/discovery.css";
 import "./portal.css";
 export default function Portal({ admin }: { admin: boolean }) {
   const copy = useCopy();
-
-  const { board, busy, notice, error, act, member } = usePortal(true);
+  const { t } = useLang();
+  const { board, busy, notice, error, act, member, retry } = usePortal(true, admin);
   const [tab, view] = useState("Pending"),
     [confirm, ask] = useState("");
   const rows = board?.rows || [],
@@ -18,10 +19,9 @@ export default function Portal({ admin }: { admin: boolean }) {
   const reports = rows.flatMap((r) =>
     r.listings.filter((x) => x.reports?.length),
   );
-  const pending =
-    rows.filter((r) => r.status === "Pending").length +
-    rows.flatMap((r) => r.listings.filter((x) => x.status === "Pending"))
-      .length;
+  const pendingOrgs = rows.filter((r) => r.status === "Pending").length;
+  const pendingListings = rows.flatMap((r) => r.listings.filter((x) => x.status === "Pending")).length;
+  const pending = pendingOrgs + pendingListings;
   const visible = admin
     ? rows.filter(
         (o) =>
@@ -120,6 +120,12 @@ export default function Portal({ admin }: { admin: boolean }) {
       </section>
       {member === "loading" ? (
         <p role="status">{copy("Checking account…")}</p>
+      ) : member === "unavailable" ? (
+        <section className="localBox">
+          <h2>{t("Account check unavailable", "खाते की जाँच उपलब्ध नहीं है")}</h2>
+          <p>{t("Private review queues are hidden until your session can be checked.", "सत्र की जाँच होने तक निजी समीक्षा सूची छिपी रहेगी।")}</p>
+          <button type="button" className="secondary" onClick={retry}>{t("Retry account check", "खाते की फिर जाँच करें")}</button>
+        </section>
       ) : typeof member !== "object" ? (
         <section className="localBox">
           <h2>
@@ -164,6 +170,16 @@ export default function Portal({ admin }: { admin: boolean }) {
               <>
                 {admin && (
                   <>
+                    <section className="localBox" aria-label={t("Moderation overview", "समीक्षा सारांश")}>
+                      <h2>{t("Moderation overview", "समीक्षा सारांश")}</h2>
+                      <p>{t("Staff access confirmed by the organization service. Counts reflect the current review queue, not total users or verified identities.", "संस्था सेवा ने स्टाफ़ की अनुमति जाँची है। ये समीक्षा सूची की संख्याएँ हैं, कुल उपयोगकर्ता या सत्यापित पहचान नहीं।")}</p>
+                      <dl className="adminOverview">
+                        <div><dt>{t("Organizations awaiting review", "लंबित संस्थाएँ")}</dt><dd>{pendingOrgs}</dd></div>
+                        <div><dt>{t("Opportunities awaiting review", "लंबित अवसर")}</dt><dd>{pendingListings}</dd></div>
+                        <div><dt>{t("Reported listings", "रिपोर्ट की गई प्रविष्टियाँ")}</dt><dd>{reports.length}</dd></div>
+                      </dl>
+                      <Link className="secondary" to="/staff">{t("Verify members and review feedback", "सदस्यों की जाँच और प्रतिक्रिया समीक्षा")}</Link>
+                    </section>
                     <nav className="localTabs" aria-label="Review filters">
                       {["Pending", "Reports", "All"].map((t, i) => (
                         <button
@@ -351,11 +367,11 @@ export default function Portal({ admin }: { admin: boolean }) {
         </>
       )}
       <div role="alert">{error}</div>
-      {admin && board?.staff && (
+      {admin && typeof member === "object" && board?.staff && (
         <nav className="localBox">
           <h2>{copy("Other review queues")}</h2>
           <div className="localTabs">
-            {["community", "volunteers", "equipment", "events", "map"].map(
+            {["community", "volunteers", "equipment", "donate", "events", "map"].map(
               (p) => (
                 <Link className="secondary" key={p} to={"/" + p}>
                   {p === "map"
@@ -370,3 +386,4 @@ export default function Portal({ admin }: { admin: boolean }) {
     </div>
   );
 }
+
