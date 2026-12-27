@@ -30,6 +30,12 @@ const resources={
  DataRole:role("appsync.amazonaws.com",[{Effect:"Allow",Action:"lambda:InvokeFunction",Resource:attr("Function","Arn")}]),
  Source:{Type:"AWS::AppSync::DataSource",Properties:{ApiId:attr("Api","ApiId"),Name:"MemberChatLambda",Type:"AWS_LAMBDA",ServiceRoleArn:attr("DataRole","Arn"),LambdaConfig:{LambdaFunctionArn:attr("Function","Arn")}}},
 };
+// Small AWS accounts may have a concurrency quota of ten, all of which must remain unreserved.
+// Use shared concurrency only after reviewing the account-wide limit. An imported retained table
+// must be owned by the target stack before this template is applied as an UPDATE.
+if(process.argv.includes("--shared-concurrency")) delete resources.Function.Properties.ReservedConcurrentExecutions;
+const retained=process.argv.find(a=>a.startsWith("--retained-table="))?.slice("--retained-table=".length);
+if(retained){if(!/^[A-Za-z0-9_.-]{3,255}$/.test(retained))throw Error("Invalid retained table name");resources.Table.Properties.TableName=retained;}
 for(const [type,fields] of Object.entries({Query:["chatProfile","chatList","chatRead","chatReports"],Mutation:["chatOptIn","chatRequest","chatRespond","chatSend","chatBlock","chatReport","chatErase"],Subscription:["onChatChange"]})){
  for(const field of fields) resources["Resolver"+field]={Type:"AWS::AppSync::Resolver",DependsOn:["Schema","Source"],Properties:{ApiId:attr("Api","ApiId"),TypeName:type,FieldName:field,DataSourceName:attr("Source","Name"),RequestMappingTemplate:'{"version":"2018-05-29","operation":"Invoke","payload":{"identity":$util.toJson($ctx.identity),"arguments":$util.toJson($ctx.arguments),"info":{"fieldName":$util.toJson($ctx.info.fieldName)}}}',ResponseMappingTemplate:'#if($ctx.error) $util.error("Request unavailable","CHAT") #end $util.toJson($ctx.result)'}};
 }
