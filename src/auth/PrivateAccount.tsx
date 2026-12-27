@@ -13,6 +13,7 @@ import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import * as auth from "./client";
 import { ProviderLogin } from "./ProviderLogin";
+import { safeContinue, takeProviderContinue } from "./continueTo";
 import { fields, reading, readProfile } from "./profile";
 import "./auth.css";
 
@@ -29,6 +30,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
   const copy = useCopy();
   const navigate = useNavigate();
   const pendingHome = useRef(false);
+  const [continueTo] = useState(() => staff ? "/" : safeContinue(new URLSearchParams(location.search).get("next")));
 
   const { t } = useLang();
 
@@ -90,9 +92,10 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     setUser(account);
     setRole(staff && account ? await auth.staffAccess() : null);
     const providerReturn = auth.consumeProviderReturn();
-    if (!staff && account && (pendingHome.current || providerReturn)) {
+    const providerTarget = providerReturn ? takeProviderContinue() : "/";
+    if (!staff && account && (pendingHome.current || providerReturn || continueTo !== "/")) {
       pendingHome.current = false;
-      navigate("/", { replace: true });
+      navigate(continueTo !== "/" ? continueTo : providerTarget, { replace: true });
     }
   }
   async function run(action: () => Promise<void>) {
@@ -502,8 +505,9 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                       <>
                         {!staff &&
                           (step === "login" || step === "register") && (
-                            <ProviderLogin />
+                            <ProviderLogin continueTo={continueTo} />
                           )}
+                        {continueTo !== "/" && <p className="entry-resume">{t("Sign in to continue where you left off. Your selected support request will open next.", "जहाँ आपने छोड़ा था, वहीं से जारी रखने के लिए लॉग इन करें।")}</p>}
                         {step === "login" && (
                           <p>
                             {t(
@@ -904,3 +908,4 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
     </section>
   );
 }
+
