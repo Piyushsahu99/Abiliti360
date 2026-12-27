@@ -20,6 +20,8 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 let row = {};
+let staffAllowed = true;
+let failStaffList = false;
 const errors = [];
 async function actor(sub, width) {
   const p = await browser.newPage({ viewport: { width, height: 880 } });
@@ -46,6 +48,8 @@ async function actor(sub, width) {
     if (r.url() === url) {
       assert.equal(r.headers().authorization, "Bearer " + token("access"));
       const data = r.postDataJSON();
+      if (sub === "staff" && failStaffList && data.action === "list")
+        return route.fulfill({ status: 503, json: { error: "Test queue unavailable" } });
       const [next, json] = JSON.parse(
         execFileSync(
           "python",
@@ -57,14 +61,14 @@ import json, sys
 from test_network import Table
 from organizations import transact, datetime, IST
 table=Table()
-table.rows,user,data=json.load(sys.stdin)
-response=transact(table,data,user,user=="staff",datetime.now(IST))
+table.rows,user,data,staff=json.load(sys.stdin)
+response=transact(table,data,user,staff,datetime.now(IST))
 print(json.dumps([table.rows,response]))
 `,
           ],
           {
             cwd: "backend",
-            input: JSON.stringify([row, sub, data]),
+            input: JSON.stringify([row, sub, data, sub === "staff" && staffAllowed]),
             encoding: "utf8",
           },
         ),
@@ -141,6 +145,22 @@ try {
   await a.check();
   await a.click("Request approval");
   await a.show("Campus club");
+  await m.click("Refresh");
+  await m.show("Moderation overview");
+  await m.show("Approve organization");
+  await m.p.getByRole("link", { name: "Verify members and review feedback" }).waitFor();
+  failStaffList = true;
+  await m.click("Refresh");
+  await m.show("Test queue unavailable");
+  assert.equal(await m.p.getByText("Campus club", { exact: true }).count(), 0);
+  assert.equal(await m.p.getByRole("button", { name: "Approve organization" }).count(), 0);
+  assert.equal(await m.p.getByRole("link", { name: "Verify members and review feedback" }).count(), 0);
+  failStaffList = false;
+  staffAllowed = false;
+  await m.click("Refresh");
+  await m.show("Staff access required. Your account cannot review submissions.");
+  assert.equal(await m.p.getByText("Campus club", { exact: true }).count(), 0);
+  staffAllowed = true;
   await m.click("Refresh");
   await m.click("Approve organization");
   await m.show("No entries in this view");
