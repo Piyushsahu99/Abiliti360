@@ -41,6 +41,7 @@ jobs:
           npm run test:auth
           npm run test:providers
           npm run test:rentals
+          npm run test:portal
       - name: Guest UI and accessibility regressions
         if: matrix.suite == 'guest'
         run: npm test
