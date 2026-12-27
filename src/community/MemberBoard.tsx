@@ -19,6 +19,7 @@ import {
   type View,
 } from "./api";
 import { Community } from "./Community";
+import { supportSignIn } from "../auth/continueTo";
 import type { Desk } from "./model";
 
 const labels = {
@@ -474,7 +475,7 @@ function Board({ staff }: { staff: boolean }) {
             </button>
           </nav>
           {view === "shared" && (
-            <section className="thread">
+            <section className="thread group-discovery">
               <h2>{t("Support groups", "सहायता समूह")}</h2>
               <p>
                 {t(
@@ -482,7 +483,7 @@ function Board({ staff }: { staff: boolean }) {
                   "शहर या ट्रेन के सहायता समूह खोलें। पीएनआर, टिकट या सीट नंबर साझा न करें।",
                 )}
               </p>
-              <div className="line" aria-label="Popular discussion groups">
+              <div className="line group-chips" aria-label="Popular discussion groups">
                 {quickGroups.map((name) => <button key={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}>{name}</button>)}
               </div>
               <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
@@ -805,8 +806,8 @@ export default function MemberBoard({
     return (
       <>
         {connected && (
-          <p className="thread">
-            <Link className="primary" to="/account">
+          <p className="thread community-join">
+            <Link className="primary" to={supportSignIn("/community")}>
               {copy("Sign in to join the community")}
             </Link>{" "}
             {copy("You can try the sample discussion below.")}
@@ -824,3 +825,4 @@ export default function MemberBoard({
     />
   );
 }
+
