@@ -53,3 +53,4 @@ jobs:
           for file in backend/test_*.cjs; do node "$file"; done
           python -B scripts/test_jobs.py
           python -B scripts/test_programmes.py
+

@@ -127,3 +127,4 @@ export function usePortal(active: boolean, requireStaff = false) {
   }, [scope, requireStaff]);
   return { member, board, busy, error, notice, act, retry };
 }
+

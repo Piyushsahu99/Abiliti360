@@ -201,3 +201,4 @@ export async function staffAccess() {
   const { role } = await response.json();
   return role === "Moderator" || role === "Administrator" ? role : null;
 }
+

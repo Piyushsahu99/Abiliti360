@@ -17,3 +17,4 @@
 Run npm run build, npm run test:auth, npm run test:portal and node backend/test_identity.cjs. The candidate adds simulations for server role loss, temporary service failure and hidden queues. These are not real account or document checks. Before release verify a dedicated consenting test member and authorized moderator, negative role checks and actual deployment. Do not approve real credentials as a test, publish test submissions or expose personal account identifiers.
 
 No AWS backend configuration or user record was modified in this candidate. AWS reauthentication is required for fresh production role inventory and actual account validation.
+

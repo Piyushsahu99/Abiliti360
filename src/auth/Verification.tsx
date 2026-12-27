@@ -246,3 +246,4 @@ export function Verification({ staff = false }: { staff?: boolean }) {
     </section>
   );
 }
+

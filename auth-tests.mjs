@@ -93,6 +93,7 @@ const server = await createServer({
     "import.meta.env.VITE_LOGIN_PROVIDERS": JSON.stringify(""),
     "import.meta.env.VITE_COGNITO_POOL_ID":
       JSON.stringify("us-east-1_TestOnly"),
+    "import.meta.env.VITE_NETWORK_API": JSON.stringify("https://testonly.execute-api.us-east-1.amazonaws.com/network"),
     "import.meta.env.VITE_COMMUNITY_API": JSON.stringify(
       "https://testonly.appsync-api.us-east-1.amazonaws.com/graphql",
     ),
@@ -114,10 +115,12 @@ try {
   const p = await b.newPage({ viewport: { width: 320, height: 840 } });
   p.setDefaultTimeout(7000);
   await p.clock.install();
+  let staffStatus = 403;
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => {
     if (
       m.type() === "error" &&
+      !(staffStatus === 503 && m.text().includes("status of 503") && m.location().url.endsWith("/staff")) &&
       !/^Failed to load resource: the server responded with a status of (400|403)/.test(
         m.text(),
       )
@@ -149,10 +152,17 @@ try {
   let serial = 0;
   let incompleteProfile = false;
   let failCommunity = false;
-  let staffStatus = 403;
+  let followed = [];
   await p.route("**/*", async (route) => {
     const request = route.request();
     if (request.url().startsWith(base)) return route.continue();
+    if (request.url() === "https://testonly.execute-api.us-east-1.amazonaws.com/network") {
+      assert.equal(request.headers().authorization, "Bearer " + jwt("access"));
+      const d = request.postDataJSON();
+      if (d.action === "followGroup" && !followed.includes(d.group)) followed.push(d.group);
+      if (d.action === "unfollowGroup") followed = followed.filter(g => g !== d.group);
+      return route.fulfill({json:{savedGroups:followed, staff:true, now:new Date().toISOString(), profiles:[], requests:[], reports:[], updates:[]}});
+    }
     if (
       request.url() ===
       "https://testonly.appsync-api.us-east-1.amazonaws.com/graphql"
@@ -453,6 +463,24 @@ try {
   await click("Approve");
   await click("Discussion");
   await p.getByText("Use the north gate.").waitFor();
+  await click("Exam scribes");
+  await p.locator("strong").filter({ hasText: "Topic: Exam scribes" }).waitFor();
+  await click("Follow group");
+  await click("Unfollow group");
+  await click("Follow group");
+  await p.reload();
+  await p.getByRole("button", {name:"Topic: Exam scribes", exact:true}).waitFor();
+  await click("Topic: Exam scribes");
+  await click("Unfollow group");
+  await p.getByText("Open a group and follow it to find it here next time.").waitFor();
+  assert.equal(await p.getByRole("link", { name: "Request an exam scribe" }).getAttribute("href"), "/assistance?topic=Exam%20scribe");
+  await click("All groups");
+  await p.getByLabel("Group type").selectOption("topic");
+  await field("Group name").fill("Campus accessibility");
+  await click("Open group");
+  await p.locator("strong").filter({ hasText: "Topic: Campus accessibility" }).waitFor();
+  await click("All groups");
+  await p.getByLabel("Group type").selectOption("city");
   await field("City").fill("Kanpur");
   await click("Open group");
   const auto = p.getByLabel("Auto-refresh group every minute");
@@ -472,6 +500,11 @@ try {
   entries.push(groupPost);
   await p.clock.fastForward(61000);
   await p.getByText("New approved group question", { exact: true }).waitFor();
+  await field("Search groups").fill("Kanpur");
+  await p.getByRole("button", { name: "City: Kanpur · 1 post", exact: true }).waitFor();
+  await field("Search groups").fill("no such group");
+  await p.getByText("No matching groups in the loaded discussions.", { exact: false }).waitFor();
+  await field("Search groups").fill("");
   await click("All groups");
   entries.splice(entries.indexOf(groupPost), 1);
   await click("Refresh");
@@ -563,3 +596,4 @@ try {
   await b.close();
   await server.close();
 }
+
