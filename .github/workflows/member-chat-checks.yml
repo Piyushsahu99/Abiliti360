@@ -1,0 +1,16 @@
+name: Member chat model checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node backend/test_member_chat.cjs
+      - run: node backend/test_trust.cjs
+      - run: node backend/member-chat-stack.mjs > member-chat-template.json
