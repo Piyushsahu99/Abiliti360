@@ -508,9 +508,11 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           )}
                         {step === "login" && (
                           <p>
-                            {t(
-                              "Sign in to view your profile and join the conversation.",
-                              "अपनी प्रोफ़ाइल देखने और चर्चा में शामिल होने के लिए लॉग इन करें।",
+                            {staff
+                              ? t("Sign in with an existing staff account. Staff access is assigned separately; creating an account never grants moderation.", "मौजूदा स्टाफ़ खाते से लॉग इन करें। स्टाफ़ अनुमति अलग से मिलती है; नया खाता बनाने से मॉडरेशन अनुमति नहीं मिलती।")
+                              : t("Sign in to view your profile and join the conversation.", "अपनी प्रोफ़ाइल देखने और चर्चा में शामिल होने के लिए लॉग इन करें।")}
+                            {staff && (
+                              <>{" "}<Link to="/account">{t("Use your original Google or email sign-in", "मूल Google या ईमेल लॉग इन का उपयोग करें")}</Link></>
                             )}
                           </p>
                         )}
@@ -612,13 +614,14 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                         <div className="actions">
                           {step === "login" ? (
                             <>
-                              <button
+                              {!staff && (<button
                                 className="secondary"
                                 type="button"
                                 onClick={() => change("register")}
                               >
                                 {t("Create account", "खाता बनाएँ")}
                               </button>
+                              )}
                               <button
                                 className="secondary"
                                 type="button"
