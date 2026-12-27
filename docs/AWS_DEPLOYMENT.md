@@ -14,7 +14,7 @@ The Amplify Gen 3 app `abiliti360` runs in `us-east-1`. AWS reported the followi
 | Data | Developers refresh public source snapshots with the Python scripts and review them in Git. The frontend reads bundled data. Browser storage holds preferences, saved items and simulations. |
 | Observability | CloudWatch contains a build log group and a production access log group. Production samples 5% of access requests. S3 access-log delivery is disabled. |
 
-The app has no configured Amplify application backend. The browser does not need AWS credentials. There is no production user directory, shared application database, hosted inference, scheduled crawler or real dispatch service. See [architecture](ARCHITECTURE.md) for future options.
+The initial 14 December snapshot above had no configured Amplify application backend. Separate AWS stacks have since been deployed for Cognito authentication, moderated community, rentals, network, organizations, caregivers, platform services, opt-in Gemini and a scheduled trusted index; see [project status](../PROJECT_STATUS.md) for dated rollout evidence. The browser does not need AWS credentials. Courier dispatch, issuer onboarding and hosted Bedrock/AgentCore are not active. See [architecture](ARCHITECTURE.md) for design context.
 
 ## Deploy an update to this app
 
