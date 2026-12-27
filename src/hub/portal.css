@@ -26,3 +26,34 @@
   border-inline-start: 4px solid currentColor;
   padding: 1rem;
 }
+
+/* Staff review controls visually separated from organization submissions. */
+.portal .localHero {
+  background: radial-gradient(ellipse at 95% 0%,#26786e,transparent 65%),linear-gradient(125deg,#103d49,#12374c);
+  border: 1px solid #347b7d; box-shadow: 0 10px 30px #153b4915;
+}
+.portal .localTools {
+  border: 1px solid var(--line); border-radius: 1rem; padding: .8rem;
+  background: var(--bg); box-shadow: 0 7px 20px #153b490b; margin-block: 1rem;
+}
+.portal .localTabs {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  padding: .7rem; gap: .65rem; border: 1px solid var(--line);
+  background: var(--bg); border-radius: 1.1rem;
+}
+.portal .localTabs button { min-height: 3.6rem; padding: .7rem; font-weight: 750; }
+.portal .localBox { border-radius: 1.25rem; padding: clamp(.85rem,2.4vw,1.6rem); box-shadow: 0 9px 28px #153b490e; }
+.portal .localBox > strong:first-child {
+  display: inline-flex; background: var(--soft); color: var(--accent); padding: .35rem .7rem;
+  border: 1px solid var(--line); border-radius: .75rem; font-size: .9em;
+}
+.portal .orgPost {
+  background: var(--wash); border: 1px solid var(--line); border-inline-start: .22rem solid var(--accent);
+  border-radius: 1rem; padding: 1rem;
+}
+.portal .localBox .actions button { min-height: 44px; }
+.portal .localBox :is(input,textarea,select) { border-radius: .8rem; }
+[data-theme="High contrast"] .portal :is(.localHero,.localTools,.localTabs,.localBox,.orgPost,.localBox > strong:first-child) {
+  background: var(--bg); border-color: var(--ink); box-shadow: none;
+}
+[data-theme="High contrast"] .portal .localHero :is(h1,p,a) { color: var(--ink); }
