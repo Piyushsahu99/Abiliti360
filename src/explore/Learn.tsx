@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PlayCircle, ExternalLink, RotateCcw } from "lucide-react";
 import { useLang } from "../language";
+import { FreeResources } from "./FreeResources";
+import SkillGames, { skillTitles, type SkillGame } from "./SkillGames";
 
 const videos = [
   [
@@ -221,6 +223,7 @@ function Braille() {
 export function Academy() {
   const { t } = useLang();
   const [params, change] = useSearchParams();
+  const resources = params.get("topic") === "resources";
   const braille = params.get("topic") === "braille";
   const [playing, play] = useState("");
   const { data, temporary, revision } = usePractice();
@@ -238,7 +241,7 @@ export function Academy() {
         {[false, true].map((b) => (
           <button
             key={String(b)}
-            aria-pressed={braille === b}
+            aria-pressed={!resources && braille === b}
             onClick={() => {
               play("");
               change(b ? { topic: "braille" } : {});
@@ -249,7 +252,9 @@ export function Academy() {
               : t("Indian Sign Language", "भारतीय सांकेतिक भाषा")}
           </button>
         ))}
+        <button aria-pressed={resources} onClick={()=>{play("");change({topic:"resources"});}}>{t("Free learning resources","निःशुल्क शिक्षण साधन")}</button>
       </div>
+      {resources ? <FreeResources learningOnly /> : <>
       {braille ? (
         <>
           <Braille />
@@ -381,6 +386,7 @@ export function Academy() {
             </article>
           ))}
       </div>
+      </>}
     </>
   );
 }
@@ -781,7 +787,9 @@ function DotStudio() {
 export function Games() {
   const { t } = useLang(),
     [params, change] = useSearchParams();
-  const studio = params.get("game") === "dots";
+  const currentGame = params.get("game") || "";
+  const skill = Object.prototype.hasOwnProperty.call(skillTitles,currentGame) ? currentGame as SkillGame : null;
+  const studio = currentGame === "dots";
   const echo = params.get("game") === "echo";
   const { temporary, data, revision } = usePractice();
   function switchTo(e: boolean) {
@@ -790,7 +798,7 @@ export function Games() {
   return (
     <>
       <div className="exRow">
-        <button aria-pressed={!echo && !studio} onClick={() => switchTo(false)}>
+        <button aria-pressed={!echo && !studio && !skill} onClick={() => switchTo(false)}>
           {t("Braille quiz", "ब्रेल क्विज़")}
         </button>
         <button aria-pressed={echo} onClick={() => switchTo(true)}>
@@ -799,8 +807,9 @@ export function Games() {
         <button aria-pressed={studio} onClick={() => change({ game: "dots" })}>
           {t("Dot studio", "बिंदु अभ्यास")}
         </button>
+        {(Object.keys(skillTitles) as SkillGame[]).map(id=><button key={id} aria-pressed={skill===id} onClick={()=>change({game:id})}>{t(...skillTitles[id])}</button>)}
       </div>
-      {studio ? (
+      {skill ? <SkillGames game={skill} key={skill}/> : studio ? (
         <DotStudio />
       ) : (
         <>
@@ -829,3 +838,4 @@ export function Games() {
     </>
   );
 }
+
