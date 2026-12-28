@@ -489,7 +489,7 @@ export function Community({
           {feed ? (
             shown.length ? shown.map((p) => (
               <Thread key={p.id} post={p} desk={desk} register={register} />
-            )) : <section className="thread communityEmpty"><h2>{copy("No matching sample posts")}</h2><p>{copy("Try another search or clear your filters.")}</p><button type="button" onClick={() => {setSearch("");groupBy("All groups");show("All posts");}}>{copy("Clear filters")}</button></section>
+            )) : <section className="thread communityEmpty"><h2>{copy("No matching sample posts")}</h2><p>{copy(kind === "My posts" ? "You may not have posted in this sample community yet. Clear filters to see other examples." : "Try another search or clear your filters.")}</p><button type="button" onClick={() => {setSearch("");groupBy("All groups");show("All posts");}}>{copy("Clear filters")}</button></section>
           ) : (
             <div className="cards">
               {volunteers.map((v) => (
