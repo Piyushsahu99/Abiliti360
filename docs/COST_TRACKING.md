@@ -8,6 +8,10 @@ AWS Budgets returned **$0.00 month to date** for the account-wide monthly cost b
 
 Promotional credits are a payment offset. Their balance is kept out of the public repository. The estimate below assumes no credit offset.
 
+### 28 December 2026 update
+
+The three existing account-wide monthly cost budgets returned actual spend of $0.00, $0.006 and $0.00 USD respectively. These are separate budget views, not additive, and cannot attribute charges to Abiliti360 alone. No new paid infrastructure was created in Phase 62 or 63. The promotional credit balance and current Amplify allowance were not rechecked. Do not present the initial December estimate as a guaranteed running cost.
+
 ## Monthly estimate
 
 | Item | Estimate and assumptions |
