@@ -2,9 +2,18 @@
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
 
-## Phase 62 — public release audit and CI hardening (28 December 2026)
+## Phase 63 — verified production release (28 December 2026)
 
-Production baseline: [Phase 61 merge](https://github.com/Piyushsahu99/Abiliti360/commit/690b234757db250ae216b839e03e8705c8166266), Amplify production deployment `5ky0y04v3o` SUCCEEDED. This is the previous verified production release, not a claim that this PR is deployed.
+- [Phase 62 security hardening](https://github.com/Piyushsahu99/Abiliti360/pull/65) and [Phase 63 dependency refresh](https://github.com/Piyushsahu99/Abiliti360/pull/66) merged; both sets of five CI workflows passed. The exact production merge [commit](https://github.com/Piyushsahu99/Abiliti360/commit/db966478555c487131d0aaf1dd2e93cc4c4e3614) was deployed by Amplify Gen 3 as `y9t8te82jx` (SUCCEEDED). Phase 62 deployment `gc2to07xki` also succeeded. The original Dependabot PRs #61–63 were closed as superseded, not merged independently.
+- Live production smoke test: homepage and 15 directly navigated service routes rendered with expected H1s, no observed error pages; the public resource library showed 18 entries and 9 with the GitHub-only filter. Guest administration required staff sign-in. No app-origin error was observed in the inspected console. This is a route/UI test, not a full accessibility certification or API penetration test.
+- Previous Phase 62 live test: Google OAuth returned to a verified signed-in member; separately, an explicitly approved Moderator role assignment was checked through Cognito and the refreshed staff dashboard rendered. No privileged member records were modified. No Administrator role was granted. Full member-to-member messaging, account deletion, and moderation actions remain separate tests.
+- Read-only Bedrock availability check: Nova Lite, Nova Micro and Nova 2 Lite returned AVAILABLE region status, but NOT_AUTHORIZED for inference access in us-east-1, us-east-2 and us-west-2. No inference call or new AgentCore runtime was attempted. Keep Gemini/local guides enabled; AWS authorization and AgentCore quota remain separate blockers.
+- No new paid AWS infrastructure was provisioned by these releases. The latest account-wide budget views on 28 December returned $0.00, $0.006 and $0.00 USD actual spend; these are separate views, not additive or an app-specific bill. Promotional credits not rechecked. See [cost tracking](docs/COST_TRACKING.md).
+- DigiLocker remains an optional, disabled adapter pending partner approval and credential setup; reviewed ISL photos and physical-device tests remain open. No claim of completed government identity verification or production ISL photo bank.
+
+## Phase 62 — historical public release audit and CI hardening (28 December 2026)
+
+Production baseline: [Phase 61 merge](https://github.com/Piyushsahu99/Abiliti360/commit/690b234757db250ae216b839e03e8705c8166266), Amplify production deployment `5ky0y04v3o` SUCCEEDED. This was the baseline before Phase 62 and 63, superseded by the verified release above.
 
 Fresh guest browser audit (direct URLs, waiting for each lazy page's visible H1): **27/27 rendered** without an observed application-error or not-found screen. Routes: dashboard, community, equipment, marketplace, academy, games, opportunities, ai, account, assistance, volunteers, guides, settings, chat, profile, travel, map, education, jobs, learning, mentors, scholarships, events, donate, caregivers, organizations, admin. Home also rendered. Admin showed staff sign-in only; no guest staff records were displayed. This is UI access-gate evidence, not a substitute for an authenticated API authorization test.
 
