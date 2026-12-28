@@ -316,7 +316,8 @@ export function Community({
         ) ?? "All groups",
     ),
     [kind, show] = useState("All posts"),
-    [area, choose] = useState("All topics");
+    [area, choose] = useState("All topics"),
+    [search, setSearch] = useState("");
   const navigate = useNavigate(),
     location = useLocation();
   const feed = page === "community",
@@ -328,6 +329,7 @@ export function Community({
       !p.hidden &&
       !b.blocked.includes(p.author) &&
       cityMatch(p.city) &&
+      (!search.trim() || [p.title, p.body, p.topic, p.city].some(value => value?.toLowerCase().includes(search.trim().toLowerCase()))) &&
       (kind === "All posts" ||
         (kind === "My posts"
           ? p.author === "You"
@@ -447,6 +449,10 @@ export function Community({
               </button>
             </section>
           )}
+          {feed && <label className="communitySearch">
+            {copy("Search sample discussions")}
+            <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder={copy("Search by topic or keyword")} />
+          </label>}
           <div className="line filters3">
             <Choice
               label={feed ? "Regional group" : "Volunteer location"}
@@ -481,9 +487,9 @@ export function Community({
             </strong>
           </div>
           {feed ? (
-            shown.map((p) => (
+            shown.length ? shown.map((p) => (
               <Thread key={p.id} post={p} desk={desk} register={register} />
-            ))
+            )) : <section className="thread communityEmpty"><h2>{copy("No matching sample posts")}</h2><p>{copy("Try another search or clear your filters.")}</p><button type="button" onClick={() => {setSearch("");groupBy("All groups");show("All posts");}}>{copy("Clear filters")}</button></section>
           ) : (
             <div className="cards">
               {volunteers.map((v) => (
@@ -508,7 +514,7 @@ export function Community({
               ))}
             </div>
           )}
-          {!(feed ? shown : volunteers).length && (
+          {!feed && !volunteers.length && (
             <p className="thread">
               {copy("No matches. Try a different group or filter.")}
             </p>
