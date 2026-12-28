@@ -13,17 +13,23 @@ SOURCE = "RealSign62/RealSign-Indian-Sign-Language-Dataset"
 LETTERS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 def import_bank(archive, selection, output):
+    hasher = hashlib.sha256()
     with archive.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        for chunk in iter(lambda: stream.read(65536), b""):
+            hasher.update(chunk)
+    digest = hasher.hexdigest()
     if digest != SHA:
         raise ValueError("Archive does not match the pinned SHA-256.")
     mapping = json.loads(selection.read_text())
-    if set(mapping) != LETTERS or len(set(mapping.values())) != 26:
+    if not isinstance(mapping, dict) or set(mapping) != LETTERS or not all(isinstance(v, str) for v in mapping.values()) or len(set(mapping.values())) != 26:
         raise ValueError("Select exactly one distinct, human-reviewed file for each A-Z letter.")
     files = {}
     with ZipFile(archive) as zipped:
         for letter, entry in sorted(mapping.items()):
-            info = zipped.getinfo(entry)
+            try:
+                info = zipped.getinfo(entry)
+            except KeyError as error:
+                raise ValueError("Selected entry was not found: " + entry) from error
             if not re.search(r"/(?:letters[^/]*|alphabet[^/]*)/", "/" + entry, re.I):
                 raise ValueError("Selected image must be in the alphabet/letters directory: " + entry)
             if info.file_size > 1024 * 1024:
