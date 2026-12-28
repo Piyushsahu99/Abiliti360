@@ -2,9 +2,9 @@ import { platformCall, connected as platformReady } from "../platform";
 import { Accessibility, BadgeCheck } from "lucide-react";
 import { useLang } from "../language";
 import { useCopy } from "../copy";
-import { useState, useEffect, type FormEvent } from "react";
+import { useState, useEffect, useRef, useMemo, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { MessagesSquare, Plus, RefreshCw } from "lucide-react";
+import { MessagesSquare, Plus, RefreshCw, Users, HandHeart, Compass, GraduationCap, Search } from "lucide-react";
 import { useMemberSession } from "../account/useMemberProfile";
 import { safe, topics } from "./model";
 import { network, connected as networkReady, type GroupState } from "../network/api";
@@ -209,6 +209,9 @@ function Board({ staff }: { staff: boolean }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
+  const [topicFilter, setTopicFilter] = useState("");
+  const [sort, setSort] = useState<"latest" | "earliest" | "replies">("latest");
+  const requestVersion = useRef(0);
   const [room, setRoom] = useState("");
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
@@ -277,6 +280,7 @@ function Board({ staff }: { staff: boolean }) {
     setRoom(value);
     setAutoRefresh(false);
     setFilter("");
+    setTopicFilter("");
     if (view !== "shared") void load("shared");
   }
   const [notice, setNotice] = useState("");
@@ -285,6 +289,7 @@ function Board({ staff }: { staff: boolean }) {
   );
   const [deleting, setDeleting] = useState("");
   async function load(next: View, more = false) {
+    const version = ++requestVersion.current;
     setError("");
     setLoading(true);
     setDeleting("");
@@ -296,6 +301,8 @@ function Board({ staff }: { staff: boolean }) {
         setItems([]);
         setCursor({});
         setFilter("");
+        setTopicFilter("");
+        setSort("latest");
       }
     }
     try {
@@ -311,6 +318,7 @@ function Board({ staff }: { staff: boolean }) {
             ...(await list(next, k, more ? cursor[k] : null)),
           })),
       );
+      if (version !== requestVersion.current) return;
       if (more) setHistoryLoaded(true);
       setCursor(Object.fromEntries(pages.map((p) => [p.kind, p.nextToken])));
       setItems((prev) =>
@@ -323,16 +331,18 @@ function Board({ staff }: { staff: boolean }) {
         ).sort((a, b) => b.created.localeCompare(a.created)),
       );
     } catch {
+      if (version !== requestVersion.current) return;
       setAutoRefresh(false);
       setError(
         "Could not update discussions. Previously loaded items remain visible. Try Refresh.",
       );
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }
   useEffect(() => {
     void load("shared");
+    return () => { requestVersion.current++; };
   }, []);
   // Opt-in: only refresh approved shared pages in the foreground, and
   // never replace a member's draft, review queue or paginated history.
@@ -375,7 +385,18 @@ function Board({ staff }: { staff: boolean }) {
     setError("");
     window.scrollTo(0, 0);
   }
-  const rows = items.filter((i) => view !== "shared" || i.kind === "Post");
+  const rows = useMemo(() => items.filter((i) => view !== "shared" || i.kind === "Post"), [items, view]);
+  const repliesByPost = useMemo(() => {
+    const map = new Map<string, Entry[]>();
+    for (const entry of items) if (entry.kind === "Comment" && entry.data.postId) {
+      const key = entry.data.postId;
+      const replies = map.get(key) || [];
+      replies.push(entry);
+      map.set(key, replies);
+    }
+    return map;
+  }, [items]);
+  const availableTopics = [...new Set(rows.map(row => row.data.topic).filter(Boolean))].sort();
   const groups = new Map<string, { name: string; count: number }>();
   if (view === "shared") for (const row of rows) {
     const name = row.data.region;
@@ -391,15 +412,16 @@ function Board({ staff }: { staff: boolean }) {
       (view !== "shared" ||
         !room ||
         i.data.region?.toLowerCase() === room.toLowerCase()) &&
+      (!topicFilter || i.data.topic === topicFilter) &&
       (!query ||
         [i.data.title, i.data.body, i.data.topic, i.data.region].some((value) =>
           value?.toLowerCase().includes(query),
         )),
-  );
+  ).sort((a,b) => sort === "earliest" ? a.created.localeCompare(b.created) : sort === "replies" && view === "shared" ? (repliesByPost.get(b.id)?.length || 0) - (repliesByPost.get(a.id)?.length || 0) || b.created.localeCompare(a.created) : b.created.localeCompare(a.created));
   const more = Object.values(cursor).some(Boolean);
   return (
-    <div className="community">
-      <div className="board-head">
+    <div className="community community-workspace">
+      <div className="board-head member-hero">
         <span className="badge">
           <MessagesSquare size={17} /> {copy("Members")}
         </span>
@@ -470,7 +492,7 @@ function Board({ staff }: { staff: boolean }) {
                   {labels[v]}
                 </button>
               ))}
-            <button className="secondary" aria-pressed={groupsOnly} aria-disabled={loading} onClick={(e)=>{if(loading)return; e.currentTarget.focus(); setGroupsOnly(true); if(view!=="shared"){setView("shared"); void load("shared");}}}>{t("Groups","समूह")}</button>
+            <button className="secondary" aria-pressed={groupsOnly} aria-disabled={loading} onClick={(e)=>{if(loading)return; e.currentTarget.focus(); setGroupsOnly(true); if(view!=="shared"){void load("shared");}}}>{t("Groups","समूह")}</button>
             <button
               className="secondary"
               disabled={loading}
@@ -483,6 +505,7 @@ function Board({ staff }: { staff: boolean }) {
               {copy("Refresh")}
             </button>
           </nav>
+          <div className="community-layout" data-view={groupsOnly ? "groups" : view}>
           {view === "shared" && (
             <section className="thread group-discovery groupPanel">
               <h2>{t("Support groups", "सहायता समूह")}</h2>
@@ -493,7 +516,11 @@ function Board({ staff }: { staff: boolean }) {
                 )}
               </p>
               <div className="community-group-cards" aria-label="Popular discussion groups">
-                {quickGroups.map((name) => <button key={name} aria-label={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}><strong>{name}</strong></button>)}
+                {quickGroups.map((name, index) => {
+                  const Icon = [GraduationCap, Compass, HandHeart, Users][index];
+                  const descriptions = ["Exam assistance", "Accessible journeys", "Equipment and daily access", "Learning and jobs"];
+                  return <button key={name} aria-label={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}><Icon size={22} aria-hidden="true"/><strong>{name}</strong><span>{descriptions[index]}</span></button>;
+                })}
               </div>
               <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
               {networkReady && <section aria-label="Your followed groups">
@@ -506,6 +533,7 @@ function Board({ staff }: { staff: boolean }) {
                   {!savedGroups.length && <p>Open a group and follow it to find it here next time.</p>}
                 </div>}
               </section>}
+              <details open><summary>{t("Find or start a group", "समूह खोजें या शुरू करें")}</summary>
               <form onSubmit={openGroup} className="compose">
                 <label>
                   Group type
@@ -561,6 +589,7 @@ function Board({ staff }: { staff: boolean }) {
                 </button>
               </form>
               {groupError && <p role="alert">{groupError}</p>}
+              </details>
               {room && (
                 <p>
                   <strong>{room}</strong>{" "}
@@ -605,6 +634,7 @@ function Board({ staff }: { staff: boolean }) {
                   </p>
                 </div>
               )}
+              {groupsOnly && error && <p role="alert">{error}</p>}
               <h3>Discover active discussions</h3>
               <label>Search groups<input type="search" value={groupSearch} onChange={(e) => setGroupSearch(e.target.value)} placeholder="City, train or support topic" /></label>
               <p role="status">{discovered.length} matching groups in loaded approved posts</p>
@@ -619,14 +649,24 @@ function Board({ staff }: { staff: boolean }) {
             </section>
           )}
           {!groupsOnly && <section className="community-feed" aria-label="Discussions">
+          <div className="community-feed-heading">
+            <div><h2>{(view === "shared" && room) || (view === "mine" ? t("My activity", "मेरी गतिविधि") : view === "queue" ? t("Review queue", "समीक्षा कतार") : t("Community discussions", "सामुदायिक चर्चाएँ"))}</h2>
+            <p>{view === "shared" ? t("Approved member posts · loaded results", "स्वीकृत सदस्य पोस्ट · लोड किए गए परिणाम") : t("Private account activity", "निजी खाते की गतिविधि")}</p></div>
+            {view === "shared" && room && <button type="button" onClick={() => {setRoom("");setAutoRefresh(false);setFilter("");setTopicFilter("");}}>{t("Clear group", "समूह हटाएँ")}</button>}
+          </div>
           <label className="communitySearch">
-            {t("Search loaded discussions", "लोड हुई चर्चाएँ खोजें")}
+            <span><Search size={17} aria-hidden="true"/> {t("Search loaded discussions", "लोड हुई चर्चाएँ खोजें")}</span>
             <input
               type="search"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
           </label>
+          <div className="community-feed-filters">
+            <label>{t("Topic","विषय")}<select value={topicFilter} onChange={e => setTopicFilter(e.target.value)}><option value="">{t("All topics","सभी विषय")}</option>{availableTopics.map(topic => <option key={topic}>{topic}</option>)}</select></label>
+            <label>{t("Sort by","क्रम")}<select value={sort} onChange={e => setSort(e.target.value as typeof sort)}><option value="latest">{t("Newest first","नवीनतम पहले")}</option><option value="earliest">{t("Oldest first","सबसे पुराना पहले")}</option>{view === "shared" && <option value="replies">{t("Most loaded replies","सबसे अधिक उत्तर")}</option>}</select></label>
+            {(filter || topicFilter) && <button type="button" onClick={() => {setFilter("");setTopicFilter("");}}>{t("Clear filters","फ़िल्टर हटाएँ")}</button>}
+          </div>
           <p role="status">
             {loading
               ? copy("Updating community…")
@@ -636,7 +676,7 @@ function Board({ staff }: { staff: boolean }) {
                   `${rows.length} में से ${visibleRows.length} लोड हुए परिणाम`,
                 )}
           </p>
-          {query && !visibleRows.length && rows.length > 0 && (
+          {!loading && !visibleRows.length && rows.length > 0 && (
             <p>
               {t(
                 "No matching loaded items. Try another search.",
@@ -705,12 +745,8 @@ function Board({ staff }: { staff: boolean }) {
               )}
               {view === "shared" && (
                 <>
-                  {items
-                    .filter(
-                      (row) =>
-                        row.kind === "Comment" && row.data.postId === item.id,
-                    )
-                    .map((reply) => (
+                  <p className="community-reply-count">{repliesByPost.get(item.id)?.length || 0} {t("loaded replies", "लोड किए गए उत्तर")}</p>
+                  {(repliesByPost.get(item.id) || []).map((reply) => (
                       <div className="answer" key={reply.id}>
                         <strong>{copy("Community reply")}</strong>
                         {mark(reply.id)}
@@ -789,6 +825,7 @@ function Board({ staff }: { staff: boolean }) {
             </button>
           )}
           </section>}
+          </div>
         </>
       )}
     </div>
