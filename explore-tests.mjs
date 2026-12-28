@@ -164,7 +164,7 @@ try {
   // Synthetic image fixture only for testing mechanics, never shipped as sign data.
   await p.route(manifest, r => r.fulfill({json:{version:1,source:"RealSign62/RealSign-Indian-Sign-Language-Dataset",license:"CC0-1.0",images:[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(letter=>({letter,path:"/isl-bank/"+letter+".png"}))}}));
   const photos = "**/isl-bank/*.png";
-  await p.route(photos, r=>r.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=","base64")}));
+  await p.route(photos, r=>r.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC","base64")}));
   await click("Start photo quiz");
   const quiz = main.locator(".isl-image-quiz");
   await quiz.locator("img").waitFor();
