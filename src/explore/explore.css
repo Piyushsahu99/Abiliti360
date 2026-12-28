@@ -554,3 +554,8 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
  .explore :is(.aviModes,.aviComposer,.voicePanel,.exTabs), .shell .community :is(.board-tools,.filters3,.groupPanel) { background: var(--bg) !important; backdrop-filter: none !important; }
 }
+
+.isl-image-quiz { margin-block:1.25rem; padding:clamp(.75rem,3vw,1.25rem); border:1px solid var(--line); border-radius:1rem; background:var(--bg); }
+.isl-image-quiz img { display:block; width:min(100%,24rem); max-height:22rem; object-fit:contain; margin:1rem auto; border-radius:.75rem; }
+.isl-image-quiz .sign-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.isl-image-quiz .sign-options button { min-height:3rem; }
