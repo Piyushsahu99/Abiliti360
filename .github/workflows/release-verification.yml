@@ -44,7 +44,9 @@ jobs:
           npm run test:portal
       - name: Guest UI and accessibility regressions
         if: matrix.suite == 'guest'
-        run: npm test
+        run: |
+          npm test
+          npm run test:explore
       - name: Backend and crawler checks
         if: matrix.suite == 'backend'
         run: |

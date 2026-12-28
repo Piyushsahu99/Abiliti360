@@ -127,7 +127,14 @@ try {
   await main.getByText(/Data analyst — Ask/).waitFor();
   await check("ai");
   await visit("guides?tab=free");
-  assert.equal(await main.locator(".freeCard").count(),11);
+  assert.equal(await main.locator(".freeCard").count(),18);
+  await main.getByLabel("GitHub open-source projects only").check();
+  assert.equal(await main.locator(".freeCard").count(),9);
+  await main.getByLabel("Access category").selectOption("AI and OCR");
+  assert.equal(await main.locator(".freeCard").count(),3);
+  await main.getByRole("heading",{name:"whisper.cpp"}).waitFor();
+  await main.getByLabel("Access category").selectOption("all");
+  await main.getByLabel("GitHub open-source projects only").uncheck();
   await main.getByLabel("Search assistive resources").fill("NVDA");
   assert.equal(await main.locator(".freeCard").count(),2);
   await check("free resource directory");
@@ -154,6 +161,41 @@ try {
   await click("I need additional help");
   await main.getByText("Correct! Additional help.",{exact:true}).waitFor();
   await check("sign practice");
+  // Test the missing-bank fallback independently of production asset availability.
+  const manifest = "**/isl-bank/manifest.json";
+  await p.route(manifest, r => r.fulfill({json:{version:1,source:"RealSign62/RealSign-Indian-Sign-Language-Dataset",license:"CC0-1.0",images:[]}}));
+  await click("Start photo quiz");
+  await main.getByText(/The complete reviewed photo bank is not available yet/).waitFor();
+  await check("unavailable photo bank fallback");
+  await p.unroute(manifest);
+  // Synthetic image fixture only for testing mechanics, never shipped as sign data.
+  await p.route(manifest, r => r.fulfill({json:{version:1,source:"RealSign62/RealSign-Indian-Sign-Language-Dataset",license:"CC0-1.0",images:[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(letter=>({letter,path:"/isl-bank/"+letter+".png"}))}}));
+  const photos = "**/isl-bank/*.png";
+  await p.route(photos, r=>r.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC","base64")}));
+  await click("Start photo quiz");
+  const quiz = main.locator(".isl-image-quiz");
+  await quiz.locator("img").waitFor();
+  const letter = (await quiz.locator("img").getAttribute("src")).split("/").pop().split(".")[0];
+  await quiz.getByRole("button",{name:letter,exact:true}).click();
+  await quiz.getByText("Correct!",{exact:true}).waitFor();
+  await quiz.getByText(/Score 1/).waitFor();
+  await click("Next photograph");
+  await quiz.getByText(/Question 2/).waitFor();
+  await p.unroute(manifest);
+  await p.unroute(photos);
+  await visit("community");
+  const search = main.getByRole("searchbox", {name: "Search sample discussions"});
+  await search.fill("zz-no-such-example");
+  await main.getByRole("heading",{name:"No matching sample posts"}).waitFor();
+  await click("Clear filters");
+  await main.getByText(/Can someone help me plan a step-free route/).waitFor();
+  await p.emulateMedia({reducedMotion:"reduce"});
+  for (const width of [360,390,768,1280]) {
+    await p.setViewportSize({width,height:800});
+    await check("community Chromium viewport "+width);
+  }
+  await p.setViewportSize({width:360,height:800});
+  await p.emulateMedia({reducedMotion:"no-preference"});
   await visit("games?game=safety");
   for (const answer of ["Keep it private","Check the original employer notice","Open the official portal yourself","Keep it private and report pressure"]) {
     await click(answer);

@@ -343,7 +343,7 @@ Guests choosing an exam scribe, travel companion or digital access assistance no
 
 ### Free tools, learning games and profile trust
 
-Open /guides?tab=free for a curated directory of 11 provider/government websites, filtered by access needs. The cost field distinguishes open-source/free tools, optional paid features and eligibility-based library access. Reviewed vendor information on 27 December 2026; links are not endorsements and no third-party content or data is imported. /academy?topic=resources links to free learning and reading guides. /games adds Digital safety, Communication practice and Sequence challenge, with no timers, keyboard controls, textual instructions and immediate feedback. New game scores remain in page memory, not synced account records.
+Open /guides?tab=free for a curated directory of 18 provider/government and open-source project links, filtered by access needs. The cost field distinguishes open-source/free tools, optional paid features and eligibility-based library access. Original providers were reviewed 27 December 2026; new GitHub project references reviewed 28 December 2026. Links are not endorsements and no third-party content or data is imported. /academy?topic=resources links to free learning and reading guides. /games adds Digital safety, Communication practice and Sequence challenge, with no timers, keyboard controls, textual instructions and immediate feedback. New game scores remain in page memory, not synced account records.
 
 The profile shows account details first and separates photo, document review and browser preferences. Existing generic verification remains opt-in. The new Divyangjan-specific symbol requires a separate explicit opt-in and a valid staff-reviewed disability credential; generic DigiLocker verification is not sufficient. The API checks proof revision/expiry and the share flag on each badge query. Hiding the generic badge also hides the disability badge. No credential type, disability detail or document is published. The updated platform Lambda is required for this new optional badge.
 
@@ -359,3 +359,17 @@ See [Private member chat candidate](docs/MEMBER_CHAT.md) for consent-based direc
 - Route prefetch on focus/hover and a static loading placeholder avoid unnecessary loading animations; performance improvement not yet benchmarked. No new dependency or AWS resource. Tests extended in explore-tests.mjs.
 
 Location privacy note: hiding or leaving the page stops device sharing immediately; authenticated keepalive revocation is best effort. If networking or browser shutdown prevents confirmation, the latest point remains inaccessible after its two-minute expiry.
+
+### Community workspace and ISL photo quiz (Phase 61)
+
+The proposed community UI adds a group discovery panel, topic and text filters, ordering by loaded reply counts or date, and a responsive discussion feed. Guest examples remain explicitly fictional and tab-local. Member data continues through the existing moderated API; sorting/searching only applies to loaded results. No new AWS resources are required.
+
+An untimed alphabet photo quiz engine is included, but its image bank remains intentionally unavailable pending human review of the pinned CC0 source and actual image import. See [ISL photo bank](docs/ISL_PHOTO_BANK.md). Do not describe the quiz as live until the reviewed 26-photo manifest is present.
+
+Browser checks cover guest search, fallback behavior, and 360/390/768/1280px Chromium viewport emulation with reduced motion. These are not physical-device tests. Release results are recorded in the PR checks; no production deployment is implied by this branch.
+
+### Free and open-source toolkit — release update
+
+The free resources tab now includes 18 entries (9 with GitHub source links), a GitHub-only filter, an AI and OCR category, and licence/cost/platform labels. New projects are Tesseract OCR, whisper.cpp, Ollama, Kiwix Desktop, Audacity, freeCodeCamp and Oppia. NVDA and Cboard source links are also provided. The directory is navigable without authentication; these are **external resources, not embedded runtimes**, no code or model weights are redistributed, and no new AWS resources are needed. Free software can require hardware, downloads, external accounts, separate model/content permissions, or optional paid services. Check licences and accessibility on the upstream site before using. No third-party account is created automatically. The CI tests count the directory cards, filter by GitHub/open source and AI category, and retain the existing search test. 
+
+Review follow-up: photo quiz distractors and order are randomized once per question; cached images are checked using their intrinsic dimensions; the archive digest is computed using Python 3.10-compatible chunked hashing. The photo quiz still needs an educator-reviewed A–Z photo bank before activation.

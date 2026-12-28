@@ -478,7 +478,7 @@ try {
   await click("Approve");
   await click("Discussion");
   await p.getByText("Use the north gate.").waitFor();
-  await click("Exam scribes");
+  await click("Exam scribes Exam assistance");
   await p.locator("strong").filter({ hasText: "Topic: Exam scribes" }).waitFor();
   await click("Follow group");
   await click("Unfollow group");
@@ -526,7 +526,7 @@ try {
   await p.getByText("Use the north gate.").waitFor();
   const search = p.getByLabel("Search loaded discussions");
   await search.fill("nonexistent");
-  await p.getByText("No matching loaded items. Try another search.").waitFor();
+  await p.getByText("No matching loaded items. Clear the search, topic or group filter, or load more results.").waitFor();
   await search.fill("");
   failCommunity = true;
   await click("Refresh");
