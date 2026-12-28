@@ -478,7 +478,7 @@ try {
   await click("Approve");
   await click("Discussion");
   await p.getByText("Use the north gate.").waitFor();
-  await click("Exam scribes");
+  await click("Exam scribes Exam assistance");
   await p.locator("strong").filter({ hasText: "Topic: Exam scribes" }).waitFor();
   await click("Follow group");
   await click("Unfollow group");
