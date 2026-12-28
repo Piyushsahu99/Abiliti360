@@ -359,3 +359,11 @@ See [Private member chat candidate](docs/MEMBER_CHAT.md) for consent-based direc
 - Route prefetch on focus/hover and a static loading placeholder avoid unnecessary loading animations; performance improvement not yet benchmarked. No new dependency or AWS resource. Tests extended in explore-tests.mjs.
 
 Location privacy note: hiding or leaving the page stops device sharing immediately; authenticated keepalive revocation is best effort. If networking or browser shutdown prevents confirmation, the latest point remains inaccessible after its two-minute expiry.
+
+### Community workspace and ISL photo quiz (Phase 61)
+
+The proposed community UI adds a group discovery panel, topic and text filters, ordering by loaded reply counts or date, and a responsive discussion feed. Guest examples remain explicitly fictional and tab-local. Member data continues through the existing moderated API; sorting/searching only applies to loaded results. No new AWS resources are required.
+
+An untimed alphabet photo quiz engine is included, but its image bank remains intentionally unavailable pending human review of the pinned CC0 source and actual image import. See [ISL photo bank](docs/ISL_PHOTO_BANK.md). Do not describe the quiz as live until the reviewed 26-photo manifest is present.
+
+Browser checks cover guest search, fallback behavior, and 360/390/768/1280px Chromium viewport emulation with reduced motion. These are not physical-device tests. Release results are recorded in the PR checks; no production deployment is implied by this branch.
