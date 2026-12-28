@@ -46,6 +46,12 @@ Sign in and open [Equipment](https://abiliti360.amplify.app/equipment). Choose *
 
 The listed price is per day in INR. Zero means free. The app does not collect payments, verify physical condition or dispatch couriers. For owner-arranged delivery, the owner marks dispatch and the recipient confirms receipt. An owner may explicitly share an approximate location for the active booking; only the owner and recipient can request the latest point, which expires from API visibility after 120 seconds. There is no route history or ETA. See [rental service notes](docs/RENTALS.md).
 
+### Proposed equipment exchange upgrade (pending deployment)
+
+The member equipment screen adds category shortcuts, rent/free lending and resale filters, one-time INR resale price, and pickup/delivery preferences. A completed resale is marked Sold and cannot be resumed or booked again. Payment is not processed by the app; agree a safe handover and verify the item before paying. Approved organization names are captured from the server at listing creation, not from user-entered listing claims. The organization portal supports institutional onboarding; list each confirmed surplus item separately, never total institutional stock. Provider links to Porter and Uber Parcel allow external booking subject to city, vehicle and goods restrictions. Tracking remains manually recorded; the opt-in approximate map is for personal owner delivery only. No courier API, shipment ETA, auto-dispatch or payment integration is claimed. New DigiLocker onboarding is hidden in the UI; in-person review and existing badge privacy/removal controls remain.
+
+Deployment requires updating the existing rental Lambda before releasing the matching frontend. No new AWS resources are needed. Local Python rental tests passed; browser/build verification is required before merging.
+
 ## Account and equipment quick start
 
 - Open [Account](https://abiliti360.amplify.app/account). Choose the original sign-in method to keep the same records. When available, **Continue with Google** starts the redirect directly after the on-page disclosure. Email and password still work independently.
