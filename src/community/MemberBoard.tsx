@@ -519,7 +519,7 @@ function Board({ staff }: { staff: boolean }) {
                 {quickGroups.map((name, index) => {
                   const Icon = [GraduationCap, Compass, HandHeart, Users][index];
                   const descriptions = ["Exam assistance", "Accessible journeys", "Equipment and daily access", "Learning and jobs"];
-                  return <button key={name} aria-label={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}><Icon size={22} aria-hidden="true"/><strong>{name}</strong><span>{descriptions[index]}</span></button>;
+                  return <button key={name} type="button" disabled={loading} aria-pressed={room === "Topic: " + name} onClick={() => openRoom("Topic: " + name)}><Icon size={22} aria-hidden="true"/><strong>{name}</strong><span>{descriptions[index]}</span></button>;
                 })}
               </div>
               <p><Link to="/assistance?topic=Exam%20scribe">Request an exam scribe</Link>{" · "}<Link to="/assistance?topic=Travel%20companion">Request a travel companion</Link>{" · "}<Link to="/volunteers">Offer help</Link></p>
