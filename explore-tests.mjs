@@ -127,7 +127,14 @@ try {
   await main.getByText(/Data analyst — Ask/).waitFor();
   await check("ai");
   await visit("guides?tab=free");
-  assert.equal(await main.locator(".freeCard").count(),11);
+  assert.equal(await main.locator(".freeCard").count(),18);
+  await main.getByLabel("GitHub open-source projects only").check();
+  assert.equal(await main.locator(".freeCard").count(),9);
+  await main.getByLabel("Access category").selectOption("AI and OCR");
+  assert.equal(await main.locator(".freeCard").count(),3);
+  await main.getByRole("heading",{name:"whisper.cpp"}).waitFor();
+  await main.getByLabel("Access category").selectOption("all");
+  await main.getByLabel("GitHub open-source projects only").uncheck();
   await main.getByLabel("Search assistive resources").fill("NVDA");
   assert.equal(await main.locator(".freeCard").count(),2);
   await check("free resource directory");
