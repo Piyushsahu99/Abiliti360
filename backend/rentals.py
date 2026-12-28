@@ -149,19 +149,22 @@ def change(item, data, sub, staff, today):
     if action in ("donate","suggest") or (item and item.get("kind")):
         return contribution(item, data, sub, staff, today)
     if action == "create":
-        check(data.get("ownerConfirmed") is True, "Confirm you have permission to lend this real item.")
+        check(data.get("ownerConfirmed") is True, "Confirm you have permission to offer this real item.")
         check(data.get("shape") not in ("neck","lumbar","back","hearing","knee","wrist") or data.get("condition")=="New",
               "List personal supports and hearing devices only when new.")
+        mode = data.get("mode", "rent")
+        check(mode in ("rent", "sale"), "Choose rent or resale.")
         rate = data.get("rate")
-        check(type(rate) is int and 0 <= rate <= 10000, "Enter a daily price from ₹0 to ₹10,000.")
+        check(type(rate) is int and 0 <= rate <= (100000 if mode == "sale" else 10000), "Enter a valid price.")
         check(data.get("shape") in SHAPES and data.get("condition") in ("New", "Like new", "Good", "Used"))
         return dict(id=str(uuid.uuid4()), owner=sub, status="In review", confirmedOn=today.isoformat(),
                     title=field(data, "title", 80), city=field(data, "city", 60),
                     area=field(data, "area", 60), shape=data["shape"], condition=data["condition"],
-                    rate=rate, bookings=[], **picture(data), **period(data, today, 366))
+                    rate=rate, mode=mode, bookings=[], **picture(data), **period(data, today, 366))
     check(item is not None)
     own = item["owner"] == sub
     bookings = item["bookings"]
+    sale = item.get("mode") == "sale"
     if action in ("publish", "reject"):
         check(staff and not own and item["status"] == "In review")
         if action == "publish":
@@ -180,15 +183,17 @@ def change(item, data, sub, staff, today):
         item["status"] = "Paused" if action == "pause" else "Listed"
     elif action == "request":
         check(not own and item["status"] == "Listed")
-        dates = period(data, today, 30)
+        dates = period(data, today, 1 if sale else 30)
         check(item["start"] <= dates["start"] and dates["end"] <= item["end"],
               "Choose dates within the listing window.")
         check(len(bookings) < 200, "This listing has reached its booking limit.")
         check(not any(b["borrower"] == sub and b["state"] in ACTIVE for b in bookings),
               "You already have an active request for this item.")
-        check(not any(b["state"] in BLOCKING and overlap(b, dates) for b in bookings),
+        check(not any(b["state"] in BLOCKING and (sale or overlap(b, dates)) for b in bookings),
               "Those dates are already booked.")
-        bookings.append(dict(id=str(uuid.uuid4()), borrower=sub, state="Pending", **dates))
+        preference = data.get("preference", "pickup")
+        check(preference in ("pickup", "delivery"))
+        bookings.append(dict(id=str(uuid.uuid4()), borrower=sub, state="Pending", preference=preference, **dates))
     else:
         b = next((b for b in bookings if b["id"] == data.get("booking")), None)
         check(b is not None)
@@ -197,15 +202,18 @@ def change(item, data, sub, staff, today):
         if action == "approve":
             check(own and state == "Pending" and item["status"] == "Listed")
             check(b["start"] >= today.isoformat(), "The requested start date has passed.")
-            check(not any(x["state"] in BLOCKING and overlap(x, b) for x in bookings),
+            check(not any(x["state"] in BLOCKING and (sale or overlap(x, b)) for x in bookings),
                   "Those dates are already booked.")
             mode = data.get("handoff", "pickup")
             check(mode in ("pickup", "delivery"))
             b.update(state="Approved", pickup=field(data, "pickup", 160), handoff=mode)
             if mode == "delivery":
+                courier = data.get("courier", "owner")
+                check(courier in ("owner", "porter", "uber", "other"))
+                b["courier"] = courier
                 b["deliveryStatus"] = "Preparing"
             for other in bookings:
-                if other["state"] == "Pending" and overlap(other, b):
+                if other["state"] == "Pending" and (sale or overlap(other, b)):
                     other["state"] = "Declined"
         elif action == "decline":
             check(own and state == "Pending")
@@ -221,18 +229,20 @@ def change(item, data, sub, staff, today):
         elif action == "delivered":
             check(borrower and state == "Approved" and b.get("deliveryStatus") == "Dispatched")
             check(not any(x["state"] in ("Collected", "Return requested") for x in bookings))
-            b.update(state="Collected", deliveryStatus="Received", receivedAt=datetime.now(timezone.utc).isoformat())
+            b.update(state="Completed" if sale else "Collected", deliveryStatus="Received", receivedAt=datetime.now(timezone.utc).isoformat())
+            if sale: item["status"] = "Sold"
         elif action == "collect":
             check(b.get("handoff", "pickup") == "pickup")
             check(own and state == "Approved" and b["start"] <= today.isoformat() <= b["end"])
             check(not any(x["state"] in ("Collected", "Return requested") for x in bookings),
                   "Confirm return of the previous rental first.")
-            b["state"] = "Collected"
+            b["state"] = "Completed" if sale else "Collected"
+            if sale: item["status"] = "Sold"
         elif action == "return":
-            check(borrower and state == "Collected")
+            check(not sale and borrower and state == "Collected")
             b["state"] = "Return requested"
         elif action == "confirm":
-            check(own and state in ("Collected", "Return requested"))
+            check(not sale and own and state in ("Collected", "Return requested"))
             b["state"] = "Returned"
         else:
             raise Rejected("Unknown action.")
@@ -280,7 +290,7 @@ def tracking(inventory, store, data, sub, now):
     b = next((b for b in (item or {}).get("bookings", []) if b["id"] == booking), None)
     check(item and b and sub in (item["owner"], b["borrower"]), "Delivery tracking is unavailable.")
     own = item["owner"] == sub
-    active = b["state"] == "Approved" and b.get("handoff") == "delivery" and b.get("deliveryStatus") == "Dispatched"
+    active = b["state"] == "Approved" and b.get("handoff") == "delivery" and b.get("deliveryStatus") == "Dispatched" and b.get("courier", "owner") == "owner"
     key = "delivery:" + listing + ":" + booking
     if action == "trackingRead" and not active:
         return {"point": None}
@@ -323,7 +333,7 @@ def tracking(inventory, store, data, sub, now):
     return {"stopped": True} if action == "trackingStop" else {"point": {k: row[k] for k in ("latE3","lonE3","updated","expires")}}
 
 
-def transact(table, data, sub, staff, today, verified=lambda owner: False):
+def transact(table, data, sub, staff, today, verified=lambda owner: False, organization=lambda owner: None):
     action = data.get("action")
     if action == "eligibility":
         return {"eligible": verified(sub)}
@@ -368,6 +378,10 @@ def transact(table, data, sub, staff, today, verified=lambda owner: False):
     if action == "publish":
         check(before and verified(before["owner"]), "The listing owner needs an active verification.")
     item = change(before, data, sub, staff, today)
+    if action == "create":
+        org = organization(sub)
+        if org:
+            item["organizationName"] = org
     version = item.get("version", 0)
     item["version"] = version + 1
     params = dict(ConditionExpression="attribute_not_exists(id)")
@@ -418,7 +432,12 @@ def handler(event, context):
                     return True
             org = resource.Table(os.environ["ORGANIZATION_TABLE"]).get_item(Key={"id": key}, ConsistentRead=True).get("Item", {})
             return org.get("status") == "Approved"
-        return reply(200, transact(table, data, claims["sub"], staff, datetime.now(IST).date(), verified))
+        def organization(owner):
+            import hashlib
+            key = hashlib.sha256(owner.encode()).hexdigest()
+            org = boto3.resource("dynamodb").Table(os.environ["ORGANIZATION_TABLE"]).get_item(Key={"id": key}, ConsistentRead=True).get("Item", {})
+            return org.get("name") if org.get("status") == "Approved" else None
+        return reply(200, transact(table, data, claims["sub"], staff, datetime.now(IST).date(), verified, organization))
     except Rejected as error:
         return reply(400, {"error":str(error)})
     except (TypeError, ValueError):
