@@ -154,9 +154,28 @@ try {
   await click("I need additional help");
   await main.getByText("Correct! Additional help.",{exact:true}).waitFor();
   await check("sign practice");
+  // Test the missing-bank fallback independently of production asset availability.
+  const manifest = "**/isl-bank/manifest.json";
+  await p.route(manifest, r => r.fulfill({json:{version:1,source:"RealSign62/RealSign-Indian-Sign-Language-Dataset",license:"CC0-1.0",images:[]}}));
   await click("Start photo quiz");
   await main.getByText(/The complete reviewed photo bank is not available yet/).waitFor();
   await check("unavailable photo bank fallback");
+  await p.unroute(manifest);
+  // Synthetic image fixture only for testing mechanics, never shipped as sign data.
+  await p.route(manifest, r => r.fulfill({json:{version:1,source:"RealSign62/RealSign-Indian-Sign-Language-Dataset",license:"CC0-1.0",images:[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(letter=>({letter,path:"/isl-bank/"+letter+".png"}))}}));
+  const photos = "**/isl-bank/*.png";
+  await p.route(photos, r=>r.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=","base64")}));
+  await click("Start photo quiz");
+  const quiz = main.locator(".isl-image-quiz");
+  await quiz.locator("img").waitFor();
+  const letter = (await quiz.locator("img").getAttribute("src")).split("/").pop().split(".")[0];
+  await quiz.getByRole("button",{name:letter,exact:true}).click();
+  await quiz.getByText("Correct!",{exact:true}).waitFor();
+  await quiz.getByText(/Score 1/).waitFor();
+  await click("Next photograph");
+  await quiz.getByText(/Question 2/).waitFor();
+  await p.unroute(manifest);
+  await p.unroute(photos);
   await visit("community");
   const search = main.getByRole("searchbox", {name: "Search sample discussions"});
   await search.fill("zz-no-such-example");
