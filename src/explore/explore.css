@@ -559,3 +559,6 @@
 .isl-image-quiz img { display:block; width:min(100%,24rem); max-height:22rem; object-fit:contain; margin:1rem auto; border-radius:.75rem; }
 .isl-image-quiz .sign-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .isl-image-quiz .sign-options button { min-height:3rem; }
+
+.resourceFilters input[type="checkbox"] { width:1.25rem; min-height:1.25rem; accent-color:var(--accent); margin-inline-end:.45rem; vertical-align:middle; }
+.resourceFilters label:has(input[type="checkbox"]) { display:flex; align-items:center; min-height:44px; cursor:pointer; }
