@@ -61,6 +61,39 @@ class TestRentals(unittest.TestCase):
         self.call("borrower","delivered",booking=booking)
         self.assertEqual(self.table.item["bookings"][0]["deliveryStatus"],"Received")
 
+    def test_resale_handoff_no_double_sale(self):
+        self.table = Table()
+        self.id = self.call("owner", "create", ownerConfirmed=True, shape="chair", city="Kanpur",
+                            area="Civil Lines", condition="Good", title="Wheelchair", rate=1500,
+                            mode="sale", start="2026-12-14", end="2027-01-15")["item"]["id"]
+        self.call("staff", "publish")
+        self.assertRaises(Rejected, self.call, "borrower", "request", start="2026-12-14", end="2026-12-15")
+        self.call("borrower", "request", start="2026-12-14", end="2026-12-14", preference="delivery")
+        self.call("other", "request", start="2026-12-15", end="2026-12-15")
+        booking = self.table.item["bookings"][0]["id"]
+        self.call("owner", "approve", booking=booking, pickup="Public library", handoff="delivery", courier="porter")
+        self.assertEqual(self.table.item["bookings"][1]["state"], "Declined")
+        self.assertRaises(Rejected, self.call, "other", "request", start="2026-12-16", end="2026-12-16")
+        self.call("owner", "dispatch", booking=booking)
+        self.assertRaises(Rejected, tracking, self.table, LocationTable(),
+                          dict(id=self.id, booking=booking, action="trackingStart", consent=True,
+                               latE3=26450, lonE3=80330), "owner", 1000)
+        self.call("borrower", "delivered", booking=booking)
+        self.assertEqual(self.table.item["status"], "Sold")
+        self.assertEqual(self.table.item["bookings"][0]["state"], "Completed")
+        self.assertRaises(Rejected, self.call, "borrower", "return", booking=booking)
+        self.assertRaises(Rejected, self.call, "owner", "resume")
+        self.assertEqual(self.call("guest", "list")["items"], [])
+
+    def test_org_name_from_server_not_request(self):
+        self.table = Table()
+        data = dict(action="create", ownerConfirmed=True, shape="chair", city="Kanpur", area="Civil Lines",
+                    title="Wheelchair", condition="Good", rate=0, start="2026-12-14", end="2027-01-15",
+                    organizationName="Forged name")
+        item = transact(self.table, data, "owner", False, date(2026,12,14), lambda _: True,
+                        lambda _: "Reviewed organization")["item"]
+        self.assertEqual(item["organizationName"], "Reviewed organization")
+
     def test_delivery_location_privacy_and_expiry(self):
         import uuid
         self.call("staff","publish")
