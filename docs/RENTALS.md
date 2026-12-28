@@ -24,3 +24,13 @@ The first release reads the catalog in pages of 25 with a consistent scan and ca
 
 
 Location privacy note: hiding or leaving the page stops device sharing immediately; authenticated keepalive revocation is best effort. If networking or browser shutdown prevents confirmation, the latest point remains inaccessible after its two-minute expiry.
+
+
+## Proposed member resale and organization workflow (not live until tested and deployed)
+
+1. Sign in and complete the existing in-person verification, or submit an organization profile in /organizations with its authorized representative. A different moderator must approve the organization.
+2. List a real item separately for rental or permanent resale. Institutions list only equipment confirmed surplus for the dates entered, not their total holdings. The server records the name from the approved organization profile at submission; this is not proof that the item itself was inspected. No seeded real organization or stock is created by this change.
+3. Renters choose dates, buyers choose a single handover date, and either can request delivery. The owner chooses the agreed method when approving. One approved resale blocks all other requests, and completed pickup/delivery marks the sale and listing final. No payment collection or escrow is provided.
+4. If a third-party courier is selected, book it independently at [Porter](https://porter.in/) or [Uber Parcel](https://www.uber.com/in/en/item-delivery/), subject to availability, allowed goods, packaging, vehicle limits and fees. Owner/recipient status updates are manual. No courier location or ETA is inferred. Owner-only GPS remains optional and expires after 120 seconds; external courier bookings cannot use it.
+5. Confirm item condition, safe fitting and any necessary professional checks. Personal supports and hearing devices must be new.
+6. Before release, update the existing rental Lambda and deploy the matching frontend only after build/browser tests. No new AWS resources are required.
