@@ -354,12 +354,14 @@ function Board({ staff }: { staff: boolean }) {
     return () => window.clearInterval(timer);
   }, [autoRefresh, room, view, draft, loading]);
   async function act(item: Entry, approve?: boolean) {
+    const version = ++requestVersion.current;
     setLoading(true);
     setError("");
     setNotice("");
     try {
       if (approve === undefined) await remove(item);
       else await review(item, approve);
+      if (version !== requestVersion.current) return;
       setItems((old) => old.filter((i) => i.id !== item.id));
       setDeleting("");
       setNotice(
@@ -372,11 +374,12 @@ function Board({ staff }: { staff: boolean }) {
               : "Published to the discussion.",
       );
     } catch {
+      if (version !== requestVersion.current) return;
       setError(
         "This action could not be confirmed. Refresh to check its status.",
       );
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }
   function compose(kind: Kind, parent?: Entry) {
@@ -679,8 +682,8 @@ function Board({ staff }: { staff: boolean }) {
           {!loading && !visibleRows.length && rows.length > 0 && (
             <p>
               {t(
-                "No matching loaded items. Try another search.",
-                "कोई मिलता-जुलता परिणाम नहीं। दूसरा शब्द खोजें।",
+                "No matching loaded items. Clear the search, topic or group filter, or load more results.",
+                "कोई मिलता-जुलता परिणाम नहीं। खोज, विषय या समूह फ़िल्टर हटाएँ या और परिणाम लोड करें।",
               )}
             </p>
           )}
