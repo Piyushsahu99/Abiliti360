@@ -154,6 +154,22 @@ try {
   await click("I need additional help");
   await main.getByText("Correct! Additional help.",{exact:true}).waitFor();
   await check("sign practice");
+  await click("Start photo quiz");
+  await main.getByText(/The complete reviewed photo bank is not available yet/).waitFor();
+  await check("unavailable photo bank fallback");
+  await visit("community");
+  const search = main.getByRole("searchbox", {name: "Search sample discussions"});
+  await search.fill("zz-no-such-example");
+  await main.getByRole("heading",{name:"No matching sample posts"}).waitFor();
+  await click("Clear filters");
+  await main.getByText(/Can someone help me plan a step-free route/).waitFor();
+  await p.emulateMedia({reducedMotion:"reduce"});
+  for (const width of [360,390,768,1280]) {
+    await p.setViewportSize({width,height:800});
+    await check("community Chromium viewport "+width);
+  }
+  await p.setViewportSize({width:360,height:800});
+  await p.emulateMedia({reducedMotion:"no-preference"});
   await visit("games?game=safety");
   for (const answer of ["Keep it private","Check the original employer notice","Open the official portal yourself","Keep it private and report pressure"]) {
     await click(answer);
