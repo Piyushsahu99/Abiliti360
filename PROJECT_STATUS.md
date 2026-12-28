@@ -1,6 +1,18 @@
-# Abiliti360 · 27 December 2026
+# Abiliti360 · 28 December 2026
 
 [Public app](https://abiliti360.amplify.app/) · [Production evidence](docs/AWS_DEPLOYMENT.md) · [Test matrix](docs/RELEASE_CHECKS.md) · [Cost tracking](docs/COST_TRACKING.md)
+
+## Phase 62 — public release audit and CI hardening (28 December 2026)
+
+Production baseline: [Phase 61 merge](https://github.com/Piyushsahu99/Abiliti360/commit/690b234757db250ae216b839e03e8705c8166266), Amplify production deployment `5ky0y04v3o` SUCCEEDED. This is the previous verified production release, not a claim that this PR is deployed.
+
+Fresh guest browser audit (direct URLs, waiting for each lazy page's visible H1): **27/27 rendered** without an observed application-error or not-found screen. Routes: dashboard, community, equipment, marketplace, academy, games, opportunities, ai, account, assistance, volunteers, guides, settings, chat, profile, travel, map, education, jobs, learning, mentors, scholarships, events, donate, caregivers, organizations, admin. Home also rendered. Admin showed staff sign-in only; no guest staff records were displayed. This is UI access-gate evidence, not a substitute for an authenticated API authorization test.
+
+- Email sign-in and registration forms rendered; Google button appeared enabled. Real sign-in, verification-email delivery, account deletion and authenticated member/administrator actions were not exercised in this audit.
+- High contrast, 200% text and reduced motion preferences persisted across a fresh route navigation; reset restored Light, 100% and System. These are browser-local preferences, not account-sync proof.
+- Guest dashboard explicitly labels its device-local data; community sample personas remain fictional and cannot be contacted.
+- This PR proposes replacing floating GitHub Actions v4 references in five workflows with full commit pins resolved from the official checkout/setup-node v7 refs, and disabling checkout credential persistence in all five. Existing read-only workflow permissions and test commands stay unchanged. Dependency updates must pass CI and review before merging; no AWS infrastructure changes.
+- Real ISL photos, physical-device and logged-in multi-user tests remain open; external assistive software links are not native integrations.
 
 ## Owner location — deployed (PR #48)
 
