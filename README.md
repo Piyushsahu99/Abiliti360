@@ -23,6 +23,10 @@ The five local tools work independently. A separate Hynes harness uses the US in
 3. Set VITE_HYNES_API to that Endpoint only after the test succeeds and rebuild. Leaving it unset uses the configured Gemini option when available. A failed request keeps the local plan and never forwards a question to another model.
 4. Run `python -B backend/test_hynes.py` for offline SDK simulations and `npm run build && node hynes-tests.mjs` with CHROME_PATH set to Chromium for browser coverage. Neither test establishes live model access.
 
+## Latest verified release (28 December 2026)
+
+[Phase 62](https://github.com/Piyushsahu99/Abiliti360/pull/65) pinned CI actions and disabled persisted checkout credentials; [Phase 63](https://github.com/Piyushsahu99/Abiliti360/pull/66) refreshed eight dependencies. All five CI workflows passed for each release. Amplify production deployment `y9t8te82jx` SUCCEEDED. The public site and 15 service routes rendered, resource filters worked, and the guest staff gate was present. This is smoke-test evidence, not full WCAG certification. Real multi-user testing, partner verification, reviewed ISL photographs and hosted Bedrock remain pending. See [project status](PROJECT_STATUS.md) for details.
+
 ## Try the public demo
 
 No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https://abiliti360.amplify.app/ai) and choose **Kanpur mein wheelchair aur scheme**. Compare the fictional equipment results with a government guide. Then filter [Opportunity Hub](https://abiliti360.amplify.app/opportunities) by **Government index** and **Scholarships**. Save a resource and reload [Saved Resources](https://abiliti360.amplify.app/saved) to see what stays on this device.
@@ -88,7 +92,7 @@ GitHub feeds an **AWS Amplify Gen 3** app in `us-east-1`. Amplify builds the Rea
 
 The **AWS Agent Toolkit** marketplace supplied AWS Core 1.4.0 and its **aws-amplify** skill. The build used the skill's Gen 3 configuration and routing guidance to choose the output folder and SPA fallback. [Installation, checksum and usage evidence](docs/AMPLIFY_SKILL_EVIDENCE.md) connects the original setup to the deployed result.
 
-Hosting, Cognito, AppSync, CloudWatch and DynamoDB charges depend on usage and available allowances. **Observed spending** on 14 December 2026 was $0.00 month to date in AWS Budgets at account level, including a view excluding credits. This reading can lag. The exact plan and an app-specific bill remain unconfirmed. See [cost assumptions and checks](docs/COST_TRACKING.md).
+Hosting, Cognito, AppSync, CloudWatch and DynamoDB charges depend on usage and available allowances. **Observed spending** on 28 December 2026: separate account-wide monthly AWS Budgets views reported $0.00, $0.006 and $0.00 actual spend (not additive). Figures can lag and are not an app-specific bill; the exact plan and promotional credit balance remain unconfirmed. See [cost assumptions and checks](docs/COST_TRACKING.md).
 
 ## Run locally
 
