@@ -15,6 +15,10 @@ INCLUSIVE_SOURCES = {
     "EnAble India vacancies": "https://www.enableindia.org/get-involved/",
     "DEPwD notices": "https://depwd.gov.in/en/whats-new-2/",
     "ATF opportunities": "https://atflabs.org/acceleration-program/",
+    "GiftAbled job fair": "https://jobs.giftabled.org/job-fair/",
+    "Abilities India Expo": "https://abilitiesindiaexpo.com/programs/job-seeker/",
+    "IAAP India conference": "https://iaapchapters.org/india/events/digital-inclusive-tech-india-conference-2027/",
+    "NPTEL accessibility": "https://nptel.ac.in/courses/107106858?semester=jan2027",
 }
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -144,6 +148,101 @@ def parse_inclusive(source, body, today):
     return list(rows.values())
 
 
+# Narrow adapters for individual organiser pages whose dates are published in
+# visible text, not JSON-LD. Never infer dates from the rest of a website.
+class VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.skip = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "template", "noscript", "head"):
+            self.skip.append(tag)
+
+    def handle_endtag(self, tag):
+        if self.skip and tag == self.skip[-1]:
+            self.skip.pop()
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
+MONTH = r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
+DAY = rf"\d{{1,2}}(?:st|nd|rd|th)?\s+(?:{MONTH})\s+20\d{{2}}"
+SEP = r"\s*[–—-]\s*"
+
+
+def written_day(value):
+    value = re.sub(r"(\d)(?:st|nd|rd|th)\b", r"\1", value, flags=re.I)
+    for fmt in ("%d %B %Y", "%d %b %Y"):
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            pass
+    return None
+
+
+def unique_match(pattern, text):
+    # Repeated identical information is fine; conflicting announcements are not.
+    values = set(re.findall(pattern, text, re.I))
+    return next(iter(values)) if len(values) == 1 else None
+
+
+def parse_organiser(name, body, today):
+    page = VisibleText()
+    page.feed(body)
+    page.close()
+    text = " ".join(" ".join(page.parts).split())
+    if re.search(r"\b(?:event|job fair|conference|course|enrolment|registration)\s+(?:is\s+|has been\s+)?(?:cancelled|canceled|postponed|closed)\b", text, re.I):
+        return []
+    start = end = None
+    kind = "event"
+    if name == "GiftAbled job fair":
+        if not re.search(r"Delhi Job Fair", text, re.I) or not re.search(r"Location\s*Delhi\b", text, re.I):
+            raise ValueError("Organiser layout changed")
+        value = unique_match(rf"\bDate\s*({DAY})\s*Time\b", text)
+        start = end = written_day(value) if value else None
+        title, category, area = "GiftAbled Delhi Job Fair", "Job fairs", "Delhi"
+    elif name == "Abilities India Expo":
+        if not re.search(r"Job Fair\s*[–—-]\s*Job Seeker", text, re.I) or not re.search(r"Location:\s*KTPO, Bengaluru", text, re.I):
+            raise ValueError("Organiser layout changed")
+        value = unique_match(rf"Event dates:\s*(\d{{1,2}}){SEP}({DAY})\s*Location:", text)
+        if value:
+            first, last = value
+            start = written_day(first + " " + last.split(" ", 1)[1])
+            end = written_day(last)
+        title, category, area = "Abilities India Expo · Job Fair", "Job fairs", "Bengaluru"
+    elif name == "IAAP India conference":
+        if "Digital Inclusive Tech India Conference 2027" not in text or "Chinchwad, Pune" not in text:
+            raise ValueError("Organiser layout changed")
+        value = unique_match(rf"Date:\s*(?:[A-Za-z]+,\s*)?({DAY})\s*Time:", text)
+        start = end = written_day(value) if value else None
+        title, category, area = "Digital Inclusive Tech India Conference 2027", "Events", "Pune, Maharashtra"
+    elif name == "NPTEL accessibility":
+        if "Digital Accessibility" not in text or "Course timeline" not in text:
+            raise ValueError("Organiser layout changed")
+        value = unique_match(rf"Enrolment window\s*({DAY}){SEP}({DAY})\s*Exam window", text)
+        if value:
+            start, end = map(written_day, value)
+        title, category, area = "Digital Accessibility · January 2027", "Certification", "Online"
+        kind = "enrolment"
+    else:
+        raise ValueError("Unknown organiser adapter")
+    if not start or not end or end < start:
+        raise ValueError("Missing or ambiguous date; retain previous snapshot")
+    if end < today or end > today + timedelta(days=366):
+        return []
+    fee = "unknown"
+    if name == "Abilities India Expo" and re.search(r"no fee to register or to take part in the Job Fair", text, re.I):
+        fee = "free"
+    if name == "NPTEL accessibility" and re.search(r"Enrol for free", text, re.I):
+        fee = "free learning"
+    return [dict(title=title, category=category, area=area, fee=fee, dateKind=kind,
+                 url=INCLUSIVE_SOURCES[name], start=start.isoformat(), end=end.isoformat())]
+
+
 def inclusive_rows(name):
     source = INCLUSIVE_SOURCES[name]
     root = "https://" + urlsplit(source).netloc
@@ -160,4 +259,8 @@ def inclusive_rows(name):
     if not robots.can_fetch(AGENT, source) or delay > 10:
         raise ValueError("Source does not permit bounded crawling")
     time.sleep(delay)
-    return parse_inclusive(source, fetch(source), datetime.now(IST).date())
+    body = fetch(source)
+    today = datetime.now(IST).date()
+    if name in ("GiftAbled job fair", "Abilities India Expo", "IAAP India conference", "NPTEL accessibility"):
+        return parse_organiser(name, body, today)
+    return parse_inclusive(source, body, today)

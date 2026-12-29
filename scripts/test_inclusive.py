@@ -77,5 +77,61 @@ class InclusiveTests(unittest.TestCase):
         self.assertEqual(inclusive.explicit_day("2026-12-28T23:30:00Z"), DAY)
 
 
+# Minimal synthetic fixtures model the public page labels; not live fetch
+# evidence. Data facts were independently checked on the organiser pages.
+FIXTURES = {
+    "GiftAbled job fair": "<h2>Date</h2><p>26th Feb 2027</p><h2>Time</h2><p>10 AM</p><h2>Location</h2><p>Delhi</p><h1>Delhi Job Fair</h1>",
+    "Abilities India Expo": "<h1>Job Fair — Job Seeker</h1><p>Event dates: 12 – 14 April 2027</p><p>Location: KTPO, Bengaluru</p><p>There is no fee to register or to take part in the Job Fair.</p>",
+    "IAAP India conference": "<h1>Digital Inclusive Tech India Conference 2027</h1><p>Date: Saturday, 23 January 2027</p><p>Time: 8 AM</p><p>Chinchwad, Pune</p>",
+    "NPTEL accessibility": "<h1>Digital Accessibility</h1><h2>Course timeline</h2><span>Enrolment window</span><span>14 Dec 2026 – 25 Jan 2027</span><span>Exam window</span><span>24 Apr 2027</span><a>Enrol for free</a>",
+}
+
+
+class OrganiserTests(unittest.TestCase):
+    def test_all_four_source_adapters(self):
+        expected = [
+            ("GiftAbled job fair", "2027-02-26", "2027-02-26", "Delhi", "unknown", "event"),
+            ("Abilities India Expo", "2027-04-12", "2027-04-14", "Bengaluru", "free", "event"),
+            ("IAAP India conference", "2027-01-23", "2027-01-23", "Pune, Maharashtra", "unknown", "event"),
+            ("NPTEL accessibility", "2026-12-14", "2027-01-25", "Online", "free learning", "enrolment"),
+        ]
+        for name, start, end, area, fee, kind in expected:
+            with self.subTest(name=name):
+                row, = inclusive.parse_organiser(name, FIXTURES[name], DAY)
+                self.assertEqual((row["start"], row["end"], row["area"], row["fee"], row["dateKind"]),
+                                 (start, end, area, fee, kind))
+                self.assertEqual(row["url"], inclusive.INCLUSIVE_SOURCES[name])
+
+    def test_expired_and_cancelled(self):
+        for name, body in FIXTURES.items():
+            self.assertEqual(inclusive.parse_organiser(name, body, date(2027, 5, 1)), [])
+            self.assertEqual(inclusive.parse_organiser(name, body + "<p>Registration closed</p>", DAY), [])
+
+    def test_missing_or_hidden_dates_fail(self):
+        for name, body in FIXTURES.items():
+            with self.assertRaises(ValueError):
+                inclusive.parse_organiser(name, "<script>" + body + "</script>", DAY)
+            with self.assertRaises(ValueError):
+                inclusive.parse_organiser(name, body.replace("2027", "next year"), DAY)
+
+    def test_conflicting_dates_fail(self):
+        name = "GiftAbled job fair"
+        with self.assertRaises(ValueError):
+            inclusive.parse_organiser(name, FIXTURES[name] + "<p>Date 27 Feb 2027 Time</p>", DAY)
+
+    def test_fee_not_inferred(self):
+        name = "Abilities India Expo"
+        body = FIXTURES[name].replace("There is no fee to register or to take part in the Job Fair.", "Ask us about prices")
+        row, = inclusive.parse_organiser(name, body, DAY)
+        self.assertEqual(row["fee"], "unknown")
+
+    def test_adapter_respects_robots(self):
+        name = "GiftAbled job fair"
+        with patch.object(inclusive, "fetch", return_value="User-agent: *\nDisallow: /") as fetch:
+            with self.assertRaises(ValueError):
+                inclusive.inclusive_rows(name)
+            self.assertEqual(fetch.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
