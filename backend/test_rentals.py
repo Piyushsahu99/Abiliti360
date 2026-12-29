@@ -85,6 +85,32 @@ class TestRentals(unittest.TestCase):
         self.assertRaises(Rejected, self.call, "owner", "resume")
         self.assertEqual(self.call("guest", "list")["items"], [])
 
+    def test_sale_late_pickup_and_rental_date_guard(self):
+        self.table = Table()
+        self.id = self.call("owner", "create", ownerConfirmed=True, shape="chair", city="Kanpur",
+                            area="Civil Lines", condition="Good", title="Wheelchair", rate=1500,
+                            mode="sale", start="2026-12-14", end="2026-12-16")["item"]["id"]
+        self.call("staff", "publish")
+        self.call("borrower", "request", start="2026-12-15", end="2026-12-15")
+        booking = self.table.item["bookings"][0]["id"]
+        self.call("owner", "approve", booking=booking, pickup="Public library", handoff="pickup")
+        self.assertRaises(Rejected, self.call, "owner", "collect", booking=booking)
+        data = dict(action="collect", id=self.id, booking=booking)
+        self.assertRaises(Rejected, transact, self.table, data, "borrower", False, date(2026,12,17))
+        transact(self.table, data, "owner", False, date(2026,12,17))
+        self.assertEqual(self.table.item["status"], "Sold")
+        self.assertEqual(self.table.item["bookings"][0]["state"], "Completed")
+        self.assertRaises(Rejected, transact, self.table, data, "owner", False, date(2026,12,18))
+
+        self.setUp()
+        self.call("staff", "publish")
+        self.call("borrower", "request", start="2026-12-14", end="2026-12-14")
+        booking = self.table.item["bookings"][0]["id"]
+        self.call("owner", "approve", booking=booking, pickup="Public library", handoff="pickup")
+        self.assertRaises(Rejected, transact, self.table,
+                          dict(action="collect", id=self.id, booking=booking),
+                          "owner", False, date(2026,12,15))
+
     def test_org_name_from_server_not_request(self):
         self.table = Table()
         data = dict(action="create", ownerConfirmed=True, shape="chair", city="Kanpur", area="Civil Lines",
