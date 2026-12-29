@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLang } from "../language";
 import { channels, fromBatches, type Batch } from "./data";
+import { inclusiveSources, readInclusive } from "../hub/inclusive";
+import type { Card } from "../hub/index";
 
 const endpoint = "https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index";
 const boards = {
@@ -15,7 +17,8 @@ function parse(data: Record<string, Snapshot>) {
   const dates: string[] = [];
   const jobs: Record<string, Batch> = {};
   let directory;
-  for (const name of ["DEPwD", ...Object.keys(boards)]) {
+  const inclusive: Card[] = [];
+  for (const name of ["DEPwD", ...Object.keys(boards), ...Object.keys(inclusiveSources)]) {
     const batch = data[name];
     if (
       !batch ||
@@ -26,6 +29,11 @@ function parse(data: Record<string, Snapshot>) {
     const age = Date.now() - batch.checked * 1000;
     if (age < -300000 || age >= 72 * 3600000) continue;
     const date = new Date(batch.checked * 1000).toISOString().slice(0, 10);
+    if (Object.hasOwn(inclusiveSources, name)) {
+      inclusive.push(...readInclusive(name as keyof typeof inclusiveSources, batch.items, date, Date.now()));
+      dates.push(name + " · " + date);
+      continue;
+    }
     const rows = batch.items
       .slice(0, 300)
       .filter(
@@ -59,7 +67,7 @@ function parse(data: Record<string, Snapshot>) {
     dates.push(name + " · " + date);
   }
   const imported = fromBatches(jobs);
-  return { directory, dates, imported, channels: [...base, ...imported] };
+  return { directory, dates, imported, inclusive, channels: [...base, ...imported] };
 }
 const empty = parse({});
 let pending: Promise<typeof empty> | undefined;
@@ -121,7 +129,7 @@ export function IndexStatus({ index }: { index: ReturnType<typeof useIndex> }) {
               t(" jobs", " नौकरियाँ") +
               " · " +
               (index.directory?.items.length ?? 0) +
-              t(" programmes", " योजनाएँ")
+              t(" programmes", " योजनाएँ") + " · " + index.inclusive.length + t(" dated inclusive notices", " दिनांकित समावेशी सूचनाएँ")
             : t("Daily index unavailable", "दैनिक सूची उपलब्ध नहीं है")}
       </summary>
       <p>

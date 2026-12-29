@@ -387,3 +387,30 @@ Review follow-up: photo quiz distractors and order are randomized once per quest
 ### Human-centred home and release workflow (proposed)
 
 The home page includes three clearly labelled example situations for equipment, exam/travel assistance and education or employment. These are not testimonials, user counts or verified outcomes. Existing English/Hindi, keyboard and accessibility settings remain in place. Use one active feature release PR per release batch, consolidate compatible documentation into it, preserve branch history, and merge only after CI and preview checks. Do not delete production deployments or unmerged work; retire only confirmed merged preview aliases after review. Backend changes must be deployed compatibly before dependent frontend changes, and authenticated flows must be tested separately.
+
+## Inclusive events, education and careers discovery
+
+The Opportunity Hub includes source/category filters and shortcuts for dated
+organiser notices and a reviewed disability-sector directory. The directory
+covers workshops, camps, skills, competitions, books, entrepreneurship,
+certification, placement support and government/NGO recruitment. It is a set
+of provider entry points, not a promise of open registration or proof of venue
+accessibility. Existing member-review and fictional listings remain separate.
+
+The proposed extension of the existing trusted-index Lambda reads only five
+fixed public organiser pages (APD, Vision-Aid, EnAble India, DEPwD and
+AssisTech Foundation), observes robots rules, and extracts structured Event or JobPosting
+notices with explicit dates. It does not follow arbitrary links or scrape
+accounts. Same-origin HTTPS links, expiry, cancellation, bounded response
+size and deduplication are checked, then the client independently validates
+records. Pages without supported structured notices may return no results.
+No fees, reservations or accessibility claims are inferred. Verify all details
+with the original organiser before applying or travelling.
+
+Run `npm run test:inclusive` for offline parser checks. The existing
+CloudFormation template generator (`node backend/index-stack.mjs`) includes
+the crawler extension; production needs a reviewed update of the existing
+`abiliti360-trusted-index` stack before dated imports appear. No new persistent
+AWS resources or IAM privileges are defined by this change; extra scheduled
+HTTP requests and DynamoDB reads/writes can affect usage costs. Do not describe
+this extension as deployed until the stack update and live endpoint are checked.

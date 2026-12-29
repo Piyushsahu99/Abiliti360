@@ -39,6 +39,7 @@
     "test:care": "python -B backend/test_caregivers.py && node care-tests.mjs",
     "test:portal": "python -B backend/test_organizations.py && node portal-tests.mjs",
     "test:voice": "node backend/test_identity.cjs && node backend/test_trust.cjs && node voice-tests.mjs",
-    "test:explore": "node explore-tests.mjs"
+    "test:explore": "node explore-tests.mjs",
+    "test:inclusive": "python -B scripts/test_inclusive.py"
   }
 }

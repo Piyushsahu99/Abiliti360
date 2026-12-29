@@ -1,4 +1,5 @@
 import { useIndex, IndexStatus } from "../opportunities/live";
+import { useLang } from "../language";
 import { useCopy } from "../copy";
 import { usePortal, type Org, type Post } from "./portal";
 import { Save } from "../account/store";
@@ -9,6 +10,7 @@ import {
   duplicate,
   key,
   kinds,
+  browseKinds,
   load,
   safe,
   today,
@@ -63,7 +65,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
     browse = !review && !submit;
   const active = rows.filter((r) => r.until >= today(now));
   const index = useIndex(browse);
-  const base = directory(now, index.channels, index.directory);
+  const base = directory(now, index.channels, index.directory, index.inclusive);
   const portal = usePortal(browse);
   const cards: (Card & { org?: Org; post?: Post })[] = [
     ...(portal.board?.rows || [])
@@ -139,6 +141,22 @@ export function Hub({ page, title }: { page: string; title: string }) {
             )}
       </p>
       </div>
+      {browse && (
+        <section className="finder" aria-label={t("Inclusive opportunity shortcuts", "समावेशी अवसर")}>
+          <h2>{t("Step into your next opportunity", "अपने अगले अवसर की ओर बढ़ें")}</h2>
+          <p>{t("Find disability-focused camps, skills, recruitment and innovation programmes from public organiser pages. You deserve access to opportunities, not just information.", "दिव्यांगजन के लिए शिविर, कौशल, भर्ती और नवाचार कार्यक्रम सीधे आयोजकों के पृष्ठों से खोजें। अवसरों तक पहुँच आपका अधिकार है।")}</p>
+          <div className="guideTop">
+            <button type="button" onClick={() => { choose("All"); select("Inclusive index"); search(""); expand(8); }}>
+              {t("Dated organiser notices", "दिनांकित आयोजक सूचनाएँ")}
+            </button>
+            <button type="button" onClick={() => { choose("All"); select("Inclusive directory"); search(""); expand(8); }}>
+              {t("Browse trusted organisations", "विश्वसनीय संस्थाएँ देखें")}
+            </button>
+            <Link to="/events">{t("Events & local camps", "स्थानीय कार्यक्रम और शिविर")}</Link>
+          </div>
+          <small>{t("Provider links are not proof of open registration or confirmed accessibility. No notices found? Check the source calendar.", "स्रोत लिंक खुले पंजीकरण या सुगम्यता की पुष्टि नहीं हैं। सूची खाली हो तो आयोजक का कैलेंडर देखें।")}</small>
+        </section>
+      )}
       {browse && typeof portal.member === "object" && (
         <div className="guideTop">
           <button
@@ -276,7 +294,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                     expand(8);
                   }}
                 >
-                  {["All", ...kinds].map((k) => (
+                  {["All", ...browseKinds].map((k) => (
                     <option key={k}>{k}</option>
                   ))}
                 </select>
@@ -295,6 +313,8 @@ export function Hub({ page, title }: { page: string; title: string }) {
                     ...(portal.board ? ["Member organizations"] : []),
                     "Government index",
                     "Jobs index",
+                    "Inclusive index",
+                    "Inclusive directory",
                     "Directory",
                     "Local demo",
                     "Fictional event",

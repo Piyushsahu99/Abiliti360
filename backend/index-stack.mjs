@@ -7,6 +7,8 @@ const code =
     .replace("from jobs import AGENT, NOW, fetch", "")
     .split("def refresh():")[0] +
   "\n" +
+  read("../scripts/inclusive.py").replace("from jobs import AGENT, fetch", "") +
+  "\n" +
   read("indexer.py");
 const ref = (Ref) => ({ Ref }),
   arn = (n) => ({ "Fn::GetAtt": [n, "Arn"] }),
