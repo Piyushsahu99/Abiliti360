@@ -45,6 +45,7 @@ function Listing({ item }: { item: Card }) {
 export function Hub({ page, title }: { page: string; title: string }) {
   const copy = useCopy();
 
+  const { t } = useLang();
   const [{ rows, failed }, set] = useState(load);
   const [message, say] = useState("");
   const [now, clock] = useState(Date.now);
