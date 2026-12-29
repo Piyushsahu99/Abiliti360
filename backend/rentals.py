@@ -233,7 +233,9 @@ def change(item, data, sub, staff, today):
             if sale: item["status"] = "Sold"
         elif action == "collect":
             check(b.get("handoff", "pickup") == "pickup")
-            check(own and state == "Approved" and b["start"] <= today.isoformat() <= b["end"])
+            # A one-time sale can complete after the agreed day; rentals keep their original date guard.
+            check(own and state == "Approved" and b["start"] <= today.isoformat()
+                  and (sale or today.isoformat() <= b["end"]))
             check(not any(x["state"] in ("Collected", "Return requested") for x in bookings),
                   "Confirm return of the previous rental first.")
             b["state"] = "Completed" if sale else "Collected"
