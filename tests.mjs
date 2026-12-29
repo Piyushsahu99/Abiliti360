@@ -181,6 +181,35 @@ try {
     await p.getByLabel("Opportunity category").selectOption("Scholarships");
     await p.getByText("Scholarship", { exact: true }).waitFor();
     await p.getByText("Clear filters").click();
+    await p.getByRole("button", { name: "Browse trusted organisations" }).click();
+    await p.getByLabel("Opportunity category").selectOption("Workshops");
+    await p.getByText("Indian Sign Language training", { exact: true }).waitFor();
+    await p.getByText("Clear filters").click();
+    if (width === 1440) {
+      const indexUrl = "https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index";
+      const future = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+      const notice = { title: "Fixture accessibility workshop", category: "Workshops",
+        start: future, end: future, url: "https://yestoaccess.in/events/fixture/" };
+      await p.route(indexUrl, route => route.fulfill({
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        json: { "APD events": { checked: Math.floor(Date.now()/1000), items: [
+          notice, notice, { ...notice, title: "Unsafe fixture", url: "https://example.org/fixture" },
+          { ...notice, title: "Expired fixture", start: "2020-01-01", end: "2020-01-01",
+            url: "https://yestoaccess.in/events/expired/" }
+        ] } }
+      }));
+      await p.reload();
+      await p.getByRole("button", { name: "Dated organiser notices" }).click();
+      await p.getByText(notice.title, { exact: true }).waitFor();
+      assert.equal(await p.locator(".hub article").count(), 1);
+      assert.equal(await p.getByText("Unsafe fixture").count(), 0);
+      assert.equal(await p.getByText("Expired fixture").count(), 0);
+      await check("inclusive-index-" + width);
+      await p.unroute(indexUrl);
+      await p.reload();
+    }
+    await p.getByText("Clear filters").click();
     await check("hub" + width);
     await p.getByText("Submit an opportunity").click();
     const fillPost = async () => {

@@ -7,6 +7,8 @@ const code =
     .replace("from jobs import AGENT, NOW, fetch", "")
     .split("def refresh():")[0] +
   "\n" +
+  read("../scripts/inclusive.py").replace("from jobs import AGENT, fetch", "") +
+  "\n" +
   read("indexer.py");
 const ref = (Ref) => ({ Ref }),
   arn = (n) => ({ "Fn::GetAtt": [n, "Arn"] }),
@@ -56,7 +58,7 @@ const Resources = {
   Service: res("Lambda::Function", {
     Runtime: "python3.13",
     Handler: "index.handler",
-    Timeout: 65,
+    Timeout: 120,
     MemorySize: 256,
     Role: arn("Role"),
     Environment: { Variables: { TABLE: ref("Snapshots") } },
@@ -112,6 +114,8 @@ const Resources = {
 };
 console.log(
   JSON.stringify({
+    Description: "Public opportunity index using fixed organiser sources and scheduled bounded refreshes",
+    Metadata: { AWSToolsMetrics: { AWSAgentToolkit: "aws-cloudformation@3" }, "com.aws.cloudformation.Context": { ref: [{ at: "README.md", has: "Public index source and deployment constraints" }] } },
     Resources,
     Outputs: { Endpoint: { Value: sub("${Api.ApiEndpoint}/index") } },
   }),

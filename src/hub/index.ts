@@ -1,3 +1,4 @@
+import { inclusiveDirectory, inclusiveKinds, reviewedNotices } from "./inclusive";
 import fallback from "./programmes.json";
 import { channels as original, inFeed } from "../opportunities/data";
 import { paths } from "../learning/catalog";
@@ -14,6 +15,7 @@ export const kinds = [
   "Campaigns",
   "Jobs",
 ];
+export const browseKinds = [...kinds, ...inclusiveKinds];
 export type Card = {
   title: string;
   category: string;
@@ -21,6 +23,7 @@ export type Card = {
   details: string;
   url: string;
   source: string;
+  endsOn?: string;
 };
 export type Submission = Card & {
   id: string;
@@ -88,6 +91,7 @@ export function directory(
   now: number,
   channels = original,
   programmes = fallback,
+  inclusive: Card[] = [],
 ) {
   const cards: Card[] = [];
   function add(
@@ -101,6 +105,11 @@ export function directory(
     if (!cards.some((c) => c.url === url))
       cards.push({ title, provider, category, url, details, source });
   }
+  for (const r of [...inclusive, ...reviewedNotices].filter((x) => x.endsOn && x.endsOn >= today(now))) {
+    if (!cards.some((c) => c.url === r.url)) cards.push(r);
+  }
+  for (const r of inclusiveDirectory)
+    add(r.category, r.title, r.provider, r.url, r.details, r.source);
   for (const p of programmes.items) {
     const type = p.url.includes("scholarship")
       ? "Scholarships"
@@ -192,7 +201,7 @@ export function directory(
       );
   }
   // Show one source per topic before the longer lists of jobs and schemes.
-  const first = kinds
+  const first = browseKinds
     .map((k) => cards.find((c) => c.category === k))
     .filter((c): c is Card => !!c);
   return [...first, ...cards.filter((c) => !first.includes(c))];

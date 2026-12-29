@@ -3,7 +3,7 @@ import boto3
 import os
 
 table = boto3.resource("dynamodb").Table(os.environ["TABLE"])
-sources = [*BOARDS, "DEPwD"]
+sources = [*BOARDS, "DEPwD", *INCLUSIVE_SOURCES]
 
 
 def refresh_one(source):
@@ -11,11 +11,13 @@ def refresh_one(source):
         now = int(time.time())
         if source == "DEPwD":
             rows = programme_rows()
+        elif source in INCLUSIVE_SOURCES:
+            rows = inclusive_rows(source)
         else:
             rows = collect(source)["items"]
         rows = [r for r in rows if 0 < len(r["title"]) <= 180 and len(r["url"]) <= 300
                 and not re.search(r'[<>\x00-\x1f\u202a-\u202e]', r["title"] + r.get("area", ""))]
-        if not rows:
+        if not rows and source not in INCLUSIVE_SOURCES:
             raise ValueError("No valid items")
         payload = json.dumps(rows[:300], ensure_ascii=False)
         if len(payload.encode()) > 380000:
@@ -26,10 +28,17 @@ def refresh_one(source):
         return source, type(error).__name__
 
 
+def refresh_group(group):
+    return [refresh_one(source) for source in group]
+
+
 def handler(event, context):
     if event == {"task": "refresh"}:
-        with ThreadPoolExecutor(max_workers=4) as workers:
-            return dict(workers.map(refresh_one, sources))
+        # The two DEPwD sources share a host, so fetch them serially.
+        groups = [[source] for source in sources if source not in ("DEPwD", "DEPwD notices")]
+        groups.append(["DEPwD", "DEPwD notices"])
+        with ThreadPoolExecutor(max_workers=len(groups)) as workers:
+            return dict(row for group in workers.map(refresh_group, groups) for row in group)
     if event.get("routeKey") != "GET /index":
         return {"statusCode": 404}
     batches = {}
