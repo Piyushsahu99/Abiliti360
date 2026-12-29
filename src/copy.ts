@@ -364,6 +364,8 @@ const messages: Record<string, string> = {
   "Public pickup point and time": "सार्वजनिक स्थान और मिलने का समय",
   "Only the approved borrower sees this. Use a public place and agree on a return time. Overlapping pending requests will be declined.":
     "केवल स्वीकृत उधारकर्ता यह देखेगा। सार्वजनिक स्थान और वापसी का समय तय करें। समान तारीखों के अन्य लंबित अनुरोध अस्वीकृत होंगे।",
+  "Only the approved borrower sees this. Use a public place and agree on the handover; for rentals, agree on a return time. Conflicting pending requests will be declined.":
+    "केवल स्वीकृत उधारकर्ता यह देखेगा। सार्वजनिक स्थान पर उपकरण सौंपने का समय तय करें; किराये के लिए वापसी का समय भी तय करें। टकराने वाले लंबित अनुरोध अस्वीकार होंगे।",
   "Choose up to 30 days within": "अधिकतम 30 दिन चुनें",
   ". Both dates count. Pickup only.": "। दोनों दिन शामिल हैं। स्वयं लें।",
   "Already booked on these dates. Choose another range.":
@@ -382,6 +384,8 @@ const messages: Record<string, string> = {
   "Assistive equipment": "सहायक उपकरण",
   "Borrow near you or lend an item to someone in your community.":
     "पास में उपकरण उधार लें या समुदाय के किसी सदस्य को दें।",
+  "Find rentals, free loans and member resale listings near you.":
+    "अपने पास किराये, मुफ़्त उधार और सदस्यों के पुनर्विक्रय के उपकरण खोजें।",
   "List equipment": "उपकरण जोड़ें",
   "Pickup only. Check condition and suitability before accepting. No online payments or delivery.":
     "उपकरण स्वयं लें। स्वीकार करने से पहले स्थिति और उपयुक्तता जाँचें। ऑनलाइन भुगतान या डिलीवरी नहीं है।",

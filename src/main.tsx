@@ -150,14 +150,14 @@ function Landing({
               )}
             </span>
             <h1>
-              {t("Everyday support,", "हर दिन का साथ,")}
+              {t("Your goals.", "आपके सपने।")}
               <br />
-              <em>{t("your way.", "आपके तरीके से।")}</em>
+              <em>{t("Fewer barriers.", "कम रुकावटें।")}</em>
             </h1>
             <p>
               {t(
-                "Abiliti360 helps people with disabilities and their families find equipment, local support and opportunities to learn and work.",
-                "Abiliti360 दिव्यांगजनों और उनके परिवारों को उपकरण, स्थानीय सहायता, पढ़ाई और रोज़गार के अवसर खोजने में मदद करता है।",
+                "Getting to class, applying for a job or finding a suitable wheelchair should not depend on navigating dozens of websites. Abiliti360 brings practical support together, so you can decide your next step.",
+                "कक्षा तक पहुँचना, नौकरी के लिए आवेदन करना या सही व्हीलचेयर ढूँढना दर्जनों वेबसाइटों पर निर्भर नहीं होना चाहिए। Abiliti360 ज़रूरी सहायता एक जगह लाता है, ताकि अगला कदम आप खुद चुन सकें।",
               )}
             </p>
             <div className="actions">
@@ -238,6 +238,27 @@ function Landing({
               ))}
             </div>
           </details>
+        </section>
+        <section className="homeJourneys" aria-labelledby="journeys-title">
+          <div className="journeyIntro">
+            <h2 id="journeys-title">{t("Behind every search is a real need.", "हर खोज के पीछे एक असली ज़रूरत है।")}</h2>
+            <p>{t("These are example situations, not user testimonials. Choose the next step that fits your life.", "ये उदाहरण हैं, वास्तविक उपयोगकर्ताओं की गवाही नहीं। अपनी ज़रूरत के अनुसार अगला कदम चुनें।")}</p>
+          </div>
+          <div className="journeyGrid">
+            {([
+              ["equipment", "An accessible way to move", "आवागमन का सुलभ रास्ता", "A wheelchair or walking aid may make a college visit, appointment or daily outing easier. Explore borrowing, lending and suitable equipment.", "व्हीलचेयर या चलने में मदद करने वाला उपकरण कॉलेज, अपॉइंटमेंट या रोज़ के काम आसान बना सकता है। उपकरण और उधार के विकल्प देखें।", "Find equipment", "उपकरण खोजें"],
+              ["assistance", "An exam, not another obstacle", "परीक्षा, कोई और बाधा नहीं", "Finding a scribe or planning support can take time. Start a request and check availability before your exam or journey.", "लेखक या यात्रा सहायता ढूँढने में समय लग सकता है। परीक्षा या यात्रा से पहले अनुरोध करें और उपलब्धता जाँचें।", "Plan assistance", "सहायता की योजना बनाएँ"],
+              ["match", "A chance to learn and work", "पढ़ने और काम का अवसर", "Accessibility needs should not stop someone from discovering scholarships, learning resources and jobs. Find a starting point and check eligibility at the source.", "सुलभता की ज़रूरत छात्रवृत्ति, सीखने और नौकरी के अवसर ढूँढने में बाधा नहीं बननी चाहिए। अवसर खोजें और पात्रता मूल स्रोत पर जाँचें।", "Explore opportunities", "अवसर खोजें"],
+            ] as const).map(([id, en, hi, body, hBody, action, hAction]) => {
+              const Icon = findItem(id)![2];
+              return <article key={id} className="journeyCard">
+                <span className="homeTile" aria-hidden="true"><Icon size={26} /></span>
+                <h3>{t(en, hi)}</h3>
+                <p>{t(body, hBody)}</p>
+                <Link className="homeText" to={"/" + id}>{t(action, hAction)} <ArrowRight size={18} aria-hidden /></Link>
+              </article>;
+            })}
+          </div>
         </section>
         <section className="lifeFeature">
           <div>

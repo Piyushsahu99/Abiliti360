@@ -74,13 +74,15 @@ function ListingForm({
   const { t } = useLang();
 
   const item = editor.action === "create" ? null : editor.item;
+  const [mode, setMode] = useState<"rent" | "sale">("rent");
+  const sale = item?.mode === "sale";
   const min = item && item.start > today() ? item.start : today();
   const initial =
     editor.action === "request" && editor.date ? editor.date : min;
   const [start, setStart] = useState(initial),
     [end, setEnd] = useState(initial);
   const length = days({ start, end });
-  const conflict = item?.reserved.some((d) => start <= d.end && end >= d.start);
+  const conflict = item?.reserved.some((d) => sale || (start <= d.end && end >= d.start));
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.currentTarget));
@@ -96,8 +98,9 @@ function ListingForm({
         booking: editor.booking.id,
         pickup: fields.pickup,
         handoff: fields.handoff,
+        courier: fields.courier,
       });
-    else save({ id: editor.item.id, start, end });
+    else save({ id: editor.item.id, start, end: sale ? start : end, preference: fields.preference });
   }
   return (
     <form className="rental-form panel" onSubmit={submit}>
@@ -106,12 +109,12 @@ function ListingForm({
           ? copy("List equipment")
           : editor.action === "approve"
             ? copy("Approve pickup")
-            : copy("Request equipment")}
+            : sale ? "Request to buy" : copy("Request equipment")}
       </h2>
       {item && (
         <p>
           {item.title} · {item.area}, {item.city} ·{" "}
-          {item.rate ? amount(item.rate) + " per day" : copy("Free")}
+          {item.rate ? amount(item.rate) + (sale ? " total" : " per day") : copy("Free")}
         </p>
       )}
       <fieldset disabled={busy}>
@@ -130,6 +133,12 @@ function ListingForm({
                 maxLength={80}
                 required
               />
+            </label>
+            <label>Listing type
+              <select name="mode" value={mode} onChange={e => setMode(e.target.value as "rent" | "sale")}>
+                <option value="rent">Rent / free lending</option>
+                <option value="sale">Resale / give away permanently</option>
+              </select>
             </label>
             <PhotoInput />
             <p>
@@ -175,13 +184,13 @@ function ListingForm({
               </label>
             </div>
             <label>
-              {copy("Daily price in ₹ (0 for free)")}
+              {mode === "sale" ? "Total resale price in ₹ (0 for giveaway)" : copy("Daily price in ₹ (0 for free)")}
               <input
                 type="number"
                 name="rate"
                 required
                 min={0}
-                max={10000}
+                max={mode === "sale" ? 100000 : 10000}
                 defaultValue={0}
               />
             </label>
@@ -191,15 +200,24 @@ function ListingForm({
           <>
             <p>
               {range(editor.booking)} {copy("· Total")}{" "}
-              {amount(editor.item.rate * days(editor.booking))}
+              {amount(editor.item.rate * (sale ? 1 : days(editor.booking)))}
             </p>
             <label>
               Handoff method
-              <select name="handoff">
+              <select name="handoff" defaultValue={editor.booking.preference || "pickup"}>
                 <option value="pickup">Pickup</option>
                 <option value="delivery">Owner-arranged delivery</option>
               </select>
             </label>
+            <label>Delivery provider (only when delivery is selected)
+              <select name="courier">
+                <option value="owner">Owner delivers personally</option>
+                <option value="porter">Porter (book separately)</option>
+                <option value="uber">Uber Parcel (book separately)</option>
+                <option value="other">Other courier (book separately)</option>
+              </select>
+            </label>
+            <CourierOptions />
             <p>
               Agree on a public handoff point. No courier or payment is booked
               by Abiliti360.
@@ -215,7 +233,7 @@ function ListingForm({
             </label>
             <p>
               {copy(
-                "Only the approved borrower sees this. Use a public place and agree on a return time. Overlapping pending requests will be declined.",
+                "Only the approved borrower sees this. Use a public place and agree on the handover; for rentals, agree on a return time. Conflicting pending requests will be declined.",
               )}
             </p>
           </>
@@ -223,7 +241,7 @@ function ListingForm({
           <>
             <div className="rent-pair">
               <label>
-                {item ? copy("Start date") : copy("Available from")}
+                {sale ? "Handover date" : item ? copy("Start date") : copy("Available from")}
                 <input
                   name="start"
                   type="date"
@@ -233,11 +251,11 @@ function ListingForm({
                   required
                   onChange={(e) => {
                     setStart(e.target.value);
-                    if (end < e.target.value) setEnd(e.target.value);
+                    if (sale || end < e.target.value) setEnd(e.target.value);
                   }}
                 />
               </label>
-              <label>
+              {!sale && <label>
                 {item ? copy("End date") : copy("Available until")}
                 <input
                   name="end"
@@ -248,14 +266,16 @@ function ListingForm({
                   required
                   onChange={(e) => setEnd(e.target.value)}
                 />
-              </label>
+              </label>}
             </div>
             {item ? (
               <>
                 <p>
-                  {copy("Choose up to 30 days within")} {range(item)}
-                  {copy(". Both dates count. Pickup only.")}
+                  {sale ? "Choose a handover day within" : copy("Choose up to 30 days within")} {range(item)}. Confirm handover with the owner.
                 </p>
+                <label>Preferred handover
+                  <select name="preference"><option value="pickup">Pickup</option><option value="delivery">Request delivery (owner confirms)</option></select>
+                </label>
                 {conflict ? (
                   <p role="alert">
                     {copy(
@@ -268,7 +288,7 @@ function ListingForm({
                   length > 0 && (
                     <strong>
                       {length} {length === 1 ? copy("day") : copy("days")}{" "}
-                      {copy("· Total")} {amount(length * item.rate)}
+                      {copy("· Total")} {amount((sale ? 1 : length) * item.rate)}
                     </strong>
                   )
                 )}
@@ -292,7 +312,7 @@ function ListingForm({
           <label className="check stockCheck">
             <input type="checkbox" name="ownerConfirmed" required />
             {t(
-              "I have this real item and permission to lend it on these dates. The condition and daily price are accurate.",
+              "I have this real item and permission to offer it on these dates. The condition and price are accurate.",
               "यह वास्तविक उपकरण मेरे पास है और इन तारीखों पर इसे देने की अनुमति है। स्थिति और रोज़ का किराया सही हैं।",
             )}
           </label>
@@ -552,6 +572,13 @@ function DeliveryLocation({ item, booking }: { item: Item; booking: Booking }) {
   );
 }
 
+function CourierOptions() {
+  return <div className="courier-options">
+    <p>Check coverage, package limits, equipment suitability and the complete fee directly with the provider. No automatic booking or live courier GPS is connected. Never send a person's location without consent.</p>
+    <div className="actions"><a href="https://porter.in/" target="_blank" rel="noreferrer">Open Porter</a><a href="https://www.uber.com/in/en/item-delivery/" target="_blank" rel="noreferrer">Open Uber Parcel</a></div>
+  </div>;
+}
+
 function Marketplace({ staff }: { staff: boolean }) {
   const copy = useCopy();
   const { t } = useLang();
@@ -612,6 +639,7 @@ function Marketplace({ staff }: { staff: boolean }) {
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
   }
+  const [listingMode, setListingMode] = useState("all");
   const [query, setQuery] = useState(""),
     [order, sortBy] = useState("default"),
     [category, setCategory] = useState(""),
@@ -688,12 +716,13 @@ function Marketplace({ staff }: { staff: boolean }) {
       i.end >= day &&
       (!donated || i.charity === true) &&
       (!category || i.shape === category) &&
+      (listingMode === "all" || (i.mode || "rent") === listingMode) &&
       (!free || !i.rate) &&
       (!date ||
         (i.start <= date &&
           date <= i.end &&
-          !i.reserved.some((r) => r.start <= date && date <= r.end))) &&
-      matchesQuery(i.shape, i.title, i.city, i.area, categories[i.shape])
+          !i.reserved.some((r) => i.mode === "sale" || (r.start <= date && date <= r.end)))) &&
+      matchesQuery(i.shape, i.title, i.city, i.area, categories[i.shape], i.organizationName || "")
     );
   });
   if (view === "Browse" && order === "price")
@@ -728,8 +757,9 @@ function Marketplace({ staff }: { staff: boolean }) {
           <span className="badge">{b.state}</span>
         </div>
         <p>
-          {range(b)} · {amount(days(b) * i.rate)}
+          {range(b)} · {amount((i.mode === "sale" ? 1 : days(b)) * i.rate)}
         </p>
+        {b.state === "Pending" && <p>Preferred handover: {b.preference === "delivery" ? "Delivery" : "Pickup"}</p>}
         {b.pickup && (
           <p>
             {copy("Pickup ·")} {b.pickup}
@@ -738,6 +768,8 @@ function Marketplace({ staff }: { staff: boolean }) {
         {b.handoff === "delivery" && (
           <section aria-label="Delivery tracking">
             <h3>Delivery status</h3>
+            <p>{b.courier === "porter" ? "Porter" : b.courier === "uber" ? "Uber Parcel" : b.courier === "other" ? "External courier" : "Owner delivery"}</p>
+            {b.courier && b.courier !== "owner" && <CourierOptions />}
             <ol>
               {["Preparing", "Dispatched", "Received"].map((step, n) => (
                 <li
@@ -756,7 +788,7 @@ function Marketplace({ staff }: { staff: boolean }) {
             <p>
               Updated by the owner and recipient; not a courier integration.
             </p>
-            {b.state === "Approved" && b.deliveryStatus === "Dispatched" && (
+            {b.state === "Approved" && b.deliveryStatus === "Dispatched" && (!b.courier || b.courier === "owner") && (
               <DeliveryLocation item={i} booking={b} />
             )}
           </section>
@@ -797,7 +829,7 @@ function Marketplace({ staff }: { staff: boolean }) {
             b.state === "Approved" &&
             b.handoff !== "delivery" &&
             b.start <= today() &&
-            b.end >= today() &&
+            (i.mode === "sale" || b.end >= today()) &&
             button(i, "collect", "Mark collected", b)}
           {i.mine &&
             b.state === "Approved" &&
@@ -828,7 +860,7 @@ function Marketplace({ staff }: { staff: boolean }) {
           <h1>{copy("Assistive equipment")}</h1>
           <p>
             {copy(
-              "Borrow near you or lend an item to someone in your community.",
+              "Find rentals, free loans and member resale listings near you.",
             )}
           </p>
         </div>
@@ -854,6 +886,11 @@ function Marketplace({ staff }: { staff: boolean }) {
         </p>
       )}
       <EquipmentLinks />
+      <div className="equipment-journeys">
+        <Link to="/organizations"><strong>For institutes & hospitals</strong><span>Register your organization, then list only surplus equipment.</span></Link>
+        <Link to="/marketplace"><strong>New products</strong><span>Compare assistive products from external providers.</span></Link>
+        <Link to="/donate"><strong>Donate equipment</strong><span>Give unused equipment a second life.</span></Link>
+      </div>
       <p className="rent-note">
         {copy(
           "Pickup or owner-arranged delivery. Check condition and suitability before accepting. No online payments or courier booking.",
@@ -907,6 +944,16 @@ function Marketplace({ staff }: { staff: boolean }) {
                 <span role="status">({visible.length})</span>
               )}
             </label>
+          )}
+          {view === "Browse" && (
+            <div className="equipment-shelves">
+              <div className="equipment-mode" role="group" aria-label="Listing type">
+                {([["all","All equipment"],["rent","Rent or borrow"],["sale","Resale"]] as const).map(([key,label]) => <button type="button" key={key} aria-pressed={listingMode===key} onClick={()=>setListingMode(key)}>{label}</button>)}
+              </div>
+              <div className="equipment-categories" role="group" aria-label="Quick categories">
+                {(["chair","cane","walker","crutch","power","lumbar","neck","knee","commode","braille"] as const).map(key => <button type="button" aria-pressed={category===key} key={key} onClick={()=>setCategory(category===key?"":key)}><Art item={{shape:key}}/><span>{categories[key]}</span></button>)}
+              </div>
+            </div>
           )}
           {view === "Browse" && (
             <div className="filters">
@@ -964,7 +1011,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                         {t("Default order", "सामान्य क्रम")}
                       </option>
                       <option value="price">
-                        {t("Lowest daily price first", "सबसे कम किराया पहले")}
+                        {t("Lowest listed price first (check unit)", "सबसे कम सूचीबद्ध मूल्य पहले (इकाई देखें)")}
                       </option>
                       <option value="ending">
                         {t("Ending soonest", "जल्द समाप्त होने वाले पहले")}
@@ -984,6 +1031,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   className="reset"
                   onClick={() => {
                     setDate("");
+                    setListingMode("all");
                     setFree(false);
                     sortBy("default");
                     showDonated(false);
@@ -1044,11 +1092,11 @@ function Marketplace({ staff }: { staff: boolean }) {
               <div className="summary">
                 <div className="row">
                   <span className="badge">
-                    {i.charity ? "Donated · Free" : i.status}
+                    {i.charity ? "Donated · Free" : i.mode === "sale" ? "Resale · " + i.status : i.status}
                   </span>
                   <strong>
                     {amount(i.rate)}
-                    {i.rate ? copy("/day") : ""}
+                    {i.rate ? (i.mode === "sale" ? " total" : copy("/day")) : ""}
                   </strong>
                 </div>
                 <h2 id={"equipment-" + i.id}>{i.title}</h2>
@@ -1065,7 +1113,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                 {view === "My listings" &&
                   i.mine &&
                   i.end >= day &&
-                  i.status !== "Rejected" &&
+                  i.status !== "Rejected" && i.status !== "Sold" &&
                   i.confirmedOn !== today() &&
                   button(
                     i,
@@ -1077,6 +1125,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   )}
                 <p>
                   {categories[i.shape]} · {i.condition}
+                  {i.organizationName && <span> · Organization at listing: {i.organizationName}</span>}
                 </p>
                 <p>
                   <MapPin size={16} />
@@ -1103,7 +1152,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                       aria-describedby={"equipment-" + i.id}
                       onClick={() => edit({ action: "request", item: i, date })}
                     >
-                      {copy("Request dates")} <ArrowRight size={17} />
+                      {i.mode === "sale" ? "Request to buy" : copy("Request dates")} <ArrowRight size={17} />
                     </button>
                   ))}
                 {view === "My listings" &&
@@ -1177,6 +1226,11 @@ export default function Rentals() {
             )}
           </p>
         )}
+        <div className="equipment-journeys">
+          <Link to="/account"><strong>Member marketplace</strong><span>Sign in to request rentals and resale equipment.</span></Link>
+          <Link to="/organizations"><strong>Institutes and hospitals</strong><span>Apply to share surplus equipment.</span></Link>
+          <Link to="/marketplace"><strong>Assistive product directory</strong><span>Find walking aids, braces, wheelchairs and more.</span></Link>
+        </div>
         <Equipment />
       </>
     );

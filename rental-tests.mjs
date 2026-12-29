@@ -336,9 +336,48 @@ try {
   await borrower.field("Search products or brands", "ALIMCO");
   await borrower.show("ALIMCO");
   await borrower.check();
+  // Member resale: simulated data only; no sale or courier booking is sent.
+  row = null;
+  await owner.p.goto(base + "equipment");
+  await owner.click("List equipment");
+  await owner.field("Listing title", "Test resale wheelchair");
+  await owner.p.getByLabel("Listing type").selectOption("sale");
+  await owner.field("City", "Kanpur");
+  await owner.field("Neighbourhood", "Civil Lines");
+  await owner.field("Total resale price in ₹ (0 for giveaway)", "1500");
+  await owner.p.getByLabel(/I have this real item/).check();
+  await owner.click("Submit listing");
+  await owner.show("Resale · In review");
+  await staff.p.goto(base + "equipment");
+  await staff.click("Review queue");
+  await staff.click("Publish");
+  await staff.show("Listing published.");
+  await borrower.p.goto(base + "equipment");
+  await borrower.click("Rent or borrow");
+  assert.equal(await borrower.p.getByText("Test resale wheelchair", {exact:true}).count(), 0);
+  await borrower.click("Resale");
+  await borrower.show("Test resale wheelchair");
+  await borrower.click("Request to buy");
+  await borrower.p.getByLabel("Preferred handover").selectOption("delivery");
+  await borrower.click("Send request");
+  await borrower.show("Request sent. The owner can now review your dates.");
+  await owner.click("Refresh");
+  await owner.click("Approve");
+  await owner.p.getByLabel("Delivery provider (only when delivery is selected)").selectOption("porter");
+  await owner.field("Public pickup point and time", "Public library at noon");
+  await owner.click("Confirm approval");
+  await owner.click("Mark dispatched");
+  await borrower.click("Refresh");
+  await borrower.show("Porter");
+  assert.equal(await borrower.p.getByRole("button", {name:"Check owner location"}).count(),0);
+  await borrower.click("Confirm delivery received");
+  await borrower.show("Completed");
+  assert.equal(row.status,"Sold");
+  assert.equal(await borrower.p.getByRole("button", {name:"Request return"}).count(),0);
+  await borrower.check();
   assert.deepEqual(errors, []);
   console.log(
-    "Three simulated accounts passed the full rental flow and three accessibility scans.",
+    "Three simulated accounts passed rental, resale, donation and product flows with accessibility checks.",
   );
 } finally {
   await browser.close();

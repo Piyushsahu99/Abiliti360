@@ -383,8 +383,8 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                 <Verification key={cleanupVersion} />
                 <Link to="/profile">
                   {t(
-                    "Manage your separate DigiLocker identity badge",
-                    "अपना अलग डिजिलॉकर पहचान बैज देखें",
+                    "Manage profile verification and badge visibility",
+                    "प्रोफ़ाइल सत्यापन और बैज देखें",
                   )}
                 </Link>
               </div>

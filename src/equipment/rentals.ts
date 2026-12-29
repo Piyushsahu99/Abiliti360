@@ -43,8 +43,11 @@ export type Booking = Dates & {
     | "Declined"
     | "Collected"
     | "Return requested"
-    | "Returned";
+    | "Returned"
+    | "Completed";
   pickup?: string;
+  preference?: "pickup" | "delivery";
+  courier?: "owner" | "porter" | "uber" | "other";
   handoff?: "pickup" | "delivery";
   deliveryStatus?: "Preparing" | "Dispatched" | "Received";
   dispatchedAt?: string;
@@ -60,8 +63,10 @@ export type Item = Dates & {
   area: string;
   shape: keyof typeof categories;
   rate: number;
+  mode?: "rent" | "sale";
+  organizationName?: string;
   condition: string;
-  status: "In review" | "Listed" | "Paused" | "Rejected";
+  status: "In review" | "Listed" | "Paused" | "Rejected" | "Sold";
   mine: boolean;
   bookings: Booking[];
   reserved: Dates[];

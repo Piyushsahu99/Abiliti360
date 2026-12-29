@@ -164,3 +164,28 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Compact, original store navigation with accessible category cards. */
+.equipment-journeys, .equipment-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem;
+  margin: 1rem 0;
+}
+.equipment-journeys a {
+  display: grid; gap: .35rem; padding: 1rem; border: 1px solid var(--line);
+  border-radius: 1rem; background: var(--bg); color: var(--ink); text-decoration: none;
+}
+.equipment-journeys a strong { color: var(--accent); text-decoration: underline; }
+.equipment-mode { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.equipment-mode button, .equipment-categories button {
+  color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: .9rem;
+  min-height: 44px; white-space: normal;
+}
+.equipment-mode button[aria-pressed="true"], .equipment-categories button[aria-pressed="true"] {
+  outline: 3px solid var(--accent); outline-offset: -3px; font-weight: 700;
+}
+.equipment-categories button { display: flex; flex-direction: column; gap: .5rem; align-items: center; padding: .6rem; }
+.equipment-categories .eqImage { width: 100%; height: 6rem; min-height: 0; }
+.equipment-categories .eqImage img { width: 100%; height: 100%; object-fit: contain; }
+.courier-options { border: 1px solid var(--line); border-radius: .8rem; padding: .8rem; margin-block: .6rem; }

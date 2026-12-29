@@ -27,7 +27,6 @@ if (callback) {
 export function Trust() {
   const { t } = useLang();
   const [state, set] = useState<Status>();
-  const [agree, consent] = useState(false);
   const [sharePwd, setSharePwd] = useState(false);
   const [busy, lock] = useState(true);
   const [error, fail] = useState(false);
@@ -35,22 +34,6 @@ export function Trust() {
     lock(true);
     fail(false);
     try {
-      if (action === "trustStart") {
-        const { url } = await platformCall(action, undefined, {
-          consent: agree,
-        });
-        const u = new URL(url);
-        const nonce = u.searchParams.get("state");
-        if (
-          u.origin !== "https://digilocker.meripehchaan.gov.in" ||
-          u.pathname !== "/public/oauth2/1/authorize" ||
-          !nonce
-        )
-          throw Error();
-        sessionStorage.setItem(key, nonce);
-        location.assign(u.href);
-        return;
-      }
       if (callback) {
         const data = callback;
         callback = null;
@@ -64,7 +47,6 @@ export function Trust() {
       if (action === "trustSharePwd") await platformCall(action, undefined, {visible: !state?.pwdVisible, consent: sharePwd});
       if (action === "trustRemove") await platformCall(action);
       set(await platformCall("trustStatus"));
-      consent(false);
       setSharePwd(false);
     } catch {
       fail(true);
@@ -169,38 +151,7 @@ export function Trust() {
             "डिजिलॉकर स्थिति हटाएँ और बैज छिपाएँ",
           )}
         </button>
-      ) : state?.enabled ? (
-        <>
-          <label>
-            <input
-              type="checkbox"
-              checked={agree}
-              onChange={(e) => consent(e.target.checked)}
-            />{" "}
-            {t(
-              "I agree to check my DigiLocker account and eAadhaar availability. The server discards returned personal details and tokens and keeps my status for up to 90 days.",
-              "मैं डिजिलॉकर खाते और ई-आधार की उपलब्धता की जाँच के लिए सहमत हूँ। व्यक्तिगत जानकारी और टोकन सहेजे नहीं जाएँगे। स्थिति अधिकतम 90 दिन रहेगी।",
-            )}
-          </label>
-          <button
-            type="button"
-            disabled={!agree || busy}
-            className="primary"
-            onClick={() => run("trustStart")}
-          >
-            {t("Verify with DigiLocker", "डिजिलॉकर से सत्यापन करें")}
-          </button>
-        </>
-      ) : (
-        state && (
-          <p>
-            {t(
-              "DigiLocker verification is awaiting partner setup. You can still request an in-person check.",
-              "डिजिलॉकर की सुविधा अभी शुरू नहीं हुई है। आप स्टाफ़ से प्रत्यक्ष जाँच करवा सकते हैं।",
-            )}
-          </p>
-        )
-      )}
+      ) : null}
       <div className="actions profile-trust-actions">
         <Link className="secondary" to="/account">{t("Manage in-person review", "प्रत्यक्ष जाँच")}</Link>
         <button className="secondary" type="button" disabled={busy} onClick={() => run()}>

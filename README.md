@@ -23,6 +23,10 @@ The five local tools work independently. A separate Hynes harness uses the US in
 3. Set VITE_HYNES_API to that Endpoint only after the test succeeds and rebuild. Leaving it unset uses the configured Gemini option when available. A failed request keeps the local plan and never forwards a question to another model.
 4. Run `python -B backend/test_hynes.py` for offline SDK simulations and `npm run build && node hynes-tests.mjs` with CHROME_PATH set to Chromium for browser coverage. Neither test establishes live model access.
 
+## Latest verified release (28 December 2026)
+
+[Phase 62](https://github.com/Piyushsahu99/Abiliti360/pull/65) pinned CI actions and disabled persisted checkout credentials; [Phase 63](https://github.com/Piyushsahu99/Abiliti360/pull/66) refreshed eight dependencies. All five CI workflows passed for each release. Amplify production deployment `y9t8te82jx` SUCCEEDED. The public site and 15 service routes rendered, resource filters worked, and the guest staff gate was present. This is smoke-test evidence, not full WCAG certification. Real multi-user testing, partner verification, reviewed ISL photographs and hosted Bedrock remain pending. See [project status](PROJECT_STATUS.md) for details.
+
 ## Try the public demo
 
 No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https://abiliti360.amplify.app/ai) and choose **Kanpur mein wheelchair aur scheme**. Compare the fictional equipment results with a government guide. Then filter [Opportunity Hub](https://abiliti360.amplify.app/opportunities) by **Government index** and **Scholarships**. Save a resource and reload [Saved Resources](https://abiliti360.amplify.app/saved) to see what stays on this device.
@@ -45,6 +49,12 @@ No sign-in, AWS credentials or installation required. Start at [AbilitiAI](https
 Sign in and open [Equipment](https://abiliti360.amplify.app/equipment). Choose **List equipment** to offer one item for local pickup. Confirm possession, permission to lend, dates, condition and daily price. A different moderator must publish it from **Review queue**. An expired listing cannot be published or resumed. Under **My listings** the owner can reconfirm dated availability or pause an item. The confirmation records the server date in India. It is a member statement, separate from the staff inspection used for donated items. Never submit test equipment to production. Another member can request available dates for up to 30 days. Use **My listings** to approve pickup and record collection. Use **My requests** to request a return. The owner confirms receipt. Refresh to see changes by another member.
 
 The listed price is per day in INR. Zero means free. The app does not collect payments, verify physical condition or dispatch couriers. For owner-arranged delivery, the owner marks dispatch and the recipient confirms receipt. An owner may explicitly share an approximate location for the active booking; only the owner and recipient can request the latest point, which expires from API visibility after 120 seconds. There is no route history or ETA. See [rental service notes](docs/RENTALS.md).
+
+### Proposed equipment exchange upgrade (pending deployment)
+
+The member equipment screen adds category shortcuts, rent/free lending and resale filters, one-time INR resale price, and pickup/delivery preferences. A completed resale is marked Sold and cannot be resumed or booked again. Payment is not processed by the app; agree a safe handover and verify the item before paying. Approved organization names are captured from the server at listing creation, not from user-entered listing claims. The organization portal supports institutional onboarding; list each confirmed surplus item separately, never total institutional stock. Provider links to Porter and Uber Parcel allow external booking subject to city, vehicle and goods restrictions. Tracking remains manually recorded; the opt-in approximate map is for personal owner delivery only. No courier API, shipment ETA, auto-dispatch or payment integration is claimed. New DigiLocker onboarding is hidden in the UI; in-person review and existing badge privacy/removal controls remain.
+
+Deployment requires updating the existing rental Lambda before releasing the matching frontend. No new AWS resources are needed. Local Python rental tests passed; browser/build verification is required before merging.
 
 ## Account and equipment quick start
 
@@ -88,7 +98,7 @@ GitHub feeds an **AWS Amplify Gen 3** app in `us-east-1`. Amplify builds the Rea
 
 The **AWS Agent Toolkit** marketplace supplied AWS Core 1.4.0 and its **aws-amplify** skill. The build used the skill's Gen 3 configuration and routing guidance to choose the output folder and SPA fallback. [Installation, checksum and usage evidence](docs/AMPLIFY_SKILL_EVIDENCE.md) connects the original setup to the deployed result.
 
-Hosting, Cognito, AppSync, CloudWatch and DynamoDB charges depend on usage and available allowances. **Observed spending** on 14 December 2026 was $0.00 month to date in AWS Budgets at account level, including a view excluding credits. This reading can lag. The exact plan and an app-specific bill remain unconfirmed. See [cost assumptions and checks](docs/COST_TRACKING.md).
+Hosting, Cognito, AppSync, CloudWatch and DynamoDB charges depend on usage and available allowances. **Observed spending** on 28 December 2026: separate account-wide monthly AWS Budgets views reported $0.00, $0.006 and $0.00 actual spend (not additive). Figures can lag and are not an app-specific bill; the exact plan and promotional credit balance remain unconfirmed. See [cost assumptions and checks](docs/COST_TRACKING.md).
 
 ## Run locally
 
@@ -373,3 +383,7 @@ Browser checks cover guest search, fallback behavior, and 360/390/768/1280px Chr
 The free resources tab now includes 18 entries (9 with GitHub source links), a GitHub-only filter, an AI and OCR category, and licence/cost/platform labels. New projects are Tesseract OCR, whisper.cpp, Ollama, Kiwix Desktop, Audacity, freeCodeCamp and Oppia. NVDA and Cboard source links are also provided. The directory is navigable without authentication; these are **external resources, not embedded runtimes**, no code or model weights are redistributed, and no new AWS resources are needed. Free software can require hardware, downloads, external accounts, separate model/content permissions, or optional paid services. Check licences and accessibility on the upstream site before using. No third-party account is created automatically. The CI tests count the directory cards, filter by GitHub/open source and AI category, and retain the existing search test. 
 
 Review follow-up: photo quiz distractors and order are randomized once per question; cached images are checked using their intrinsic dimensions; the archive digest is computed using Python 3.10-compatible chunked hashing. The photo quiz still needs an educator-reviewed A–Z photo bank before activation.
+
+### Human-centred home and release workflow (proposed)
+
+The home page includes three clearly labelled example situations for equipment, exam/travel assistance and education or employment. These are not testimonials, user counts or verified outcomes. Existing English/Hindi, keyboard and accessibility settings remain in place. Use one active feature release PR per release batch, consolidate compatible documentation into it, preserve branch history, and merge only after CI and preview checks. Do not delete production deployments or unmerged work; retire only confirmed merged preview aliases after review. Backend changes must be deployed compatibly before dependent frontend changes, and authenticated flows must be tested separately.
