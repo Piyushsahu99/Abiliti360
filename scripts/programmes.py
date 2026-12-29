@@ -43,11 +43,14 @@ class Directory(HTMLParser):
 def programme_rows():
     rules = RobotFileParser()
     rules.parse(fetch(ROOT + '/robots.txt').splitlines())
+    delay = max(2, rules.crawl_delay(AGENT) or 0)
+    if delay > 10:
+        raise ValueError("Source does not permit bounded crawling")
     items = {}
     for url in [URL, URL + 'page/2/']:
         if not rules.can_fetch(AGENT, url):
             raise ValueError('Crawling disallowed')
-        time.sleep(max(2, rules.crawl_delay(AGENT) or 0))
+        time.sleep(delay)
         page = Directory()
         page.feed(fetch(url))
         if not page.rows or not page.rows.keys() - items.keys():

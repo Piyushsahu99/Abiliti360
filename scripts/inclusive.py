@@ -5,6 +5,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, urljoin
+from urllib.error import HTTPError
 from urllib.robotparser import RobotFileParser
 from jobs import AGENT, fetch
 
@@ -23,9 +24,12 @@ class StructuredNotices(HTMLParser):
         super().__init__()
         self.parts = []
         self.value = None
+        self.invalid = False
 
     def handle_starttag(self, tag, attrs):
         if tag == "script" and dict(attrs).get("type") == "application/ld+json":
+            if self.value is not None:
+                self.invalid = True
             self.value = ""
 
     def handle_data(self, data):
@@ -37,7 +41,7 @@ class StructuredNotices(HTMLParser):
             try:
                 self.parts.append(json.loads(self.value))
             except (ValueError, RecursionError):
-                pass
+                self.invalid = True
             self.value = None
 
 
@@ -98,6 +102,9 @@ def category_for(title):
 def parse_inclusive(source, body, today):
     page = StructuredNotices()
     page.feed(body)
+    page.close()
+    if page.invalid or page.value is not None:
+        raise ValueError("Malformed structured source; retain previous snapshot")
     rows = {}
     for part in page.parts:
         for node in notice_nodes(part):
@@ -141,7 +148,14 @@ def inclusive_rows(name):
     source = INCLUSIVE_SOURCES[name]
     root = "https://" + urlsplit(source).netloc
     robots = RobotFileParser()
-    robots.parse(fetch(root + "/robots.txt").splitlines())
+    try:
+        robots.parse(fetch(root + "/robots.txt").splitlines())
+    except HTTPError as error:
+        # Only a definite 404 means there is no robots policy. Do not crawl
+        # on a timeout, 403, 429, or server error.
+        if error.code != 404:
+            raise
+        robots.parse([])
     delay = max(2, robots.crawl_delay(AGENT) or 0)
     if not robots.can_fetch(AGENT, source) or delay > 10:
         raise ValueError("Source does not permit bounded crawling")

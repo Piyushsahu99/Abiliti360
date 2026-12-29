@@ -2,6 +2,7 @@ import json
 import unittest
 from datetime import date
 from unittest.mock import patch
+from urllib.error import HTTPError
 import inclusive
 
 SOURCE = inclusive.INCLUSIVE_SOURCES["APD events"]
@@ -51,6 +52,23 @@ class InclusiveTests(unittest.TestCase):
         with patch.object(inclusive, "fetch", side_effect=["User-agent: *\nAllow: /", html(self.event(startDate="2099-01-01"))]) as fetch, patch.object(inclusive.time, "sleep"):
             self.assertEqual(inclusive.inclusive_rows("APD events"), [])
             self.assertEqual(fetch.call_count, 2)
+
+    def test_missing_robots_only_404(self):
+        for code in (404, 403, 429, 503):
+            error = HTTPError(SOURCE, code, "fixture", {}, None)
+            with patch.object(inclusive, "fetch", side_effect=[error, html()]) as fetch, patch.object(inclusive.time, "sleep"):
+                if code == 404:
+                    self.assertEqual(inclusive.inclusive_rows("APD events"), [])
+                    self.assertEqual(fetch.call_count, 2)
+                else:
+                    with self.assertRaises(HTTPError):
+                        inclusive.inclusive_rows("APD events")
+                    self.assertEqual(fetch.call_count, 1)
+
+    def test_malformed_structured_source_is_not_empty_success(self):
+        for broken in ('<script type="application/ld+json">{', '<script type="application/ld+json">{</script>', '<script type="application/ld+json">{' + html(self.event())):
+            with self.assertRaises(ValueError):
+                inclusive.parse_inclusive(SOURCE, broken, DAY)
 
     def test_unstructured_data_not_guessed(self):
         self.assertEqual(inclusive.parse_inclusive(SOURCE, "<h2>Next workshop</h2><p>Tomorrow</p>", DAY), [])

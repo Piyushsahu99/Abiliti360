@@ -28,10 +28,17 @@ def refresh_one(source):
         return source, type(error).__name__
 
 
+def refresh_group(group):
+    return [refresh_one(source) for source in group]
+
+
 def handler(event, context):
     if event == {"task": "refresh"}:
-        with ThreadPoolExecutor(max_workers=5) as workers:
-            return dict(workers.map(refresh_one, sources))
+        # The two DEPwD sources share a host, so fetch them serially.
+        groups = [[source] for source in sources if source not in ("DEPwD", "DEPwD notices")]
+        groups.append(["DEPwD", "DEPwD notices"])
+        with ThreadPoolExecutor(max_workers=len(groups)) as workers:
+            return dict(row for group in workers.map(refresh_group, groups) for row in group)
     if event.get("routeKey") != "GET /index":
         return {"statusCode": 404}
     batches = {}
