@@ -820,12 +820,14 @@ export function Games() {
       <h2>{t("Choose a practice activity", "अभ्यास चुनें")}</h2>
       <div className="game-picker" role="group" aria-label={t("Games", "खेल")}>
         {activities.map(([id,Icon,title,goal])=>
-          <button key={id} aria-label={title} aria-describedby={"goal-"+id} aria-pressed={active===id}
+          <div className="activityChoice" key={id}>
+          <button aria-describedby={"goal-"+id} aria-pressed={active===id}
             onClick={()=>{change(id==="quiz"?{}:{game:id}); requestAnimationFrame(()=>document.getElementById("play-guide")?.focus());}}>
             <Icon size={24} aria-hidden />
             <strong>{title}</strong>
-            <small id={"goal-"+id}>{goal}</small>
-          </button>)}
+          </button>
+          <small id={"goal-"+id}>{goal}</small>
+          </div>)}
       </div>
       <section className="game-instructions" id="play-guide" tabIndex={-1} aria-labelledby="play-guide-title" aria-describedby="play-guide-text">
         <h3 id="play-guide-title">{t("How to play","कैसे खेलें")}</h3>

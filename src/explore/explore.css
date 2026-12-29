@@ -594,3 +594,10 @@
   .explore .memory-game .memory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 [data-size="200%"] .explore :is(.game-picker,.memory-game .memory-grid) { grid-template-columns:minmax(0,1fr); }
+.activityChoice { position:relative; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:1rem; background:var(--bg); min-width:0; }
+.activityChoice:has([aria-pressed=true]) { outline:2px solid var(--accent); background:var(--soft); }
+.explore .game-picker .activityChoice button { position:static; border:0; background:transparent; box-shadow:none; padding-bottom:.25rem; width:100%; white-space:normal; }
+.activityChoice button::after { content:""; position:absolute; inset:0; border-radius:1rem; }
+.activityChoice small { padding:0 .85rem .85rem; overflow-wrap:anywhere; line-height:1.45; }
+.activityChoice:hover { border-color:var(--accent); }
+.memory-game :is(.memory-grid,.memoryLesson) { width:100%; min-width:0; box-sizing:border-box; }
