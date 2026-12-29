@@ -41,6 +41,12 @@ try {
     await p.waitForSelector("h1");
     assert.equal(await p.locator("header .brand").textContent(), "Abiliti360");
     assert.match(await p.title(), /Abiliti360$/);
+    const journeys = p.getByRole("region", { name: "Behind every search is a real need." });
+    assert.equal(await journeys.getByRole("link").count(), 3);
+    assert.equal(await journeys.getByRole("link", { name: "Find equipment" }).getAttribute("href"), "/equipment");
+    assert.equal(await journeys.getByRole("link", { name: "Plan assistance" }).getAttribute("href"), "/assistance");
+    assert.equal(await journeys.getByRole("link", { name: "Explore opportunities" }).getAttribute("href"), "/match");
+    await journeys.getByText(/not user testimonials/).waitFor();
     await check("home" + width);
     await p.getByRole("button", { name: "Search services" }).click();
     const finder = p.getByRole("searchbox", { name: "Find a service" });
