@@ -67,8 +67,6 @@ const entries: Entry[] = [
     "https://sites.google.com/sheffield.ac.uk/hackcessible-india/", "Assistive technology challenge for Indian secondary-school teams. Reference edition; check future registration."],
   ["Placement drives", "Disability employment services", "EnAble India",
     "https://www.enableindia.org/livelihood/wage-employment/", "Employment and training support; confirm placement drive dates with the provider."],
-  ["Certification", "Digital accessibility course", "NPTEL",
-    "https://nptel.ac.in/courses/107106858?semester=jan2027&tab=stats", "Free-to-learn accessibility course; certification availability, exam fees and enrolment need confirmation. Open to applicable learners."],
   ["Certification", "Digital accessibility testing training", "Vision-Aid India",
     "https://visionaidindia.org/digital-accessibility-testing/", "Accessibility testing training pathway. Verify the next cohort and certificate requirements."],
   ["Jobs", "NGO recruitment and vacancies", "EnAble India",
@@ -81,3 +79,21 @@ const entries: Entry[] = [
 export const inclusiveDirectory: Card[] = entries.map(([category,title,provider,url,details]) => ({
   category,title,provider,url,details,source:"Inclusive directory",
 }));
+
+/** Editorial notices checked against original published pages on 29 December 2026. */
+export const reviewedNotices: Card[] = [
+  {
+    title: "Digital Accessibility · January 2027", category: "Certification",
+    provider: "NPTEL · IIIT Delhi", source: "Reviewed notices",
+    url: "https://nptel.ac.in/courses/107106858?semester=jan2027",
+    endsOn: "2027-01-25",
+    details: "Online · Enrol by 25 Jan 2027; course starts 18 Jan. Free learning; optional certificate exam has separate terms. Source reviewed 29 Dec 2026. Confirm enrolment and accessibility.",
+  },
+  {
+    title: "Digital Inclusive Tech India Conference 2027", category: "Events",
+    provider: "Srujan Inclusive Tech · IAAP India", source: "Reviewed notices",
+    url: "https://iaapchapters.org/india/events/digital-inclusive-tech-india-conference-2027/",
+    endsOn: "2027-01-23",
+    details: "Pune · 23 Jan 2027, 8:30 AM–5:30 PM IST. Accessibility and inclusive technology conference. The organiser plans captions, ISL interpretation and step-free access; confirm arrangements, ticket cost and availability. Source reviewed 29 Dec 2026.",
+  },
+];

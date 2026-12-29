@@ -414,3 +414,5 @@ the crawler extension; production needs a reviewed update of the existing
 AWS resources or IAM privileges are defined by this change; extra scheduled
 HTTP requests and DynamoDB reads/writes can affect usage costs. Do not describe
 this extension as deployed until the stack update and live endpoint are checked.
+
+Two dated editorial notices (NPTEL Digital Accessibility and IAAP India's Digital Inclusive Tech India Conference) were checked against their original pages on 29 December 2026 and disappear after their indicated date. They are distinctly labelled Reviewed notices, not crawler output.

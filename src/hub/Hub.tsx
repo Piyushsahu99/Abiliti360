@@ -150,6 +150,9 @@ export function Hub({ page, title }: { page: string; title: string }) {
             <button type="button" onClick={() => { choose("All"); select("Inclusive index"); search(""); expand(8); }}>
               {t("Dated organiser notices", "दिनांकित आयोजक सूचनाएँ")}
             </button>
+            <button type="button" onClick={() => { choose("All"); select("Reviewed notices"); search(""); expand(8); }}>
+              {t("Upcoming reviewed notices", "समीक्षित आगामी सूचनाएँ")}
+            </button>
             <button type="button" onClick={() => { choose("All"); select("Inclusive directory"); search(""); expand(8); }}>
               {t("Browse trusted organisations", "विश्वसनीय संस्थाएँ देखें")}
             </button>
@@ -315,6 +318,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
                     "Government index",
                     "Jobs index",
                     "Inclusive index",
+                    "Reviewed notices",
                     "Inclusive directory",
                     "Directory",
                     "Local demo",

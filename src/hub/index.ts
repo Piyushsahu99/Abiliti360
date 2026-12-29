@@ -1,4 +1,4 @@
-import { inclusiveDirectory, inclusiveKinds } from "./inclusive";
+import { inclusiveDirectory, inclusiveKinds, reviewedNotices } from "./inclusive";
 import fallback from "./programmes.json";
 import { channels as original, inFeed } from "../opportunities/data";
 import { paths } from "../learning/catalog";
@@ -105,7 +105,7 @@ export function directory(
     if (!cards.some((c) => c.url === url))
       cards.push({ title, provider, category, url, details, source });
   }
-  for (const r of inclusive.filter((x) => x.endsOn && x.endsOn >= today(now))) {
+  for (const r of [...inclusive, ...reviewedNotices].filter((x) => x.endsOn && x.endsOn >= today(now))) {
     if (!cards.some((c) => c.url === r.url)) cards.push(r);
   }
   for (const r of inclusiveDirectory)
