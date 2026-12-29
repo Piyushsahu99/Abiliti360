@@ -27,6 +27,8 @@ export function MemoryMatch() {
   const [matched,setMatched]=useState<number[]>([]);
   const [hint,setHint]=useState(false);
   const [moves,setMoves]=useState(0);
+  const [lastPair,setLastPair]=useState<number[]>([]);
+  const nextAction=useRef<HTMLButtonElement>(null);
   const board=useRef<HTMLDivElement>(null);
   const level=sizes.indexOf(pairs)+1;
   const done=matched.length===deck.length;
@@ -35,10 +37,13 @@ export function MemoryMatch() {
     level===2?t("Match each English word with its Hindi meaning. For example, Book and किताब.","हर अंग्रेज़ी शब्द का हिंदी अर्थ मिलाएँ। जैसे Book और किताब।"):
     t("Match each object to its use. A key opens a lock.","हर वस्तु को उसके काम से मिलाएँ। जैसे चाबी से ताला खोलना।");
   function focusBoard() {
-    requestAnimationFrame(()=>board.current?.querySelector<HTMLButtonElement>('button[aria-disabled="false"]')?.focus());
+    requestAnimationFrame(()=>{
+      const card=board.current?.querySelector<HTMLButtonElement>('button[aria-disabled="false"]');
+      (card??nextAction.current)?.focus();
+    });
   }
   function reset(n=pairs) {
-    setPairs(n);setDeck(deckFor(n));setOpen([]);setMatched([]);setMoves(0);setHint(false);
+    setPairs(n);setDeck(deckFor(n));setOpen([]);setMatched([]);setMoves(0);setHint(false);setLastPair([]);
     focusBoard();
   }
   function label(i:number) {
@@ -49,19 +54,21 @@ export function MemoryMatch() {
   }
   function reveal(i:number) {
     if(reviewing||open.includes(i)||matched.includes(i))return;
-    setHint(false);
+    setHint(false);setLastPair([]);
     if(!open.length){setOpen([i]);return;}
     const partner=open[0];
     setMoves(m=>m+1);
     if(deck[partner]%pairs===deck[i]%pairs) {
-      setMatched(prev=>[...prev,partner,i]);setOpen([]);
-    } else setOpen([partner,i]);
+      setMatched(prev=>[...prev,partner,i]);setOpen([]);setLastPair([partner,i]);focusBoard();
+    } else {setOpen([partner,i]);focusBoard();}
   }
-  const last=matched.slice(-2).map(label).join(" · ");
+  function spoken(i:number) {
+    return <span lang={level===2?(deck[i]<pairs?"en":"hi"):undefined}>{label(i)}</span>;
+  }
   const status=done?t("All pairs matched!","सभी जोड़ियाँ मिल गईं!"):
-    reviewing?open.map(label).join(" · ")+t(" — Different pair. Choose Continue to try again."," — अलग जोड़ी। फिर कोशिश करने के लिए आगे बढ़ें।"):
-    open.length?label(open[0])+t(" — Choose its partner."," — इसका साथी चुनें।"):
-    last?t("Matched! ","जोड़ी मिली! ")+last:t("Choose any card.","कोई कार्ड चुनें।");
+    reviewing?<>{spoken(open[0])} · {spoken(open[1])}{t(" — Different pair. Choose Continue to try again."," — अलग जोड़ी। फिर कोशिश करने के लिए आगे बढ़ें।")}</>:
+    open.length?<>{spoken(open[0])}{t(" — Choose its partner."," — इसका साथी चुनें।")}</>:
+    lastPair.length?<>{t("Matched! ","जोड़ी मिली! ")}{spoken(lastPair[0])} · {spoken(lastPair[1])}</>:t("Choose any card.","कोई कार्ड चुनें।");
   const target=open.length===1?deck.findIndex((v,i)=>i!==open[0]&&v%pairs===deck[open[0]]%pairs):-1;
   return <section className="exBox memory-game">
     <h2>{t("Memory match","याददाश्त की जोड़ियाँ")}</h2>
@@ -84,8 +91,8 @@ export function MemoryMatch() {
       </button>;
     })}</div>
     {target>=0&&<button className="secondary" onClick={()=>setHint(true)}>{t("Show a hint","संकेत देखें")}</button>}
-    {reviewing&&<button className="primary" onClick={()=>{setOpen([]);focusBoard();}}>{t("Continue","आगे बढ़ें")}</button>}
-    {done&&<button className="primary" onClick={()=>reset(sizes[level]??3)}>{level<3?t("Next level","अगला स्तर"):t("Play from level 1","पहले स्तर से खेलें")}</button>}
+    {reviewing&&<button ref={nextAction} className="primary" onClick={()=>{setOpen([]);focusBoard();}}>{t("Continue","आगे बढ़ें")}</button>}
+    {done&&<button ref={nextAction} className="primary" onClick={()=>reset(sizes[level]??3)}>{level<3?t("Next level","अगला स्तर"):t("Play from level 1","पहले स्तर से खेलें")}</button>}
   </section>;
 }
 export function SignPractice() {

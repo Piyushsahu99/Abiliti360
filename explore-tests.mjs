@@ -166,6 +166,14 @@ try {
       assert(partner, hint);
       await click("Card " + partner[1] + ", hidden");
       assert.equal(await hidden.count(), (pairs-i-1)*2);
+      if (pairs===3 && i===0) {
+        await hidden.first().click();
+        await click("Show a hint");
+        const answer=(await main.getByRole("status").innerText()).match(/Try card (\d+)/)[1];
+        await hidden.filter({hasNotText:answer}).first().click();
+        await click("Continue");
+        assert.equal(await main.getByRole("status").innerText(),"Choose any card.");
+      }
     }
     await main.getByText(/All pairs matched!/).waitFor();
     if (pairs<6) await click("Next level");
