@@ -601,3 +601,15 @@
 .activityChoice small { padding:0 .85rem .85rem; overflow-wrap:anywhere; line-height:1.45; }
 .activityChoice:hover { border-color:var(--accent); }
 .memory-game :is(.memory-grid,.memoryLesson) { width:100%; min-width:0; box-sizing:border-box; }
+.explore .game-picker .activityChoice button[aria-pressed],
+.explore .game-picker .activityChoice button[aria-pressed] strong,
+.explore .memory-game .memory-grid button.memory-card[aria-pressed] {
+  color:var(--ink);
+}
+.explore .memory-game .memory-grid button.memory-card.revealed {
+  background:var(--bg);
+  border-color:var(--accent);
+}
+.explore .memory-game .memory-grid button.memory-card.solved {
+  background:var(--soft);
+}
