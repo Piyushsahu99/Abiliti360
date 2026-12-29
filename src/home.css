@@ -466,3 +466,54 @@
 .homeFeedback fieldset {
   min-width: 0;
 }
+
+/* Human-centred pathways; no animation or third-party requests. */
+.homeJourneys {
+  padding-bottom: var(--g);
+}
+.journeyIntro {
+  max-width: 65ch;
+  margin-bottom: 1.5rem;
+}
+.journeyIntro p {
+  margin-top: 0.8rem;
+}
+.journeyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.journeyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--tint);
+  padding: clamp(1rem, 2.5vw, 1.7rem);
+}
+.journeyCard p {
+  overflow-wrap: anywhere;
+}
+.journeyCard .homeText {
+  margin-top: auto;
+  padding-block: 0.65rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+.journeyCard .homeText:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .journeyGrid { grid-template-columns: minmax(0, 1fr); }
+}
+[data-size="200%"] .journeyGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-theme="High contrast"] .journeyCard {
+  border: 2px solid currentColor;
+  background: var(--bg);
+}
