@@ -829,7 +829,7 @@ function Marketplace({ staff }: { staff: boolean }) {
             b.state === "Approved" &&
             b.handoff !== "delivery" &&
             b.start <= today() &&
-            b.end >= today() &&
+            (i.mode === "sale" || b.end >= today()) &&
             button(i, "collect", "Mark collected", b)}
           {i.mine &&
             b.state === "Approved" &&
