@@ -155,6 +155,31 @@ try {
   await click("4 pairs");
   assert.equal(await main.locator(".memory-card").count(),8);
   await check("memory game");
+  await click("3 pairs");
+  for (const pairs of [3,4,6]) {
+    const hidden = main.locator(".memory-card[aria-pressed=false]");
+    for (let i=0;i<pairs;i++) {
+      await hidden.first().click();
+      await click("Show a hint");
+      const hint = await main.getByRole("status").innerText();
+      const partner = hint.match(/Try card (\d+)/);
+      assert(partner, hint);
+      await click("Card " + partner[1] + ", hidden");
+      assert.equal(await hidden.count(), (pairs-i-1)*2);
+      if (pairs===3 && i===0) {
+        await hidden.first().click();
+        await click("Show a hint");
+        const answer=(await main.getByRole("status").innerText()).match(/Try card (\d+)/)[1];
+        await hidden.filter({hasNotText:answer}).first().click();
+        await click("Continue");
+        assert.equal(await main.getByRole("status").innerText(),"Choose any card.");
+      }
+    }
+    await main.getByText(/All pairs matched!/).waitFor();
+    if (pairs<6) await click("Next level");
+  }
+  await click("Play from level 1");
+  assert.equal(await main.locator(".memory-card").count(),6);
   await visit("games?game=signs");
   await main.getByRole("heading",{name:"How to play"}).waitFor();
   assert.equal(await main.locator("iframe").count(),0,"External video loads only on demand");
@@ -308,6 +333,3 @@ try {
   await browser.close();
   await server.close();
 }
-
-
-

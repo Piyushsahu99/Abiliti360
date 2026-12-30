@@ -1,7 +1,7 @@
 import { usePractice, savePractice } from "./Progress";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { PlayCircle, ExternalLink, RotateCcw } from "lucide-react";
+import { BookOpen, Headphones, Grid3X3, Layers, Hand, ShieldCheck, MessagesSquare, Shapes, PlayCircle, ExternalLink, RotateCcw } from "lucide-react";
 import { useLang } from "../language";
 import { FreeResources } from "./FreeResources";
 import { MemoryMatch, SignPractice } from "./AccessibleGames";
@@ -805,26 +805,34 @@ export function Games() {
   };
   const active = Object.prototype.hasOwnProperty.call(instructions,currentGame) ? currentGame : "quiz";
   const { temporary, data, revision } = usePractice();
-  function switchTo(e: boolean) {
-    change(e ? { game: "echo" } : {});
-  }
+  const activities = [
+    ["quiz", BookOpen, t("Braille quiz","ब्रेल क्विज़"), t("Read a dot pattern","बिंदुओं से अक्षर पहचानें")],
+    ["echo", Headphones, t("Word echo","शब्द दोहराएँ"), t("Recall words in order","शब्द क्रम याद रखें")],
+    ["dots", Grid3X3, t("Dot studio","बिंदु अभ्यास"), t("Build Braille letters","ब्रेल अक्षर बनाएँ")],
+    ["memory", Layers, t("Memory match","याददाश्त की जोड़ियाँ"), t("Match objects, words and uses","वस्तु, शब्द और काम मिलाएँ")],
+    ["signs", Hand, t("Sign language practice","सांकेतिक भाषा अभ्यास"), t("Watch and identify signs","संकेत देखकर पहचानें")],
+    ["safety", ShieldCheck, t(...skillTitles.safety), t("Spot online scams","ऑनलाइन धोखा पहचानें")],
+    ["communication", MessagesSquare, t(...skillTitles.communication), t("Practise asking for help","मदद माँगना सीखें")],
+    ["sequence", Shapes, t(...skillTitles.sequence), t("Find what comes next","अगला विकल्प खोजें")],
+  ] as const;
   return (
     <>
       <h2>{t("Choose a practice activity", "अभ्यास चुनें")}</h2>
-      <div className="game-picker" aria-label={t("Games", "खेल")}>
-        <button aria-pressed={!echo && !studio && !skill && !memory && !signs} onClick={() => switchTo(false)}>
-          {t("Braille quiz", "ब्रेल क्विज़")}
-        </button>
-        <button aria-pressed={echo} onClick={() => switchTo(true)}>
-          {t("Word echo", "शब्द दोहराएँ")}
-        </button>
-        <button aria-pressed={studio} onClick={() => change({ game: "dots" })}>
-          {t("Dot studio", "बिंदु अभ्यास")}
-        </button>
-        <button aria-pressed={memory} onClick={()=>change({game:"memory"})}>{t("Memory match","याददाश्त की जोड़ियाँ")}</button>
-        <button aria-pressed={signs} onClick={()=>change({game:"signs"})}>{t("Sign language practice","सांकेतिक भाषा अभ्यास")}</button>
-        {(Object.keys(skillTitles) as SkillGame[]).map(id=><button key={id} aria-pressed={skill===id} onClick={()=>change({game:id})}>{t(...skillTitles[id])}</button>)}
+      <div className="game-picker" role="group" aria-label={t("Games", "खेल")}>
+        {activities.map(([id,Icon,title,goal])=>
+          <div className="activityChoice" key={id}>
+          <button aria-describedby={"goal-"+id} aria-pressed={active===id}
+            onClick={()=>{change(id==="quiz"?{}:{game:id}); requestAnimationFrame(()=>document.getElementById("play-guide")?.focus());}}>
+            <Icon size={24} aria-hidden />
+            <strong>{title}</strong>
+          </button>
+          <small id={"goal-"+id}>{goal}</small>
+          </div>)}
       </div>
+      <section className="game-instructions" id="play-guide" tabIndex={-1} aria-labelledby="play-guide-title" aria-describedby="play-guide-text">
+        <h3 id="play-guide-title">{t("How to play","कैसे खेलें")}</h3>
+        <p id="play-guide-text">{t(...(instructions[active] ?? instructions.quiz))}</p>
+      </section>
       {memory ? <MemoryMatch/> : signs ? <SignPractice/> : skill ? <SkillGames game={skill} key={skill}/> : studio ? (
         <DotStudio />
       ) : (
@@ -848,13 +856,10 @@ export function Games() {
           {echo ? <Echo /> : <Quiz />}
         </>
       )}
-      <section className="game-instructions"><h3>{t("How to play","कैसे खेलें")}</h3><p>{t(...(instructions[active] ?? instructions.quiz))}</p></section>
+
       <Link to="/dashboard">
         {t("View practice progress", "अभ्यास की प्रगति देखें")}
       </Link>
     </>
   );
 }
-
-
-
