@@ -4,6 +4,9 @@ import { enabled } from "../auth/client";
 export const categories = {
   chair: "Wheelchair",
   walker: "Walker",
+  rollator: "Rollator / wheeled walker",
+  scooter: "Knee scooter",
+  bed: "Adjustable care bed",
   cane: "Walking or white cane",
   crutch: "Crutches",
   ramp: "Portable ramp",
@@ -45,6 +48,7 @@ export type Booking = Dates & {
     | "Return requested"
     | "Returned"
     | "Completed";
+  checkedOn?: string;
   pickup?: string;
   preference?: "pickup" | "delivery";
   courier?: "owner" | "porter" | "uber" | "other";
@@ -110,6 +114,7 @@ export async function api<T>(body: object): Promise<T> {
     redirect: "error",
     cache: "no-store",
   });
+  if (response.status === 429) throw new RentalError("Too many requests. Wait a moment before trying again.");
   const result = await response.json();
   if (!response.ok)
     throw new RentalError(

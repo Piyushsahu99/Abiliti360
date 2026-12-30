@@ -20,6 +20,10 @@ Visit [Academy](https://abiliti360.amplify.app/academy). Choose a topic or type 
 
 The optional YouTube link searches the channel listed by [ISLRTC in FAQ 20](https://islrtc.nic.in/faq/) using a fixed English keyword. Typed queries stay in the component. Results vary and are not individually reviewed. No video files are copied. This is independent of ISLRTC and implies no endorsement.
 
+### Recovery rentals and shops
+
+[Rent or lend equipment](https://abiliti360.amplify.app/equipment) by area, dates and budget, or switch to member resale. [Shop Marketplace](https://abiliti360.amplify.app/marketplace) is a separate reviewed product directory for shops and manufacturers. See [rental operations](docs/RENTALS.md) for handover checks, single-recipient restrictions, maps and request limits.
+
 ### Partner onboarding and pilot scope
 
 The homepage prioritizes equipment, planned assistance, opportunities and accessible learning. Community, product comparisons and games remain under More services. Members coordinate pickup with the owner. A listing does not guarantee delivery or availability.

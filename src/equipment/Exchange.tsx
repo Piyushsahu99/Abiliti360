@@ -144,12 +144,12 @@ const products: Product[] = [
 ];
 const conditions = ["New", "Like new", "Good", "Used", "Needs repair"];
 const groups: Record<string, Shape[]> = {
-  Mobility: ["power", "chair", "walker", "cane", "crutch", "ramp", "transfer"],
+  Mobility: ["scooter", "rollator", "power", "chair", "walker", "cane", "crutch", "ramp", "transfer"],
   "Vision & Braille": ["glasses", "braille", "display", "magnifier", "clock"],
   "Belts & braces": ["neck", "lumbar", "back", "knee", "wrist"],
   Hearing: ["hearing", "loop", "alert"],
   "Communication & controls": ["board", "switch", "keyboard"],
-  "Daily living": ["seat", "rail", "cutlery", "cushion"],
+  "Daily living": ["bed", "seat", "rail", "cutlery", "cushion"],
   "Other aids": ["commode", "stretcher", "other"],
 };
 function Catalogue({ extra }: { extra: Product[] }) {
@@ -384,7 +384,7 @@ export default function Exchange({ donate }: { donate: boolean }) {
   const mine = rows.filter((o) => o.mine || staff);
   const title = donate
     ? t("Donate Equipment", "उपकरण दान करें")
-    : t("Equipment Marketplace", "उपकरण बाज़ार");
+    : t("Shop Marketplace", "दुकानों का बाज़ार");
   function action(o: Offer, a: string, label: string) {
     return (
       <button
@@ -415,8 +415,8 @@ export default function Exchange({ donate }: { donate: boolean }) {
                   "जब आपका परिवार तैयार हो, ज़रूरतमंद लोगों को मुफ़्त इस्तेमाल के लिए उपकरण दान करें।",
                 )
               : t(
-                  "Explore assistive technology, mobility aids and everyday supports from manufacturers.",
-                  "सहायक तकनीक, चलने के उपकरण और सपोर्ट बेल्ट खोजें।",
+                  "For shops and manufacturers. List a product for review or compare new equipment on provider websites. Community rentals are separate.",
+                  "दुकान और निर्माता अपने उत्पाद जाँच के लिए भेजें। नए उपकरण विक्रेता की साइट पर देखें। किराये के लिए अलग सेक्शन है।",
                 )}
           </p>
         </div>

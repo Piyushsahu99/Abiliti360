@@ -8,7 +8,8 @@ import os
 IST = timezone(timedelta(hours=5, minutes=30))
 BLOCKING = ("Approved", "Collected", "Return requested")
 ACTIVE = ("Pending",) + BLOCKING
-SHAPES = ("chair", "walker", "cane", "crutch", "ramp", "hearing", "stretcher","power","glasses","braille","neck","lumbar","back","knee","wrist","commode","transfer",
+PERSONAL = ("neck", "lumbar", "back", "hearing", "knee", "wrist")
+SHAPES = ("scooter", "rollator", "bed", "chair", "walker", "cane", "crutch", "ramp", "hearing", "stretcher","power","glasses","braille","neck","lumbar","back","knee","wrist","commode","transfer",
           "magnifier", "display", "board", "switch", "keyboard", "alert", "rail", "seat", "cushion", "clock", "loop", "cutlery","other")
 
 
@@ -95,7 +96,7 @@ def contribution(item, data, sub, staff, today):
             row.update(url=data["url"], brand=field(data,"brand",60))
         else:
             check(data.get("condition") in ("New","Like new","Good","Used","Needs repair"))
-            check(data["shape"] not in ("neck","lumbar","back","hearing","knee","wrist") or data["condition"]=="New",
+            check(data["shape"] not in PERSONAL or data["condition"]=="New",
                   "Only new personal supports and hearing devices can be donated.")
             row.update(city=field(data,"city",60), area=field(data,"area",60), condition=data["condition"])
         return row
@@ -132,8 +133,9 @@ def contribution(item, data, sub, staff, today):
         item["status"]="Not suitable"
     elif a=="release":
         check(staff and not own and state=="Inspection" and data.get("checked") is True)
-        check(item["shape"] not in ("neck","lumbar","back","hearing","knee","wrist") or item["condition"]=="New",
+        check(item["shape"] not in PERSONAL or item["condition"]=="New",
               "Only new personal supports and hearing devices can be released.")
+        check(item["shape"] not in PERSONAL or data.get("condition") == "New")
         check(data.get("condition") in ("New","Like new","Good"))
         item.update(owner=sub, donor=item["owner"], charity=True, status="Listed", rate=0, confirmedOn=today.isoformat(),
                     condition=data["condition"], start=today.isoformat(), end=(today+timedelta(days=365)).isoformat(),
@@ -161,7 +163,7 @@ def change(item, data, sub, staff, today):
         return contribution(item, data, sub, staff, today)
     if action == "create":
         check(data.get("ownerConfirmed") is True, "Confirm you have permission to offer this real item.")
-        check(data.get("shape") not in ("neck","lumbar","back","hearing","knee","wrist") or data.get("condition")=="New",
+        check(data.get("shape") not in PERSONAL or data.get("condition")=="New",
               "List personal supports and hearing devices only when new.")
         mode = data.get("mode", "rent")
         check(mode in ("rent", "sale"), "Choose rent or resale.")
@@ -176,6 +178,11 @@ def change(item, data, sub, staff, today):
     own = item["owner"] == sub
     bookings = item["bookings"]
     sale = item.get("mode") == "sale"
+    personal = item["shape"] in PERSONAL
+    exclusive = sale or personal
+    if personal and action in ("publish", "resume", "request", "approve", "collect", "dispatch"):
+        check(item["condition"] == "New" and not any(b["state"] in ("Returned", "Completed", "Collected", "Return requested") for b in bookings),
+              "Personal supports must be new and cannot be lent again.")
     if action in ("publish", "reject"):
         check(staff and not own and item["status"] == "In review")
         if action == "publish":
@@ -200,11 +207,13 @@ def change(item, data, sub, staff, today):
         check(len(bookings) < 200, "This listing has reached its booking limit.")
         check(not any(b["borrower"] == sub and b["state"] in ACTIVE for b in bookings),
               "You already have an active request for this item.")
-        check(not any(b["state"] in BLOCKING and (sale or overlap(b, dates)) for b in bookings),
+        check(not any(b["state"] in BLOCKING and (exclusive or overlap(b, dates)) for b in bookings),
               "Those dates are already booked.")
+        check(sum(b["borrower"] == sub and b.get("requestedOn") == today.isoformat() for b in bookings) < 5,
+              "Five requests for this item today. Try again tomorrow (IST).")
         preference = data.get("preference", "pickup")
         check(preference in ("pickup", "delivery"))
-        bookings.append(dict(id=str(uuid.uuid4()), borrower=sub, state="Pending", preference=preference, **dates))
+        bookings.append(dict(id=str(uuid.uuid4()), borrower=sub, state="Pending", requestedOn=today.isoformat(), preference=preference, **dates))
     else:
         b = next((b for b in bookings if b["id"] == data.get("booking")), None)
         check(b is not None)
@@ -213,7 +222,7 @@ def change(item, data, sub, staff, today):
         if action == "approve":
             check(own and state == "Pending" and item["status"] == "Listed")
             check(b["start"] >= today.isoformat(), "The requested start date has passed.")
-            check(not any(x["state"] in BLOCKING and (sale or overlap(x, b)) for x in bookings),
+            check(not any(x["state"] in BLOCKING and (exclusive or overlap(x, b)) for x in bookings),
                   "Those dates are already booked.")
             mode = data.get("handoff", "pickup")
             check(mode in ("pickup", "delivery"))
@@ -224,7 +233,7 @@ def change(item, data, sub, staff, today):
                 b["courier"] = courier
                 b["deliveryStatus"] = "Preparing"
             for other in bookings:
-                if other["state"] == "Pending" and (sale or overlap(other, b)):
+                if other["state"] == "Pending" and (exclusive or overlap(other, b)):
                     other["state"] = "Declined"
         elif action == "decline":
             check(own and state == "Pending")
@@ -236,6 +245,9 @@ def change(item, data, sub, staff, today):
         elif action == "dispatch":
             check(own and state == "Approved" and b.get("handoff") == "delivery" and b.get("deliveryStatus") == "Preparing")
             check_handoff(bookings, b, sale, today)
+            if not sale:
+                check(data.get("readyForUse") is True, "Confirm equipment readiness before handover.")
+                b["checkedOn"] = today.isoformat()
             b["deliveryStatus"] = "Dispatched"
             b["dispatchedAt"] = datetime.now(timezone.utc).isoformat()
         elif action == "recover":
@@ -253,6 +265,9 @@ def change(item, data, sub, staff, today):
             check(b.get("handoff", "pickup") == "pickup")
             check(own and state == "Approved")
             check_handoff(bookings, b, sale, today)
+            if not sale:
+                check(data.get("readyForUse") is True, "Confirm equipment readiness before handover.")
+                b["checkedOn"] = today.isoformat()
             b["state"] = "Completed" if sale else "Collected"
             if sale: item["status"] = "Sold"
         elif action == "return":
@@ -263,6 +278,8 @@ def change(item, data, sub, staff, today):
             b["state"] = "Returned"
         else:
             raise Rejected("Unknown action.")
+        if personal and b["state"] == "Returned":
+            item["status"] = "Paused"
         if b["state"] not in ACTIVE:
             b.pop("pickup", None)
     return item
@@ -278,7 +295,7 @@ def visible(item, sub, staff, offers=False):
     if item.get("kind"):
         return None
     own = item["owner"] == sub
-    requests = [{k: v for k, v in b.items() if k != "borrower"}
+    requests = [{k: v for k, v in b.items() if k not in ("borrower", "requestedOn")}
                 for b in item["bookings"] if own or b["borrower"] == sub]
     if not (own or requests or item["status"] == "Listed" or
             (staff and item["status"] == "In review")):

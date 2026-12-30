@@ -1,8 +1,9 @@
+import { areaKey, centres, RentalMap } from "./RentalMap";
 import { ownerInventory } from "./inventory";
 import { supportSignIn } from "../auth/continueTo";
 import { equipmentSearch } from "./search";
 import { useLang } from "../language";
-import { EquipmentLinks, PhotoInput } from "./Photo";
+import { PhotoInput } from "./Photo";
 import { useCopy } from "../copy";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -34,10 +35,12 @@ import {
 } from "./rentals";
 import "./rentals.css";
 
+const personal = (shape: string) => ["neck","lumbar","back","hearing","knee","wrist"].includes(shape);
+const ortho = ["chair","power","walker","cane","crutch","scooter","rollator","bed","commode","transfer","neck","lumbar","back","knee","wrist"];
 type View = "Browse" | "My listings" | "My requests" | "Review queue";
 type Editor =
   | { action: "create" }
-  | { action: "request"; item: Item; date: string }
+  | { action: "request"; item: Item; date: string; until: string }
   | { action: "approve"; item: Item; booking: Booking };
 const range = ({ start, end }: Dates) =>
   formatDate(start) + (end !== start ? " – " + formatDate(end) : "");
@@ -56,7 +59,7 @@ const messages: Record<string, string> = {
   delivered: "Delivery receipt confirmed.",
   recover: "Physical return recorded. Delivery tracking has ended.",
   return: "Return requested. The owner will confirm receipt.",
-  confirm: "Return confirmed. The item is available again.",
+  confirm: "Return confirmed. Check the listing before lending again.",
   cancel: "Booking cancelled.",
   pause: "Listing paused. Existing bookings are still visible.",
   resume: "Listing is available again.",
@@ -83,9 +86,10 @@ function ListingForm({
   const initial =
     editor.action === "request" && editor.date ? editor.date : min;
   const [start, setStart] = useState(initial),
-    [end, setEnd] = useState(initial);
+    [end, setEnd] = useState(editor.action === "request" && editor.until ? editor.until : initial);
+  const [shape, chooseShape] = useState("chair");
   const length = days({ start, end });
-  const conflict = item?.reserved.some((d) => sale || (start <= d.end && end >= d.start));
+  const conflict = item?.reserved.some((d) => sale || personal(item.shape) || (start <= d.end && end >= d.start));
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.currentTarget));
@@ -145,13 +149,12 @@ function ListingForm({
             </label>
             <PhotoInput />
             <p>
-              Personal supports and hearing devices must be new. Ask a qualified
-              professional about fitting.
+              {t("List only your own or your organization’s equipment. Shops should use Shop Marketplace. Personal braces and hearing aids must be new and are limited to one recipient. Never share single-patient or custom-fitted items.", "केवल अपने या संस्था के उपकरण जोड़ें। दुकानें अलग बाज़ार में जाएँ। निजी ब्रेस और सुनने के उपकरण नए और एक ही व्यक्ति के लिए हों। कस्टम या एक मरीज के उपकरण साझा न करें।")}
             </p>
             <div className="rent-pair">
               <label>
                 {copy("Category")}
-                <select name="shape">
+                <select name="shape" value={shape} onChange={e => chooseShape(e.target.value)}>
                   {Object.entries(categories).map(([key, text]) => (
                     <option value={key} key={key}>
                       {text}
@@ -161,8 +164,8 @@ function ListingForm({
               </label>
               <label>
                 {copy("Condition")}
-                <select name="condition">
-                  {["Good", "Like new", "New", "Used"].map((text) => (
+                <select name="condition" key={shape}>
+                  {(personal(shape) ? ["New"] : ["Good", "Like new", "New", "Used"]).map((text) => (
                     <option key={text}>{text}</option>
                   ))}
                 </select>
@@ -609,11 +612,7 @@ function Marketplace({ staff }: { staff: boolean }) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         // Approximate supported city centres; no coordinates are transmitted or saved.
-        const cities = [
-          ["Kanpur", 26.45, 80.33],
-          ["Lucknow", 26.85, 80.95],
-        ] as const;
-        const closest = cities
+        const closest = centres
           .map(([city, lat, lon]) => ({
             city,
             distance: Math.hypot(
@@ -623,6 +622,7 @@ function Marketplace({ staff }: { staff: boolean }) {
           }))
           .sort((a, b) => a.distance - b.distance)[0];
         if (closest.distance < 40 && coords.accuracy < 40000) {
+          selectArea("");
           setQuery(closest.city);
           setLocationMessage(
             "Showing equipment near " + closest.city + " (city-level filter).",
@@ -642,7 +642,11 @@ function Marketplace({ staff }: { staff: boolean }) {
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
     );
   }
-  const [listingMode, setListingMode] = useState("all");
+  const [listingMode, setListingMode] = useState("rent");
+  const [area, selectArea] = useState("");
+  const [duration, setDuration] = useState(1);
+  const [recovery, setRecovery] = useState(false);
+  const [budget, setBudget] = useState("");
   const [query, setQuery] = useState(""),
     [order, sortBy] = useState("default"),
     [category, setCategory] = useState(""),
@@ -720,7 +724,11 @@ function Marketplace({ staff }: { staff: boolean }) {
   const matchesQuery = equipmentSearch(query);
   const day = today();
   const stock = view === "My listings" && !busy && !error ? ownerInventory(items, day) : null;
-  const visible = items.filter((i) => {
+  const rental = listingMode === "rent";
+  const from = date || (rental && duration > 1 ? day : "");
+  const until = from && rental && duration > 1
+    ? new Date(Date.parse(from) + (duration - 1) * 86400000).toISOString().slice(0,10) : from;
+  const matches = items.filter((i) => {
     if (view === "My requests") return !i.mine && i.bookings.length > 0;
     if (view === "My listings") return i.mine;
     if (view === "Review queue") return !i.mine && i.status === "In review";
@@ -730,15 +738,18 @@ function Marketplace({ staff }: { staff: boolean }) {
       (!partners || !!i.organizationName) &&
       (!donated || i.charity === true) &&
       (!category || i.shape === category) &&
-      (listingMode === "all" || (i.mode || "rent") === listingMode) &&
+      (!recovery || ortho.includes(i.shape)) &&
+      (i.mode || "rent") === listingMode &&
       (!free || !i.rate) &&
-      (!date ||
-        (i.start <= date &&
-          date <= i.end &&
-          !i.reserved.some((r) => i.mode === "sale" || (r.start <= date && date <= r.end)))) &&
+      (!budget || i.rate * (rental ? duration : 1) <= Number(budget)) &&
+      (!from ||
+        (i.start <= from &&
+          until <= i.end &&
+          !i.reserved.some(r => i.mode === "sale" || personal(i.shape) || (r.start <= until && from <= r.end)))) &&
       matchesQuery(i.shape, i.title, i.city, i.area, categories[i.shape], i.organizationName || "")
     );
   });
+  const visible = view === "Browse" && area ? matches.filter(i => areaKey(i) === area) : matches;
   if (view === "Browse" && order === "price")
     visible.sort((a, b) => a.rate - b.rate);
   if (view === "Browse" && order === "ending")
@@ -780,6 +791,7 @@ function Marketplace({ staff }: { staff: boolean }) {
           {range(b)} · {amount((i.mode === "sale" ? 1 : days(b)) * i.rate)}
         </p>
         {b.state === "Pending" && <p>Preferred handover: {b.preference === "delivery" ? "Delivery" : "Pickup"}</p>}
+        {b.checkedOn && <p>{t("Owner check recorded", "मालिक की जाँच दर्ज")} · {formatDate(b.checkedOn)}</p>}
         {b.pickup && (
           <p>
             {copy("Pickup ·")} {b.pickup}
@@ -872,9 +884,26 @@ function Marketplace({ staff }: { staff: boolean }) {
               {button(i, "decline", "Decline", b)}
             </>
           )}
-          {canHandOver && b.handoff !== "delivery" &&
+          {canHandOver && i.mode !== "sale" && (
+            <form className="handover-check" onSubmit={e => {
+              e.preventDefault();
+              if (new FormData(e.currentTarget).get("ready") === "yes")
+                void act(b.handoff === "delivery" ? "dispatch" : "collect", { id: i.id, booking: b.id, readyForUse: true });
+            }}>
+              <label className="check">
+                <input name="ready" value="yes" type="checkbox" required disabled={busy} />
+                {personal(i.shape)
+                  ? t("I checked this item is new and unused for this one recipient.", "मैंने जाँचा है कि यह उपकरण नया है और केवल इसी व्यक्ति के लिए है।")
+                  : t("I checked the item works, is suitable for sharing and was prepared according to the manufacturer’s cleaning instructions.", "मैंने उपकरण की कार्यक्षमता, साझा उपयोग की अनुमति और निर्माता के निर्देशों के अनुसार सफ़ाई की जाँच की है।")}
+              </label>
+              <button className="secondary" type="submit" disabled={busy}>
+                {b.handoff === "delivery" ? t("Mark dispatched","भेज दिया") : t("Mark collected","सौंप दिया")}
+              </button>
+            </form>
+          )}
+          {canHandOver && i.mode === "sale" && b.handoff !== "delivery" &&
             button(i, "collect", "Mark collected", b)}
-          {canHandOver && b.deliveryStatus === "Preparing" &&
+          {canHandOver && i.mode === "sale" && b.deliveryStatus === "Preparing" &&
             button(i, "dispatch", "Mark dispatched", b)}
           {!i.mine &&
             b.state === "Approved" &&
@@ -926,10 +955,9 @@ function Marketplace({ staff }: { staff: boolean }) {
           <Link to="/organizations">Organization portal</Link>
         </p>
       )}
-      <EquipmentLinks />
       <div className="equipment-journeys">
         <Link to="/organizations"><strong>For institutes & hospitals</strong><span>Register your organization, then list only surplus equipment.</span></Link>
-        <Link to="/marketplace"><strong>New products</strong><span>Compare assistive products from external providers.</span></Link>
+        <Link to="/marketplace"><strong>Shop Marketplace</strong><span>Shops and manufacturers list products separately here.</span></Link>
         <Link to="/donate"><strong>Donate equipment</strong><span>Give unused equipment a second life.</span></Link>
       </div>
       <p className="rent-note">
@@ -1007,13 +1035,32 @@ function Marketplace({ staff }: { staff: boolean }) {
           {view === "Browse" && (
             <div className="equipment-shelves">
               <div className="equipment-mode" role="group" aria-label="Listing type">
-                {([["all","All equipment"],["rent","Rent or borrow"],["sale","Resale"]] as const).map(([key,label]) => <button type="button" key={key} aria-pressed={listingMode===key} onClick={()=>setListingMode(key)}>{label}</button>)}
+                {([["rent",t("Rent or borrow","किराये या उधार पर लें")],["sale",t("Resale","पुराना खरीदें")]] as const).map(([key,label]) => <button type="button" key={key} aria-pressed={listingMode===key} onClick={()=>{ setListingMode(key); selectArea(""); setBudget(""); if (key === "sale") showDonated(false); }}>{label}</button>)}
               </div>
+              <section className="rent-plan">
+                <h2>{t("Plan your recovery equipment", "ज़रूरत के हिसाब से उपकरण खोजें")}</h2>
+                <label className="check"><input type="checkbox" checked={recovery} onChange={e=>{setRecovery(e.target.checked); setCategory("");}} />
+                  {t("Orthopaedic and mobility aids only","सिर्फ़ ऑर्थोपेडिक और चलने के उपकरण")}
+                </label>
+                <div className="rent-pair">
+                  {rental && <label>{t("Rental duration","किराये की अवधि")}
+                    <select value={duration} onChange={e => setDuration(Number(e.target.value))}>
+                      {[1,7,14,30].map(n=><option key={n} value={n}>{n} {t(n === 1 ? "day" : "days","दिन")}</option>)}
+                    </select>
+                  </label>}
+                  <label>{t("Maximum total (₹)","अधिकतम कुल खर्च (₹)")}
+                    <input type="number" inputMode="numeric" min="0" value={budget} onChange={e => setBudget(e.target.value)} />
+                  </label>
+                </div>
+                {rental && duration > 1 && <p>{formatDate(from)} – {formatDate(until)} · {t("Change the start date in More filters. Delivery is extra.","शुरू की तारीख फ़िल्टर में बदलें। डिलीवरी अलग है।")}</p>}
+                <p>{t("Ask a qualified professional about fitting and suitability. Never share a single-patient or custom-fitted device.","सही फ़िट और उपयोग के लिए विशेषज्ञ से पूछें। एक मरीज या विशेष नाप के उपकरण साझा न करें।")}</p>
+              </section>
               <div className="equipment-categories" role="group" aria-label="Quick categories">
-                {(["chair","cane","walker","crutch","power","lumbar","neck","knee","commode","braille"] as const).map(key => <button type="button" aria-pressed={category===key} key={key} onClick={()=>setCategory(category===key?"":key)}><Art item={{shape:key}}/><span>{categories[key]}</span></button>)}
+                {(["chair","cane","walker","crutch","scooter","rollator","bed","power","lumbar","neck","knee","commode","braille"] as const).filter(key => !recovery || ortho.includes(key)).map(key => <button type="button" aria-pressed={category===key} key={key} onClick={()=>setCategory(category===key?"":key)}><Art item={{shape:key}}/><span>{categories[key]}</span></button>)}
               </div>
             </div>
           )}
+          {view === "Browse" && !busy && !error && <RentalMap items={matches} area={area} select={selectArea} />}
           {view === "Browse" && (
             <div className="filters">
               <label className="search">
@@ -1022,7 +1069,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   type="search"
                   value={query}
                   placeholder={t("Wheelchair, Kanpur…", "व्हीलचेयर, कानपुर…")}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => { setQuery(e.target.value); selectArea(""); setLocationMessage(""); }}
                 />
               </label>
               <button type="button" disabled={locating} onClick={nearby}>
@@ -1044,7 +1091,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                       onChange={(e) => setCategory(e.target.value)}
                     >
                       <option value="">{copy("All categories")}</option>
-                      {Object.entries(categories).map(([key, text]) => (
+                      {Object.entries(categories).filter(([key]) => !recovery || ortho.includes(key)).map(([key, text]) => (
                         <option key={key} value={key}>
                           {text}
                         </option>
@@ -1090,7 +1137,12 @@ function Marketplace({ staff }: { staff: boolean }) {
                   className="reset"
                   onClick={() => {
                     setDate("");
-                    setListingMode("all");
+                    setListingMode("rent");
+                    setRecovery(false);
+                    setDuration(1);
+                    setBudget("");
+                    selectArea("");
+                    setLocationMessage("");
                     setFree(false);
                     setPartners(false);
                     sortBy("default");
@@ -1160,6 +1212,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   </strong>
                 </div>
                 <h2 id={"equipment-" + i.id}>{i.title}</h2>
+                {view === "Browse" && rental && duration > 1 && <strong>{duration} {t("days","दिन")} · {amount(i.rate * duration)}</strong>}
                 {i.confirmedOn ? (
                   <p>
                     {i.charity
@@ -1185,6 +1238,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   )}
                 <p>
                   {categories[i.shape]} · {i.condition}
+                  {personal(i.shape) && <strong>{t(" · New only · One recipient", " · केवल नया · एक व्यक्ति")}</strong>}
                   {i.organizationName && <span> · Organization at listing: {i.organizationName}</span>}
                 </p>
                 <p>
@@ -1210,7 +1264,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                       className="primary"
                       disabled={busy}
                       aria-describedby={"equipment-" + i.id}
-                      onClick={() => edit({ action: "request", item: i, date })}
+                      onClick={() => edit({ action: "request", item: i, date: from, until })}
                     >
                       {i.mode === "sale" ? "Request to buy" : copy("Request dates")} <ArrowRight size={17} />
                     </button>
@@ -1219,7 +1273,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   i.status === "Listed" &&
                   button(i, "pause", "Pause listing")}
                 {view === "My listings" &&
-                  i.status === "Paused" &&
+                  i.status === "Paused" && !(personal(i.shape) && i.bookings.some(b => b.state === "Returned")) &&
                   i.confirmedOn &&
                   i.end >= day &&
                   button(i, "resume", "Resume listing")}
@@ -1281,6 +1335,7 @@ export default function Rentals() {
         {connected && (
           <section className="panel">
             <h1>{t("Find or lend equipment", "उपकरण खोजें या उधार दें")}</h1>
+            <p>{t("Need a walker for a few weeks? Compare local rental costs before buying. Have equipment you no longer need? Offer it for rent or lend it free.","कुछ हफ़्तों के लिए वॉकर चाहिए? खरीदने से पहले अपने इलाके का किराया देखें। ज़रूरत पूरी हो गई हो तो उपकरण किराये पर या मुफ़्त उधार दें।")}</p>
             <Link className="primary" to={signIn}>
               {copy("Sign in for real listings")}
             </Link>{" "}
@@ -1293,7 +1348,7 @@ export default function Rentals() {
         <div className="equipment-journeys">
           <Link to={signIn}><strong>Member marketplace</strong><span>Sign in to request rentals and resale equipment.</span></Link>
           <Link to="/organizations"><strong>Institutes and hospitals</strong><span>Apply to share surplus equipment.</span></Link>
-          <Link to="/marketplace"><strong>Assistive product directory</strong><span>Find walking aids, braces, wheelchairs and more.</span></Link>
+          <Link to="/marketplace"><strong>Shop Marketplace</strong><span>Buy from shops or submit a product for review.</span></Link>
         </div>
         {connected && <button type="button" className="secondary" aria-expanded={practice} onClick={() => setPractice(!practice)}>
           {practice ? t("Hide practice examples", "अभ्यास छिपाएँ") : t("Try fictional examples", "काल्पनिक उदाहरण आज़माएँ")}

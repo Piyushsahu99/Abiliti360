@@ -48,3 +48,11 @@ Connected guests can opt into fictional practice examples. Offline builds show p
 Both pickup and dispatch start on or after the agreed start date in India. Rentals must also be within the end date. Late receipt of an already dispatched item and late resale handover remain possible. A previous dispatch, collection or return request blocks the next handover even after the booked dates. The owner should confirm return only once the item is physically back. The same conditional version write protects both actions against stale updates. A repeated dispatch is rejected without a second write.
 
 If a dispatched rental comes back without a recorded receipt, the owner can open the return section on the dispatched ticket and explicitly confirm physical possession. This closes the rental, removes pickup information and stops tracking access. Never use this for missing items, shipments in progress or unconfirmed possession. It does not apply to sales.
+
+## Recovery equipment and shops
+
+The member page defaults to rental and free lending. Member resale has its own tab. Direct shops and manufacturers to /marketplace to submit a product link for moderator review. Their product submissions are not rental inventory. This separates listing types and does not certify a seller's identity.
+
+A renter can filter by neighbourhood, total equipment budget and duration. Multi-day estimates use the requested start or today (IST), include both end dates, and exclude transport. Dates can be adjusted on the request form. City previews load only on request. The optional OpenStreetMap neighbourhood search sends the listed area and city, never the private pickup details. Delivery GPS is separate.
+
+The server limits each member to five new requests per listing per IST day, including later cancellations. A rental handover requires an owner declaration on every collection or dispatch. This is self-reported, not an inspection certificate. List only equipment permitted for shared use and follow the manufacturer's preparation requirements. Personal supports and hearing aids are new-only and limited to one recipient per listing. Returns pause these listings permanently. Staff must also check the category, including items submitted as Other. No medical suitability or stock is inferred.

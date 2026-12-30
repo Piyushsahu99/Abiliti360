@@ -152,6 +152,8 @@ try {
   await owner.field("City", "Kanpur");
   await owner.field("Neighbourhood", "Civil Lines");
   await owner.field("Daily price in ₹ (0 for free)", "35");
+  const available = await owner.p.getByLabel("Available from").inputValue();
+  await owner.field("Available until", new Date(Date.parse(available) + 14*86400000).toISOString().slice(0,10));
   await owner.check();
   await owner.click("Submit listing");
   assert.equal(row, null);
@@ -164,6 +166,21 @@ try {
   await staff.show("Listing published.");
   const borrower = await actor("borrower", 390);
   await borrower.show("Folding wheelchair");
+  await borrower.p.getByLabel("Orthopaedic and mobility aids only").check();
+  await borrower.p.getByLabel("Rental duration").selectOption("7");
+  await borrower.show("7 days · ₹245");
+  await borrower.field("Maximum total (₹)", "200");
+  assert.equal(await borrower.p.getByText("Folding wheelchair", {exact:true}).count(),0);
+  await borrower.field("Maximum total (₹)", "245");
+  await borrower.p.getByLabel("Filter by neighbourhood").selectOption("Civil Lines, Kanpur");
+  const mapLink = borrower.p.getByRole("link", {name:/Search neighbourhood/});
+  assert.equal(new URL(await mapLink.getAttribute("href")).searchParams.get("query"),"Civil Lines, Kanpur, India");
+  assert.equal(await borrower.p.locator("iframe").count(),0);
+  await borrower.p.route("https://www.openstreetmap.org/**", route=>route.fulfill({contentType:"text/html",body:"Map test"}));
+  await borrower.click("Load city map");
+  await borrower.p.locator('iframe[title="City overview"]').waitFor();
+  await borrower.click("Hide city map");
+  await borrower.p.getByLabel("Rental duration").selectOption("1");
   const search = borrower.p.getByRole("searchbox");
   await borrower.p.getByLabel("Only items listed by organizations").check();
   assert.equal(await borrower.p.getByText("Folding wheelchair", { exact: true }).count(), 0);
@@ -211,6 +228,9 @@ try {
   await borrower.click("Refresh");
   await borrower.show("Pickup · Library gate at noon");
   await owner.click("Mark collected");
+  assert.equal(row.bookings[0].state, "Approved");
+  await owner.p.getByLabel(/I checked the item works/).check();
+  await owner.click("Mark collected");
   await owner.show("Collected");
   await borrower.click("Refresh");
   await borrower.click("Request return");
@@ -246,6 +266,7 @@ try {
   await owner.show("Physical return recorded. Delivery tracking has ended.");
   assert.equal(row.bookings[0].state, "Returned");
   await owner.click("Refresh");
+  await owner.p.getByLabel(/I checked the item works/).check();
   await owner.click("Mark dispatched");
   const ownerShare = owner.p.getByRole("button", {
     name: "Share delivery location",
@@ -341,6 +362,7 @@ try {
   await owner.show("Folding chair · Released free");
   row = null;
   await owner.p.goto(base + "marketplace");
+  await owner.show("Shop Marketplace");
   await owner.click("List a product");
   await owner.field("Item name", "Test mobility aid");
   await owner.field("Brand", "Test brand");
