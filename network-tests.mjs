@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
 import { safeContinue } from "./src/auth/continueTo.ts";
+assert.equal(safeContinue("/organizations?next=https://example.invalid"), "/organizations");
+assert.equal(safeContinue("/organizations/../admin"), "/");
 assert.equal(safeContinue("/assistance?topic=Exam+scribe&city=Kanpur&secret=ignored"), "/assistance?topic=Exam+scribe&city=Kanpur");
 for (const unsafe of ["https://example.invalid", "//example.invalid", "/staff", "/account", "/assistance/../staff"]) assert.equal(safeContinue(unsafe), "/");
 const url = "https://testonly.execute-api.us-east-1.amazonaws.com/network";

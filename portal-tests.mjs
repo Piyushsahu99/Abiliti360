@@ -112,12 +112,19 @@ print(json.dumps([table.rows,response]))
     p.getByLabel(name, { exact: true }).fill(value);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const show = (name) => p.getByText(name, { exact: true }).first().waitFor();
-  await p.goto(base + "account");
+  if (sub === "author") {
+    await p.goto(base + "organizations");
+    await p.getByRole("link", { name: "Sign in", exact: true }).click();
+    await p.getByText("After sign-in, you’ll return to the organization portal.").waitFor();
+  } else await p.goto(base + "account");
   await field("Email", sub + "@example.invalid");
   await field("Password", "Only-For-Tests!123");
   await click("Sign in");
-  await p.waitForURL(base);
-  await p.goto(base + (sub === "staff" ? "admin" : "organizations"));
+  if (sub === "author") await p.waitForURL(base + "organizations");
+  else {
+    await p.waitForURL(base);
+    await p.goto(base + (sub === "staff" ? "admin" : "organizations"));
+  }
   await p.getByRole("button", { name: "Refresh", exact: true }).waitFor();
   const check = async () => {
     assert(
@@ -153,6 +160,7 @@ try {
   await a.check();
   await a.click("Request approval");
   await a.show("Campus club");
+  await a.show("Under review. Use Refresh to check again without submitting twice.");
   await m.click("Refresh");
   await m.show("Moderation overview");
   await m.show("Approve organization");

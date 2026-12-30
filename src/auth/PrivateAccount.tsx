@@ -512,7 +512,7 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                           (step === "login" || step === "register") && (
                             <ProviderLogin continueTo={continueTo} />
                           )}
-                        {continueTo !== "/" && <p className="entry-resume">{t("Sign in to continue where you left off. Your selected support request will open next.", "जहाँ आपने छोड़ा था, वहीं से जारी रखने के लिए लॉग इन करें।")}</p>}
+                        {continueTo !== "/" && <p className="entry-resume">{continueTo === "/organizations" ? t("After sign-in, you’ll return to the organization portal.", "लॉग इन के बाद आप संस्था पोर्टल पर लौटेंगे।") : t("Sign in to continue where you left off. Your selected support request will open next.", "जहाँ आपने छोड़ा था, वहीं से जारी रखने के लिए लॉग इन करें।")}</p>}
                         {step === "login" && (
                           <p>
                             {staff

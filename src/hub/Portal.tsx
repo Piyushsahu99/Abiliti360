@@ -1,3 +1,4 @@
+import { supportSignIn } from "../auth/continueTo";
 import { useCopy } from "../copy";
 import { useLang } from "../language";
 import { useState } from "react";
@@ -118,6 +119,31 @@ export default function Portal({ admin }: { admin: boolean }) {
           {admin ? <ShieldCheck /> : <Building2 />}
         </div>
       </section>
+      {!admin && member !== "loading" && member !== "unavailable" && (typeof member !== "object" || board) && (
+        <section className="localBox orgSteps" aria-labelledby="partner-steps">
+          <h2 id="partner-steps">{t("How to reach members", "सदस्यों तक कैसे पहुँचें")}</h2>
+          <ol>
+            <li aria-current={!mine || mine.status === "Declined" ? "step" : undefined}>
+              <strong>{t("Register", "पंजीकरण")}</strong>
+              <p>{t("One authorized representative per profile. Use the public name, city and HTTPS website of your NGO, college, company or group.", "अधिकृत प्रतिनिधि अपनी संस्था, कॉलेज, कंपनी या समूह का सार्वजनिक नाम, शहर और HTTPS वेबसाइट दें।")}</p>
+            </li>
+            <li aria-current={mine?.status === "Pending" ? "step" : undefined}>
+              <strong>{t("Profile review", "संस्था की जाँच")}</strong>
+              <p>{t("Staff check the website and your authority to post. Return here to check the decision.", "टीम वेबसाइट और आपके अधिकार की जाँच करती है। नतीजा यहीं देखें।")}</p>
+            </li>
+            <li aria-current={posting ? "step" : undefined}>
+              <strong>{t("Share an opportunity", "अवसर भेजें")}</strong>
+              <p>{t("Submit a job, course or camp with its deadline and access details. Each listing needs separate approval.", "अंतिम तारीख और सुलभता की जानकारी के साथ नौकरी, कोर्स या शिविर भेजें। हर अवसर की अलग जाँच होगी।")}</p>
+            </li>
+          </ol>
+          {mine && <p role="status" className="orgHint">
+            {posting ? t("Approved. Use the form below to send a listing for review.", "स्वीकृत। नीचे दिए फ़ॉर्म से अवसर जाँच के लिए भेजें।")
+              : mine.status === "Pending" ? t("Under review. Use Refresh to check again without submitting twice.", "जाँच जारी है। दोबारा भेजने के बजाय रीफ़्रेश करें।")
+              : mine.status === "Declined" ? t("Declined. Check the public details and your authorization before submitting again.", "अस्वीकृत। फिर भेजने से पहले सार्वजनिक जानकारी और अपना अधिकार जाँचें।")
+              : t("Posting is paused. Contact support for help.", "फ़िलहाल पोस्ट नहीं कर सकते। सहायता टीम से संपर्क करें।")}
+          </p>}
+        </section>
+      )}
       {member === "loading" ? (
         <p role="status">{copy("Checking account…")}</p>
       ) : member === "unavailable" ? (
@@ -140,16 +166,17 @@ export default function Portal({ admin }: { admin: boolean }) {
                   "Sign in with your member account. Register one organization and submit opportunities after approval.",
                 )}
           </p>
-          <Link className="primary" to="/account">
+          <Link className="primary" to={admin ? "/account" : supportSignIn("/organizations")}>
             {copy("Sign in")}
           </Link>
+          {!admin && <Link className="secondary" to={supportSignIn("/organizations") + "&mode=register"}>{t("Create a member account", "सदस्य खाता बनाएँ")}</Link>}
         </section>
       ) : (
         <>
           <div className="actions localTools">
-            <Link to={admin ? "/organizations" : "/admin"}>
+            {(admin || board?.staff) && <Link to={admin ? "/organizations" : "/admin"}>
               {admin ? copy("Organization Portal") : copy("Staff dashboard")}
-            </Link>
+            </Link>}
             <button
               className="secondary"
               disabled={busy}
@@ -275,9 +302,7 @@ export default function Portal({ admin }: { admin: boolean }) {
                     </h2>
                     <p>
                       {posting
-                        ? "Use a link on " +
-                          new URL(mine.url).hostname +
-                          ". Approved listings appear in the member hub through the deadline."
+                        ? t("Use an HTTPS link on " + new URL(mine.url).hostname + ". Describe fees, step-free access, captions or interpreter availability. Leave out personal contacts.", new URL(mine.url).hostname + " का HTTPS लिंक दें। शुल्क, रैंप, कैप्शन या दुभाषिए की जानकारी दें। निजी संपर्क न लिखें।")
                         : copy(
                             "Use public information only. A moderator reviews your profile before you can submit listings.",
                           )}
@@ -337,6 +362,8 @@ export default function Portal({ admin }: { admin: boolean }) {
                           required
                           name="url"
                           type="url"
+                          pattern="https://.+"
+                          title={t("Use a public HTTPS website", "सार्वजनिक HTTPS वेबसाइट का उपयोग करें")}
                           placeholder="https://"
                           maxLength={400}
                         />

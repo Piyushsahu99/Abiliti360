@@ -30,7 +30,7 @@ import {
   Bell,
   Mic,
   HandHeart,
-  Sparkles,
+  Building2,
   CircleCheck,
   Search,
 } from "lucide-react";
@@ -93,53 +93,6 @@ function Landing({
       return () => cancelAnimationFrame(frame);
     }
   }, []);
-  const featured = [
-    [
-      "equipment",
-      "Borrow equipment",
-      "उपकरण उधार लें",
-      "Find wheelchairs, walkers and daily aids near you.",
-      "अपने पास व्हीलचेयर और वॉकर खोजें।",
-    ],
-    [
-      "match",
-      "Find schemes & jobs",
-      "योजनाएँ और नौकरी खोजें",
-      "Explore opportunities that match your needs.",
-      "अपनी ज़रूरत से जुड़ी योजनाएँ और नौकरियाँ देखें।",
-    ],
-    [
-      "assistance",
-      "Request a scribe or travel help",
-      "परीक्षा में लेखक या यात्रा में मदद लें",
-      "Tell a volunteer when and where you need help. Check availability.",
-      "बताएँ कि कब और कहाँ मदद चाहिए। उपलब्धता की पुष्टि करें।",
-    ],
-    [
-      "academy",
-      "Learn ISL & Braille",
-      "सांकेतिक भाषा और ब्रेल",
-      "Start with a sign or practise a letter.",
-      "पहला संकेत सीखें या अक्षर का अभ्यास करें।",
-    ],
-    [
-      "marketplace",
-      "Equipment marketplace",
-      "उपकरण बाज़ार",
-      "Compare power chairs, smart glasses and supports.",
-      "पावर व्हीलचेयर, चश्मे और सपोर्ट देखें।",
-    ],
-    [
-      "community",
-      "Ask the community",
-      "समुदाय से पूछें",
-      "Share a question or help someone with an answer.",
-      "प्रश्न पूछें या जवाब देकर मदद करें।",
-    ],
-    ["games", "Play learning games", "खेलकर सीखें", "Match cards, build Braille letters or practise online safety.", "कार्ड मिलाएँ, ब्रेल अक्षर बनाएँ या ऑनलाइन सुरक्षा सीखें।"],
-    ["opportunities", "Find events and training", "कार्यक्रम और प्रशिक्षण खोजें", "Check dates and open the organiser’s page to register.", "तारीख देखें और पंजीकरण के लिए आयोजक की वेबसाइट खोलें।"],
-    ["travel", "Plan accessible travel", "सुलभ यात्रा की योजना बनाएँ", "Check railway concessions and station assistance.", "रेल यात्रा की रियायत और स्टेशन पर सहायता देखें।"],
-  ];
   return (
     <main className="newHome" id="main" tabIndex={-1}>
       <section className="firstView">
@@ -153,17 +106,17 @@ function Landing({
               )}
             </span>
             <h1>
-              {t("What would you like", "आज आप क्या")}
+              {t("What support do", "आज आपको किस")}
               <br />
-              <em>{t("to do today?", "करना चाहेंगे?")}</em>
+              <em>{t("you need today?", "मदद की ज़रूरत है?")}</em>
             </h1>
-            <p>{t("Abiliti360 helps people with disabilities find equipment, get support and learn new skills.", "Abiliti360 पर दिव्यांगजन उपकरण खोज सकते हैं, मदद माँग सकते हैं और नए कौशल सीख सकते हैं।")}</p>
+            <p>{t("Find equipment, request a scribe or discover jobs and training for people with disabilities. Browse without signing in.", "दिव्यांगजन के लिए उपकरण, परीक्षा लेखक, नौकरी और प्रशिक्षण खोजें। देखने के लिए लॉग इन ज़रूरी नहीं है।")}</p>
             <nav className="startPaths" aria-label={t("Start here","यहाँ से शुरू करें")}>
               {[
                 ["equipment","Find equipment","उपकरण खोजें"],
-                ["assistance","Request help","मदद माँगें"],
+                ["assistance","Scribe & travel help","लेखक और यात्रा सहायता"],
                 ["opportunities","Jobs & events","नौकरी और कार्यक्रम"],
-                ["games","Play & learn","खेलकर सीखें"],
+                ["academy","ISL & Braille","सांकेतिक भाषा और ब्रेल"],
               ].map(([id,en,hi]) => {
                 const Icon = findItem(id)![2];
                 return <Link key={id} to={"/"+id}><Icon size={22} aria-hidden />{t(en,hi)}</Link>;
@@ -179,9 +132,8 @@ function Landing({
                 {t("Ask by voice", "बोलकर पूछें")}
               </Link>
             </div>
-            <Link className="primary home-dashboard" to="/dashboard">
-              {t("Open dashboard", "डैशबोर्ड खोलें")}
-              <ArrowRight size={17} />
+            <Link className="homeText" to="/organizations">
+              <Building2 size={19} aria-hidden />{t("For NGOs and colleges", "एनजीओ और कॉलेज के लिए")} <ArrowRight size={17} aria-hidden />
             </Link>
           </div>
           <div className="campusFrame">
@@ -198,36 +150,45 @@ function Landing({
         </div>
       </section>
       <div className="homeWidth">
-        <section id="resources" className="homeServices">
-          <div className="homeRow">
-            <h2>{t("Explore services", "सभी सेवाएँ देखें")}</h2>
-            <Link className="homeText" to="/chat">
-              <Sparkles size={18} />
-              {t("Ask the support chatbot", "सहायता चैट में पूछें")}
-            </Link>
+        <section id="resources" className="homeJourneys" aria-labelledby="journeys-title">
+          <div className="journeyIntro">
+            <h2 id="journeys-title">{t("Behind every search is a real need.", "हर खोज के पीछे एक असली ज़रूरत है।")}</h2>
+            <p>{t("These are example situations, not user testimonials. Choose the next step that fits your life.", "ये उदाहरण हैं, वास्तविक उपयोगकर्ताओं की गवाही नहीं। अपनी ज़रूरत के अनुसार अगला कदम चुनें।")}</p>
           </div>
-          <div className="mainServices">
-            {featured.map(([id, en, hi, body, hBody]) => {
+          <div className="journeyGrid">
+            {([
+              ["equipment", "An accessible way to move", "आवागमन का सुलभ रास्ता", "Need a wheelchair for a campus visit? Check dates, cost and pickup with the owner. Delivery is not guaranteed.", "कॉलेज जाने के लिए व्हीलचेयर चाहिए? मालिक से तारीख, खर्च और पिकअप तय करें। डिलीवरी की गारंटी नहीं है।", "Find equipment", "उपकरण खोजें"],
+              ["assistance", "An exam, not another obstacle", "परीक्षा, कोई और बाधा नहीं", "Finding a scribe or planning support can take time. Start a request and check availability before your exam or journey.", "लेखक या यात्रा सहायता ढूँढने में समय लग सकता है। परीक्षा या यात्रा से पहले अनुरोध करें और उपलब्धता जाँचें।", "Plan assistance", "सहायता की योजना बनाएँ"],
+              ["match", "A chance to learn and work", "पढ़ने और काम का अवसर", "Accessibility needs should not stop someone from discovering scholarships, learning resources and jobs. Find a starting point and check eligibility at the source.", "सुलभता की ज़रूरत छात्रवृत्ति, सीखने और नौकरी के अवसर ढूँढने में बाधा नहीं बननी चाहिए। अवसर खोजें और पात्रता मूल स्रोत पर जाँचें।", "Explore opportunities", "अवसर खोजें"],
+            ] as const).map(([id, en, hi, body, hBody, action, hAction]) => {
               const Icon = findItem(id)![2];
-              return (
-                <Link key={id} to={"/" + id}>
-                  <span className="homeTile">
-                    <Icon aria-hidden size={25} />
-                  </span>
-                  <div>
-                    <h3>{t(en, hi)}</h3>
-                    <p>{t(body, hBody)}</p>
-                  </div>
-                  <ArrowUpRight size={18} aria-hidden />
-                </Link>
-              );
+              return <article key={id} className="journeyCard">
+                <span className="homeTile" aria-hidden="true"><Icon size={26} /></span>
+                <h3>{t(en, hi)}</h3>
+                <p>{t(body, hBody)}</p>
+                <Link className="homeText" to={"/" + id}>{t(action, hAction)} <ArrowRight size={18} aria-hidden /></Link>
+              </article>;
             })}
+          </div>
+        </section>
+        <section className="partnerInvite" aria-labelledby="partner-heading">
+          <div>
+            <span className="micro"><Building2 aria-hidden /> {t("Partner with Abiliti360","Abiliti360 से जुड़ें")}</span>
+            <h2 id="partner-heading">{t("Run an NGO, college or hiring programme?", "क्या आप एनजीओ, कॉलेज या भर्ती कार्यक्रम चलाते हैं?")}</h2>
+            <p>{t("Share an equipment camp, free course or job opening. Staff review your organization first, then each opportunity before members can see it.", "उपकरण शिविर, मुफ़्त कोर्स या नौकरी की जानकारी दें। सदस्य को दिखाने से पहले टीम आपकी संस्था और फिर हर अवसर की जाँच करती है।")}</p>
+          </div>
+          <Link className="primary" to="/organizations">{t("Register an organization","संस्था का पंजीकरण करें")} <ArrowRight size={18} aria-hidden /></Link>
+        </section>
+        <section className="homeServices">
+          <div className="homeRow">
+            <h2>{t("More ways to get support","सहायता के और तरीके")}</h2>
+            <Link className="homeText" to="/chat">{t("Ask the support chatbot","सहायता चैट में पूछें")} <ArrowRight size={18} aria-hidden /></Link>
           </div>
           <details>
             <summary>{t("More services", "अन्य सेवाएँ")}</summary>
             <div className="otherLinks">
               {[
-                "jobs",
+                "games", "community", "marketplace", "jobs",
                 "education",
                 "scholarships",
                 "schemes",
@@ -246,27 +207,6 @@ function Landing({
             </div>
           </details>
         </section>
-        <section className="homeJourneys" aria-labelledby="journeys-title">
-          <div className="journeyIntro">
-            <h2 id="journeys-title">{t("Behind every search is a real need.", "हर खोज के पीछे एक असली ज़रूरत है।")}</h2>
-            <p>{t("These are example situations, not user testimonials. Choose the next step that fits your life.", "ये उदाहरण हैं, वास्तविक उपयोगकर्ताओं की गवाही नहीं। अपनी ज़रूरत के अनुसार अगला कदम चुनें।")}</p>
-          </div>
-          <div className="journeyGrid">
-            {([
-              ["equipment", "An accessible way to move", "आवागमन का सुलभ रास्ता", "A wheelchair or walking aid may make a college visit, appointment or daily outing easier. Explore borrowing, lending and suitable equipment.", "व्हीलचेयर या चलने में मदद करने वाला उपकरण कॉलेज, अपॉइंटमेंट या रोज़ के काम आसान बना सकता है। उपकरण और उधार के विकल्प देखें।", "Find equipment", "उपकरण खोजें"],
-              ["assistance", "An exam, not another obstacle", "परीक्षा, कोई और बाधा नहीं", "Finding a scribe or planning support can take time. Start a request and check availability before your exam or journey.", "लेखक या यात्रा सहायता ढूँढने में समय लग सकता है। परीक्षा या यात्रा से पहले अनुरोध करें और उपलब्धता जाँचें।", "Plan assistance", "सहायता की योजना बनाएँ"],
-              ["match", "A chance to learn and work", "पढ़ने और काम का अवसर", "Accessibility needs should not stop someone from discovering scholarships, learning resources and jobs. Find a starting point and check eligibility at the source.", "सुलभता की ज़रूरत छात्रवृत्ति, सीखने और नौकरी के अवसर ढूँढने में बाधा नहीं बननी चाहिए। अवसर खोजें और पात्रता मूल स्रोत पर जाँचें।", "Explore opportunities", "अवसर खोजें"],
-            ] as const).map(([id, en, hi, body, hBody, action, hAction]) => {
-              const Icon = findItem(id)![2];
-              return <article key={id} className="journeyCard">
-                <span className="homeTile" aria-hidden="true"><Icon size={26} /></span>
-                <h3>{t(en, hi)}</h3>
-                <p>{t(body, hBody)}</p>
-                <Link className="homeText" to={"/" + id}>{t(action, hAction)} <ArrowRight size={18} aria-hidden /></Link>
-              </article>;
-            })}
-          </div>
-        </section>
         <section className="lifeFeature">
           <div>
             <span className="micro">
@@ -278,8 +218,8 @@ function Landing({
             </h2>
             <p>
               {t(
-                "If your family has equipment you no longer use, offer it for local pickup. After inspection and cleaning, suitable items can be borrowed for free.",
-                "जो उपकरण अब आपके परिवार के काम नहीं आते, उन्हें पिकअप के लिए दें। जाँच और सफ़ाई के बाद उपयुक्त उपकरण मुफ़्त उधार मिल सकते हैं।",
+                "Offer equipment you no longer use. Wait for pickup confirmation before making plans.",
+                "जो उपकरण अब काम नहीं आते, उन्हें दान के लिए दर्ज करें। पिकअप की पुष्टि होने का इंतज़ार करें।",
               )}
             </p>
           </div>
@@ -430,14 +370,7 @@ function Dashboard({ learning }: { learning: LearningStore }) {
       <p>{t("Explore equipment and upcoming services", "उपकरण और सेवाएँ देखें")}</p>
       <Cards
         ids={[
-          "chat",
-          "academy",
-          "guides",
-          "games",
-          "equipment",
-          "assistance",
-          "jobs",
-          "events",
+          "equipment", "assistance", "opportunities", "academy", "chat", "organizations",
         ]}
       />
     </>
@@ -573,8 +506,9 @@ function App() {
           {!id && (
             <nav aria-label="Main">
               <a href="#resources">{t("Resources", "संसाधन")}</a>
+              <Link to="/organizations">{t("Partners","साझेदार")}</Link>
               <a href="#about">{t("About", "परिचय")}</a>
-              <a href="#feedback">{t("Feedback", "प्रतिक्रिया")}</a>
+
             </nav>
           )}
           {id && !privateRoute && (
