@@ -14,6 +14,12 @@ Open [Hynes](https://abiliti360.amplify.app/ai?agent=hynes) from AbilitiAI or ch
 
 Choose **Get a practice exercise** after picking a topic. With the Gemini assistant configured and VITE_HYNES_API unset, signed-in members can request a fictional scenario, task and sample response in Hindi or English. Only a preset topic and language are used. The assistant shares its existing daily generation limits and caches generic results for 15 minutes per warm instance. No automatic provider switch occurs during a request.
 
+### Bilingual communication cards and ISL search
+
+Visit [Academy](https://abiliti360.amplify.app/academy). Choose a topic or type a word such as `paani`, `पानी` or `watr`. Pick a result to display an English and Hindi message. The 24 cards are authored text aids. They neither translate sentences into ISL nor validate signing. Search uses [fastest-levenshtein 1.0.16](https://github.com/ka-weihe/fastest-levenshtein) locally for spelling suggestions only when no literal match exists. The ESM distribution is vendored with its [MIT notice](src/explore/vendor/fastest-levenshtein/LICENSE.md).
+
+The optional YouTube link searches the channel listed by [ISLRTC in FAQ 20](https://islrtc.nic.in/faq/) using a fixed English keyword. Typed queries stay in the component. Results vary and are not individually reviewed. No video files are copied. This is independent of ISLRTC and implies no endorsement.
+
 ### Practice room
 
 On [Hynes](https://abiliti360.amplify.app/ai?agent=hynes), open **Practice room**. Switch between a mock interview, workplace communication and Indian Sign Language. Each track has three untimed exercises in English and Hindi. Try answering privately, then reveal an example or practice tip and compare it with your answer. ISL tasks link to the Academy lessons in a new tab. Video playback requires internet access.
