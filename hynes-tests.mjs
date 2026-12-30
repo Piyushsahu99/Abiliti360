@@ -66,7 +66,7 @@ try {
   await btn("Show example and self-check").press("Space");
   await room.getByText("Self-check", { exact: true }).waitFor();
   await btn("Next exercise").click();
-  assert.equal(await room.getByText("Self-check").count(), 0);
+  assert.equal(await room.getByText("Self-check", { exact: true }).count(), 0);
   await btn("Clear communication").click();
   await room.getByText("Ask for captions before an interview.").waitFor();
   await btn("Indian Sign Language").click();
