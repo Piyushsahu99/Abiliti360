@@ -54,6 +54,7 @@ const messages: Record<string, string> = {
   collect: "Collection recorded.",
   dispatch: "Delivery dispatch recorded.",
   delivered: "Delivery receipt confirmed.",
+  recover: "Physical return recorded. Delivery tracking has ended.",
   return: "Return requested. The owner will confirm receipt.",
   confirm: "Return confirmed. The item is available again.",
   cancel: "Booking cancelled.",
@@ -761,6 +762,12 @@ function Marketplace({ staff }: { staff: boolean }) {
     );
   }
   function ticket(i: Item, b: Booking) {
+    const waiting = i.mine && b.state === "Approved" && b.deliveryStatus !== "Dispatched";
+    const stillOut = waiting && i.bookings.some(other =>
+      other.state === "Collected" || other.state === "Return requested" ||
+      (other.state === "Approved" && other.deliveryStatus === "Dispatched"));
+    const expired = i.mode !== "sale" && day > b.end;
+    const canHandOver = waiting && !stillOut && !expired && b.start <= day;
     return (
       <section className="rental-ticket" key={b.id}>
         <div className="row">
@@ -778,7 +785,10 @@ function Marketplace({ staff }: { staff: boolean }) {
             {copy("Pickup ·")} {b.pickup}
           </p>
         )}
-        {b.handoff === "delivery" && (
+        {b.handoff === "delivery" && b.state === "Returned" && !b.deliveryStatus && (
+          <p>{t("Owner confirmed physical return before receipt was recorded.", "डिलीवरी की पुष्टि से पहले मालिक ने उपकरण वापस मिलने की पुष्टि की।")}</p>
+        )}
+        {b.handoff === "delivery" && b.deliveryStatus && (
           <section aria-label="Delivery tracking">
             <h3>Delivery status</h3>
             <p>{b.courier === "porter" ? "Porter" : b.courier === "uber" ? "Uber Parcel" : b.courier === "other" ? "External courier" : "Owner delivery"}</p>
@@ -813,6 +823,30 @@ function Marketplace({ staff }: { staff: boolean }) {
             )}
           </p>
         )}
+        {i.mine && i.mode !== "sale" && b.state === "Approved" && b.deliveryStatus === "Dispatched" && (
+          <details>
+            <summary>{t("Did this rental come back without a receipt?", "क्या बिना डिलीवरी पुष्टि के उपकरण वापस आया?")}</summary>
+            <form onSubmit={e => {
+              e.preventDefault();
+              if (new FormData(e.currentTarget).get("returned") === "yes")
+                void act("recover", { id: i.id, booking: b.id, physicallyReturned: true });
+            }}>
+              <label className="check">
+                <input required type="checkbox" name="returned" value="yes" disabled={busy} />
+                {t("I have the item back in my possession. This ends tracking and closes this rental.", "उपकरण मुझे वापस मिल गया है। इससे ट्रैकिंग और यह बुकिंग बंद होगी।")}
+              </label>
+              <button className="secondary" type="submit" disabled={busy}>{t("Record physical return", "वापसी दर्ज करें")}</button>
+            </form>
+          </details>
+        )}
+        {waiting && (expired || stillOut || b.start > day) && (
+          <p>{expired
+            ? t("Rental dates passed. Cancel this booking before arranging new dates.", "किराये की तारीखें निकल गई हैं। नई तारीखें तय करने से पहले यह बुकिंग रद्द करें।")
+            : stillOut
+              ? t("This item is still out. Confirm its return before the next handover.", "उपकरण अभी वापस नहीं आया है। अगली बार देने से पहले वापसी की पुष्टि करें।")
+              : t("Handover starts on ", "उपकरण देने की तारीख ") + formatDate(b.start) + " IST"}
+          </p>
+        )}
         {b.state === "Pending" && b.start < today() && (
           <p>
             {copy("Start date passed.")}{" "}
@@ -838,15 +872,9 @@ function Marketplace({ staff }: { staff: boolean }) {
               {button(i, "decline", "Decline", b)}
             </>
           )}
-          {i.mine &&
-            b.state === "Approved" &&
-            b.handoff !== "delivery" &&
-            b.start <= today() &&
-            (i.mode === "sale" || b.end >= today()) &&
+          {canHandOver && b.handoff !== "delivery" &&
             button(i, "collect", "Mark collected", b)}
-          {i.mine &&
-            b.state === "Approved" &&
-            b.deliveryStatus === "Preparing" &&
+          {canHandOver && b.deliveryStatus === "Preparing" &&
             button(i, "dispatch", "Mark dispatched", b)}
           {!i.mine &&
             b.state === "Approved" &&

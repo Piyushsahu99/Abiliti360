@@ -144,6 +144,17 @@ def contribution(item, data, sub, staff, today):
     return item
 
 
+def check_handoff(bookings, booking, sale, today):
+    day = today.isoformat()
+    check(booking["start"] <= day and (sale or day <= booking["end"]),
+          "Use the agreed handover dates. Cancel expired rentals and request new dates.")
+    # Reserved dates may have ended while the physical item is still away.
+    check(not any(other["state"] in ("Collected", "Return requested") or
+                  (other["state"] == "Approved" and other.get("deliveryStatus") == "Dispatched")
+                  for other in bookings),
+          "This item is still out. Confirm its return before the next handover.")
+
+
 def change(item, data, sub, staff, today):
     action = data.get("action")
     if action in ("donate","suggest") or (item and item.get("kind")):
@@ -224,8 +235,15 @@ def change(item, data, sub, staff, today):
             b["state"] = "Cancelled"
         elif action == "dispatch":
             check(own and state == "Approved" and b.get("handoff") == "delivery" and b.get("deliveryStatus") == "Preparing")
+            check_handoff(bookings, b, sale, today)
             b["deliveryStatus"] = "Dispatched"
             b["dispatchedAt"] = datetime.now(timezone.utc).isoformat()
+        elif action == "recover":
+            check(own and not sale and state == "Approved" and b.get("handoff") == "delivery"
+                  and b.get("deliveryStatus") == "Dispatched" and data.get("physicallyReturned") is True,
+                  "Only the owner can confirm physical return of a dispatched rental.")
+            b.update(state="Returned", recoveredAt=datetime.now(timezone.utc).isoformat())
+            b.pop("deliveryStatus", None)
         elif action == "delivered":
             check(borrower and state == "Approved" and b.get("deliveryStatus") == "Dispatched")
             check(not any(x["state"] in ("Collected", "Return requested") for x in bookings))
@@ -233,11 +251,8 @@ def change(item, data, sub, staff, today):
             if sale: item["status"] = "Sold"
         elif action == "collect":
             check(b.get("handoff", "pickup") == "pickup")
-            # A one-time sale can complete after the agreed day; rentals keep their original date guard.
-            check(own and state == "Approved" and b["start"] <= today.isoformat()
-                  and (sale or today.isoformat() <= b["end"]))
-            check(not any(x["state"] in ("Collected", "Return requested") for x in bookings),
-                  "Confirm return of the previous rental first.")
+            check(own and state == "Approved")
+            check_handoff(bookings, b, sale, today)
             b["state"] = "Completed" if sale else "Collected"
             if sale: item["status"] = "Sold"
         elif action == "return":

@@ -42,3 +42,9 @@ Approved representatives can open Manage surplus equipment in the organization p
 Unbooked rentals use the current IST date at render time and the last fetched snapshot. They exclude sales, unpublished and out-of-window items, overlapping reservations, outstanding collections, returns in progress and approved dispatches. Pending requests are counted separately across all your listings and do not reserve dates. Confirm condition and physical availability yourself.
 
 Connected guests can opt into fictional practice examples. Offline builds show practice directly. Neither creates live inventory.
+
+## Handover checks
+
+Both pickup and dispatch start on or after the agreed start date in India. Rentals must also be within the end date. Late receipt of an already dispatched item and late resale handover remain possible. A previous dispatch, collection or return request blocks the next handover even after the booked dates. The owner should confirm return only once the item is physically back. The same conditional version write protects both actions against stale updates. A repeated dispatch is rejected without a second write.
+
+If a dispatched rental comes back without a recorded receipt, the owner can open the return section on the dispatched ticket and explicitly confirm physical possession. This closes the rental, removes pickup information and stops tracking access. Never use this for missing items, shipments in progress or unconfirmed possession. It does not apply to sales.
