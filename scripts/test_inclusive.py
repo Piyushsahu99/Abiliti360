@@ -119,6 +119,17 @@ class OrganiserTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             inclusive.parse_organiser(name, FIXTURES[name] + "<p>Date 27 Feb 2027 Time</p>", DAY)
 
+    def test_background_copy_does_not_cancel_event(self):
+        name = "GiftAbled job fair"
+        for extra in ("<footer>Registration closed</footer>", "<p>Early-bird registration closed yesterday</p>", "<p>Was registration closed last year?</p>"):
+            self.assertEqual(len(inclusive.parse_organiser(name, FIXTURES[name] + extra, DAY)), 1)
+
+    def test_month_and_year_boundaries(self):
+        name = "Abilities India Expo"
+        for dates, expected in [("1 Feb – 5 Mar 2027", "2027-02-01"), ("31 Dec 2026 – 2 Jan 2027", "2026-12-31")]:
+            body = FIXTURES[name].replace("12 – 14 April 2027", dates)
+            self.assertEqual(inclusive.parse_organiser(name, body, DAY)[0]["start"], expected)
+
     def test_fee_not_inferred(self):
         name = "Abilities India Expo"
         body = FIXTURES[name].replace("There is no fee to register or to take part in the Job Fair.", "Ask us about prices")

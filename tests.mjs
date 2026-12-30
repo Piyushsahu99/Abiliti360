@@ -47,6 +47,9 @@ try {
     assert.equal(await journeys.getByRole("link", { name: "Plan assistance" }).getAttribute("href"), "/assistance");
     assert.equal(await journeys.getByRole("link", { name: "Explore opportunities" }).getAttribute("href"), "/match");
     await journeys.getByText(/not user testimonials/).waitFor();
+    const starts = p.getByRole("navigation", {name:"Start here"});
+    assert.deepEqual(await starts.locator("a").evaluateAll(links=>links.map(a=>a.getAttribute("href"))), ["/equipment","/assistance","/opportunities","/games"]);
+    await p.locator(".campusFrame img").evaluate(img=>img.decode());
     await check("home" + width);
     await p.getByRole("button", { name: "Search services" }).click();
     const finder = p.getByRole("searchbox", { name: "Find a service" });
@@ -632,4 +635,3 @@ try {
   await browser.close();
   await server.close();
 }
-

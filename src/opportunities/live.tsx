@@ -31,7 +31,10 @@ function parse(data: Record<string, Snapshot>) {
     if (age < -300000 || age >= 72 * 3600000) continue;
     const date = new Date(batch.checked * 1000).toISOString().slice(0, 10);
     if (Object.hasOwn(inclusiveSources, name)) {
-      inclusive.push(...readInclusive(name as keyof typeof inclusiveSources, batch.items, date, Date.now()));
+      const cards = readInclusive(name as keyof typeof inclusiveSources, batch.items, date, Date.now());
+      // An explicit empty snapshot can retract a listing. Invalid rows cannot.
+      if (batch.items.length && !cards.length) continue;
+      inclusive.push(...cards);
       checkedInclusive.push(name);
       dates.push(name + " · " + date);
       continue;

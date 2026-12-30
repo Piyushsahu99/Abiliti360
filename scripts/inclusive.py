@@ -157,7 +157,7 @@ class VisibleText(HTMLParser):
         self.skip = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in ("script", "style", "template", "noscript", "head"):
+        if tag in ("script", "style", "template", "noscript", "head", "footer", "nav", "aside"):
             self.skip.append(tag)
 
     def handle_endtag(self, tag):
@@ -195,7 +195,9 @@ def parse_organiser(name, body, today):
     page.feed(body)
     page.close()
     text = " ".join(" ".join(page.parts).split())
-    if re.search(r"\b(?:event|job fair|conference|course|enrolment|registration)\s+(?:is\s+|has been\s+)?(?:cancelled|canceled|postponed|closed)\b", text, re.I):
+    # Require a standalone status, not historical or early-bird copy.
+    status = r"(?:this |current )?(?:event|job fair|conference|course|enrolment|registration)\s+(?:is\s+|has been\s+)?(?:cancelled|canceled|postponed|closed)[.!]?"
+    if any(re.fullmatch(status, " ".join(part.split()), re.I) for part in page.parts):
         return []
     start = end = None
     kind = "event"
@@ -208,10 +210,11 @@ def parse_organiser(name, body, today):
     elif name == "Abilities India Expo":
         if not re.search(r"Job Fair\s*[–—-]\s*Job Seeker", text, re.I) or not re.search(r"Location:\s*KTPO, Bengaluru", text, re.I):
             raise ValueError("Organiser layout changed")
-        value = unique_match(rf"Event dates:\s*(\d{{1,2}}){SEP}({DAY})\s*Location:", text)
+        value = unique_match(rf"Event dates:\s*(\d{{1,2}}(?:\s+(?:{MONTH})(?:\s+20\d{{2}})?)?){SEP}({DAY})\s*Location:", text)
         if value:
             first, last = value
-            start = written_day(first + " " + last.split(" ", 1)[1])
+            missing = last.split()[len(first.split()):]
+            start = written_day(" ".join([first, *missing]))
             end = written_day(last)
         title, category, area = "Abilities India Expo · Job Fair", "Job fairs", "Bengaluru"
     elif name == "IAAP India conference":

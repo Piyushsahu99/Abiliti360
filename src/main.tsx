@@ -110,10 +110,10 @@ function Landing({
     ],
     [
       "assistance",
-      "Request a volunteer",
-      "स्वयंसेवक की मदद लें",
-      "Plan help for a visit, errand or journey.",
-      "यात्रा या रोज़मर्रा के काम के लिए मदद माँगें।",
+      "Request a scribe or travel help",
+      "परीक्षा में लेखक या यात्रा में मदद लें",
+      "Tell a volunteer when and where you need help. Check availability.",
+      "बताएँ कि कब और कहाँ मदद चाहिए। उपलब्धता की पुष्टि करें।",
     ],
     [
       "academy",
@@ -136,6 +136,9 @@ function Landing({
       "Share a question or help someone with an answer.",
       "प्रश्न पूछें या जवाब देकर मदद करें।",
     ],
+    ["games", "Play learning games", "खेलकर सीखें", "Match cards, build Braille letters or practise online safety.", "कार्ड मिलाएँ, ब्रेल अक्षर बनाएँ या ऑनलाइन सुरक्षा सीखें।"],
+    ["opportunities", "Find events and training", "कार्यक्रम और प्रशिक्षण खोजें", "Check dates and open the organiser’s page to register.", "तारीख देखें और पंजीकरण के लिए आयोजक की वेबसाइट खोलें।"],
+    ["travel", "Plan accessible travel", "सुलभ यात्रा की योजना बनाएँ", "Check railway concessions and station assistance.", "रेल यात्रा की रियायत और स्टेशन पर सहायता देखें।"],
   ];
   return (
     <main className="newHome" id="main" tabIndex={-1}>
@@ -150,16 +153,22 @@ function Landing({
               )}
             </span>
             <h1>
-              {t("Your goals.", "आपके सपने।")}
+              {t("What would you like", "आज आप क्या")}
               <br />
-              <em>{t("Fewer barriers.", "कम रुकावटें।")}</em>
+              <em>{t("to do today?", "करना चाहेंगे?")}</em>
             </h1>
-            <p>
-              {t(
-                "Getting to class, applying for a job or finding a suitable wheelchair should not depend on navigating dozens of websites. Abiliti360 brings practical support together, so you can decide your next step.",
-                "कक्षा तक पहुँचना, नौकरी के लिए आवेदन करना या सही व्हीलचेयर ढूँढना दर्जनों वेबसाइटों पर निर्भर नहीं होना चाहिए। Abiliti360 ज़रूरी सहायता एक जगह लाता है, ताकि अगला कदम आप खुद चुन सकें।",
-              )}
-            </p>
+            <p>{t("Abiliti360 helps people with disabilities find equipment, get support and learn new skills.", "Abiliti360 पर दिव्यांगजन उपकरण खोज सकते हैं, मदद माँग सकते हैं और नए कौशल सीख सकते हैं।")}</p>
+            <nav className="startPaths" aria-label={t("Start here","यहाँ से शुरू करें")}>
+              {[
+                ["equipment","Find equipment","उपकरण खोजें"],
+                ["assistance","Request help","मदद माँगें"],
+                ["opportunities","Jobs & events","नौकरी और कार्यक्रम"],
+                ["games","Play & learn","खेलकर सीखें"],
+              ].map(([id,en,hi]) => {
+                const Icon = findItem(id)![2];
+                return <Link key={id} to={"/"+id}><Icon size={22} aria-hidden />{t(en,hi)}</Link>;
+              })}
+            </nav>
             <div className="actions">
               <button className="primary" onClick={search}>
                 <Search size={20} />
@@ -177,12 +186,12 @@ function Landing({
           </div>
           <div className="campusFrame">
             <img
-              src="/campus.webp"
-              width="1536"
-              height="1024"
+              src="/friends-campus.webp" fetchPriority="high"
+              width="1080"
+              height="720"
               alt={t(
-                "Two students, one using a wheelchair, read a campus map together.",
-                "दो विद्यार्थी मिलकर परिसर का नक्शा देख रहे हैं। एक व्हीलचेयर का उपयोग करता है।",
+                "Two students, one using a wheelchair, look at a phone together.",
+                "दो विद्यार्थी मिलकर फ़ोन देख रहे हैं। एक व्हीलचेयर का उपयोग करता है।",
               )}
             />
           </div>
@@ -191,7 +200,7 @@ function Landing({
       <div className="homeWidth">
         <section id="resources" className="homeServices">
           <div className="homeRow">
-            <h2>{t("What do you need today?", "आज आपको क्या चाहिए?")}</h2>
+            <h2>{t("Explore services", "सभी सेवाएँ देखें")}</h2>
             <Link className="homeText" to="/chat">
               <Sparkles size={18} />
               {t("Ask the support chatbot", "सहायता चैट में पूछें")}
@@ -224,9 +233,7 @@ function Landing({
                 "schemes",
                 "volunteers",
                 "rights",
-                "travel",
                 "guides",
-                "games",
                 "tools",
                 "map",
                 "events",
@@ -861,4 +868,3 @@ createRoot(document.getElementById("root")!).render(
     </AccountProvider>
   </BrowserRouter>,
 );
-
