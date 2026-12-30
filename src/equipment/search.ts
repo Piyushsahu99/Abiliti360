@@ -2,6 +2,9 @@
 const keywords: Record<string, string> = {
   chair: "wheelchair व्हीलचेयर व्हील चेयर पहिया कुर्सी",
   power: "electric motorized automatic wheelchair इलेक्ट्रिक व्हीलचेयर व्हील चेयर",
+  scooter: "knee walker ortho recovery घुटना स्कूटर",
+  rollator: "walker ortho recovery पहिए वाला वॉकर",
+  bed: "hospital bed ortho recovery अस्पताल बेड बिस्तर",
   walker: "वॉकर चलने सहारा",
   cane: "blind stick छड़ी सफेद छड़ी",
   crutch: "crutch बैसाखी",
@@ -11,7 +14,7 @@ const keywords: Record<string, string> = {
   neck: "neck belt गर्दन बेल्ट कॉलर",
   lumbar: "back belt कमर पेटी बेल्ट",
   back: "back belt पीठ बेल्ट",
-  knee: "घुटना घुटने बेल्ट",
+  knee: "ligament brace ACL ortho घुटना घुटने बेल्ट",
   wrist: "कलाई पट्टी",
   commode: "कमोड नहाने कुर्सी",
   transfer: "ट्रांसफर लिफ्ट",

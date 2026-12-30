@@ -37,6 +37,8 @@ class LocationTable:
 
 class TestRentals(unittest.TestCase):
     def call(self, actor, action, **data):
+        if action in ("collect", "dispatch"):
+            data.setdefault("readyForUse", True)
         return transact(self.table, dict(action=action,id=self.id,**data),actor,
                         actor=="staff",date(2026,12,14),lambda owner: owner in ("owner","staff","family","seller"))
 
@@ -57,7 +59,7 @@ class TestRentals(unittest.TestCase):
         return ids
 
     def handoff(self, action, booking, day=15):
-        return transact(self.table, dict(action=action, id=self.id, booking=booking),
+        return transact(self.table, dict(action=action, id=self.id, booking=booking, readyForUse=True),
                         "owner", False, date(2026, 12, day))
 
     def test_dispatch_dates_and_retries(self):
@@ -220,6 +222,44 @@ class TestRentals(unittest.TestCase):
         self.assertRaises(Rejected,call,"owner","trackingUpdate",1101,**coordinates)
         self.assertNotIn("latE3", str(self.call("borrower","list")))
 
+    def test_ortho_kit(self):
+        for shape in ("scooter", "rollator", "bed"):
+            self.table = Table()
+            self.call("owner","create",ownerConfirmed=True,shape=shape,city="Kanpur",area="Park",
+                      condition="Good",title="Recovery equipment",rate=40,start="2026-12-14",end="2026-12-20")
+            self.assertEqual(self.table.item["shape"],shape)
+
+    def test_new_personal_support_is_single_recipient(self):
+        self.table = Table()
+        details = dict(ownerConfirmed=True,shape="knee",city="Kanpur",area="Park",
+                       title="Knee brace",rate=40,start="2026-12-14",end="2026-12-20")
+        self.assertRaises(Rejected,self.call,"owner","create",condition="Used",**details)
+        self.id = self.call("owner","create",condition="New",**details)["item"]["id"]
+        self.call("staff","publish")
+        for user, day in [("first","2026-12-14"),("second","2026-12-15")]:
+            self.call(user,"request",start=day,end=day)
+        first = self.table.item["bookings"][0]["id"]
+        self.call("owner","approve",booking=first,pickup="Library gate",handoff="delivery")
+        self.assertEqual(self.table.item["bookings"][1]["state"],"Declined")
+        self.assertRaises(Rejected,self.call,"owner","dispatch",booking=first,readyForUse=False)
+        self.call("owner","dispatch",booking=first)
+        self.call("first","delivered",booking=first)
+        self.call("owner","confirm",booking=first)
+        self.assertEqual(self.table.item["status"],"Paused")
+        self.assertRaises(Rejected,self.call,"owner","resume")
+
+    def test_spam_limit_is_per_item_member_and_ist_day(self):
+        self.call("staff","publish")
+        dates = dict(start="2026-12-16",end="2026-12-17")
+        for _ in range(5):
+            b=self.call("a","request",**dates)["item"]["bookings"][-1]
+            self.assertNotIn("requestedOn", b)
+            self.call("a","cancel",booking=b["id"])
+        with self.assertRaisesRegex(Rejected,"Five requests"):
+            self.call("a","request",**dates)
+        self.call("b","request",**dates)
+        transact(self.table,dict(action="request",id=self.id,**dates),"a",False,date(2026,12,15))
+
     def test_owner_confirmation(self):
         self.assertRaises(Rejected,self.call,"owner","create",shape="chair",city="Kanpur",
                           area="Park",condition="Good",title="Chair",rate=0,
@@ -277,7 +317,9 @@ class TestRentals(unittest.TestCase):
         self.assertNotIn("borrower",other["bookings"][0])
         self.assertRaises(Rejected,request,"C","15")
         self.assertRaises(Rejected,self.call,"B","cancel",booking=first)
+        self.assertRaises(Rejected,self.call,"owner","collect",booking=first,readyForUse="yes")
         self.call("owner","collect",booking=first)
+        self.assertEqual(self.table.item["bookings"][0]["checkedOn"],"2026-12-14")
         self.assertRaises(Rejected,self.call,"A","cancel",booking=first)
         self.call("A","return",booking=first)
         self.assertRaises(Rejected,self.call,"A","confirm",booking=first)

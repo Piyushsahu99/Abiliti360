@@ -104,7 +104,7 @@ export const groups: [string, Item[]][] = [
       ],
       [
         "marketplace",
-        "Equipment Marketplace",
+        "Shop Marketplace",
         Store,
         "Explore powered wheelchairs, AI glasses, braces and assistive products from manufacturers.",
       ],
