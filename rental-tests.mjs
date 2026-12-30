@@ -152,6 +152,16 @@ try {
   await owner.field("City", "Kanpur");
   await owner.field("Neighbourhood", "Civil Lines");
   await owner.field("Daily price in ₹ (0 for free)", "35");
+  const category = owner.p.locator('select[name="shape"]');
+  const condition = owner.p.locator('select[name="condition"]');
+  await condition.selectOption("Used");
+  await category.selectOption("scooter");
+  assert.equal(await condition.inputValue(),"Used");
+  await category.selectOption("knee");
+  assert.equal(await condition.inputValue(),"");
+  await category.selectOption("chair");
+  assert.equal(await condition.inputValue(),"Used");
+  await condition.selectOption("Good");
   const available = await owner.p.getByLabel("Available from").inputValue();
   await owner.field("Available until", new Date(Date.parse(available) + 14*86400000).toISOString().slice(0,10));
   await owner.check();

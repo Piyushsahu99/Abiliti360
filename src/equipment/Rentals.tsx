@@ -88,6 +88,7 @@ function ListingForm({
   const [start, setStart] = useState(initial),
     [end, setEnd] = useState(editor.action === "request" && editor.until ? editor.until : initial);
   const [shape, chooseShape] = useState("chair");
+  const [condition, chooseCondition] = useState("Good");
   const length = days({ start, end });
   const conflict = item?.reserved.some((d) => sale || personal(item.shape) || (start <= d.end && end >= d.start));
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -164,7 +165,9 @@ function ListingForm({
               </label>
               <label>
                 {copy("Condition")}
-                <select name="condition" key={shape}>
+                <select name="condition" required value={personal(shape) && condition !== "New" ? "" : condition}
+                  onChange={e => chooseCondition(e.target.value)}>
+                  {personal(shape) && <option disabled value="">{t("Confirm new condition", "नए होने की पुष्टि करें")}</option>}
                   {(personal(shape) ? ["New"] : ["Good", "Like new", "New", "Used"]).map((text) => (
                     <option key={text}>{text}</option>
                   ))}
@@ -1227,6 +1230,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   i.mine &&
                   i.end >= day &&
                   i.status !== "Rejected" && i.status !== "Sold" &&
+                  !(personal(i.shape) && i.bookings.some(b => b.state === "Returned")) &&
                   i.confirmedOn !== today() &&
                   button(
                     i,

@@ -51,7 +51,7 @@ export const names: Record<string, string> = {
   opportunities: "अवसर",
   community: "समुदाय",
   ai: "AbilitiAI",
-  marketplace: "उपकरण बाज़ार",
+  marketplace: "दुकानों का बाज़ार",
   donate: "उपकरण दान करें",
   equipment: "सहायक उपकरण",
   assistance: "मदद माँगें",
