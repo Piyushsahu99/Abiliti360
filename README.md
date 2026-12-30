@@ -14,6 +14,12 @@ Open [Hynes](https://abiliti360.amplify.app/ai?agent=hynes) from AbilitiAI or ch
 
 Choose **Get a practice exercise** after picking a topic. With the Gemini assistant configured and VITE_HYNES_API unset, signed-in members can request a fictional scenario, task and sample response in Hindi or English. Only a preset topic and language are used. The assistant shares its existing daily generation limits and caches generic results for 15 minutes per warm instance. No automatic provider switch occurs during a request.
 
+### Practice room
+
+On [Hynes](https://abiliti360.amplify.app/ai?agent=hynes), open **Practice room**. Switch between a mock interview, workplace communication and Indian Sign Language. Each track has three untimed exercises in English and Hindi. Try answering privately, then reveal an example or practice tip and compare it with your answer. ISL tasks link to the Academy lessons in a new tab. Video playback requires internet access.
+
+The room uses authored prompts and local component state. It has no microphone, camera, answer storage, automated sign recognition or model calls. The separate voice and hosted assistance controls have their own data flows. This feature works without an AWS model entitlement.
+
 ### Optional Amazon Bedrock AgentCore integration
 
 The five local tools work independently. A separate Hynes harness uses the US inference profile `us.amazon.ergo-1.0` with five task-specific skill directories under `agents/`. It provides optional exercises, separate from Avi’s Gemini summaries. It does not accept arbitrary questions, contact information, audio or chat history. The signed-in client supplies only a task ID and language. The backend enforces a closed schema, fresh sessions, disabled long-term memory, read-only tool access, a 30-minute warm cache for generic exercises and limits of four uncached attempts per account and 30 total per UTC day. The Git skill source follows the public repository default branch. Review skill changes before merging.

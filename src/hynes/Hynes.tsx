@@ -17,6 +17,7 @@ import { HostedPlan } from "../support/HostedPlan";
 import { rank } from "../support/guide";
 import { agents, routeGoal, terms, score, type Agent } from "./agents";
 import { Ergo } from "./Ergo";
+import { PracticeRoom } from "./PracticeRoom";
 import "./hynes.css";
 
 const icons = [
@@ -316,6 +317,7 @@ export default function Hynes({ initialHi }: { initialHi: boolean }) {
         }}
         onQuery={(v) => start(v)}
       />
+      <PracticeRoom hi={hi} />
       <form
         className="helpBox"
         onSubmit={(e) => {
