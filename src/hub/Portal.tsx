@@ -142,6 +142,9 @@ export default function Portal({ admin }: { admin: boolean }) {
               : mine.status === "Declined" ? t("Declined. Check the public details and your authorization before submitting again.", "अस्वीकृत। फिर भेजने से पहले सार्वजनिक जानकारी और अपना अधिकार जाँचें।")
               : t("Posting is paused. Contact support for help.", "फ़िलहाल पोस्ट नहीं कर सकते। सहायता टीम से संपर्क करें।")}
           </p>}
+          {posting && <Link className="primary" to="/equipment?view=mine">
+            {t("Manage surplus equipment", "अतिरिक्त उपकरण सँभालें")}
+          </Link>}
         </section>
       )}
       {member === "loading" ? (
