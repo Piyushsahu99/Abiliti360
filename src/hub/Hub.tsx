@@ -133,7 +133,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
         {!submit && (
           <Link to="/organizations">{copy("Submit an opportunity")}</Link>
         )}
-        {!review && <Link to="/admin">{copy("Review queue")}</Link>}
+        {!review && (!browse || portal.board?.staff) && <Link to="/admin">{copy("Review queue")}</Link>}
       </div>
       <h1>{title}</h1>
       {browse && <IndexStatus index={index} />}

@@ -20,6 +20,14 @@ Visit [Academy](https://abiliti360.amplify.app/academy). Choose a topic or type 
 
 The optional YouTube link searches the channel listed by [ISLRTC in FAQ 20](https://islrtc.nic.in/faq/) using a fixed English keyword. Typed queries stay in the component. Results vary and are not individually reviewed. No video files are copied. This is independent of ISLRTC and implies no endorsement.
 
+### Partner onboarding and pilot scope
+
+The homepage prioritizes equipment, planned assistance, opportunities and accessible learning. Community, product comparisons and games remain under More services. Members coordinate pickup with the owner. A listing does not guarantee delivery or availability.
+
+An authorized representative can open [the organization portal](https://abiliti360.amplify.app/organizations) and sign in or create a member account. Use the NGO, College, Employer or Community group category and provide a public name, city and HTTPS website. One profile per account. A separate moderator reviews the organization before it can submit listings. Use the same website host, an IST deadline, fees and practical access details. Only approved, unexpired listings are shared with members. No identity documents or beneficiary data are requested by this form.
+
+For a pilot, measure time to approval, published opportunities, accessibility details provided and completed handoffs with partner consent. No scale or impact figures are assumed. The current organization service scans the table for list requests. Before expanding nationally, replace this with paginated indexed reads and test authorization under load.
+
 ### Practice room
 
 On [Hynes](https://abiliti360.amplify.app/ai?agent=hynes), open **Practice room**. Switch between a mock interview, workplace communication and Indian Sign Language. Each track has three untimed exercises in English and Hindi. Try answering privately, then reveal an example or practice tip and compare it with your answer. ISL tasks link to the Academy lessons in a new tab. Video playback requires internet access.

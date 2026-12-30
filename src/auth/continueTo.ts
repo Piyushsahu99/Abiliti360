@@ -1,5 +1,5 @@
 // Only these public support routes may resume after sign-in. Never accept an arbitrary URL.
-const destinations = new Set(["/assistance", "/volunteers", "/community", "/map", "/travel"]);
+const destinations = new Set(["/assistance", "/volunteers", "/community", "/map", "/travel", "/organizations"]);
 const supportTopics = new Set(["Exam scribe", "Travel companion", "Digital access"]);
 const key = "abiliti360.support-return.v1";
 
