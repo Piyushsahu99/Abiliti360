@@ -21,7 +21,7 @@ export type Org = {
   version: number;
   listings: Post[];
 };
-type Board = { staff: boolean; rows: Org[] };
+type Board = { staff: boolean; rows: Org[]; cursor?: string | null };
 const url =
   import.meta.env.VITE_ORG_API ||
   (import.meta.env.VITE_COGNITO_POOL_ID === "us-east-1_GwVTRpTcl"
@@ -55,7 +55,32 @@ export async function send(action: string, data: object = {}): Promise<Board> {
     );
   return json;
 }
-export function usePortal(active: boolean, requireStaff = false) {
+type PortalView = "mine" | "moderation" | "published";
+
+async function readBoard(view: PortalView, current: () => boolean): Promise<Board | undefined> {
+  const rows = new Map<string, Org>();
+  const seen = new Set<string>();
+  let cursor: string | undefined;
+  let role: boolean | undefined;
+  do {
+    const page: Board = await send("list", { scope: view, cursor });
+    if (!current()) return;
+    // Never render a partial moderation queue if a role changes between pages.
+    if (view === "moderation" && !page.staff) return { staff: false, rows: [] };
+    if (role !== undefined && page.staff !== role) throw new ServiceError("Access changed. Refresh to continue.");
+    role = page.staff;
+    for (const row of page.rows) rows.set(row.id, row);
+    cursor = page.cursor || undefined;
+    if (cursor) {
+      if (seen.has(cursor) || !/^[a-f0-9]{64}$/.test(cursor)) throw new ServiceError("Unable to read the next page. Refresh to retry.");
+      seen.add(cursor);
+    }
+  } while (cursor);
+  return { staff: role, rows: [...rows.values()] };
+}
+
+export function usePortal(active: boolean, view: PortalView = "published") {
+  const requireStaff = view === "moderation";
   const { member, retry } = useMemberSession(
     active && !!import.meta.env.VITE_COGNITO_POOL_ID,
   );
@@ -98,8 +123,8 @@ export function usePortal(active: boolean, requireStaff = false) {
               : "Changes saved.",
         );
       }
-      const next = await send("list");
-      if (!current()) return false;
+      const next = await readBoard(view, current);
+      if (!next || !current()) return false;
       update({ scope, board: next });
       return true;
     } catch (e) {
@@ -124,7 +149,7 @@ export function usePortal(active: boolean, requireStaff = false) {
     if (scope) void act("list");
     else wait(false);
     return () => { sequence.current++; };
-  }, [scope, requireStaff]);
+  }, [scope, view]);
   return { member, board, busy, error, notice, act, retry };
 }
 

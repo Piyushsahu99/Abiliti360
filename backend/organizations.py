@@ -43,24 +43,47 @@ def transact(table,data,sub,staff,now):
     key=hashlib.sha256(sub.encode()).hexdigest()
     today=now.date().isoformat()
     if action=="list":
-        rows=[]
-        params={"ConsistentRead":True}
+        # No scope is the original API contract for older clients.
+        scope = data.get("scope", "legacy")
+        check(scope in ("mine", "published", "moderation", "legacy"))
+        cursor = data.get("cursor")
+        rows = []
+        if cursor is not None:
+            check(scope in ("published", "moderation") and isinstance(cursor, str)
+                  and re.fullmatch("[a-f0-9]{64}", cursor), "Invalid page. Refresh and try again.")
+        if scope == "mine":
+            # Ignore any supplied id. The key comes only from the authenticated subject.
+            row = table.get_item(Key={"id": key}, ConsistentRead=True).get("Item")
+            if row and row["status"] != "Closed":
+                rows.append(dict(row, mine=True))
+            return dict(rows=rows, staff=staff, today=today)
+        if scope == "moderation" and not staff:
+            return dict(rows=[], staff=False, today=today)
+        params = {"ConsistentRead": True}
+        if scope != "legacy":
+            params["Limit"] = 25
+            if cursor:
+                params["ExclusiveStartKey"] = {"id": cursor}
         while True:
-            page=table.scan(**params)
+            page = table.scan(**params)
             for row in page["Items"]:
-                if row["status"]=="Closed":
+                if row["status"] == "Closed":
                     continue
-                mine=row["id"]==key
-                if staff or mine:
-                    rows.append(dict(row,mine=mine))
-                elif row["status"]=="Approved":
-                    listings=[{k:v for k,v in x.items() if k!="reports"} for x in row["listings"]
-                              if x["status"]=="Approved" and x["until"]>=today]
+                mine = row["id"] == key
+                if scope != "published" and (staff or mine):
+                    rows.append(dict(row, mine=mine))
+                elif row["status"] == "Approved":
+                    listings = [{k: x[k] for k in ("id", "title", "details", "category", "url", "until", "status")}
+                                for x in row["listings"] if x["status"] == "Approved" and x["until"] >= today]
                     if listings:
-                        rows.append(dict(row,listings=listings,mine=False))
-            if "LastEvaluatedKey" not in page:
+                        public = {k: row[k] for k in ("id", "name", "city", "category", "url", "status", "version")}
+                        rows.append(dict(public, listings=listings, mine=mine))
+            next_key = page.get("LastEvaluatedKey")
+            if scope != "legacy":
+                return dict(rows=rows, staff=staff, today=today, cursor=next_key["id"] if next_key else None)
+            if not next_key:
                 break
-            params["ExclusiveStartKey"]=page["LastEvaluatedKey"]
+            params["ExclusiveStartKey"] = next_key
         return dict(rows=rows,staff=staff,today=today)
     ident=key if action=="register" else data.get("id")
     check(isinstance(ident,str) and len(ident)==64)

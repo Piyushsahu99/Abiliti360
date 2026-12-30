@@ -56,6 +56,12 @@ async function actor(sub, width) {
     if (r.url() === url) {
       assert.equal(r.headers().authorization, "Bearer " + token("access"));
       const data = r.postDataJSON();
+      if (data.action === "list") {
+        const view = new URL(p.url()).pathname;
+        assert.equal(data.scope, view === "/admin" ? "moderation" : view === "/organizations" ? "mine" : "published");
+        if (data.scope === "published" && !data.cursor)
+          return route.fulfill({ json: { rows: [], staff: false, cursor: "a".repeat(64) } });
+      }
       if (sub === "staff" && failStaffList && data.action === "list")
         return route.fulfill({ status: 503, json: { error: "Test queue unavailable" } });
       const [next, json] = JSON.parse(
