@@ -32,7 +32,7 @@ export const connected =
     url,
   );
 export class ServiceError extends Error {}
-export async function send(action: string, data: object = {}): Promise<Board> {
+export async function send(action: string, data: object = {}, timeoutMs = 16000): Promise<Board> {
   const { fetchAuthSession } = await import("aws-amplify/auth");
   const token = (await fetchAuthSession()).tokens?.accessToken;
   if (!connected || !token)
@@ -46,7 +46,7 @@ export async function send(action: string, data: object = {}): Promise<Board> {
     body: JSON.stringify({ ...data, action }),
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(16000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const json = await response.json();
   if (!response.ok)
@@ -60,10 +60,16 @@ type PortalView = "mine" | "moderation" | "published";
 async function readBoard(view: PortalView, current: () => boolean): Promise<Board | undefined> {
   const rows = new Map<string, Org>();
   const seen = new Set<string>();
+  const deadline = Date.now() + 30000;
+  const maxPages = 40;
+  let pages = 0;
   let cursor: string | undefined;
   let role: boolean | undefined;
   do {
-    const page: Board = await send("list", { scope: view, cursor });
+    const remaining = deadline - Date.now();
+    if (++pages > maxPages || remaining <= 0)
+      throw new ServiceError("Too many results or a slow connection. Refresh or contact support.");
+    const page: Board = await send("list", { scope: view, cursor }, Math.min(16000, remaining));
     if (!current()) return;
     // Never render a partial moderation queue if a role changes between pages.
     if (view === "moderation" && !page.staff) return { staff: false, rows: [] };
@@ -123,6 +129,8 @@ export function usePortal(active: boolean, view: PortalView = "published") {
               : "Changes saved.",
         );
       }
+      // Owner mutations reload one key. A moderation change may remove a row
+      // on any page, so recheck access and refresh within the same bounded budget.
       const next = await readBoard(view, current);
       if (!next || !current()) return false;
       update({ scope, board: next });
