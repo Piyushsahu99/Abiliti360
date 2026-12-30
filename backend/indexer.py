@@ -25,7 +25,20 @@ def refresh_one(source):
         table.put_item(Item=dict(id=source, payload=payload, checked=now))
         return source, len(rows[:300])
     except Exception as error:
-        return source, type(error).__name__
+        # Return only fixed labels, never remote messages, links, or response bodies.
+        reason = type(error).__name__
+        if isinstance(error, HTTPError):
+            stage = "robots" if urlsplit(error.url or "").path == "/robots.txt" else "feed"
+            reason = f"{stage} HTTP {error.code}"
+        elif type(error) is ValueError and str(error) in {
+            "Response exceeds limit", "No matching board links or locations", "No valid items",
+            "Board layout changed", "Organiser layout changed", "Unexpected course session",
+            "Source does not permit bounded crawling", "Oversize",
+            "Missing or ambiguous date; retain previous snapshot",
+            "Malformed structured source; retain previous snapshot",
+        }:
+            reason = str(error)
+        return source, reason
 
 
 def refresh_group(group):

@@ -224,11 +224,13 @@ def parse_organiser(name, body, today):
         start = end = written_day(value) if value else None
         title, category, area = "Digital Inclusive Tech India Conference 2027", "Events", "Pune, Maharashtra"
     elif name == "NPTEL accessibility":
-        if "Digital Accessibility" not in text or "Course timeline" not in text:
+        if "Digital Accessibility" not in text or not re.search(r"\b(?:Jan(?:uary)? 2027|Course timeline)\b", text, re.I):
             raise ValueError("Organiser layout changed")
         value = unique_match(rf"Enrolment window\s*({DAY}){SEP}({DAY})\s*Exam window", text)
         if value:
             start, end = map(written_day, value)
+        if end and (end.year, end.month) != (2027, 1):
+            raise ValueError("Unexpected course session")
         title, category, area = "Digital Accessibility · January 2027", "Certification", "Online"
         kind = "enrolment"
     else:

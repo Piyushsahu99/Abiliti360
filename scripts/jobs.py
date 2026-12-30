@@ -27,7 +27,9 @@ def fetch(url):
     req = Request(url, headers={'User-Agent': AGENT + '/1.0 (+https://github.com/Piyushsahu99/Abiliti360)'})
     with build_opener(DirectOnly).open(req, timeout=9) as res:
         data = res.read(4_000_001)
-        if res.status != 200 or len(data) > 4_000_000:
+        if len(data) > 4_000_000:
+            raise ValueError('Response exceeds limit')
+        if res.status != 200:
             raise ValueError('Invalid response')
         return data.decode('utf-8')
 
@@ -98,12 +100,20 @@ def board_rows(board, payload):
     jobs = payload['jobs']
     if not isinstance(jobs, list):
         raise ValueError('Board layout changed')
+    prefix = 'https://job-boards.greenhouse.io/' + board + '/jobs/'
     for job in jobs:
-        location = job['location']['name']
-        url = job['absolute_url']
-        if re.search(r'\b(India|Bengaluru|Bangalore|Mumbai|Hyderabad|Pune|Gurugram|Chennai|Delhi|Noida|Kolkata)\b', location, re.I) and re.fullmatch(
-                'https://job-boards[.]greenhouse[.]io/' + board + '/jobs/[0-9]+', url):
-            yield job['title'], location, url
+        if not isinstance(job, dict) or not isinstance(job.get('location'), dict):
+            continue
+        location = job['location'].get('name')
+        url = job.get('absolute_url')
+        if not all(isinstance(v, str) for v in (location, url, job.get('title'))):
+            continue
+        if not re.search(r'\b(India|Bengaluru|Bangalore|Mumbai|Hyderabad|Pune|Gurugram|Chennai|Delhi|Noida|Kolkata)\b', location, re.I):
+            continue
+        match = re.fullmatch(r'https://(?:job-boards|boards)\.greenhouse\.io/' + re.escape(board)
+                             + r'/jobs/([0-9]+)(?:\?gh_src=[A-Za-z0-9_-]+)?', url)
+        if match and ('id' not in job or str(job['id']) == match[1]):
+            yield job['title'], location, prefix + match[1]
 
 
 def collect(name):
@@ -117,7 +127,10 @@ def collect(name):
         rows = notices(fetch(url))
     else:
         board = BOARDS[name]
-        rows = board_rows(board, json.loads(fetch('https://boards-api.greenhouse.io/v1/boards/' + board + '/jobs')))
+        payload = json.loads(fetch('https://boards-api.greenhouse.io/v1/boards/' + board + '/jobs'))
+        rows = list(board_rows(board, payload))
+        if name == 'Cloudflare' and not rows and payload['jobs']:
+            raise ValueError('No matching board links or locations')
     records = {}
     for title, location, url in rows:
         title = ' '.join(title.split())
