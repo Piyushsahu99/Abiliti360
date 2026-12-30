@@ -104,12 +104,23 @@ print(json.dumps([table.item,store.rows,response]))
     p.getByLabel(name, { exact: true }).fill(value);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const show = (name) => p.getByText(name, { exact: true }).first().waitFor();
-  await p.goto(base + "account");
+  if (sub === "owner") {
+    await p.goto(base + "equipment?view=mine");
+    await p.getByRole("button", {name:"Try fictional examples"}).waitFor();
+    assert.equal(await p.locator(".marketIntro").count(), 0);
+    await p.getByRole("link", {name:"Sign in for real listings"}).click();
+    await show("After sign-in, you’ll return to equipment.");
+  } else await p.goto(base + "account");
   await field("Email", sub + "@example.invalid");
   await field("Password", "Only-For-Tests!123");
   await click("Sign in");
-  await p.waitForURL(base);
-  await p.goto(base + "equipment");
+  if (sub === "owner") {
+    await p.waitForURL(base + "equipment?view=mine");
+    await show("Your inventory");
+  } else {
+    await p.waitForURL(base);
+    await p.goto(base + "equipment");
+  }
   await show("Member marketplace");
   const check = async () => {
     assert(
@@ -154,6 +165,9 @@ try {
   const borrower = await actor("borrower", 390);
   await borrower.show("Folding wheelchair");
   const search = borrower.p.getByRole("searchbox");
+  await borrower.p.getByLabel("Only items listed by organizations").check();
+  assert.equal(await borrower.p.getByText("Folding wheelchair", { exact: true }).count(), 0);
+  await borrower.p.getByLabel("Only items listed by organizations").uncheck();
   await search.fill("कानपुर व्हीलचेयर");
   await borrower.show("Folding wheelchair");
   await search.fill("wheel chair, Lucknow");
@@ -188,6 +202,7 @@ try {
   await borrower.click("Send request");
   await borrower.show("Pending");
   await owner.click("Refresh");
+  await owner.p.locator(".owner-inventory div").filter({hasText:"Pending requests"}).locator("dd", {hasText: /^1$/}).waitFor();
   await owner.click("Approve");
   await owner.field("Public pickup point and time", "Library gate at noon");
   await owner.click("Confirm approval");

@@ -26,6 +26,8 @@ The homepage prioritizes equipment, planned assistance, opportunities and access
 
 An authorized representative can open [the organization portal](https://abiliti360.amplify.app/organizations) and sign in or create a member account. Use the NGO, College, Employer or Community group category and provide a public name, city and HTTPS website. One profile per account. A separate moderator reviews the organization before it can submit listings. Use the same website host, an IST deadline, fees and practical access details. Only approved, unexpired listings are shared with members. No identity documents or beneficiary data are requested by this form.
 
+Approved partners can [manage equipment](https://abiliti360.amplify.app/equipment?view=mine) with the same member account. Add one listing per spare item. The inventory summary covers this account’s items only. See [rental operations](docs/RENTALS.md) for booking limits and practice mode.
+
 For a pilot, measure time to approval, published opportunities, accessibility details provided and completed handoffs with partner consent. No scale or impact figures are assumed. The current organization service scans the table for list requests. Before expanding nationally, replace this with paginated indexed reads and test authorization under load.
 
 ### Practice room

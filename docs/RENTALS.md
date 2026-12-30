@@ -34,3 +34,11 @@ Location privacy note: hiding or leaving the page stops device sharing immediate
 4. If a third-party courier is selected, book it independently at [Porter](https://porter.in/) or [Uber Parcel](https://www.uber.com/in/en/item-delivery/), subject to availability, allowed goods, packaging, vehicle limits and fees. Owner/recipient status updates are manual. No courier location or ETA is inferred. Owner-only GPS remains optional and expires after 120 seconds; external courier bookings cannot use it.
 5. Confirm item condition, safe fitting and any necessary professional checks. Personal supports and hearing devices must be new.
 6. Before release, update the existing rental Lambda and deploy the matching frontend only after build/browser tests. No new AWS resources are required.
+
+## Partner inventory
+
+Approved representatives can open Manage surplus equipment in the organization portal. Use My listings and Refresh before a handoff. A listing represents one physical unit. Listings are moderated separately. The organization filter reflects affiliation recorded at creation, not ongoing accreditation.
+
+Unbooked rentals use the current IST date at render time and the last fetched snapshot. They exclude sales, unpublished and out-of-window items, overlapping reservations, outstanding collections, returns in progress and approved dispatches. Pending requests are counted separately across all your listings and do not reserve dates. Confirm condition and physical availability yourself.
+
+Connected guests can opt into fictional practice examples. Offline builds show practice directly. Neither creates live inventory.

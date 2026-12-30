@@ -1,3 +1,5 @@
+import { ownerInventory } from "./inventory";
+import { supportSignIn } from "../auth/continueTo";
 import { equipmentSearch } from "./search";
 import { useLang } from "../language";
 import { EquipmentLinks, PhotoInput } from "./Photo";
@@ -592,7 +594,7 @@ function Marketplace({ staff }: { staff: boolean }) {
     changeParams(next, { replace: true, preventScrollReset: true });
   }
   const [items, setItems] = useState<Item[]>([]),
-    [view, setView] = useState<View>("Browse"),
+    [partners, setPartners] = useState(false),
     [editor, setEditor] = useState<Editor | null>(null);
   const [eligible, setEligible] = useState<boolean | null>(null);
   const [locationMessage, setLocationMessage] = useState("");
@@ -705,8 +707,18 @@ function Marketplace({ staff }: { staff: boolean }) {
   }
   const views: View[] = ["Browse", "My requests", "My listings"];
   if (staff) views.push("Review queue");
+  const tab = params.get("view");
+  const view: View = tab === "mine" ? "My listings" : tab === "requests" ? "My requests" :
+    tab === "review" && staff ? "Review queue" : "Browse";
+  function setView(value: View) {
+    const next = new URLSearchParams(params);
+    if (value === "Browse") next.delete("view");
+    else next.set("view", value === "My listings" ? "mine" : value === "My requests" ? "requests" : "review");
+    changeParams(next, { replace: true, preventScrollReset: true });
+  }
   const matchesQuery = equipmentSearch(query);
   const day = today();
+  const stock = view === "My listings" && !busy && !error ? ownerInventory(items, day) : null;
   const visible = items.filter((i) => {
     if (view === "My requests") return !i.mine && i.bookings.length > 0;
     if (view === "My listings") return i.mine;
@@ -714,6 +726,7 @@ function Marketplace({ staff }: { staff: boolean }) {
     return (
       i.status === "Listed" &&
       i.end >= day &&
+      (!partners || !!i.organizationName) &&
       (!donated || i.charity === true) &&
       (!category || i.shape === category) &&
       (listingMode === "all" || (i.mode || "rent") === listingMode) &&
@@ -932,6 +945,24 @@ function Marketplace({ staff }: { staff: boolean }) {
               {copy("Refresh")}
             </button>
           </nav>
+          {stock && (
+            <section className="owner-inventory" aria-labelledby="inventory-title">
+              <h2 id="inventory-title">{t("Your inventory", "आपके उपकरण")}</h2>
+              <dl>
+                <div><dt>{t("Unbooked rentals today", "आज बिना बुकिंग के उपकरण")}</dt><dd>{stock.open}</dd></div>
+                <div><dt>{t("Pending requests", "लंबित अनुरोध")}</dt><dd>{stock.pending}</dd></div>
+                <div><dt>{t("Awaiting review", "जाँच जारी")}</dt><dd>{stock.review}</dd></div>
+                <div><dt>{t("Paused listings", "रोकी गई लिस्टिंग")}</dt><dd>{stock.paused}</dd></div>
+              </dl>
+              <p>{formatDate(day)} IST · {t("List each spare item once. Pending requests don’t reserve it. Check the item before approving a request.", "हर अतिरिक्त उपकरण एक बार जोड़ें। लंबित अनुरोध से बुकिंग नहीं होती। मंज़ूरी से पहले उपकरण जाँचें।")}</p>
+            </section>
+          )}
+          {view === "Browse" && (
+            <label className="secondLifeFilter">
+              <input type="checkbox" checked={partners} onChange={e => setPartners(e.target.checked)} />
+              {t("Only items listed by organizations", "सिर्फ़ संस्थाओं के सूचीबद्ध उपकरण")}
+            </label>
+          )}
           {view === "Browse" && (
             <label className="secondLifeFilter">
               <input
@@ -1033,6 +1064,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                     setDate("");
                     setListingMode("all");
                     setFree(false);
+                    setPartners(false);
                     sortBy("default");
                     showDonated(false);
                     setCategory("");
@@ -1187,13 +1219,16 @@ export default function Rentals() {
 
   const user = useMemberProfile(connected);
   const [params] = useSearchParams();
+  const signIn = supportSignIn(params.get("source") === "second-life" ? "/equipment?source=second-life"
+    : params.get("view") === "mine" ? "/equipment?view=mine" : "/equipment");
+  const [practice, setPractice] = useState(false);
   if (user === "loading")
     return <p role="status">{copy("Opening marketplace…")}</p>;
   if (user === "unavailable")
     return (
       <p role="alert">
         {copy("Unable to load your account.")}{" "}
-        <Link to="/account">{copy("Check sign-in")}</Link>
+        <Link to={signIn}>{copy("Check sign-in")}</Link>
       </p>
     );
   if (user === "guest" && params.get("source") === "second-life")
@@ -1205,7 +1240,7 @@ export default function Rentals() {
           depends on local donations.
         </p>
         <div className="actions">
-          <Link className="primary" to="/account">
+          <Link className="primary" to={signIn}>
             Sign in
           </Link>
           <Link to="/donate">Donate equipment</Link>
@@ -1216,22 +1251,26 @@ export default function Rentals() {
     return (
       <>
         {connected && (
-          <p className="thread" role="note">
-            <Link className="primary" to="/account">
+          <section className="panel">
+            <h1>{t("Find or lend equipment", "उपकरण खोजें या उधार दें")}</h1>
+            <Link className="primary" to={signIn}>
               {copy("Sign in for real listings")}
             </Link>{" "}
             {t(
-              "The examples below are for practice only. Sign in to lend a real item or check member availability.",
-              "नीचे सिर्फ़ अभ्यास के उदाहरण हैं। वास्तविक उपकरण देने या उपलब्धता देखने के लिए साइन इन करें।",
+              "Sign in to check dates or offer an item. Practice listings are fictional and cannot be booked.",
+              "तारीखें देखने या उपकरण देने के लिए साइन इन करें। अभ्यास के काल्पनिक उपकरण बुक नहीं किए जा सकते।",
             )}
-          </p>
+          </section>
         )}
         <div className="equipment-journeys">
-          <Link to="/account"><strong>Member marketplace</strong><span>Sign in to request rentals and resale equipment.</span></Link>
+          <Link to={signIn}><strong>Member marketplace</strong><span>Sign in to request rentals and resale equipment.</span></Link>
           <Link to="/organizations"><strong>Institutes and hospitals</strong><span>Apply to share surplus equipment.</span></Link>
           <Link to="/marketplace"><strong>Assistive product directory</strong><span>Find walking aids, braces, wheelchairs and more.</span></Link>
         </div>
-        <Equipment />
+        {connected && <button type="button" className="secondary" aria-expanded={practice} onClick={() => setPractice(!practice)}>
+          {practice ? t("Hide practice examples", "अभ्यास छिपाएँ") : t("Try fictional examples", "काल्पनिक उदाहरण आज़माएँ")}
+        </button>}
+        {(!connected || practice) && <Equipment />}
       </>
     );
   return (

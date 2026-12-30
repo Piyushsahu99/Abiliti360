@@ -6,6 +6,10 @@ const key = "abiliti360.support-return.v1";
 export function safeContinue(value: string | null): string {
   if (!value) return "/";
   const [path, search = ""] = value.split("?", 2);
+  if (path === "/equipment") {
+    if (search === "view=mine" || search === "source=second-life") return path + "?" + search;
+    return path;
+  }
   if (!destinations.has(path)) return "/";
   if (path !== "/assistance") return path;
   const input = new URLSearchParams(search);

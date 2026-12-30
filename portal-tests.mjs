@@ -182,6 +182,7 @@ try {
   await m.show("No entries in this view");
   await a.click("Refresh");
   await a.field("Opportunity title", "Accessible skills day");
+  assert.equal(await a.p.getByRole("link", { name: "Manage surplus equipment" }).getAttribute("href"), "/equipment?view=mine");
   await a.field("Application link", "https://campus.example/workshop");
   await a.field(
     "Deadline (IST)",
