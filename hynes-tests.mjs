@@ -61,6 +61,25 @@ try {
     assert.deepEqual(problems, []);
   }
   const btn = (name) => p.getByRole("button", { name, exact: true });
+  const room = p.locator(".hyRoom");
+  await room.locator("summary").press("Enter");
+  await btn("Show example and self-check").press("Space");
+  await room.getByText("Self-check", { exact: true }).waitFor();
+  await btn("Next exercise").click();
+  assert.equal(await room.getByText("Self-check", { exact: true }).count(), 0);
+  await btn("Clear communication").click();
+  await room.getByText("Ask for captions before an interview.").waitFor();
+  await btn("Indian Sign Language").click();
+  for (let n = 0; n < 3; n++) {
+    assert.equal(await room.getByRole("link").getAttribute("href"), "/academy?lesson=" + n);
+    await btn(n === 2 ? "Finish practice" : "Next exercise").click();
+  }
+  await btn("Practise again").click();
+  await check();
+  await p.locator(".hyHero button").click();
+  await room.getByText("भारतीय सांकेतिक भाषा", { exact: true }).first().waitFor();
+  await p.locator(".hyHero button").click();
+  await room.locator("summary").click();
   const goal = p.getByLabel("Your goal");
   await goal.fill("learn skills for remote jobs");
   await goal.press("Enter");
