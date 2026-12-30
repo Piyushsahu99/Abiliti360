@@ -78,6 +78,22 @@ try {
     });
   });
   await visit("academy");
+  const finder = main.locator(".signFinder");
+  const wordSearch = finder.getByRole("searchbox");
+  await wordSearch.fill("watr");
+  await finder.getByText(/Similar spelling/).waitFor();
+  await finder.getByRole("button", { name: /Water/ }).press("Space");
+  await finder.getByText("पीने का पानी कहाँ मिलेगा?").waitFor();
+  assert.equal(await finder.locator(".sfMessage a").getAttribute("href"),
+    "https://www.youtube.com/channel/UC3AcGIlqVI4nJWCwHgHFXtg/wordSearch?query=Water");
+  await wordSearch.fill("पानी");
+  assert.equal(await finder.locator(".sfMessage").count(), 0);
+  await finder.getByRole("button", {name: /Water/}).waitFor();
+  await wordSearch.fill("naukri");
+  await finder.getByRole("button", {name:/Job/}).waitFor();
+  await wordSearch.fill("zzzzzzzz");
+  await finder.getByText(/No match/).waitFor();
+  await finder.getByRole("button", {name:"Everyday"}).click();
   await click("Listen Greetings in ISL");
   assert.match(await p.evaluate(() => window.spoken), /Pause after a greeting/);
   await p.keyboard.press("Escape");

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BookOpen, Headphones, Grid3X3, Layers, Hand, ShieldCheck, MessagesSquare, Shapes, PlayCircle, ExternalLink, RotateCcw } from "lucide-react";
 import { useLang } from "../language";
+import { SignFinder } from "./SignFinder";
 import { FreeResources } from "./FreeResources";
 import { MemoryMatch, SignPractice } from "./AccessibleGames";
 import SkillGames, { skillTitles, type SkillGame } from "./SkillGames";
@@ -277,6 +278,7 @@ export function Academy() {
           </a>
         </section>
       )}
+      {!braille && <SignFinder />}
       <h2>{t("Video lessons", "वीडियो पाठ")}</h2>
       <p>
         {t(
