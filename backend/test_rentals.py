@@ -47,6 +47,51 @@ class TestRentals(unittest.TestCase):
                             condition="Good",title="Wheelchair",rate=25,start="2026-12-14",
                             end="2027-01-15")["item"]["id"]
 
+    def pair(self, handoff):
+        self.call("staff", "publish")
+        ids = []
+        for actor, day, mode in [("first", "2026-12-14", "delivery"), ("second", "2026-12-15", handoff)]:
+            self.call(actor, "request", start=day, end=day)
+            ids.append(self.table.item["bookings"][-1]["id"])
+            self.call("owner", "approve", booking=ids[-1], pickup="Library gate", handoff=mode)
+        return ids
+
+    def handoff(self, action, booking, day=15):
+        return transact(self.table, dict(action=action, id=self.id, booking=booking),
+                        "owner", False, date(2026, 12, day))
+
+    def test_dispatch_dates_and_retries(self):
+        first, second = self.pair("delivery")
+        self.assertRaises(Rejected, self.handoff, "dispatch", second, 14)
+        self.assertRaises(Rejected, self.handoff, "dispatch", first, 15)
+        self.handoff("dispatch", second)
+        saved = deepcopy(self.table.item)
+        self.assertRaises(Rejected, self.handoff, "dispatch", second)
+        self.assertEqual(saved, self.table.item)
+
+    def check_turnaround(self, mode, action):
+        first, second = self.pair(mode)
+        self.handoff("dispatch", first, 14)
+        for step in (None, "delivered", "return"):
+            if step:
+                transact(self.table, dict(action=step, id=self.id, booking=first),
+                         "first", False, date(2026, 12, 15))
+            before = deepcopy(self.table.item)
+            with self.assertRaisesRegex(Rejected, "still out"):
+                self.handoff(action, second)
+            self.assertEqual(before, self.table.item)
+        self.handoff("confirm", first)
+        self.handoff(action, second)
+        current = self.table.item["bookings"][1]
+        self.assertEqual(current.get("deliveryStatus", current["state"]),
+                         "Dispatched" if mode == "delivery" else "Collected")
+
+    def test_dispatch_waits_for_physical_return(self):
+        self.check_turnaround("delivery", "dispatch")
+
+    def test_pickup_waits_for_physical_return(self):
+        self.check_turnaround("pickup", "collect")
+
     def test_verification_and_delivery(self):
         self.assertFalse(transact(self.table, {"action":"eligibility"}, "unverified", False, date(2026,12,14))["eligible"])
         self.assertRaises(Rejected, transact, self.table, {"action":"create"}, "unverified", False, date(2026,12,14))

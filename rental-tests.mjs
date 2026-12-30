@@ -231,6 +231,16 @@ try {
   await owner.field("Public pickup point and time", "Library gate at noon");
   await owner.p.locator('select[name="handoff"]').selectOption("delivery");
   await owner.click("Confirm approval");
+  await owner.show("Approved");
+  // Simulate an overdue handover still in transit during a later booking.
+  const prior = row.bookings[0];
+  const returned = { ...prior };
+  Object.assign(prior, { state: "Approved", handoff: "delivery", deliveryStatus: "Dispatched" });
+  await owner.click("Refresh");
+  await owner.show("This item is still out. Confirm its return before the next handover.");
+  assert.equal(await owner.p.getByRole("button", {name:"Mark dispatched"}).count(), 0);
+  row.bookings[0] = returned;
+  await owner.click("Refresh");
   await owner.click("Mark dispatched");
   const ownerShare = owner.p.getByRole("button", {
     name: "Share delivery location",
