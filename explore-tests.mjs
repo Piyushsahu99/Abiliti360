@@ -85,7 +85,7 @@ try {
   await finder.getByRole("button", { name: /Water/ }).press("Space");
   await finder.getByText("पीने का पानी कहाँ मिलेगा?").waitFor();
   assert.equal(await finder.locator(".sfMessage a").getAttribute("href"),
-    "https://www.youtube.com/channel/UC3AcGIlqVI4nJWCwHgHFXtg/wordSearch?query=Water");
+    "https://www.youtube.com/channel/UC3AcGIlqVI4nJWCwHgHFXtg/search?query=Water");
   await wordSearch.fill("पानी");
   assert.equal(await finder.locator(".sfMessage").count(), 0);
   await finder.getByRole("button", {name: /Water/}).waitFor();
