@@ -54,6 +54,7 @@ const messages: Record<string, string> = {
   collect: "Collection recorded.",
   dispatch: "Delivery dispatch recorded.",
   delivered: "Delivery receipt confirmed.",
+  recover: "Physical return recorded. Delivery tracking has ended.",
   return: "Return requested. The owner will confirm receipt.",
   confirm: "Return confirmed. The item is available again.",
   cancel: "Booking cancelled.",
@@ -784,7 +785,10 @@ function Marketplace({ staff }: { staff: boolean }) {
             {copy("Pickup ·")} {b.pickup}
           </p>
         )}
-        {b.handoff === "delivery" && (
+        {b.handoff === "delivery" && b.state === "Returned" && !b.deliveryStatus && (
+          <p>{t("Owner confirmed physical return before receipt was recorded.", "डिलीवरी की पुष्टि से पहले मालिक ने उपकरण वापस मिलने की पुष्टि की।")}</p>
+        )}
+        {b.handoff === "delivery" && b.deliveryStatus && (
           <section aria-label="Delivery tracking">
             <h3>Delivery status</h3>
             <p>{b.courier === "porter" ? "Porter" : b.courier === "uber" ? "Uber Parcel" : b.courier === "other" ? "External courier" : "Owner delivery"}</p>
@@ -818,6 +822,22 @@ function Marketplace({ staff }: { staff: boolean }) {
               "Match the request number at pickup. The owner records collection.",
             )}
           </p>
+        )}
+        {i.mine && i.mode !== "sale" && b.state === "Approved" && b.deliveryStatus === "Dispatched" && (
+          <details>
+            <summary>{t("Did this rental come back without a receipt?", "क्या बिना डिलीवरी पुष्टि के उपकरण वापस आया?")}</summary>
+            <form onSubmit={e => {
+              e.preventDefault();
+              if (new FormData(e.currentTarget).get("returned") === "yes")
+                void act("recover", { id: i.id, booking: b.id, physicallyReturned: true });
+            }}>
+              <label className="check">
+                <input required type="checkbox" name="returned" value="yes" disabled={busy} />
+                {t("I have the item back in my possession. This ends tracking and closes this rental.", "उपकरण मुझे वापस मिल गया है। इससे ट्रैकिंग और यह बुकिंग बंद होगी।")}
+              </label>
+              <button className="secondary" type="submit" disabled={busy}>{t("Record physical return", "वापसी दर्ज करें")}</button>
+            </form>
+          </details>
         )}
         {waiting && (expired || stillOut || b.start > day) && (
           <p>{expired

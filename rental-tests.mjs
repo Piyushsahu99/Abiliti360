@@ -234,12 +234,17 @@ try {
   await owner.show("Approved");
   // Simulate an overdue handover still in transit during a later booking.
   const prior = row.bookings[0];
-  const returned = { ...prior };
   Object.assign(prior, { state: "Approved", handoff: "delivery", deliveryStatus: "Dispatched" });
   await owner.click("Refresh");
   await owner.show("This item is still out. Confirm its return before the next handover.");
   assert.equal(await owner.p.getByRole("button", {name:"Mark dispatched"}).count(), 0);
-  row.bookings[0] = returned;
+  await owner.p.getByText("Did this rental come back without a receipt?").click();
+  await owner.click("Record physical return");
+  assert.equal(row.bookings[0].state, "Approved");
+  await owner.p.getByLabel(/I have the item back/).check();
+  await owner.click("Record physical return");
+  await owner.show("Physical return recorded. Delivery tracking has ended.");
+  assert.equal(row.bookings[0].state, "Returned");
   await owner.click("Refresh");
   await owner.click("Mark dispatched");
   const ownerShare = owner.p.getByRole("button", {

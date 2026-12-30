@@ -238,6 +238,12 @@ def change(item, data, sub, staff, today):
             check_handoff(bookings, b, sale, today)
             b["deliveryStatus"] = "Dispatched"
             b["dispatchedAt"] = datetime.now(timezone.utc).isoformat()
+        elif action == "recover":
+            check(own and not sale and state == "Approved" and b.get("handoff") == "delivery"
+                  and b.get("deliveryStatus") == "Dispatched" and data.get("physicallyReturned") is True,
+                  "Only the owner can confirm physical return of a dispatched rental.")
+            b.update(state="Returned", recoveredAt=datetime.now(timezone.utc).isoformat())
+            b.pop("deliveryStatus", None)
         elif action == "delivered":
             check(borrower and state == "Approved" and b.get("deliveryStatus") == "Dispatched")
             check(not any(x["state"] in ("Collected", "Return requested") for x in bookings))
