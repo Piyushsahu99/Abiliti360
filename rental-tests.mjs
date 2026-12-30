@@ -372,7 +372,7 @@ try {
   await owner.show("Folding chair · Released free");
   row = null;
   await owner.p.goto(base + "marketplace");
-  await owner.show("Shop Marketplace");
+  await owner.p.getByRole("heading", { level: 1, name: "Shop Marketplace", exact: true }).waitFor();
   await owner.click("List a product");
   await owner.field("Item name", "Test mobility aid");
   await owner.field("Brand", "Test brand");
