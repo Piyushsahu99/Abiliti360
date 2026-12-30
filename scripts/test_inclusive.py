@@ -4,6 +4,7 @@ from datetime import date
 from unittest.mock import patch
 from urllib.error import HTTPError
 import inclusive
+import jobs
 
 SOURCE = inclusive.INCLUSIVE_SOURCES["APD events"]
 DAY = date(2026, 12, 29)
@@ -101,6 +102,27 @@ class OrganiserTests(unittest.TestCase):
                 self.assertEqual((row["start"], row["end"], row["area"], row["fee"], row["dateKind"]),
                                  (start, end, area, fee, kind))
                 self.assertEqual(row["url"], inclusive.INCLUSIVE_SOURCES[name])
+
+    def test_nptel_without_timeline_heading(self):
+        name = "NPTEL accessibility"
+        body = FIXTURES[name].replace("Course timeline", "Course duration 12 weeks")
+        row, = inclusive.parse_organiser(name, body, DAY)
+        self.assertEqual(row["end"], "2027-01-25")
+        for bad in (body.replace("25 Jan", "25 Feb"), body.replace("Digital Accessibility", "Other"),
+                    body + body.replace("25 Jan", "26 Jan")):
+            with self.assertRaises(ValueError):
+                inclusive.parse_organiser(name, bad, DAY)
+
+    def test_board_url_normalisation(self):
+        url = "https://job-boards.greenhouse.io/cloudflare/jobs/123"
+        def rows(link):
+            job = dict(id=123, location=dict(name="Mumbai"), title="Example", absolute_url=link)
+            return list(jobs.board_rows("cloudflare", {"jobs": [None, {}, job]}))
+        for link in (url, url.replace("job-boards", "boards"), url + "?gh_src=ref_123"):
+            self.assertEqual(rows(link), [("Example", "Mumbai", url)])
+        for link in (url + "4", url + "?next=evil", url.replace(".io/", ".io.invalid/"),
+                     url.replace("cloudflare", "other"), url.replace("https:", "http:")):
+            self.assertEqual(rows(link), [])
 
     def test_expired_and_cancelled(self):
         for name, body in FIXTURES.items():
