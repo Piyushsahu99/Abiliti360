@@ -21,7 +21,7 @@ export type Org = {
   version: number;
   listings: Post[];
 };
-type Board = { staff: boolean; rows: Org[] };
+type Board = { staff: boolean; rows: Org[]; cursor?: string | null };
 const url =
   import.meta.env.VITE_ORG_API ||
   (import.meta.env.VITE_COGNITO_POOL_ID === "us-east-1_GwVTRpTcl"
@@ -32,7 +32,7 @@ export const connected =
     url,
   );
 export class ServiceError extends Error {}
-export async function send(action: string, data: object = {}): Promise<Board> {
+export async function send(action: string, data: object = {}, timeoutMs = 16000): Promise<Board> {
   const { fetchAuthSession } = await import("aws-amplify/auth");
   const token = (await fetchAuthSession()).tokens?.accessToken;
   if (!connected || !token)
@@ -46,7 +46,7 @@ export async function send(action: string, data: object = {}): Promise<Board> {
     body: JSON.stringify({ ...data, action }),
     cache: "no-store",
     redirect: "error",
-    signal: AbortSignal.timeout(16000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const json = await response.json();
   if (!response.ok)
@@ -55,7 +55,38 @@ export async function send(action: string, data: object = {}): Promise<Board> {
     );
   return json;
 }
-export function usePortal(active: boolean, requireStaff = false) {
+type PortalView = "mine" | "moderation" | "published";
+
+async function readBoard(view: PortalView, current: () => boolean): Promise<Board | undefined> {
+  const rows = new Map<string, Org>();
+  const seen = new Set<string>();
+  const deadline = Date.now() + 30000;
+  const maxPages = 40;
+  let pages = 0;
+  let cursor: string | undefined;
+  let role: boolean | undefined;
+  do {
+    const remaining = deadline - Date.now();
+    if (++pages > maxPages || remaining <= 0)
+      throw new ServiceError("Too many results or a slow connection. Refresh or contact support.");
+    const page: Board = await send("list", { scope: view, cursor }, Math.min(16000, remaining));
+    if (!current()) return;
+    // Never render a partial moderation queue if a role changes between pages.
+    if (view === "moderation" && !page.staff) return { staff: false, rows: [] };
+    if (role !== undefined && page.staff !== role) throw new ServiceError("Access changed. Refresh to continue.");
+    role = page.staff;
+    for (const row of page.rows) rows.set(row.id, row);
+    cursor = page.cursor || undefined;
+    if (cursor) {
+      if (seen.has(cursor) || !/^[a-f0-9]{64}$/.test(cursor)) throw new ServiceError("Unable to read the next page. Refresh to retry.");
+      seen.add(cursor);
+    }
+  } while (cursor);
+  return { staff: role, rows: [...rows.values()] };
+}
+
+export function usePortal(active: boolean, view: PortalView = "published") {
+  const requireStaff = view === "moderation";
   const { member, retry } = useMemberSession(
     active && !!import.meta.env.VITE_COGNITO_POOL_ID,
   );
@@ -98,8 +129,10 @@ export function usePortal(active: boolean, requireStaff = false) {
               : "Changes saved.",
         );
       }
-      const next = await send("list");
-      if (!current()) return false;
+      // Owner mutations reload one key. A moderation change may remove a row
+      // on any page, so recheck access and refresh within the same bounded budget.
+      const next = await readBoard(view, current);
+      if (!next || !current()) return false;
       update({ scope, board: next });
       return true;
     } catch (e) {
@@ -124,7 +157,7 @@ export function usePortal(active: boolean, requireStaff = false) {
     if (scope) void act("list");
     else wait(false);
     return () => { sequence.current++; };
-  }, [scope, requireStaff]);
+  }, [scope, view]);
   return { member, board, busy, error, notice, act, retry };
 }
 

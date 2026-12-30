@@ -12,7 +12,7 @@ import "./portal.css";
 export default function Portal({ admin }: { admin: boolean }) {
   const copy = useCopy();
   const { t } = useLang();
-  const { board, busy, notice, error, act, member, retry } = usePortal(true, admin);
+  const { board, busy, notice, error, act, member, retry } = usePortal(true, admin ? "moderation" : "mine");
   const [tab, view] = useState("Pending"),
     [confirm, ask] = useState("");
   const rows = board?.rows || [],
