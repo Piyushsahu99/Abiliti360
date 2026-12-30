@@ -397,7 +397,7 @@ certification, placement support and government/NGO recruitment. It is a set
 of provider entry points, not a promise of open registration or proof of venue
 accessibility. Existing member-review and fictional listings remain separate.
 
-The proposed extension of the existing trusted-index Lambda reads only five
+The existing trusted-index Lambda uses five
 fixed public organiser pages (APD, Vision-Aid, EnAble India, DEPwD and
 AssisTech Foundation), observes robots rules, and extracts structured Event or JobPosting
 notices with explicit dates. It does not follow arbitrary links or scrape
@@ -407,12 +407,28 @@ records. Pages without supported structured notices may return no results.
 No fees, reservations or accessibility claims are inferred. Verify all details
 with the original organiser before applying or travelling.
 
-Run `npm run test:inclusive` for offline parser checks. The existing
+Run `npm run test:inclusive` for offline parser checks and `node inclusive-client-tests.mjs` (Node 22.18+ or 24) for client filtering and fallback checks. The existing
 CloudFormation template generator (`node backend/index-stack.mjs`) includes
-the crawler extension; production needs a reviewed update of the existing
+the crawler extension; Phase 70 production needs a reviewed update of the existing
 `abiliti360-trusted-index` stack before dated imports appear. No new persistent
 AWS resources or IAM privileges are defined by this change; extra scheduled
 HTTP requests and DynamoDB reads/writes can affect usage costs. Do not describe
 this extension as deployed until the stack update and live endpoint are checked.
 
-Two dated editorial notices (NPTEL Digital Accessibility and IAAP India's Digital Inclusive Tech India Conference) were checked against their original pages on 29 December 2026 and disappear after their indicated date. They are distinctly labelled Reviewed notices, not crawler output.
+Phase 70 adds four narrowly scoped source adapters for dated visible-text notices:
+GiftAbled Delhi Job Fair, Abilities India Expo job fair, IAAP India conference and
+NPTEL Digital Accessibility. The existing daily refresh schedule, robots policy,
+bounded requests and narrow IAM permissions remain unchanged. The adapters
+reject missing or conflicting labelled dates and never extract applicant details.
+Free registration and free learning are separate from certification, travel, or
+other costs; uncertain fees remain unknown. The hub adds dated-only and
+explicitly-free filters and sorts dated results by closing day. Four editorial
+notices checked against original pages on 29 December 2026 are separately
+labelled; a fresh successful crawl supersedes them (including empty results),
+and they stop appearing after 5 January 2027 or their earlier end date.
+These adapters need a successful production refresh before claiming automated
+coverage. Tests use minimal synthetic HTML fixtures, not live crawl evidence.
+Provider links: [GiftAbled](https://jobs.giftabled.org/job-fair/),
+[Abilities India Expo](https://abilitiesindiaexpo.com/programs/job-seeker/),
+[IAAP India](https://iaapchapters.org/india/events/digital-inclusive-tech-india-conference-2027/),
+[NPTEL](https://nptel.ac.in/courses/107106858?semester=jan2027).

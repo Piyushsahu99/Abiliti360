@@ -57,6 +57,8 @@ export function Hub({ page, title }: { page: string; title: string }) {
   );
   const [term, search] = useState("");
   const [limit, expand] = useState(8);
+  const [datedOnly, setDatedOnly] = useState(false);
+  const [freeOnly, setFreeOnly] = useState(false);
   useEffect(() => {
     const timer = setInterval(() => clock(Date.now()), 30000);
     return () => clearInterval(timer);
@@ -66,7 +68,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
     browse = !review && !submit;
   const active = rows.filter((r) => r.until >= today(now));
   const index = useIndex(browse);
-  const base = directory(now, index.channels, index.directory, index.inclusive);
+  const base = directory(now, index.channels, index.directory, index.inclusive, index.checkedInclusive);
   const portal = usePortal(browse);
   const cards: (Card & { org?: Org; post?: Post })[] = [
     ...(portal.board?.rows || [])
@@ -93,6 +95,8 @@ export function Hub({ page, title }: { page: string; title: string }) {
   ];
   const matches = cards.filter(
     (x) =>
+      (!datedOnly || (x.endsOn && x.endsOn >= today(now))) &&
+      (!freeOnly || x.fee === "free" || x.fee === "free learning") &&
       (category === "All" || x.category === category) &&
       (source === "All real sources"
         ? !["Local demo", "Fictional event"].includes(x.source)
@@ -101,7 +105,8 @@ export function Hub({ page, title }: { page: string; title: string }) {
         .join(" ")
         .toLowerCase()
         .includes(term.toLowerCase().trim()),
-  );
+  ).sort((a, b) => datedOnly || freeOnly
+    ? (a.endsOn || "9999").localeCompare(b.endsOn || "9999") : 0);
   function save(next: Submission[], msg: string) {
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -147,13 +152,13 @@ export function Hub({ page, title }: { page: string; title: string }) {
           <h2>{t("Step into your next opportunity", "अपने अगले अवसर की ओर बढ़ें")}</h2>
           <p>{t("Find disability-focused camps, skills, recruitment and innovation programmes from public organiser pages. You deserve access to opportunities, not just information.", "दिव्यांगजन के लिए शिविर, कौशल, भर्ती और नवाचार कार्यक्रम सीधे आयोजकों के पृष्ठों से खोजें। अवसरों तक पहुँच आपका अधिकार है।")}</p>
           <div className="guideTop">
-            <button type="button" onClick={() => { choose("All"); select("Inclusive index"); search(""); expand(8); }}>
+            <button type="button" onClick={() => { choose("All"); select("Inclusive index"); search(""); setDatedOnly(false); setFreeOnly(false); expand(8); }}>
               {t("Dated organiser notices", "दिनांकित आयोजक सूचनाएँ")}
             </button>
-            <button type="button" onClick={() => { choose("All"); select("Reviewed notices"); search(""); expand(8); }}>
+            <button type="button" onClick={() => { choose("All"); select("Reviewed notices"); search(""); setDatedOnly(false); setFreeOnly(false); expand(8); }}>
               {t("Upcoming reviewed notices", "समीक्षित आगामी सूचनाएँ")}
             </button>
-            <button type="button" onClick={() => { choose("All"); select("Inclusive directory"); search(""); expand(8); }}>
+            <button type="button" onClick={() => { choose("All"); select("Inclusive directory"); search(""); setDatedOnly(false); setFreeOnly(false); expand(8); }}>
               {t("Browse trusted organisations", "विश्वसनीय संस्थाएँ देखें")}
             </button>
             <Link to="/events">{t("Events & local camps", "स्थानीय कार्यक्रम और शिविर")}</Link>
@@ -329,6 +334,11 @@ export function Hub({ page, title }: { page: string; title: string }) {
                 </select>
               </label>
             </div>
+            <div className="choices">
+              <label><input type="checkbox" checked={datedOnly} onChange={(e) => { setDatedOnly(e.target.checked); expand(8); }} /> {t("Dated organiser notices only", "केवल दिनांकित आयोजक सूचनाएँ")}</label>
+              <label><input type="checkbox" checked={freeOnly} onChange={(e) => { setFreeOnly(e.target.checked); expand(8); }} /> {t("Confirmed free registration or learning", "निःशुल्क पंजीकरण या अध्ययन")}</label>
+            </div>
+            <small>{t("Free filter excludes uncertain fees; travel and certificate costs may still apply.", "अज्ञात शुल्क वाले अवसर नहीं दिखेंगे; यात्रा और प्रमाणपत्र का शुल्क अलग हो सकता है।")}</small>
             <div className="guideTop">
               <strong role="status">
                 {matches.length} {copy("results")}
@@ -338,6 +348,8 @@ export function Hub({ page, title }: { page: string; title: string }) {
                   choose("All");
                   select("All real sources");
                   search("");
+                  setDatedOnly(false);
+                  setFreeOnly(false);
                   expand(8);
                 }}
               >

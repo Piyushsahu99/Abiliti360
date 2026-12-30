@@ -18,6 +18,7 @@ function parse(data: Record<string, Snapshot>) {
   const jobs: Record<string, Batch> = {};
   let directory;
   const inclusive: Card[] = [];
+  const checkedInclusive: string[] = [];
   for (const name of ["DEPwD", ...Object.keys(boards), ...Object.keys(inclusiveSources)]) {
     const batch = data[name];
     if (
@@ -30,7 +31,11 @@ function parse(data: Record<string, Snapshot>) {
     if (age < -300000 || age >= 72 * 3600000) continue;
     const date = new Date(batch.checked * 1000).toISOString().slice(0, 10);
     if (Object.hasOwn(inclusiveSources, name)) {
-      inclusive.push(...readInclusive(name as keyof typeof inclusiveSources, batch.items, date, Date.now()));
+      const cards = readInclusive(name as keyof typeof inclusiveSources, batch.items, date, Date.now());
+      // An explicit empty snapshot can retract a listing. Invalid rows cannot.
+      if (batch.items.length && !cards.length) continue;
+      inclusive.push(...cards);
+      checkedInclusive.push(name);
       dates.push(name + " · " + date);
       continue;
     }
@@ -67,7 +72,7 @@ function parse(data: Record<string, Snapshot>) {
     dates.push(name + " · " + date);
   }
   const imported = fromBatches(jobs);
-  return { directory, dates, imported, inclusive, channels: [...base, ...imported] };
+  return { directory, dates, imported, inclusive, checkedInclusive, channels: [...base, ...imported] };
 }
 const empty = parse({});
 let pending: Promise<typeof empty> | undefined;
