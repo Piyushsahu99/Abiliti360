@@ -220,9 +220,8 @@ function Catalogue({ extra }: { extra: Product[] }) {
           </select>
         </label>
       </div>
-      <VoiceSearch query={q} apply={text => {
+      <VoiceSearch inputId="shop-search" query={q} apply={text => {
         search(text);
-        document.getElementById("shop-search")?.focus();
       }} />
       <div className="equipment-shortcuts">
         <button type="button" className="secondary" onClick={() => document.getElementById("shop-results")?.focus()}>

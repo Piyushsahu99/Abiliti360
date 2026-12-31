@@ -1078,11 +1078,10 @@ function Marketplace({ staff }: { staff: boolean }) {
                   onChange={(e) => { setQuery(e.target.value); selectArea(""); setLocationMessage(""); }}
                 />
               </label>
-                <VoiceSearch query={query} apply={text => {
+                <VoiceSearch inputId="rent-search" query={query} apply={text => {
                   setQuery(text);
                   selectArea("");
                   setLocationMessage("");
-                  document.getElementById("rent-search")?.focus();
                 }} />
               </div>
               <div className="equipment-mode" role="group" aria-label="Listing type">

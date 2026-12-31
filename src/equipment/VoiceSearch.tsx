@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square } from "lucide-react";
 import { useLang } from "../language";
@@ -9,7 +10,7 @@ function cleanQuery(value: string) {
     .join(" ").trim().slice(0, 120);
 }
 
-export function VoiceSearch({ query, apply }: {query: string; apply: (text: string) => void}) {
+export function VoiceSearch({ inputId, query, apply }: {inputId: string; query: string; apply: (text: string) => void}) {
   const {hi, t} = useLang();
   const [listening, setListening] = useState(false);
   const [message, say] = useState("");
@@ -53,7 +54,11 @@ export function VoiceSearch({ query, apply }: {query: string; apply: (text: stri
         if (results.some(r => r.isFinal === false)) return;
         const text = cleanQuery(results.map(r => r[0]?.transcript || "").join(" "));
         stop(text ? "" : retry);
-        if (text) apply(text);
+        if (text) {
+          // Commit the controlled value before screen readers announce the focused field.
+          flushSync(() => apply(text));
+          document.getElementById(inputId)?.focus();
+        }
       };
       rec.onend = () => { if (active.current === rec) stop(retry); };
       rec.onerror = e => {
