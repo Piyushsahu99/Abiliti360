@@ -24,6 +24,12 @@ const errors = [];
 async function actor(sub, width) {
   const p = await browser.newPage({ viewport: { width, height: 880 } });
   p.setDefaultTimeout(8000);
+  if (sub === "borrower") await p.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() { window.currentEquipmentMic = this; }
+      abort() { this.cancelled = true; }
+    };
+  });
   p.on("pageerror", (e) => errors.push(e.message));
   const now = Math.floor(Date.now() / 1000);
   const token = (token_use) =>
@@ -182,6 +188,23 @@ try {
     await borrower.p.keyboard.press("Enter");
   };
   const focused = async selector => borrower.p.waitForSelector(selector + ":focus", {state:"attached"});
+  await keyButton("Simple view");
+  assert.equal(await borrower.p.getByRole("group", { name: "Quick categories" }).count(), 0);
+  await borrower.check();
+  await keyButton("Search by voice");
+  await borrower.p.evaluate(() => window.currentEquipmentMic.onresult({results:[[{transcript:"मुझे कानपुर में व्हीलचेयर चाहिए।"}]]}));
+  await focused("#rent-search");
+  assert.equal(await borrower.p.locator("#rent-search").inputValue(), "कानपुर व्हीलचेयर");
+  await borrower.show("Folding wheelchair");
+  await keyButton("Search by voice");
+  await borrower.p.keyboard.press("Escape");
+  await borrower.p.evaluate(() => window.currentEquipmentMic.onresult({results:[[{transcript:"ignore this"}]]}));
+  assert.equal(await borrower.p.locator("#rent-search").inputValue(), "कानपुर व्हीलचेयर");
+  await keyButton("Search by voice");
+  await borrower.p.evaluate(() => window.currentEquipmentMic.onerror({error:"not-allowed"}));
+  await borrower.show("Microphone access denied. Type your search instead.");
+  await borrower.p.locator("#rent-search").fill("");
+  await keyButton("Simple view");
   await keyButton("Search by name or city");
   await focused("#rent-search");
   await borrower.p.getByLabel("Orthopaedic and mobility aids only").check();
@@ -249,6 +272,8 @@ try {
   await borrower.click("Send request");
   await borrower.show("Pending");
   await focused('[aria-describedby="rent-status"]');
+  await borrower.p.goto(base + "equipment?view=requests#rent-booking-" + row.bookings[0].id);
+  await focused(".rental-ticket");
   await owner.click("Refresh");
   await owner.p.locator(".owner-inventory div").filter({hasText:"Pending requests"}).locator("dd", {hasText: /^1$/}).waitFor();
   await owner.click("Approve");
@@ -416,7 +441,10 @@ try {
     await borrower.p.locator("a[rel~=sponsored]").getAttribute("href"),
     /ref=test/,
   );
-  await borrower.field("Search products or brands", "ALIMCO");
+  await keyButton("Search by voice");
+  await borrower.p.evaluate(() => window.currentEquipmentMic.onresult({results:[[{transcript:"Show me ALIMCO."}]]}));
+  await focused("#shop-search");
+  assert.equal(await borrower.p.locator("#shop-search").inputValue(), "ALIMCO");
   await borrower.show("ALIMCO");
   await keyButton("Skip to products");
   await focused("#shop-results");

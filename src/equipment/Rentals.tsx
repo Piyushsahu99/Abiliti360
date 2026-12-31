@@ -1,3 +1,4 @@
+import { VoiceSearch } from "./VoiceSearch";
 import { areaKey, centres, RentalMap } from "./RentalMap";
 import { ownerInventory } from "./inventory";
 import { supportSignIn } from "../auth/continueTo";
@@ -6,7 +7,7 @@ import { useLang } from "../language";
 import { PhotoInput } from "./Photo";
 import { useCopy } from "../copy";
 import { useState, useEffect, useRef, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   Plus,
   MapPin,
@@ -593,6 +594,8 @@ function Marketplace({ staff }: { staff: boolean }) {
   const { t } = useLang();
 
   const [params, changeParams] = useSearchParams();
+  const { hash } = useLocation();
+  const [simple, setSimple] = useState(false);
   const donated = params.get("source") === "second-life";
   function showDonated(on: boolean) {
     const next = new URLSearchParams(params);
@@ -734,6 +737,16 @@ function Marketplace({ staff }: { staff: boolean }) {
     else next.set("view", value === "My listings" ? "mine" : value === "My requests" ? "requests" : "review");
     changeParams(next, { replace: true, preventScrollReset: true });
   }
+  const jumped = useRef("");
+  useEffect(() => {
+    if (!hash) { jumped.current = ""; return; }
+    if (busy || editor || error || jumped.current === hash || !/^#rent-(booking|listing)-[a-zA-Z0-9-]+$/.test(hash)) return;
+    const target = document.getElementById(hash.slice(1));
+    if (target) {
+      jumped.current = hash;
+      target.focus();
+    }
+  }, [hash, busy, editor, error, items, view]);
   const matchesQuery = equipmentSearch(query);
   const day = today();
   useEffect(() => {
@@ -796,7 +809,8 @@ function Marketplace({ staff }: { staff: boolean }) {
     const expired = i.mode !== "sale" && day > b.end;
     const canHandOver = waiting && !stillOut && !expired && b.start <= day;
     return (
-      <section className="rental-ticket" key={b.id}>
+      <section className="rental-ticket" key={b.id} id={"rent-booking-" + b.id} tabIndex={-1}
+        aria-label={i.title + " · " + copy("Request") + " " + b.id.slice(0,6) + " · " + b.state}>
         <div className="row">
           <strong>
             {copy("Request")} {b.id.slice(0, 6)}
@@ -940,7 +954,7 @@ function Marketplace({ staff }: { staff: boolean }) {
     );
   }
   return (
-    <section className="market rentals">
+    <section className={simple ? "market rentals rent-simple" : "market rentals"}>
       <div className="rental-intro">
         <div>
           <span className="badge">{copy("Member marketplace")}</span>
@@ -973,6 +987,10 @@ function Marketplace({ staff }: { staff: boolean }) {
           <Link to="/organizations">Organization portal</Link>
         </p>
       )}
+      <button className="secondary" type="button" aria-pressed={simple} onClick={() => setSimple(!simple)}>
+        {t("Simple view", "सरल दृश्य")}
+      </button>
+      {simple && <p>{t("One item per row. Search, choose dates and review the total before sending a request.", "एक पंक्ति में एक उपकरण। खोजें, तारीखें चुनें और अनुरोध भेजने से पहले कुल किराया देखें।")}</p>}
       <div className="equipment-journeys">
         <Link to="/organizations"><strong>For institutes & hospitals</strong><span>Register your organization, then list only surplus equipment.</span></Link>
         <Link to="/marketplace"><strong>Shop Marketplace</strong><span>Shops and manufacturers list products separately here.</span></Link>
@@ -1049,6 +1067,23 @@ function Marketplace({ staff }: { staff: boolean }) {
           )}
           {view === "Browse" && (
             <div className="equipment-shelves">
+              <div className="equipment-search-panel">
+              <label className="search">
+                {copy("Search by item or city")}
+                <input
+                  id="rent-search"
+                  type="search"
+                  value={query}
+                  placeholder={t("Wheelchair, Kanpur…", "व्हीलचेयर, कानपुर…")}
+                  onChange={(e) => { setQuery(e.target.value); selectArea(""); setLocationMessage(""); }}
+                />
+              </label>
+                <VoiceSearch inputId="rent-search" query={query} apply={text => {
+                  setQuery(text);
+                  selectArea("");
+                  setLocationMessage("");
+                }} />
+              </div>
               <div className="equipment-mode" role="group" aria-label="Listing type">
                 {([["rent",t("Rent or borrow","किराये या उधार पर लें")],["sale",t("Resale","पुराना खरीदें")]] as const).map(([key,label]) => <button type="button" key={key} aria-pressed={listingMode===key} onClick={()=>{ setListingMode(key); selectArea(""); setBudget(""); if (key === "sale") showDonated(false); }}>{label}</button>)}
               </div>
@@ -1089,24 +1124,14 @@ function Marketplace({ staff }: { staff: boolean }) {
               </section>
               <button type="button" className="secondary" disabled={busy}
                 onClick={() => result.current?.focus()}>{t("Show matching listings", "मिलते उपकरण दिखाएँ")}</button>
-              <div className="equipment-categories" role="group" aria-label="Quick categories">
+              {!simple && <div className="equipment-categories" role="group" aria-label="Quick categories">
                 {(["chair","cane","walker","crutch","scooter","rollator","bed","power","lumbar","neck","knee","commode","braille"] as const).filter(key => !recovery || ortho.includes(key)).map(key => <button type="button" aria-pressed={category===key} key={key} onClick={()=>setCategory(category===key?"":key)}><div aria-hidden="true"><Art item={{shape:key}}/></div><span>{categories[key]}</span></button>)}
-              </div>
+              </div>}
             </div>
           )}
           {view === "Browse" && !busy && !error && <RentalMap items={matches} area={area} select={selectArea} />}
           {view === "Browse" && (
             <div className="filters">
-              <label className="search">
-                {copy("Search by item or city")}
-                <input
-                  id="rent-search"
-                  type="search"
-                  value={query}
-                  placeholder={t("Wheelchair, Kanpur…", "व्हीलचेयर, कानपुर…")}
-                  onChange={(e) => { setQuery(e.target.value); selectArea(""); setLocationMessage(""); }}
-                />
-              </label>
               <button type="button" disabled={locating} onClick={nearby}>
                 <MapPin size={17} aria-hidden />
                 {locating ? "Checking location…" : "Use my location"}
@@ -1227,7 +1252,7 @@ function Marketplace({ staff }: { staff: boolean }) {
       {!editor && (
         <div className="inventory">
           {visible.map((i) => (
-            <article key={i.id} aria-labelledby={"equipment-" + i.id}>
+            <article key={i.id} id={"rent-listing-" + i.id} tabIndex={-1} aria-labelledby={"equipment-" + i.id}>
               <Art item={i} />
               <div className="summary">
                 <div className="row">
