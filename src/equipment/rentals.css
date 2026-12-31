@@ -221,3 +221,11 @@
 .rent-simple .equipment-journeys span { display:none }
 .rent-simple .summary button,.rent-simple .equipment-mode button { min-height:52px; white-space:normal }
 .rent-simple .summary { gap:1rem; line-height:1.6 }
+
+.rental-week { padding: .8rem; border: 1px solid var(--line); border-radius: 1rem; min-width: 0 }
+.rental-week summary { cursor: pointer; padding-block: .8rem; font-weight: 700 }
+.rental-days { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 9rem),1fr)); gap:.6rem; margin-block:1rem }
+.rental-week button { min-height:48px; white-space:normal; overflow-wrap:anywhere }
+.rental-days button.secondary { display:grid; gap:.25rem; padding:.65rem }
+.rental-days button[aria-pressed="true"] { outline:2px solid currentColor; outline-offset:-5px }
+.rental-days button:disabled { opacity:1; border-style:dashed; color:var(--ink); background:var(--bg) }

@@ -224,6 +224,18 @@ try {
   await borrower.p.keyboard.press("Enter");
   await focused('[aria-labelledby="rental-form-title"]');
   await borrower.show("7 days · Total ₹245");
+  await borrower.p.getByText("Check available dates", {exact:true}).click();
+  const starts = borrower.p.locator(".rental-days button");
+  assert.equal(await starts.count(), 7);
+  await keyButton("Next week");
+  assert.equal(await starts.last().isDisabled(), true);
+  await keyButton("Previous week");
+  await starts.nth(1).focus();
+  await borrower.p.keyboard.press("Enter");
+  const shifted = n => new Date(Date.parse(available) + n * 86400000).toISOString().slice(0,10);
+  assert.equal(await borrower.p.locator('input[name="start"]').inputValue(), shifted(1));
+  assert.equal(await borrower.p.locator('input[name="end"]').inputValue(), shifted(7));
+  await borrower.check();
   await keyButton("Cancel");
   await focused('button[id^="rent-request-"]');
   const mapLink = borrower.p.getByRole("link", {name:/Search neighbourhood/});
@@ -337,6 +349,7 @@ try {
   await ownerShare.click();
   await owner.p.getByText(/Sharing approximate location while/).waitFor();
   await borrower.click("Refresh");
+  await borrower.show("In transit. Confirm only after you receive and check the item.");
   await borrower.click("Check owner location");
   await borrower.p
     .getByText(/Approximate coordinates: 26.451, 80.331/)
@@ -419,6 +432,8 @@ try {
   row = null;
   await owner.p.goto(base + "marketplace");
   await owner.p.getByRole("heading", { level: 1, name: "Shop Marketplace", exact: true }).waitFor();
+  await owner.p.getByText("How to list as a shop").click();
+  await owner.p.getByText(/Published products link to the seller/).waitFor();
   await owner.click("List a product");
   await owner.field("Item name", "Test mobility aid");
   await owner.field("Brand", "Test brand");

@@ -461,6 +461,14 @@ export default function Exchange({ donate }: { donate: boolean }) {
           </Link>
         </div>
       </div>
+      {!donate && <details className="panel">
+        <summary>{t("How to list as a shop", "दुकानदार उत्पाद कैसे जोड़ें")}</summary>
+        <ol className="giveSteps">
+          <li><strong>{t("1 · Prepare","1 · तैयारी")}</strong>{t("Have the brand, product name and official product link ready. Use photos you have permission to share.","ब्रांड, उत्पाद का नाम और आधिकारिक लिंक तैयार रखें। केवल अनुमति वाली फ़ोटो लगाएँ।")}</li>
+          <li><strong>{t("2 · Submit","2 · भेजें")}</strong>{t("Sign in, choose List a product and send one product for staff review.","साइन इन करके उत्पाद जोड़ें चुनें। एक बार में एक उत्पाद जाँच के लिए भेजें।")}</li>
+          <li><strong>{t("3 · After review","3 · जाँच के बाद")}</strong>{t("Published products link to the seller. Keep prices and stock current on your own website.","प्रकाशित उत्पाद से ग्राहक आपकी वेबसाइट पर जाते हैं। वहाँ कीमत और स्टॉक अपडेट रखें।")}</li>
+        </ol>
+      </details>}
       {donate && (
         <ol className="giveSteps">
           <li>

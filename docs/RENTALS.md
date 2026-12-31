@@ -68,3 +68,9 @@ The rental browser test checks focus and accessible description references with 
 In the member marketplace or shop, choose Search by voice and say an item or city in the interface language. The editable search field receives the result. It cannot submit a booking. Speech support depends on the browser and may use its online recognition service. The app does not send this audio or query to Gemini. Stop, Escape, typing, leaving the page or a 15-second timeout ends a session.
 
 Simple view is a temporary member marketplace setting. The category selector remains under More filters. In-app equipment updates open the relevant owner listing or booking after account data loads. Approved handovers on the current IST date get priority on refresh. These are in-app updates, with no new SMS or email delivery.
+
+## Date planning and seller onboarding
+
+Open Check available dates on a reusable rental request. Each start button checks the full selected duration against inclusive reserved dates and the listing end. Native date inputs remain available. Selecting a date updates both fields without submitting. Availability reflects the last loaded listing and requires owner approval.
+
+My listings counts overdue items once per rental listing when physical possession is outstanding after the end date in India. Dispatched items, collected items and requested returns count until returned. The shop guide explains product submission and staff review. Seller stock and checkout remain on the external site.
