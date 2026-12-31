@@ -1048,21 +1048,18 @@ function Marketplace({ staff }: { staff: boolean }) {
             </label>
           )}
           {view === "Browse" && (
-            <label className="secondLifeFilter">
-              <input
-                type="checkbox"
-                checked={donated}
-                onChange={(e) => { if (e.target.checked) setListingMode("rent"); showDonated(e.target.checked); }}
-              />{" "}
-              Second Life · {copy("Donated equipment only")}{" "}
-
-            </label>
-          )}
-          {view === "Browse" && (
             <div className="equipment-shelves">
               <div className="equipment-mode" role="group" aria-label="Listing type">
                 {([["rent",t("Rent or borrow","किराये या उधार पर लें")],["sale",t("Resale","पुराना खरीदें")]] as const).map(([key,label]) => <button type="button" key={key} aria-pressed={listingMode===key} onClick={()=>{ setListingMode(key); selectArea(""); setBudget(""); if (key === "sale") showDonated(false); }}>{label}</button>)}
               </div>
+              {rental ? (
+                <label className="secondLifeFilter">
+                  <input type="checkbox" checked={donated} onChange={e => showDonated(e.target.checked)} />{" "}
+                  Second Life · {copy("Donated equipment only")}
+                </label>
+              ) : (
+                <p>{t("For donated equipment, choose Rent or borrow.", "दान किए गए उपकरणों के लिए किराये या उधार का विकल्प चुनें।")}</p>
+              )}
               <section className="rent-plan">
                 <h2>{t("Plan your recovery equipment", "ज़रूरत के हिसाब से उपकरण खोजें")}</h2>
                 <label className="check"><input type="checkbox" checked={recovery} onChange={e=>{setRecovery(e.target.checked); setCategory("");}} />

@@ -445,6 +445,9 @@ try {
   await borrower.click("Rent or borrow");
   assert.equal(await borrower.p.getByText("Test resale wheelchair", {exact:true}).count(), 0);
   await borrower.click("Resale");
+  await borrower.show("For donated equipment, choose Rent or borrow.");
+  assert.equal(await borrower.p.getByLabel(/Donated equipment only/).count(),0);
+  assert.equal(await borrower.p.getByRole("button",{name:"Resale",exact:true}).getAttribute("aria-pressed"),"true");
   await borrower.show("Test resale wheelchair");
   await borrower.click("Request to buy");
   await borrower.p.getByLabel("Preferred handover").selectOption("delivery");
