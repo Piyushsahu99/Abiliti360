@@ -841,7 +841,7 @@ function Marketplace({ staff }: { staff: boolean }) {
             {b.deliveryStatus === "Dispatched" && b.state === "Approved" && <p>
               {i.mine ? t("In transit. Wait for the recipient to confirm delivery.", "रास्ते में है। पाने वाले की पुष्टि का इंतज़ार करें।")
                 : t("In transit. Confirm only after you receive and check the item.", "रास्ते में है। उपकरण मिलने और जाँचने के बाद ही पुष्टि करें।")}
-            </p>
+            </p>}
             <p>{b.courier === "porter" ? "Porter" : b.courier === "uber" ? "Uber Parcel" : b.courier === "other" ? "External courier" : "Owner delivery"}</p>
             {b.courier && b.courier !== "owner" && <CourierOptions />}
             <ol>
