@@ -176,6 +176,14 @@ try {
   await staff.show("Listing published.");
   const borrower = await actor("borrower", 390);
   await borrower.show("Folding wheelchair");
+  const keyButton = async name => {
+    const button = borrower.p.getByRole("button", {name, exact:true});
+    await button.focus();
+    await borrower.p.keyboard.press("Enter");
+  };
+  const focused = async selector => borrower.p.waitForSelector(selector + ":focus", {state:"attached"});
+  await keyButton("Search by name or city");
+  await focused("#rent-search");
   await borrower.p.getByLabel("Orthopaedic and mobility aids only").check();
   await borrower.p.getByLabel("Rental duration").selectOption("7");
   await borrower.show("7 days · ₹245");
@@ -183,6 +191,18 @@ try {
   assert.equal(await borrower.p.getByText("Folding wheelchair", {exact:true}).count(),0);
   await borrower.field("Maximum total (₹)", "245");
   await borrower.p.getByLabel("Filter by neighbourhood").selectOption("Civil Lines, Kanpur");
+  await keyButton("Show matching listings");
+  await focused('[aria-describedby="rent-status"]');
+  await borrower.p.keyboard.press("Tab");
+  await focused('button[id^="rent-request-"]');
+  const described = await borrower.p.locator("button:focus").evaluate(button =>
+    button.getAttribute("aria-describedby").split(" ").map(id => document.getElementById(id).textContent.trim()));
+  assert.deepEqual(described, ["Folding wheelchair","Civil Lines, Kanpur","7 days · ₹245"]);
+  await borrower.p.keyboard.press("Enter");
+  await focused('[aria-labelledby="rental-form-title"]');
+  await borrower.show("7 days · Total ₹245");
+  await keyButton("Cancel");
+  await focused('button[id^="rent-request-"]');
   const mapLink = borrower.p.getByRole("link", {name:/Search neighbourhood/});
   assert.equal(new URL(await mapLink.getAttribute("href")).searchParams.get("query"),"Civil Lines, Kanpur, India");
   assert.equal(await borrower.p.locator("iframe").count(),0);
@@ -228,6 +248,7 @@ try {
   await borrower.show("1 day · Total ₹35");
   await borrower.click("Send request");
   await borrower.show("Pending");
+  await focused('[aria-describedby="rent-status"]');
   await owner.click("Refresh");
   await owner.p.locator(".owner-inventory div").filter({hasText:"Pending requests"}).locator("dd", {hasText: /^1$/}).waitFor();
   await owner.click("Approve");
@@ -397,6 +418,12 @@ try {
   );
   await borrower.field("Search products or brands", "ALIMCO");
   await borrower.show("ALIMCO");
+  await keyButton("Skip to products");
+  await focused("#shop-results");
+  await borrower.p.keyboard.press("Tab");
+  await focused('.eqGrid a');
+  await keyButton("Clear shop filters");
+  assert.equal(await borrower.p.getByLabel("Search products or brands").inputValue(), "");
   await borrower.check();
   // Member resale: simulated data only; no sale or courier booking is sent.
   row = null;

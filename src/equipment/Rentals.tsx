@@ -660,9 +660,19 @@ function Marketplace({ staff }: { staff: boolean }) {
     [notice, setNotice] = useState("");
   const result = useRef<HTMLDivElement>(null);
   const editorTop = useRef<HTMLDivElement>(null);
+  const previousEditor = useRef<Editor | null>(null);
   useEffect(() => {
+    const closed = previousEditor.current;
+    previousEditor.current = editor;
     if (editor) editorTop.current?.focus();
-  }, [editor]);
+    else if (closed) {
+      const trigger = closed.action === "create" ? "rent-create"
+        : closed.action === "approve" ? "rent-approve-" + closed.booking.id
+        : "rent-request-" + closed.item.id;
+      const target = notice ? result.current : document.getElementById(trigger);
+      (target ?? result.current)?.focus();
+    }
+  }, [editor, notice]);
   useEffect(() => {
     if (notice || error) result.current?.scrollIntoView({ block: "nearest" });
   }, [notice, error]);
@@ -726,6 +736,9 @@ function Marketplace({ staff }: { staff: boolean }) {
   }
   const matchesQuery = equipmentSearch(query);
   const day = today();
+  useEffect(() => {
+    setNotice("");
+  }, [query, category, date, area, duration, budget, order, recovery, donated, partners, free, listingMode]);
   const stock = view === "My listings" && !busy && !error ? ownerInventory(items, day) : null;
   const rental = listingMode === "rent";
   const from = date || (rental && duration > 1 ? day : "");
@@ -880,6 +893,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                   onClick={() =>
                     edit({ action: "approve", item: i, booking: b })
                   }
+                  id={"rent-approve-" + b.id}
                 >
                   {copy("Approve")}
                 </button>
@@ -941,6 +955,7 @@ function Marketplace({ staff }: { staff: boolean }) {
           <button
             className="primary"
             disabled={busy}
+            id="rent-create"
             onClick={() => edit({ action: "create" })}
           >
             <Plus size={18} />
@@ -1017,6 +1032,16 @@ function Marketplace({ staff }: { staff: boolean }) {
             </section>
           )}
           {view === "Browse" && (
+            <div className="equipment-shortcuts">
+              <button type="button" className="secondary" disabled={busy} onClick={() => result.current?.focus()}>
+                {t("Skip to rental and resale results", "सीधे नतीजों पर जाएँ")}
+              </button>
+              <button type="button" className="secondary" onClick={() => document.getElementById("rent-search")?.focus()}>
+                {t("Search by name or city", "नाम या शहर से खोजें")}
+              </button>
+            </div>
+          )}
+          {view === "Browse" && (
             <label className="secondLifeFilter">
               <input type="checkbox" checked={partners} onChange={e => setPartners(e.target.checked)} />
               {t("Only items listed by organizations", "सिर्फ़ संस्थाओं के सूचीबद्ध उपकरण")}
@@ -1027,12 +1052,10 @@ function Marketplace({ staff }: { staff: boolean }) {
               <input
                 type="checkbox"
                 checked={donated}
-                onChange={(e) => showDonated(e.target.checked)}
+                onChange={(e) => { if (e.target.checked) setListingMode("rent"); showDonated(e.target.checked); }}
               />{" "}
               Second Life · {copy("Donated equipment only")}{" "}
-              {!busy && donated && (
-                <span role="status">({visible.length})</span>
-              )}
+
             </label>
           )}
           {view === "Browse" && (
@@ -1046,6 +1069,15 @@ function Marketplace({ staff }: { staff: boolean }) {
                   {t("Orthopaedic and mobility aids only","सिर्फ़ ऑर्थोपेडिक और चलने के उपकरण")}
                 </label>
                 <div className="rent-pair">
+                  <label>
+                    {copy("Available on")}
+                    <input
+                      type="date"
+                      min={today()}
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                    />
+                  </label>
                   {rental && <label>{t("Rental duration","किराये की अवधि")}
                     <select value={duration} onChange={e => setDuration(Number(e.target.value))}>
                       {[1,7,14,30].map(n=><option key={n} value={n}>{n} {t(n === 1 ? "day" : "days","दिन")}</option>)}
@@ -1055,11 +1087,13 @@ function Marketplace({ staff }: { staff: boolean }) {
                     <input type="number" inputMode="numeric" min="0" value={budget} onChange={e => setBudget(e.target.value)} />
                   </label>
                 </div>
-                {rental && duration > 1 && <p>{formatDate(from)} – {formatDate(until)} · {t("Change the start date in More filters. Delivery is extra.","शुरू की तारीख फ़िल्टर में बदलें। डिलीवरी अलग है।")}</p>}
+                {rental && duration > 1 && <p>{formatDate(from)} – {formatDate(until)} · {t("The total excludes delivery.","डिलीवरी का खर्च अलग है।")}</p>}
                 <p>{t("Ask a qualified professional about fitting and suitability. Never share a single-patient or custom-fitted device.","सही फ़िट और उपयोग के लिए विशेषज्ञ से पूछें। एक मरीज या विशेष नाप के उपकरण साझा न करें।")}</p>
               </section>
+              <button type="button" className="secondary" disabled={busy}
+                onClick={() => result.current?.focus()}>{t("Show matching listings", "मिलते उपकरण दिखाएँ")}</button>
               <div className="equipment-categories" role="group" aria-label="Quick categories">
-                {(["chair","cane","walker","crutch","scooter","rollator","bed","power","lumbar","neck","knee","commode","braille"] as const).filter(key => !recovery || ortho.includes(key)).map(key => <button type="button" aria-pressed={category===key} key={key} onClick={()=>setCategory(category===key?"":key)}><Art item={{shape:key}}/><span>{categories[key]}</span></button>)}
+                {(["chair","cane","walker","crutch","scooter","rollator","bed","power","lumbar","neck","knee","commode","braille"] as const).filter(key => !recovery || ortho.includes(key)).map(key => <button type="button" aria-pressed={category===key} key={key} onClick={()=>setCategory(category===key?"":key)}><div aria-hidden="true"><Art item={{shape:key}}/></div><span>{categories[key]}</span></button>)}
               </div>
             </div>
           )}
@@ -1069,6 +1103,7 @@ function Marketplace({ staff }: { staff: boolean }) {
               <label className="search">
                 {copy("Search by item or city")}
                 <input
+                  id="rent-search"
                   type="search"
                   value={query}
                   placeholder={t("Wheelchair, Kanpur…", "व्हीलचेयर, कानपुर…")}
@@ -1100,15 +1135,6 @@ function Marketplace({ staff }: { staff: boolean }) {
                         </option>
                       ))}
                     </select>
-                  </label>
-                  <label>
-                    {copy("Available on")}
-                    <input
-                      type="date"
-                      min={today()}
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                    />
                   </label>
                   <label>
                     {t("Sort listings", "क्रम चुनें")}
@@ -1161,16 +1187,18 @@ function Marketplace({ staff }: { staff: boolean }) {
           )}
         </>
       )}
-      <div ref={result}>
-        <div role="status" aria-atomic="true">
-          {busy
-            ? copy("Updating equipment…")
-            : notice ||
-              (!editor && !error && view === "Browse"
-                ? t("Matching member listings", "मिलती हुई सदस्य लिस्टिंग") +
-                  " · " +
-                  visible.length
-                : "")}
+      <div ref={result} tabIndex={-1} className="equipment-target" role="group"
+        aria-label={t("Equipment results", "उपकरण के नतीजे")} aria-describedby="rent-status">
+        <div id="rent-status" role="status" aria-atomic="true">
+          {busy ? copy("Updating equipment…") : !error && !editor && <>
+            {notice && <p>{notice}</p>}
+            {view === "Browse" && <p>
+              {t("Matching member listings", "मिलती हुई सदस्य लिस्टिंग")} · {visible.length}
+              {area && " · " + area}
+              {rental && duration > 1 && " · " + duration + t(" days", " दिन")}
+              {budget && " · " + t("Budget up to ", "अधिकतम बजट ") + "₹" + budget}
+            </p>}
+          </>}
         </div>
         {error && <p role="alert">{error}</p>}
       </div>
@@ -1209,13 +1237,13 @@ function Marketplace({ staff }: { staff: boolean }) {
                   <span className="badge">
                     {i.charity ? "Donated · Free" : i.mode === "sale" ? "Resale · " + i.status : i.status}
                   </span>
-                  <strong>
+                  <strong id={duration > 1 && rental ? undefined : "rent-cost-" + i.id}>
                     {amount(i.rate)}
                     {i.rate ? (i.mode === "sale" ? " total" : copy("/day")) : ""}
                   </strong>
                 </div>
                 <h2 id={"equipment-" + i.id}>{i.title}</h2>
-                {view === "Browse" && rental && duration > 1 && <strong>{duration} {t("days","दिन")} · {amount(i.rate * duration)}</strong>}
+                {view === "Browse" && rental && duration > 1 && <strong id={"rent-cost-" + i.id}>{duration} {t("days","दिन")} · {amount(i.rate * duration)}</strong>}
                 {i.confirmedOn ? (
                   <p>
                     {i.charity
@@ -1245,8 +1273,8 @@ function Marketplace({ staff }: { staff: boolean }) {
                   {personal(i.shape) && <strong>{t(" · New only · One recipient", " · केवल नया · एक व्यक्ति")}</strong>}
                   {i.organizationName && <span> · Organization at listing: {i.organizationName}</span>}
                 </p>
-                <p>
-                  <MapPin size={16} />
+                <p id={"rent-area-" + i.id}>
+                  <MapPin size={16} aria-hidden />
                   {i.area}, {i.city}
                 </p>
                 <p>
@@ -1267,7 +1295,8 @@ function Marketplace({ staff }: { staff: boolean }) {
                     <button
                       className="primary"
                       disabled={busy}
-                      aria-describedby={"equipment-" + i.id}
+                      id={"rent-request-" + i.id}
+                      aria-describedby={"equipment-" + i.id + " rent-area-" + i.id + " rent-cost-" + i.id}
                       onClick={() => edit({ action: "request", item: i, date: from, until })}
                     >
                       {i.mode === "sale" ? "Request to buy" : copy("Request dates")} <ArrowRight size={17} />
