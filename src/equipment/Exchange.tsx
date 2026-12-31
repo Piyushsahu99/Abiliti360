@@ -1,3 +1,5 @@
+import { VoiceSearch } from "./VoiceSearch";
+import { equipmentSearch } from "./search";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, HeartHandshake, Store } from "lucide-react";
@@ -175,10 +177,11 @@ function Catalogue({ extra }: { extra: Product[] }) {
       (!group || groups[group].includes(k)) &&
       categories[k].toLowerCase().includes(q.trim().toLowerCase()),
   );
+  const matchesQuery = equipmentSearch(q);
   const list = [...products, ...extra].filter(
     (p) =>
       (!group || groups[group].includes(p.shape)) &&
-      [
+      matchesQuery(p.shape,
         p.title,
         p.brand,
         p.detail,
@@ -192,10 +195,7 @@ function Catalogue({ extra }: { extra: Product[] }) {
               : p.shape === "power"
                 ? "automatic wheelchair"
                 : "",
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.trim().toLowerCase()),
+      ),
   );
   return (
     <>
@@ -204,7 +204,8 @@ function Catalogue({ extra }: { extra: Product[] }) {
           {t("Search products or brands", "उत्पाद या ब्रांड खोजें")}
           <input
             type="search"
-            placeholder="Try ALIMCO, AI glasses or neck belt"
+            id="shop-search"
+            placeholder={t("Try ALIMCO, AI glasses or neck belt", "जैसे ALIMCO, चश्मा या गर्दन की बेल्ट")}
             value={q}
             onChange={(e) => search(e.target.value)}
           />
@@ -219,6 +220,10 @@ function Catalogue({ extra }: { extra: Product[] }) {
           </select>
         </label>
       </div>
+      <VoiceSearch query={q} apply={text => {
+        search(text);
+        document.getElementById("shop-search")?.focus();
+      }} />
       <div className="equipment-shortcuts">
         <button type="button" className="secondary" onClick={() => document.getElementById("shop-results")?.focus()}>
           {t("Skip to products", "सीधे उत्पादों पर जाएँ")}

@@ -121,14 +121,16 @@ async function rentals() {
             i.id + i.status,
             i.title,
             "Your listing · " + i.status,
-            "/equipment",
+            "/equipment?view=mine#rent-listing-" + i.id,
           ),
         );
       for (const b of i.bookings) {
         const status =
-          b.state === "Collected" ? "Return · " + due(b.end, today) : b.state;
+          b.state === "Collected" ? "Return · " + due(b.end, today)
+            : b.state === "Approved" && b.start === today ? "Approved · Handover today" : b.state;
         const urgent =
           (i.mine && ["Pending", "Return requested"].includes(b.state)) ||
+          (b.state === "Approved" && b.start === today) ||
           (b.state === "Collected" && b.end <= today);
         results.push(
           row(
@@ -141,7 +143,7 @@ async function rentals() {
               b.start +
               " – " +
               b.end,
-            "/equipment",
+            "/equipment?view=" + (i.mine ? "mine" : "requests") + "#rent-booking-" + b.id,
             urgent,
             b.state === "Returned" ? (i.mine ? "lend" : "borrow") : undefined,
           ),

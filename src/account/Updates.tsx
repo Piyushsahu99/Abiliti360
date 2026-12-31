@@ -308,11 +308,11 @@ export function Inbox() {
                 <p>{n.detail}</p>
               </div>
               <div className="inboxTools">
-                <Link to={n.path}>
+                <Link to={n.path} aria-label={n.source === "Equipment" ? copy("Open") + " " + copy("Equipment") + " · " + n.title + " · " + n.detail : undefined}>
                   {copy("Open")}{" "}
                   {n.path.startsWith("/donate#")
                     ? "Second Life"
-                    : n.path.slice(1)}{" "}
+                    : n.path.startsWith("/equipment?") ? copy("Equipment") : n.path.slice(1)}{" "}
                   <ArrowUpRight size={16} aria-hidden />
                 </Link>
                 {n.source !== "Assistance" && (

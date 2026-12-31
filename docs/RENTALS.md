@@ -62,3 +62,9 @@ The server limits each member to five new requests per listing per IST day, incl
 In Browse, use Search by name or city to bypass the category buttons. Choose a duration and area without loading a map. Use Show matching listings and Tab to reach the first request button on an available member listing. Its accessible description includes the item, neighbourhood and price for the selected duration. Cancel should return focus to the initiating control. A successful form submission should focus the result message. In the shop, Skip to products moves focus past the expandable equipment guide.
 
 The rental browser test checks focus and accessible description references with simulated accounts. Repeat with NVDA on Windows to verify actual speech and reading order.
+
+## Voice, simple view and booking updates
+
+In the member marketplace or shop, choose Search by voice and say an item or city in the interface language. The editable search field receives the result. It cannot submit a booking. Speech support depends on the browser and may use its online recognition service. The app does not send this audio or query to Gemini. Stop, Escape, typing, leaving the page or a 15-second timeout ends a session.
+
+Simple view is a temporary member marketplace setting. The category selector remains under More filters. In-app equipment updates open the relevant owner listing or booking after account data loads. Approved handovers on the current IST date get priority on refresh. These are in-app updates, with no new SMS or email delivery.

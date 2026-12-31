@@ -5,25 +5,7 @@ import { Avi } from "./Avi";
 import { voiceRoute } from "./voiceRoutes";
 import { Link, useNavigate } from "react-router-dom";
 import type { Profile } from "../auth/profile";
-type Recognition = {
-  lang: string;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onresult: (e: {
-    results: ArrayLike<
-      ArrayLike<{ transcript: string }> & { isFinal?: boolean }
-    >;
-  }) => void;
-  onerror: (e: { error: string }) => void;
-  onend: () => void;
-};
-type Engine = new () => Recognition;
-const browser = window as Window & {
-  SpeechRecognition?: Engine;
-  webkitSpeechRecognition?: Engine;
-};
-const Engine = browser.SpeechRecognition || browser.webkitSpeechRecognition;
+import { Engine, type Recognition } from "./recognition";
 const readable =
   "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 export function Voice({

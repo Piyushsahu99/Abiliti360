@@ -207,3 +207,17 @@
 .equipment-shortcuts button { min-height:44px; white-space:normal; overflow-wrap:anywhere }
 .equipment-target, .rentals [tabindex="-1"], #rent-search, .rentals button { scroll-margin-block:7rem 5rem }
 .equipment-target:focus, .rentals [tabindex="-1"]:focus { outline:3px solid currentColor; outline-offset:3px }
+
+.equipment-search-panel { display:grid; gap:.75rem; margin-block:1rem; min-width:0 }
+.equipment-search-panel .search { display:grid; gap:.4rem; min-width:0 }
+.equipment-search-panel input { min-width:0; width:100%; min-height:48px; font:inherit }
+.eq-voice { display:flex; gap:.7rem; flex-wrap:wrap; align-items:center; margin-block:.6rem }
+.eq-voice p { margin:0; flex:1 1 17rem }
+.eq-voice button { min-height:48px; white-space:normal }
+.rent-simple .inventory { grid-template-columns:minmax(0,1fr) }
+.rent-simple .inventory article { box-shadow:none; background:var(--bg); color:var(--ink); border:2px solid var(--line) }
+.rent-simple .equipment-journeys { display:flex; flex-wrap:wrap; gap:1rem }
+.rent-simple .equipment-journeys a { min-height:48px; padding:.7rem; box-shadow:none }
+.rent-simple .equipment-journeys span { display:none }
+.rent-simple .summary button,.rent-simple .equipment-mode button { min-height:52px; white-space:normal }
+.rent-simple .summary { gap:1rem; line-height:1.6 }

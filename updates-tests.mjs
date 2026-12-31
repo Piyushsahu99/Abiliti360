@@ -449,6 +449,8 @@ try {
   await p.getByLabel("Show updates").selectOption("All");
   await show("New reply to Accessible route?");
   assert.equal(await p.locator(".inbox article").count(), 5);
+  assert.equal(await p.getByRole("link", {name:/Open Equipment · Walker/}).getAttribute("href"),
+    "/equipment?view=requests#rent-booking-b");
   await p
     .getByRole("article")
     .filter({ hasText: "Plan transport" })
