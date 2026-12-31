@@ -201,7 +201,7 @@ function Catalogue({ extra }: { extra: Product[] }) {
     <>
       <div className="eqSearch">
         <label>
-          Search products or brands
+          {t("Search products or brands", "उत्पाद या ब्रांड खोजें")}
           <input
             type="search"
             placeholder="Try ALIMCO, AI glasses or neck belt"
@@ -210,7 +210,7 @@ function Catalogue({ extra }: { extra: Product[] }) {
           />
         </label>
         <label>
-          Category
+          {t("Category","श्रेणी")}
           <select value={group} onChange={(e) => filter(e.target.value)}>
             <option value="">All products</option>
             {Object.keys(groups).map((g) => (
@@ -219,11 +219,19 @@ function Catalogue({ extra }: { extra: Product[] }) {
           </select>
         </label>
       </div>
-      <p role="status">
-        {list.length} products ·{" "}
+      <div className="equipment-shortcuts">
+        <button type="button" className="secondary" onClick={() => document.getElementById("shop-results")?.focus()}>
+          {t("Skip to products", "सीधे उत्पादों पर जाएँ")}
+        </button>
+        <button type="button" className="secondary" onClick={() => { search(""); filter(""); }}>
+          {t("Clear shop filters", "दुकान के फ़िल्टर हटाएँ")}
+        </button>
+      </div>
+      <p role="status" aria-atomic="true" id="shop-count">
+        {list.length} {t("products","उत्पाद")} ·{" "}
         {list.length
-          ? "Confirm price, stock, service and delivery with the seller."
-          : "Try a different search or category."}
+          ? t("Confirm price, stock, service and delivery with the seller.", "विक्रेता से कीमत, उपलब्धता, सर्विस और डिलीवरी की पुष्टि करें।")
+          : t("Try a different search or category.", "दूसरा नाम या श्रेणी आज़माएँ।")}
       </p>
       {matches.length > 0 && (
         <details className="aidTypes" open={!!group || !!q.trim()}>
@@ -260,6 +268,9 @@ function Catalogue({ extra }: { extra: Product[] }) {
       {extra.some((p) => p.affiliate) && (
         <p>Links marked “Affiliate” may earn Abiliti360 a commission.</p>
       )}
+      <h2 className="equipment-target" id="shop-results" tabIndex={-1} aria-describedby="shop-count">
+        {list.length ? t("Shop products", "दुकान के उत्पाद") : t("No matching products", "कोई उत्पाद नहीं मिला")}
+      </h2>
       <div className="eqGrid">
         {list.map((p, i) => (
           <article key={p.url + i}>
@@ -292,7 +303,7 @@ function Catalogue({ extra }: { extra: Product[] }) {
                 {p.brand === "ALIMCO"
                   ? "View specifications (PDF)"
                   : "View product"}
-                <span className="sr-only"> {p.title}</span>{" "}
+                <span className="sr-only"> {p.title} · {t("Opens in a new tab", "नए टैब में खुलता है")}</span>{" "}
                 <ArrowUpRight size={17} aria-hidden />
               </a>
             </div>

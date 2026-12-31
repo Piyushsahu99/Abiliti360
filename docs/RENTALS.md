@@ -56,3 +56,9 @@ The member page defaults to rental and free lending. Member resale has its own t
 A renter can filter by neighbourhood, total equipment budget and duration. Multi-day estimates use the requested start or today (IST), include both end dates, and exclude transport. Dates can be adjusted on the request form. City previews load only on request. The optional OpenStreetMap neighbourhood search sends the listed area and city, never the private pickup details. Delivery GPS is separate.
 
 The server limits each member to five new requests per listing per IST day, including later cancellations. A rental handover requires an owner declaration on every collection or dispatch. This is self-reported, not an inspection certificate. List only equipment permitted for shared use and follow the manufacturer's preparation requirements. Personal supports and hearing aids are new-only and limited to one recipient per listing. Returns pause these listings permanently. Staff must also check the category, including items submitted as Other. No medical suitability or stock is inferred.
+
+## Keyboard and screen reader checks
+
+In Browse, use Search by name or city to bypass the category buttons. Choose a duration and area without loading a map. Use Show matching listings and Tab to reach the first request button on an available member listing. Its accessible description includes the item, neighbourhood and price for the selected duration. Cancel should return focus to the initiating control. A successful form submission should focus the result message. In the shop, Skip to products moves focus past the expandable equipment guide.
+
+The rental browser test checks focus and accessible description references with simulated accounts. Repeat with NVDA on Windows to verify actual speech and reading order.
