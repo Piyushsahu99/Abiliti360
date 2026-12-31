@@ -1,3 +1,4 @@
+import { RentalCalendar } from "./RentalCalendar";
 import { VoiceSearch } from "./VoiceSearch";
 import { areaKey, centres, RentalMap } from "./RentalMap";
 import { ownerInventory } from "./inventory";
@@ -283,6 +284,10 @@ function ListingForm({
                 <p>
                   {sale ? "Choose a handover day within" : copy("Choose up to 30 days within")} {range(item)}. Confirm handover with the owner.
                 </p>
+                {!sale && !personal(item.shape) && (
+                  <RentalCalendar item={item} min={min} start={start} end={end}
+                    choose={dates => { setStart(dates.start); setEnd(dates.end); }} />
+                )}
                 <label>Preferred handover
                   <select name="preference"><option value="pickup">Pickup</option><option value="delivery">Request delivery (owner confirms)</option></select>
                 </label>
@@ -296,7 +301,7 @@ function ListingForm({
                   <p role="alert">{copy("Choose 30 days or fewer.")}</p>
                 ) : (
                   length > 0 && (
-                    <strong>
+                    <strong role="status" aria-atomic="true">
                       {length} {length === 1 ? copy("day") : copy("days")}{" "}
                       {copy("· Total")} {amount((sale ? 1 : length) * item.rate)}
                     </strong>
@@ -832,7 +837,11 @@ function Marketplace({ staff }: { staff: boolean }) {
         )}
         {b.handoff === "delivery" && b.deliveryStatus && (
           <section aria-label="Delivery tracking">
-            <h3>Delivery status</h3>
+            <h3>{t("Delivery status","डिलीवरी की स्थिति")}</h3>
+            {b.deliveryStatus === "Dispatched" && b.state === "Approved" && <p>
+              {i.mine ? t("In transit. Wait for the recipient to confirm delivery.", "रास्ते में है। पाने वाले की पुष्टि का इंतज़ार करें।")
+                : t("In transit. Confirm only after you receive and check the item.", "रास्ते में है। उपकरण मिलने और जाँचने के बाद ही पुष्टि करें।")}
+            </p>
             <p>{b.courier === "porter" ? "Porter" : b.courier === "uber" ? "Uber Parcel" : b.courier === "other" ? "External courier" : "Owner delivery"}</p>
             {b.courier && b.courier !== "owner" && <CourierOptions />}
             <ol>
@@ -1044,6 +1053,7 @@ function Marketplace({ staff }: { staff: boolean }) {
                 <div><dt>{t("Unbooked rentals today", "आज बिना बुकिंग के उपकरण")}</dt><dd>{stock.open}</dd></div>
                 <div><dt>{t("Pending requests", "लंबित अनुरोध")}</dt><dd>{stock.pending}</dd></div>
                 <div><dt>{t("Awaiting review", "जाँच जारी")}</dt><dd>{stock.review}</dd></div>
+                <div><dt>{t("Overdue rentals", "वापसी में देरी")}</dt><dd>{stock.overdue}</dd></div>
                 <div><dt>{t("Paused listings", "रोकी गई लिस्टिंग")}</dt><dd>{stock.paused}</dd></div>
               </dl>
               <p>{formatDate(day)} IST · {t("List each spare item once. Pending requests don’t reserve it. Check the item before approving a request.", "हर अतिरिक्त उपकरण एक बार जोड़ें। लंबित अनुरोध से बुकिंग नहीं होती। मंज़ूरी से पहले उपकरण जाँचें।")}</p>
