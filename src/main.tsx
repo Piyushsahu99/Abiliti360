@@ -519,7 +519,6 @@ function App() {
               <a href="#about">{t("About", "परिचय")}</a>
 
             </nav>
-            </>
           )}
           {id && !privateRoute && (
             <button
@@ -565,6 +564,7 @@ function App() {
             >
               {t("Create account", "खाता बनाएँ")}
             </Link>
+            </>
           )}
           {id && !privateRoute && <NotificationBell />}
           <Link
