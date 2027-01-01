@@ -35,6 +35,22 @@ try {
     if (process.env.CAPTURE)
       await p.screenshot({ path: "../" + name + ".png", fullPage: true });
   }
+  const evidence = await browser.newPage();
+  evidence.setDefaultTimeout(8000);
+  const stamp = Math.floor(Date.now()/1000);
+  const date = new Date(stamp*1000).toISOString().slice(0,10);
+  let available = true;
+  await evidence.route("https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index", route =>
+    available ? route.fulfill({json:{DEPwD:{checked:stamp,items:[{title:"Test scholarship",url:"https://depwd.gov.in/en/scholarship/"}]}}})
+      : route.fulfill({status:503,body:"Unavailable"}));
+  for (const path of ["dashboard","opportunities"]) {
+    await evidence.goto(url+path);
+    await evidence.getByText("DEPwD programme pages checked (UTC) · "+date,{exact:false}).waitFor();
+  }
+  available = false;
+  await evidence.goto(url+"dashboard");
+  await evidence.getByText(/Programme refresh unavailable/).waitFor();
+  await evidence.close();
   for (const width of [320,360,390]) {
     const demo = await browser.newPage({viewport:{width,height:820}});
     demo.setDefaultTimeout(15000);

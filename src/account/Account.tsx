@@ -181,7 +181,7 @@ export function usePlan(now: number, refreshIndex = false) {
       id: [url, kind, when, state].join("|"),
     });
   }
-  for (const c of refreshIndex ? index.channels : channels) {
+  for (const c of channels) {
     const url = c.sources[0][1];
     if (
       !saved.some((m) => m.url === url) &&
@@ -264,7 +264,7 @@ export function Account({ page, title }: { page: string; title: string }) {
     const timer = setInterval(() => set(Date.now()), 30000);
     return () => clearInterval(timer);
   }, [page, say]);
-  const { saved, bookmarked, notices, unread, picks, local, index } = usePlan(now, ["dashboard","saved","notifications"].includes(page));
+  const { saved, bookmarked, notices, unread, picks, local, index } = usePlan(now, page === "dashboard");
   const live = useUpdates();
   const { t } = useLang();
   const isDashboard = page === "dashboard";
@@ -603,7 +603,7 @@ export function Account({ page, title }: { page: string; title: string }) {
           <Link to="/opportunities">{copy("Explore opportunities →")}</Link>
           <div className="guideGrid">
             {saved.map((m) => {
-              const job = index.channels.find((c) => c.sources[0][1] === m.url);
+              const job = channels.find((c) => c.sources[0][1] === m.url);
               return (
                 <article className="guide" key={m.url}>
                   <strong>{m.card?.category ?? copy("Archived")}</strong>
