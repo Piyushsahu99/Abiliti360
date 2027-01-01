@@ -152,6 +152,17 @@ print(json.dumps([table.item,store.rows,response]))
   return { p, field, click, show, check };
 }
 try {
+  const guest = await browser.newPage({viewport:{width:360,height:800}});
+  guest.setDefaultTimeout(12000);
+  await guest.route("**/*", route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+  await guest.goto(base + "equipment");
+  await guest.getByText("Try fictional examples").click();
+  await guest.locator(".marketIntro").waitFor();
+  assert.equal(await guest.locator("h1").count(), 1);
+  await guest.goto(base + "equipment?item=K1");
+  await guest.locator("h3.demo-focus:focus").waitFor();
+  assert.match(await guest.locator("h3:focus").innerText(), /Folding wheelchair/);
+  await guest.close();
   const owner = await actor("owner", 320);
   await owner.click("List equipment");
   await owner.field("Listing title", "Folding wheelchair");

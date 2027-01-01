@@ -1,3 +1,4 @@
+import { catalog } from "./catalog";
 import { RentalCalendar } from "./RentalCalendar";
 import { VoiceSearch } from "./VoiceSearch";
 import { areaKey, centres, RentalMap } from "./RentalMap";
@@ -1368,7 +1369,10 @@ export default function Rentals() {
   const [params] = useSearchParams();
   const signIn = supportSignIn(params.get("source") === "second-life" ? "/equipment?source=second-life"
     : params.get("view") === "mine" ? "/equipment?view=mine" : "/equipment");
-  const [practice, setPractice] = useState(false);
+  const example = !params.has("view") && !params.has("source") && catalog.some(x => x.id === params.get("item"));
+  const [practice, setPractice] = useState(example);
+  const demoKey = example ? params.get("item") : null;
+  useEffect(() => { setPractice(!!demoKey); }, [demoKey]);
   if (user === "loading")
     return <p role="status">{copy("Opening marketplace…")}</p>;
   if (user === "unavailable")
@@ -1418,7 +1422,7 @@ export default function Rentals() {
         {connected && <button type="button" className="secondary" aria-expanded={practice} onClick={() => setPractice(!practice)}>
           {practice ? t("Hide practice examples", "अभ्यास छिपाएँ") : t("Try fictional examples", "काल्पनिक उदाहरण आज़माएँ")}
         </button>}
-        {(!connected || practice) && <Equipment />}
+        {(!connected || practice) && <Equipment key={demoKey} embedded={connected} />}
       </>
     );
   return (

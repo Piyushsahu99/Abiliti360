@@ -520,3 +520,17 @@
 .partnerInvite .primary { max-width: 100%; white-space: normal; }
 .partnerInvite svg { flex: none; }
 .partnerInvite a:focus-visible, .welcomeGrid .homeText:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+.demo-start { margin-block:1rem; overflow-wrap:anywhere }
+.demo-start .primary { white-space:normal; min-height:48px; max-width:100% }
+.welcomeGrid .demo-start p { font-size:1rem; margin:.65rem 0 }
+.mobile-entry { display:none }
+@media (max-width: 82rem) {
+  header a.join-link { display:none }
+  .mobile-entry { display:flex; flex-wrap:wrap; gap:.5rem 1rem }
+  .mobile-entry a { padding-block:.65rem; text-decoration:underline; font-weight:700 }
+}
+.demo-guide { max-width:40rem; overflow-wrap:anywhere }
+.demo-guide .primary { white-space:normal; max-width:100%; min-height:48px }
+.demo-focus { scroll-margin-block:7rem }
+.demo-focus:focus { outline:3px solid currentColor; outline-offset:3px }

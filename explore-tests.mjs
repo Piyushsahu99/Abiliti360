@@ -16,6 +16,11 @@ try {
     outside = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.route("**/*", (r) => {
+    if (r.request().url() === "https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index") {
+      assert.equal(r.request().method(), "GET");
+      assert.equal(r.request().headers().authorization, undefined);
+      return r.fulfill({json: {}});
+    }
     if (r.request().url().startsWith(base)) return r.continue();
     outside.push(r.request().url());
     return r.abort();

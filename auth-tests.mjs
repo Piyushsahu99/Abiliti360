@@ -154,6 +154,11 @@ try {
   let failCommunity = false;
   let followed = [];
   await p.route("**/*", async (route) => {
+    if (route.request().url() === "https://j98e57z9sg.execute-api.us-east-1.amazonaws.com/index") {
+      assert.equal(route.request().method(), "GET");
+      assert.equal(route.request().headers().authorization, undefined);
+      return route.fulfill({json: {}});
+    }
     const request = route.request();
     if (request.url().startsWith(base)) return route.continue();
     if (request.url() === "https://testonly.execute-api.us-east-1.amazonaws.com/network") {

@@ -49,7 +49,13 @@ The five local tools work independently. A separate Hynes harness uses the US in
 3. Set VITE_HYNES_API to that Endpoint only after the test succeeds and rebuild. Leaving it unset uses the configured Gemini option when available. A failed request keeps the local plan and never forwards a question to another model.
 4. Run `python -B backend/test_hynes.py` for offline SDK simulations and `npm run build && node hynes-tests.mjs` with CHROME_PATH set to Chromium for browser coverage. Neither test establishes live model access.
 
-## Latest verified release (28 December 2026)
+## Guest walkthrough for judges
+
+[Try interactive demo](https://abiliti360.amplify.app/ai?demo=1) · [Hindi script, feature boundaries and test notes](docs/SUBMISSION.md)
+
+Avi searches locally. Practice selecting dates, approval, pickup and return with one fictional wheelchair, then check ADIP support. The guided loan only exists in memory. The dashboard and Opportunity Hub share a public index with a labelled fallback for programme dates.
+
+## Historical release check (28 December 2026)
 
 [Phase 62](https://github.com/Piyushsahu99/Abiliti360/pull/65) pinned CI actions and disabled persisted checkout credentials; [Phase 63](https://github.com/Piyushsahu99/Abiliti360/pull/66) refreshed eight dependencies. All five CI workflows passed for each release. Amplify production deployment `y9t8te82jx` SUCCEEDED. The public site and 15 service routes rendered, resource filters worked, and the guest staff gate was present. This is smoke-test evidence, not full WCAG certification. Real multi-user testing, partner verification, reviewed ISL photographs and hosted Bedrock remain pending. See [project status](PROJECT_STATUS.md) for details.
 

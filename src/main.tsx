@@ -76,9 +76,10 @@ function Cards({ ids }: { ids: string[] }) {
 }
 function Landing({
   search,
-  onMember,
+  onMember, homeMember,
 }: {
   search: () => void;
+  homeMember: boolean;
   onMember: (value: boolean) => void;
 }) {
   const { t } = useLang();
@@ -111,6 +112,14 @@ function Landing({
               <em>{t("you need today?", "मदद की ज़रूरत है?")}</em>
             </h1>
             <p>{t("Find equipment, request a scribe or discover jobs and training for people with disabilities. Browse without signing in.", "दिव्यांगजन के लिए उपकरण, परीक्षा लेखक, नौकरी और प्रशिक्षण खोजें। देखने के लिए लॉग इन ज़रूरी नहीं है।")}</p>
+            <div className="demo-start">
+              <Link className="primary" to="/ai?demo=1">{t("Try interactive demo", "इंटरैक्टिव डेमो आज़माएँ")}</Link>
+              <p>{t("No sign-in. Practise borrowing a fictional wheelchair with Avi. No real booking or provider contact.", "बिना लॉगिन अवि के साथ काल्पनिक व्हीलचेयर उधार लेने का अभ्यास करें। कोई असली बुकिंग या संपर्क नहीं होगा।")}</p>
+              {!homeMember && <div className="mobile-entry">
+                <Link to="/account">{t("Sign in","साइन इन करें")}</Link>
+                <Link to="/account?mode=register">{t("Create account","खाता बनाएँ")}</Link>
+              </div>}
+            </div>
             <nav className="startPaths" aria-label={t("Start here","यहाँ से शुरू करें")}>
               {[
                 ["equipment","Find equipment","उपकरण खोजें"],
@@ -138,7 +147,7 @@ function Landing({
           </div>
           <div className="campusFrame">
             <img
-              src="/friends-campus.webp" fetchPriority="high"
+              src="/friends-campus.webp" decoding="async" fetchPriority="high"
               width="1080"
               height="720"
               alt={t(
@@ -463,12 +472,14 @@ function App() {
   const { hi, t, toggle } = useLang();
   const desk = useBoard();
   const learning = useLearning();
-  const { pathname } = useLocation(),
+  const { pathname, search: routeSearch } = useLocation(),
     id = pathname.slice(1),
     item = findItem(id),
     settings = useSettings();
   const [modal, show] = useState(""),
     close = () => show("");
+  const demoParams = new URLSearchParams(routeSearch);
+  const guidedLoan = demoParams.get("demo") === "1" && demoParams.get("item") === "K1" && !demoParams.has("view") && !demoParams.has("source");
   const previousPath = useRef(pathname);
   const privateRoute = id === "account" || id === "staff";
   const title = privateRoute
@@ -545,6 +556,8 @@ function App() {
             <span>{t("Accessibility", "सुगम्यता")}</span>
           </button>
           {!id && !homeMember && (
+            <>
+            <Link className="join-link" to="/account">{t("Sign in","साइन इन करें")}</Link>
             <Link
               className="join-link"
               onFocus={warmAccount}
@@ -553,6 +566,7 @@ function App() {
             >
               {t("Create account", "खाता बनाएँ")}
             </Link>
+            </>
           )}
           {id && !privateRoute && <NotificationBell />}
           <Link
@@ -566,7 +580,7 @@ function App() {
       </header>
       {!id ? (
         <Landing
-          onMember={updateMember}
+          homeMember={homeMember} onMember={updateMember}
           search={() => show("Search services")}
         />
       ) : (
@@ -669,7 +683,7 @@ function App() {
                     <Exchange key={id} donate={id === "donate"} />
                   </Suspense>
                 ) : id === "equipment" ? (
-                  import.meta.env.VITE_COGNITO_POOL_ID ? (
+                  guidedLoan ? <Equipment key={routeSearch} /> : import.meta.env.VITE_COGNITO_POOL_ID ? (
                     <Suspense
                       fallback={
                         <p role="status">
@@ -680,7 +694,7 @@ function App() {
                       <Rentals />
                     </Suspense>
                   ) : (
-                    <Equipment />
+                    <Equipment key={routeSearch} />
                   )
                 ) : id === "community" &&
                   import.meta.env.VITE_COGNITO_POOL_ID ? (
