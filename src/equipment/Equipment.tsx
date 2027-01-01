@@ -150,7 +150,7 @@ export function Equipment({embedded = false}: {embedded?: boolean}) {
   const { t: translate } = useLang();
   const params = new URLSearchParams(location.search);
   const linked = catalog.find(v => v.id === params.get("item"));
-  const guided = linked?.id === "K1" && params.get("demo") === "1";
+  const guided = !embedded && linked?.id === "K1" && params.get("demo") === "1";
   const Heading = embedded ? "h2" : "h1";
   const status = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -179,7 +179,10 @@ export function Equipment({embedded = false}: {embedded?: boolean}) {
   const readyToFocus = !!tickets;
   useEffect(() => {
     if (!readyToFocus || !linked) return;
-    const frame = requestAnimationFrame(() => heading.current?.focus());
+    const frame = requestAnimationFrame(() => {
+      heading.current?.focus();
+      heading.current?.scrollIntoView({block:"center"});
+    });
     return () => cancelAnimationFrame(frame);
   }, [readyToFocus,linked]);
   useEffect(() => {
@@ -285,8 +288,8 @@ export function Equipment({embedded = false}: {embedded?: boolean}) {
             return (
               <article className="ticket" key={x.id + i}>
                 <div className="row">
-                  <h3 className="demo-focus" tabIndex={-1} id={"demo-step-" + i}>{x.name} · {stage === "Returned" ? translate("Demo complete","डेमो पूरा हुआ") : translate("Demo request","डेमो अनुरोध")}</h3>
-                  <strong className="badge">{stage}</strong>
+                  <h3 className="demo-focus" tabIndex={-1} id={"demo-step-" + i} aria-describedby={"demo-state-" + i}>{x.name} · {stage === "Returned" ? translate("Demo complete","डेमो पूरा हुआ") : translate("Demo request","डेमो अनुरोध")}</h3>
+                  <strong id={"demo-state-" + i} className="badge">{stage}</strong>
                 </div>
                 <p>
                   {x.owner} · {x.area}, {x.city}

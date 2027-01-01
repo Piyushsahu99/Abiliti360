@@ -274,7 +274,7 @@ function GuidedAvi() {
       ask(true);
       requestAnimationFrame(() => target.current?.focus());
     }}>{question}</button>}
-    <div role="status">{asked && !hit && t("Example unavailable. Try the equipment page.","उदाहरण उपलब्ध नहीं है। उपकरण पेज देखें।")}</div>
+    {asked && !hit && <h2 tabIndex={-1} ref={target} className="demo-focus">{t("Example unavailable. Try the equipment page.","उदाहरण उपलब्ध नहीं है। उपकरण पेज देखें।")}</h2>}
     {hit && <>
       <h2 tabIndex={-1} ref={target} className="demo-focus">{t("Fictional match", "काल्पनिक नतीजा")} · {hit.title}</h2>
       <p>{t("Try pickup and return, then explore ADIP for assistive devices.", "उपकरण लेने और लौटाने का अभ्यास करें, फिर ADIP योजना देखें।")}</p>

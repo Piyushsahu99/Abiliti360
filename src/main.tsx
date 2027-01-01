@@ -147,7 +147,7 @@ function Landing({
           </div>
           <div className="campusFrame">
             <img
-              src="/friends-campus.webp" loading="lazy" decoding="async" fetchPriority="low"
+              src="/friends-campus.webp" decoding="async" fetchPriority="high"
               width="1080"
               height="720"
               alt={t(
@@ -478,6 +478,8 @@ function App() {
     settings = useSettings();
   const [modal, show] = useState(""),
     close = () => show("");
+  const demoParams = new URLSearchParams(routeSearch);
+  const guidedLoan = demoParams.get("demo") === "1" && demoParams.get("item") === "K1" && !demoParams.has("view") && !demoParams.has("source");
   const previousPath = useRef(pathname);
   const privateRoute = id === "account" || id === "staff";
   const title = privateRoute
@@ -681,7 +683,7 @@ function App() {
                     <Exchange key={id} donate={id === "donate"} />
                   </Suspense>
                 ) : id === "equipment" ? (
-                  new URLSearchParams(routeSearch).has("item") ? <Equipment key={routeSearch} /> : import.meta.env.VITE_COGNITO_POOL_ID ? (
+                  guidedLoan ? <Equipment key={routeSearch} /> : import.meta.env.VITE_COGNITO_POOL_ID ? (
                     <Suspense
                       fallback={
                         <p role="status">
@@ -692,7 +694,7 @@ function App() {
                       <Rentals />
                     </Suspense>
                   ) : (
-                    <Equipment />
+                    <Equipment key={routeSearch} />
                   )
                 ) : id === "community" &&
                   import.meta.env.VITE_COGNITO_POOL_ID ? (
