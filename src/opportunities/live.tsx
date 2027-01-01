@@ -109,12 +109,15 @@ export function useIndex(active = true) {
           if (valid) set(v);
         });
     };
+    const retry = () => refresh();
+    window.addEventListener("online", retry);
     refresh();
     document.addEventListener("visibilitychange", refresh);
     const id = setInterval(refresh, 300000);
     return () => {
       valid = false;
       clearInterval(id);
+      window.removeEventListener("online", retry);
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [active]);
@@ -123,6 +126,12 @@ export function useIndex(active = true) {
 export function IndexStatus({ index }: { index: ReturnType<typeof useIndex> }) {
   const { t } = useLang();
   return (
+    <>
+    <p role="status" aria-atomic="true">
+      {index.loading ? t("Checking programme dates…","योजनाओं की तारीखें जाँच रहे हैं…")
+        : index.directory ? t("DEPwD programme pages checked (UTC) · ","DEPwD योजना पेज जाँचे गए (UTC) · ") + index.directory.date + t(". Confirm eligibility and deadlines at source.", "। पात्रता और तारीख मूल स्रोत पर देखें।")
+        : t("Programme refresh unavailable. Showing a bundled reference list. Dates may be old.", "नई सूची उपलब्ध नहीं। सहेजी गई संदर्भ सूची की तारीखें पुरानी हो सकती हैं।")}
+    </p>
     <details className="sourceIndex">
       <summary>
         {index.loading
@@ -152,5 +161,6 @@ export function IndexStatus({ index }: { index: ReturnType<typeof useIndex> }) {
         {t("Open government directory", "सरकारी सूची देखें")} ↗
       </a>
     </details>
+    </>
   );
 }

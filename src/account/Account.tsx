@@ -1,3 +1,4 @@
+import { useIndex, IndexStatus } from "../opportunities/live";
 import { memberChatReady } from "../chat/api";
 import { ProfilePhoto, Trust } from "../auth/Trust";
 import { useCopy } from "../copy";
@@ -130,9 +131,10 @@ type Alert = {
   when: number;
   url: string;
 };
-export function usePlan(now: number) {
+export function usePlan(now: number, refreshIndex = false) {
+  const index = useIndex(refreshIndex);
   const { data } = useAccount();
-  const cards = directory(now).filter((c) => c.source !== "Fictional event");
+  const cards = (refreshIndex ? directory(now, index.channels, index.directory, index.inclusive, index.checkedInclusive) : directory(now)).filter((c) => c.source !== "Fictional event");
   const byUrl = new Map(cards.map((c) => [c.url, c]));
   for (const r of resources) {
     const url = guideUrl(r);
@@ -179,7 +181,7 @@ export function usePlan(now: number) {
       id: [url, kind, when, state].join("|"),
     });
   }
-  for (const c of channels) {
+  for (const c of refreshIndex ? index.channels : channels) {
     const url = c.sources[0][1];
     if (
       !saved.some((m) => m.url === url) &&
@@ -243,6 +245,7 @@ export function usePlan(now: number) {
     (c, i) => pool.findIndex((p) => p.category === c.category) === i,
   );
   return {
+    index,
     saved,
     bookmarked,
     notices,
@@ -261,7 +264,7 @@ export function Account({ page, title }: { page: string; title: string }) {
     const timer = setInterval(() => set(Date.now()), 30000);
     return () => clearInterval(timer);
   }, [page, say]);
-  const { saved, bookmarked, notices, unread, picks, local } = usePlan(now);
+  const { saved, bookmarked, notices, unread, picks, local, index } = usePlan(now, ["dashboard","saved","notifications"].includes(page));
   const live = useUpdates();
   const { t } = useLang();
   const isDashboard = page === "dashboard";
@@ -564,7 +567,8 @@ export function Account({ page, title }: { page: string; title: string }) {
               ? t("Based on your interests", "आपकी रुचि के अनुसार")
               : t("Explore opportunities", "अवसर खोजें")}
           </h2>
-          {!picks.length && (
+          <IndexStatus index={index} />
+          {!index.loading && !picks.length && (
             <p>
               {copy(
                 "No new matches for these interests. Try another topic in Profile.",
@@ -572,7 +576,7 @@ export function Account({ page, title }: { page: string; title: string }) {
             </p>
           )}
           <div className="guideGrid">
-            {picks.map((c) => (
+            {!index.loading && picks.map((c) => (
               <article className="guide" key={c.url}>
                 <div className="guideTop">
                   <strong>{c.category}</strong>
@@ -599,7 +603,7 @@ export function Account({ page, title }: { page: string; title: string }) {
           <Link to="/opportunities">{copy("Explore opportunities →")}</Link>
           <div className="guideGrid">
             {saved.map((m) => {
-              const job = channels.find((c) => c.sources[0][1] === m.url);
+              const job = index.channels.find((c) => c.sources[0][1] === m.url);
               return (
                 <article className="guide" key={m.url}>
                   <strong>{m.card?.category ?? copy("Archived")}</strong>

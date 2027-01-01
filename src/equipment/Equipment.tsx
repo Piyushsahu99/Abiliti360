@@ -1,8 +1,9 @@
+import { useLang } from "../language";
 import { equipmentSearch } from "./search";
 import { Photo, EquipmentLinks } from "./Photo";
 import { useCopy } from "../copy";
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { MapPin, PackageCheck, Search, Truck } from "lucide-react";
 import { Dialog } from "../Dialog";
 import {
@@ -55,11 +56,13 @@ export function Art({ item }: { item: { shape: string; photo?: string } }) {
   );
 }
 function Request({
+  guided,
   item,
   start,
   deliver,
   save,
 }: {
+  guided: boolean;
   item: Listing;
   start: string;
   deliver: boolean;
@@ -123,7 +126,7 @@ function Request({
           onChange={(e) => setDelivery(e.target.value === "Delivery")}
         >
           <option>Pickup</option>
-          {item.delivery && <option>Delivery</option>}
+          {!guided && item.delivery && <option>Delivery</option>}
         </select>
       </label>
       <p role="status">
@@ -137,13 +140,21 @@ function Request({
       </p>
       <p>
         {delivery ? copy("Delivery costs excluded. ") : ""}
-        {copy("Saved on this device only. No payment or message will be sent.")}
+        {guided ? "Practice only. Leaving this page clears this demo. No payment or contact." : copy("Saved on this device only. No payment or message will be sent.")}
       </p>
       <button className="primary">{copy("Save demo request")}</button>
     </form>
   );
 }
-export function Equipment() {
+export function Equipment({embedded = false}: {embedded?: boolean}) {
+  const { t: translate } = useLang();
+  const params = new URLSearchParams(location.search);
+  const linked = catalog.find(v => v.id === params.get("item"));
+  const guided = linked?.id === "K1" && params.get("demo") === "1";
+  const Heading = embedded ? "h2" : "h1";
+  const status = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pendingFocus = useRef<number | null>(null);
   const copy = useCopy();
 
   const [f, update] = useState(() => {
@@ -157,6 +168,7 @@ export function Equipment() {
     [warning, warn] = useState(false),
     [message, say] = useState("");
   useEffect(() => {
+    if (guided) { set([]); return; }
     try {
       set(readTickets());
     } catch {
@@ -164,11 +176,26 @@ export function Equipment() {
       set([]);
     }
   }, []);
+  const readyToFocus = !!tickets;
+  useEffect(() => {
+    if (!readyToFocus || !linked) return;
+    const frame = requestAnimationFrame(() => heading.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [readyToFocus,linked]);
+  useEffect(() => {
+    const n = pendingFocus.current;
+    if (n === null) return;
+    pendingFocus.current = null;
+    const target = document.getElementById("demo-step-" + n) ?? status.current;
+    target?.focus();
+    target?.scrollIntoView({ block: "nearest" });
+  }, [tickets,tracking]);
   if (!tickets) return <p role="status">{copy("Loading demo requests…")}</p>;
-  function commit(next: Ticket[], text: string) {
+  function commit(next: Ticket[], text: string, index = -1) {
+    pendingFocus.current = index;
     set(next);
     say(text);
-    if (!warning)
+    if (!guided && !warning)
       try {
         saveTickets(next);
       } catch {
@@ -209,9 +236,10 @@ export function Equipment() {
       <div className="marketIntro">
       <div className="row">
         <span className="badge">{copy("Demo marketplace")}</span>
-        <button
+        {!guided && <button
           className="secondary"
           onClick={() => {
+            pendingFocus.current = -1;
             track(!tracking);
             say("");
           }}
@@ -220,10 +248,13 @@ export function Equipment() {
           {tracking
             ? copy("Browse equipment")
             : copy("My requests") + " (" + tickets.length + ")"}
-        </button>
+        </button>}
       </div>
-      <h1>{copy("Assistive Equipment")}</h1>
-      <EquipmentLinks />
+      <Heading>{guided ? translate("Practise borrowing", "उधार लेने का अभ्यास") : copy("Assistive Equipment")}</Heading>
+      {!guided && <EquipmentLinks />}
+      {guided && <p>{translate("Fictional wheelchair. Choose dates, then simulate acceptance, pickup and return. No booking or contact.", "काल्पनिक व्हीलचेयर। तारीखें चुनकर मंज़ूरी, पिकअप और वापसी का अभ्यास करें। असली बुकिंग या संपर्क नहीं होगा।")}</p>}
+      {params.has("item") && !linked && <p role="alert">Example not found. Browse fictional examples below.</p>}
+      {linked && <Link to="/equipment">{translate("Exit example","उदाहरण बंद करें")}</Link>}
       <p>
         {copy(
           "Borrow or rent near you. Providers, distances and availability are fictional.",
@@ -237,7 +268,7 @@ export function Equipment() {
           )}
         </p>
       )}
-      <div role="status">{message}</div>
+      <div role="status" className="demo-focus" ref={status} tabIndex={-1} aria-atomic="true">{message || (tracking ? copy("My requests") + " · " + tickets.length : "")}</div>
       {tracking ? (
         <section className="panel">
           <h2>{copy("My requests")}</h2>
@@ -254,7 +285,7 @@ export function Equipment() {
             return (
               <article className="ticket" key={x.id + i}>
                 <div className="row">
-                  <h3>{x.name}</h3>
+                  <h3 className="demo-focus" tabIndex={-1} id={"demo-step-" + i}>{x.name} · {stage === "Returned" ? translate("Demo complete","डेमो पूरा हुआ") : translate("Demo request","डेमो अनुरोध")}</h3>
                   <strong className="badge">{stage}</strong>
                 </div>
                 <p>
@@ -267,6 +298,7 @@ export function Equipment() {
                   {money(x.rate * t.days)}
                 </p>
                 <div className="row">
+                  {t.step === 3 && x.id === "K1" && <Link className="primary" to="/schemes?adip">{translate("Explore ADIP support · Check eligibility", "ADIP योजना देखें · पात्रता जाँचें")}</Link>}
                   {t.step < 3 && (
                     <button
                       className="primary"
@@ -275,7 +307,8 @@ export function Equipment() {
                           tickets.map((v, j) =>
                             i === j ? { ...v, step: v.step + 1 } : v,
                           ),
-                          x.name + " demo updated.",
+                          x.name + " · " + (t.delivery && t.step === 1 ? "Delivered" : stages[t.step + 1]),
+                          i,
                         )
                       }
                     >
@@ -309,7 +342,7 @@ export function Equipment() {
         </section>
       ) : (
         <>
-          <section aria-label={copy("Equipment filters")} className="filters">
+          {!guided && <section aria-label={copy("Equipment filters")} className="filters">
             <label className="search">
               <span>
                 <Search size={17} />
@@ -357,13 +390,13 @@ export function Equipment() {
             >
               {copy("Reset filters")}
             </button>
-          </section>
+          </section>}
           {!f.date || f.date < dateAfter(0) ? (
             <p role="alert">{copy("Choose today or a future date.")}</p>
           ) : (
             <>
               <div className="row">
-                <h2 role="status">
+                <h2 aria-live="polite">
                   {matches.length}{" "}
                   {matches.length === 1 ? copy("result") : copy("results")}{" "}
                   {copy("in")} {f.city}
@@ -392,7 +425,7 @@ export function Equipment() {
                 </div>
               )}
               <div className="inventory">
-                {matches.map((x) => {
+                {(guided ? matches.filter(x => x.id === "K1") : matches).map((x) => {
                   const ready = f.date >= dateAfter(x.wait);
                   return (
                     <article key={x.id}>
@@ -402,7 +435,7 @@ export function Equipment() {
                           {money(x.rate)}
                           {x.rate ? copy(" / day") : copy(" loan")}
                         </strong>
-                        <h3>{x.name}</h3>
+                        <h3 ref={linked?.id === x.id ? heading : undefined} tabIndex={-1} className="demo-focus">{linked?.id === x.id && translate("Fictional example · ","काल्पनिक उदाहरण · ")}{x.name}</h3>
                         <p>
                           <MapPin size={16} />
                           {x.area} · {x.km} {copy("km")}
@@ -435,7 +468,10 @@ export function Equipment() {
                           }
                           onClick={() => {
                             say("");
-                            if (active(x.id)) track(true);
+                            if (active(x.id)) {
+                              pendingFocus.current = tickets.findIndex(ticket => ticket.id === x.id && ticket.step < 3);
+                              track(true);
+                            }
                             else select(x);
                           }}
                         >
@@ -456,7 +492,7 @@ export function Equipment() {
       )}
       {selected && (
         <Dialog title={selected.name} close={() => select(undefined)}>
-          <Request
+          <Request guided={guided}
             item={selected}
             start={
               f.date < dateAfter(selected.wait)
@@ -465,10 +501,10 @@ export function Equipment() {
             }
             deliver={f.method === "Delivery"}
             save={(t) => {
-              commit([t, ...tickets], "Demo request added.");
+              commit([t, ...tickets], "Demo request added. Pending.", 0);
               select(undefined);
               track(true);
-              window.scrollTo(0, 0);
+
             }}
           />
         </Dialog>

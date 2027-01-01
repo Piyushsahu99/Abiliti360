@@ -259,9 +259,35 @@ function match(
   }
   return list;
 }
+function GuidedAvi() {
+  const {hi,t} = useLang();
+  const [asked, ask] = useState(false);
+  const question = t("Kanpur mein wheelchair aur scheme", "कानपुर में व्हीलचेयर और योजना");
+  const hit = asked && match(question,hi,[],[]).find(x => x.to === "/equipment?item=K1");
+  const target = useRef<HTMLHeadingElement>(null);
+  return <section className="panel demo-guide">
+    <span className="badge">{t("Fictional demo · No sign-in","काल्पनिक डेमो · लॉगिन नहीं")}</span>
+    <h1>{t("Ask Avi", "अवि से पूछें")}</h1>
+    <p>{t("Imagine you need a wheelchair for a campus visit in Kanpur. Ask Avi to find an example and a scheme to check.", "कानपुर में कॉलेज देखने के लिए व्हीलचेयर चाहिए। अवि से एक उदाहरण और योजना पूछें।")}</p>
+    <p>{t("This example uses local search. No real booking, payment or provider contact.", "यह खोज यहीं होती है। कोई वास्तविक बुकिंग, भुगतान या संपर्क नहीं होगा।")}</p>
+    {!asked && <button className="primary" onClick={() => {
+      ask(true);
+      requestAnimationFrame(() => target.current?.focus());
+    }}>{question}</button>}
+    <div role="status">{asked && !hit && t("Example unavailable. Try the equipment page.","उदाहरण उपलब्ध नहीं है। उपकरण पेज देखें।")}</div>
+    {hit && <>
+      <h2 tabIndex={-1} ref={target} className="demo-focus">{t("Fictional match", "काल्पनिक नतीजा")} · {hit.title}</h2>
+      <p>{t("Try pickup and return, then explore ADIP for assistive devices.", "उपकरण लेने और लौटाने का अभ्यास करें, फिर ADIP योजना देखें।")}</p>
+      <Link className="primary" to={hit.to + "&demo=1"}>{t("Choose demo dates","डेमो की तारीखें चुनें")}</Link>
+    </>}
+    <p><Link to="/equipment">{t("Exit to equipment","उपकरण पेज पर जाएँ")}</Link></p>
+  </section>;
+}
+
 export function Support({ blocked }: { blocked: string[] }) {
   const { hi } = useLang();
   const location = useLocation();
+  if (new URLSearchParams(location.search).get("demo") === "1") return <GuidedAvi />;
   return new URLSearchParams(location.search).get("agent") === "hynes" ? (
     <Hynes initialHi={hi} />
   ) : (

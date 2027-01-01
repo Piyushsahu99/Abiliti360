@@ -1,5 +1,5 @@
 import { useLang } from "./language";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 const options = {
   theme: ["Light", "Dark", "High contrast"],
   size: ["100%", "125%", "150%", "200%"],
@@ -42,10 +42,17 @@ export function useSettings() {
     return result;
   });
   const [failed, error] = useState(false);
-  useEffect(() => {
+  const origin = useRef<HTMLSelectElement | null>(null);
+  useLayoutEffect(() => {
     const el = document.documentElement;
     el.style.fontSize = prefs.size;
     Object.assign(el.dataset, prefs);
+    const control = origin.current;
+    origin.current = null;
+    if (control?.isConnected) {
+      control.focus({preventScroll:true});
+      control.scrollIntoView({block:"nearest"});
+    }
     try {
       localStorage.setItem(key, JSON.stringify(prefs));
       error(false);
@@ -76,7 +83,10 @@ export function useSettings() {
           )}
           <select
             value={prefs[k]}
-            onChange={(e) => set({ ...prefs, [k]: e.target.value })}
+            onChange={(e) => {
+              origin.current = e.currentTarget;
+              set({ ...prefs, [k]: e.target.value });
+            }}
           >
             {options[k].map((v) => (
               <option key={v} value={v}>

@@ -1418,7 +1418,7 @@ export default function Rentals() {
         {connected && <button type="button" className="secondary" aria-expanded={practice} onClick={() => setPractice(!practice)}>
           {practice ? t("Hide practice examples", "अभ्यास छिपाएँ") : t("Try fictional examples", "काल्पनिक उदाहरण आज़माएँ")}
         </button>}
-        {(!connected || practice) && <Equipment />}
+        {(!connected || practice) && <Equipment embedded={connected} />}
       </>
     );
   return (

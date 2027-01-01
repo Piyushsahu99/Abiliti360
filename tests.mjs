@@ -35,6 +35,61 @@ try {
     if (process.env.CAPTURE)
       await p.screenshot({ path: "../" + name + ".png", fullPage: true });
   }
+  for (const width of [320,360,390]) {
+    const demo = await browser.newPage({viewport:{width,height:820}});
+    demo.setDefaultTimeout(15000);
+    const session = await demo.context().newCDPSession(demo);
+    await session.send("Network.enable");
+    if (width === 360) await session.send("Network.emulateNetworkConditions", {
+      offline:false, latency:150, downloadThroughput:128000, uploadThroughput:64000
+    });
+    await demo.route("**/*", route => route.request().url().startsWith(url) && route.request().resourceType() !== "image" ? route.continue() : route.abort());
+    const enter = async locator => {
+      await locator.focus();
+      await demo.keyboard.press("Enter");
+    };
+    const checkPage = async () => {
+      assert.equal(await demo.locator("h1").count(),1);
+      assert(await demo.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Overflow " + width + " " + demo.url());
+    };
+    await demo.goto(url);
+    await demo.getByRole("link",{name:"Sign in",exact:true}).waitFor();
+    if(width === 320){
+      await enter(demo.getByLabel("Accessibility settings"));
+      await demo.getByLabel("Colour theme").selectOption("High contrast");
+      await demo.getByLabel("Text size").focus();
+      await demo.getByLabel("Text size").selectOption("200%");
+      assert(await demo.getByLabel("Text size").evaluate(el=>document.activeElement===el));
+      await demo.keyboard.press("Escape");
+    }
+    await enter(demo.getByText("Try interactive demo",{exact:true}));
+    await demo.getByRole("heading",{name:"Ask Avi",exact:true}).waitFor();
+    await checkPage();
+    await enter(demo.getByText("Kanpur mein wheelchair aur scheme"));
+    await demo.locator("h2.demo-focus:focus").waitFor();
+    await demo.keyboard.press("Tab");
+    await demo.keyboard.press("Enter");
+    await demo.locator("h3.demo-focus:focus").waitFor();
+    await checkPage();
+    await demo.keyboard.press("Tab");
+    await demo.keyboard.press("Enter");
+    await demo.getByLabel("Duration in days").fill("3");
+    await enter(demo.getByText("Save demo request"));
+    for (const step of ["acceptance","pickup","return"]) {
+      await demo.locator("#demo-step-0:focus").waitFor();
+      await demo.keyboard.press("Tab");
+      assert.equal((await demo.locator(":focus").innerText()).trim(),"Simulate " + step);
+      await demo.keyboard.press("Enter");
+    }
+    await demo.getByText("Returned",{exact:true}).waitFor();
+    await checkPage();
+    await demo.keyboard.press("Tab");
+    await demo.keyboard.press("Enter");
+    await demo.waitForURL(url+"schemes?adip");
+    await demo.getByText(/ADIP/).first().waitFor();
+    await demo.close();
+    console.log("Guided guest journey passed",width);
+  }
   for (const width of [1440, 920, 768, 390, 320]) {
     await p.setViewportSize({ width, height: 900 });
     await p.goto(url);
@@ -283,6 +338,7 @@ try {
     await check("request" + width);
     await p.getByText("Save demo request").click();
     await p.getByText("Pending", { exact: true }).waitFor();
+    await p.locator("#demo-step-0:focus").waitFor();
     await p.reload();
     await p.getByText("My requests (1)").click();
     await check("tracking" + width);
