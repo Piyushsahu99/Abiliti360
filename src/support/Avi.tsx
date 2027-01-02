@@ -25,6 +25,12 @@ export function Avi({
           } as const
         )[pose];
   const canvas = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const repaint = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    pausedRef.current = paused;
+    repaint.current?.();
+  }, [paused]);
   const portraits = useRef(new Map<typeof reaction, HTMLImageElement>());
   useEffect(() => {
     const node = canvas.current;
@@ -53,7 +59,7 @@ export function Avi({
     function update() {
       cancelAnimationFrame(frame);
       const animate =
-        !paused &&
+        !pausedRef.current &&
         pose !== "ready" &&
         !reduced.matches &&
         document.documentElement.dataset.motion !== "Reduced" &&
@@ -96,6 +102,7 @@ export function Avi({
       last = -100;
       draw(performance.now());
     }
+    repaint.current = update;
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       attributes: true,
@@ -115,12 +122,13 @@ export function Avi({
       cancelAnimationFrame(frame);
       if (portrait) portrait.onload = portrait.onerror = null;
       delete node.dataset.portrait;
+      repaint.current = null;
       observer.disconnect();
       visibility?.disconnect();
       reduced.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [pose, pulse, reaction, paused]);
+  }, [pose, pulse, reaction]);
   return (
     <canvas
       width="520"

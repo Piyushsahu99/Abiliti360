@@ -54,6 +54,8 @@ try {
     assert.equal(videos.length, 0);
     await toggle.press("Enter");
     await playing();
+    await p.evaluate(() => navigator.connection?.dispatchEvent(new Event("change")));
+    await playing();
     assert.deepEqual(
       await video.boundingBox(),
       await p.locator(".aviScene canvas").boundingBox(),
@@ -62,6 +64,10 @@ try {
     assert.equal(await video.count(), 0);
     assert(await toggle.evaluate((el) => el === document.activeElement));
     await p.emulateMedia({ reducedMotion: "no-preference" });
+    await p.evaluate(() => navigator.connection?.dispatchEvent(new Event("change")));
+    await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.equal(await video.count(), 0);
+    await toggle.press("Enter");
     await playing();
     await p.evaluate(() => (document.documentElement.style.fontSize = "200%"));
     assert(

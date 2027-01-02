@@ -40,7 +40,9 @@ export function Voice({
   const panel = useRef<HTMLDivElement>(null);
   const pulse = useRef(-1000);
   const [away, dock] = useState(typeof IntersectionObserver !== "undefined");
-  const [motion, setMotion] = useState(false);
+  const [defaultMotion, setDefaultMotion] = useState(false);
+  const [motionChoice, setMotionChoice] = useState<boolean>();
+  const motion = motionChoice ?? defaultMotion;
   const [failed, setFailed] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
@@ -48,8 +50,17 @@ export function Voice({
     const network = (navigator as Navigator & {
       connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
     }).connection;
+    let lastReduced = reduced.matches;
+    let lastAppReduced = document.documentElement.dataset.motion === "Reduced";
     function preferences() {
-      setMotion(!reduced.matches && document.documentElement.dataset.motion !== "Reduced"
+      const appReduced = document.documentElement.dataset.motion === "Reduced";
+      // A new accessibility restriction stops playback. Connection changes and
+      // unrelated updates never undo the visitor's explicit choice.
+      if ((!lastReduced && reduced.matches) || (!lastAppReduced && appReduced))
+        setMotionChoice((prior) => prior === false ? false : undefined);
+      lastReduced = reduced.matches;
+      lastAppReduced = appReduced;
+      setDefaultMotion(!reduced.matches && !appReduced
         && !network?.saveData && !["slow-2g", "2g"].includes(network?.effectiveType || ""));
     }
     const visibility = () => setHidden(document.hidden);
@@ -446,7 +457,7 @@ export function Voice({
         {intro && <p>{welcomeText}</p>}
         <div className="aviMotionControls">
           <button type="button" className="secondary" onClick={() => {
-            setMotion(failed || !motion);
+            setMotionChoice(failed || !motion);
             setFailed(false);
           }}>
             {failed ? t("Retry Avi animation", "अवि का एनिमेशन फिर चलाएँ")
