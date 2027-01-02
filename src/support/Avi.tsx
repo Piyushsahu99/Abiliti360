@@ -7,10 +7,12 @@ export function Avi({
   pose,
   pulse,
   mood = "welcome",
+  paused = false,
 }: {
   pose: Pose;
   pulse: RefObject<number>;
   mood?: AviMood;
+  paused?: boolean;
 }) {
   const reaction =
     pose === "ready"
@@ -51,6 +53,7 @@ export function Avi({
     function update() {
       cancelAnimationFrame(frame);
       const animate =
+        !paused &&
         pose !== "ready" &&
         !reduced.matches &&
         document.documentElement.dataset.motion !== "Reduced" &&
@@ -117,7 +120,7 @@ export function Avi({
       reduced.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [pose, pulse, reaction]);
+  }, [pose, pulse, reaction, paused]);
   return (
     <canvas
       width="520"
