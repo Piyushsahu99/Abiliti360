@@ -19,25 +19,56 @@ try {
   p.on("request", (req) => {
     if (/\/avi\/greeting\./.test(req.url())) videos.push(req.url());
   });
-  const open = p.getByRole("button", { name: /Watch Avi’s greeting/ });
+  const toggle = p.getByRole("button", {
+    name: /(?:Play|Pause|Retry) Avi animation/,
+  });
+  const video = p.locator(".aviScene video");
+  async function playing() {
+    await p.locator(".aviScene").scrollIntoViewIfNeeded();
+    await p.waitForFunction(
+      () => {
+        const v = document.querySelector(".aviScene video");
+        return (
+          v?.currentTime > 0 &&
+          !v.paused &&
+          v.loop &&
+          v.muted &&
+          !v.controls &&
+          v.dataset.playing === "true"
+        );
+      },
+      null,
+      { timeout: 8000 },
+    );
+  }
   for (const [route, width] of [
     ["ai", 320],
     ["chat", 360],
     ["ai?agent=hynes", 390],
   ]) {
     await p.setViewportSize({ width, height: 850 });
+    await p.emulateMedia({ reducedMotion: "reduce" });
     videos.length = 0;
     await p.goto(base + route);
     await p.locator('.aviScene canvas[data-portrait="welcome"]').waitFor();
-    assert.equal(await p.locator(".aviGreeting video").count(), 0);
     assert.equal(videos.length, 0);
-    await open.press("Enter");
-    const video = p.locator(".aviGreeting video");
-    assert(
-      await video.evaluate(
-        (v) => v.paused && !v.autoplay && v.controls && v.muted,
-      ),
+    await toggle.press("Enter");
+    await playing();
+    await p.evaluate(() => navigator.connection?.dispatchEvent(new Event("change")));
+    await playing();
+    assert.deepEqual(
+      await video.boundingBox(),
+      await p.locator(".aviScene canvas").boundingBox(),
     );
+    await toggle.press("Space");
+    assert.equal(await video.count(), 0);
+    assert(await toggle.evaluate((el) => el === document.activeElement));
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await p.evaluate(() => navigator.connection?.dispatchEvent(new Event("change")));
+    await p.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.equal(await video.count(), 0);
+    await toggle.press("Enter");
+    await playing();
     await p.evaluate(() => (document.documentElement.style.fontSize = "200%"));
     assert(
       await p.evaluate(
@@ -45,36 +76,35 @@ try {
       ),
       route + " overflow",
     );
-    await video.evaluate((v) => v.play());
-    await p.waitForFunction(
-      () => document.querySelector(".aviGreeting video").currentTime > 0,
+    await p.evaluate(
+      () => (document.documentElement.dataset.motion = "Reduced"),
     );
-    await p.getByRole("button", { name: "Close greeting" }).press("Enter");
-    assert(await open.evaluate((el) => el === document.activeElement));
-    assert.equal(await video.count(), 0);
-    // A close initiated while the video/native controls retain focus should
-    // return focus to the disclosure, not leave it on the document body.
-    await open.press("Enter");
-    await video.focus();
-    assert(await video.evaluate((el) => el === document.activeElement));
-    await p.getByRole("button", { name: "Close greeting" }).evaluate((el) => el.click());
-    assert(await open.evaluate((el) => el === document.activeElement));
-    assert.equal(await video.count(), 0);
+    await video.waitFor({ state: "detached" });
     console.log(
       route,
       width,
-      "passed lazy media, keyboard, 200%, playback and focus",
+      "inline loop, motion preferences, keyboard, 200% passed",
     );
   }
+  await p.goto(base + "ai");
+  await playing();
+  await p
+    .getByRole("button", { name: "Kanpur mein wheelchair aur scheme" })
+    .click();
+  await p.getByText("3 guides, 6 related results").waitFor();
+  await p.locator(".support").getByText("हिन्दी", { exact: true }).click();
+  await p.getByText("3 गाइड, 6 अन्य परिणाम").waitFor();
+  assert.equal(
+    await p.locator(".support textarea").inputValue(),
+    "Kanpur mein wheelchair aur scheme",
+  );
+  await playing();
+  console.log("Hinglish query and results preserved on Hindi switch");
   await p.route("**/avi/*", (r) => r.abort());
   await p.goto(base + "ai");
-  await open.click();
-  const failedVideo = p.locator(".aviGreeting video");
-  await failedVideo.focus();
-  assert(await failedVideo.evaluate((el) => el === document.activeElement));
-  await failedVideo.evaluate((v) => v.play().catch(() => {}));
-  await p.getByText(/Video unavailable/).waitFor();
-  assert(await p.getByRole("button", { name: "Close greeting" }).evaluate((el) => el === document.activeElement));
+  await p.locator(".aviScene").scrollIntoViewIfNeeded();
+  await p.getByText(/Animation unavailable/).waitFor();
+  assert.equal(await video.count(), 0);
   assert(
     await p.locator(".aviScene canvas").evaluate(
       (c) =>

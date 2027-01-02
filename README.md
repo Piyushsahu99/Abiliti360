@@ -200,7 +200,7 @@ To reproduce, run `node backend/index-stack.mjs > /tmp/abiliti-index.json` and d
 
 ### Avi privacy and efficiency
 
-[Meet Avi](https://abiliti360.amplify.app/ai) in the voice panel, chat or Hynes. The six portraits respond to app events such as listening, processing, speaking and a microphone check. They never analyse your face or infer emotions. They are bundled locally, with a canvas fallback and reduced-motion support. The optional four-second silent greeting has a text description and native controls. It loads only on request. The character art and clip were generated in Voyager using GPT Image 2.6 Flare and Seedance 2.6. No Voyager API or extra backend is needed at runtime.
+[Meet Avi](https://abiliti360.amplify.app/ai) in the voice panel, chat or Hynes. The six portraits respond to app events such as listening, processing, speaking and a microphone check. They never analyse your face or infer emotions. They are bundled locally, with a canvas fallback and reduced-motion support. A silent four-second loop animates Avi in the portrait area while waiting. Listening, processing and speaking use distinct poses, without lip-sync. Pause or resume animation independently of speech. Reduced motion, Save-Data and reported 2G connections start with still art. The clip is decorative and loads only when the panel is visible. The character art and clip were generated in Voyager using GPT Image 2.6 Flare and Seedance 2.6. No Voyager API or extra backend is needed at runtime.
 
 After building, run `node avi-tests.mjs` for mobile playback, keyboard controls and media failure checks, and `node voice-tests.mjs` for simulated speech states.
 

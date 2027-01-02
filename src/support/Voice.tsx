@@ -39,7 +39,44 @@ export function Voice({
   }
   const panel = useRef<HTMLDivElement>(null);
   const pulse = useRef(-1000);
-  const [away, dock] = useState(false);
+  const [away, dock] = useState(typeof IntersectionObserver !== "undefined");
+  const [defaultMotion, setDefaultMotion] = useState(false);
+  const [motionChoice, setMotionChoice] = useState<boolean>();
+  const motion = motionChoice ?? defaultMotion;
+  const [failed, setFailed] = useState(false);
+  const [hidden, setHidden] = useState(document.hidden);
+  useEffect(() => {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const network = (navigator as Navigator & {
+      connection?: EventTarget & { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    let lastReduced = reduced.matches;
+    let lastAppReduced = document.documentElement.dataset.motion === "Reduced";
+    function preferences() {
+      const appReduced = document.documentElement.dataset.motion === "Reduced";
+      // A new accessibility restriction stops playback. Connection changes and
+      // unrelated updates never undo the visitor's explicit choice.
+      if ((!lastReduced && reduced.matches) || (!lastAppReduced && appReduced))
+        setMotionChoice((prior) => prior === false ? false : undefined);
+      lastReduced = reduced.matches;
+      lastAppReduced = appReduced;
+      setDefaultMotion(!reduced.matches && !appReduced
+        && !network?.saveData && !["slow-2g", "2g"].includes(network?.effectiveType || ""));
+    }
+    const visibility = () => setHidden(document.hidden);
+    const observer = new MutationObserver(preferences);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+    reduced.addEventListener("change", preferences);
+    network?.addEventListener("change", preferences);
+    document.addEventListener("visibilitychange", visibility);
+    preferences();
+    return () => {
+      observer.disconnect();
+      reduced.removeEventListener("change", preferences);
+      network?.removeEventListener("change", preferences);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, []);
   const [check, setCheck] = useState<
     "idle" | "listen" | "play" | "confirm" | "ok" | "quiet"
   >("idle");
@@ -391,7 +428,10 @@ export function Voice({
   return (
     <div className="voicePanel aviPanel">
       <div className="aviScene" ref={panel}>
-        <Avi mood={mood} pose={pose} pulse={pulse} />
+        <Avi paused={!motion || failed} mood={mood} pose={pose} pulse={pulse} />
+        {motion && !failed && !hidden && !away && pose === "ready" && mood === "welcome" && (
+          <AviMotion onFailure={() => setFailed(true)} />
+        )}
         <span aria-hidden="true">{t("Avi", "अवि")}</span>
       </div>
       <div className="aviControls">
@@ -415,7 +455,17 @@ export function Voice({
             )}
         </div>
         {intro && <p>{welcomeText}</p>}
-        <AviGreeting hi={hi} />
+        <div className="aviMotionControls">
+          <button type="button" className="secondary" onClick={() => {
+            setMotionChoice(failed || !motion);
+            setFailed(false);
+          }}>
+            {failed ? t("Retry Avi animation", "अवि का एनिमेशन फिर चलाएँ")
+              : motion ? t("Pause Avi animation", "अवि का एनिमेशन रोकें")
+              : t("Play Avi animation", "अवि का एनिमेशन चलाएँ")}
+          </button>
+          {failed && <p role="status">{t("Animation unavailable. You can still ask Avi.", "एनिमेशन नहीं चला। आप फिर भी अवि से पूछ सकते हैं।")}</p>}
+        </div>
         <div className="actions">
           {checking ? (
             <button type="button" onClick={() => stop()}>
@@ -605,7 +655,7 @@ export function Voice({
             voiceQuery.current = false;
           }}
         >
-          <Avi mood={mood} pose={pose} pulse={pulse} />
+          <Avi paused={!motion || failed} mood={mood} pose={pose} pulse={pulse} />
           <Square size={15} aria-hidden />
           {t("Stop Avi", "अवि को रोकें")}
         </button>
@@ -616,39 +666,31 @@ export function Voice({
 
 
 // Keep media off the network until the user chooses to watch.
-function AviGreeting({ hi }: { hi: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const figure = useRef<HTMLElement>(null);
-  function restoreFocus() {
-    if (figure.current?.contains(document.activeElement)) toggle.current?.focus();
-  }
-  function mediaFailed() {
-    restoreFocus();
-    setFailed(true);
-  }
+
+// The portrait stays underneath until the first frame plays. Browser playback
+// restrictions or missing codecs must never block speech or the text form.
+function AviMotion({ onFailure }: { onFailure: () => void }) {
+  const [playing, setPlaying] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  const failure = useRef(onFailure);
+  useEffect(() => { failure.current = onFailure; }, [onFailure]);
+  useEffect(() => {
+    const video = ref.current!;
+    let active = true;
+    video.play().catch(() => {
+      if (active) failure.current();
+    });
+    return () => {
+      active = false;
+      video.pause();
+    };
+  }, []);
   return (
-    <div className="aviGreeting">
-      <button ref={toggle} type="button" className="secondary" aria-expanded={open}
-        onClick={() => {
-          if (open) restoreFocus();
-          setFailed(false);
-          setOpen(!open);
-        }}>
-        {open ? (hi ? "वीडियो बंद करें" : "Close greeting")
-          : (hi ? "अवि का अभिवादन देखें · 4 सेकंड" : "Watch Avi’s greeting · 4s")}
-      </button>
-      {open && <figure ref={figure}>
-        {failed ? <p role="status">{hi ? "वीडियो नहीं चला। बंद करके फिर कोशिश करें।" : "Video unavailable. Close and reopen to retry."}</p> :
-          <video controls playsInline muted preload="none" width={520} height={520}
-            poster="/avi/welcome.webp" aria-label={hi ? "अवि का अभिवादन" : "Avi’s greeting"}
-            onError={mediaFailed}>
-            <source src="/avi/greeting.webm" type="video/webm" />
-            <source src="/avi/greeting.mp4" type="video/mp4" onError={mediaFailed} />
-          </video>}
-        <figcaption>{hi ? "इस मूक वीडियो में अवि पंख हिलाकर नमस्ते करता है, सुनने के लिए सिर झुकाता है और मुस्कुराता है।" : "Silent clip. Avi waves, tilts toward the earpiece and smiles."}</figcaption>
-      </figure>}
-    </div>
+    <video ref={ref} muted loop playsInline aria-hidden="true" tabIndex={-1}
+      width={520} height={520} data-playing={playing}
+      onPlaying={() => setPlaying(true)} onError={onFailure}>
+      <source src="/avi/greeting.webm" type="video/webm" />
+      <source src="/avi/greeting.mp4" type="video/mp4" onError={onFailure} />
+    </video>
   );
 }
