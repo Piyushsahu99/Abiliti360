@@ -46,13 +46,41 @@ try {
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const avi = p.locator(".aviScene canvas");
   const pose = () => avi.getAttribute("data-pose");
+  const portrait = (name) =>
+    p.locator(`.aviScene canvas[data-portrait="${name}"]`).waitFor();
+  await portrait("welcome");
   assert.equal(await pose(), "ready");
-  await click("Meet Avi");
-  assert.equal(await pose(), "speaking");
-  assert.match(await p.evaluate(() => window.answer.text), /Avi/);
-  await click("Stop reading");
+  // A slow reaction must show the procedural speaking pose, not the old
+  // welcome portrait (the canvas pixels and marker must both change).
   await p.emulateMedia({ reducedMotion: "reduce" });
+  const welcome = await avi.evaluate((c) => c.toDataURL());
+  let unblockTalk;
+  const talkPending = new Promise((resolve) => (unblockTalk = resolve));
+  let talkRequested;
+  const talkStarted = new Promise((resolve) => (talkRequested = resolve));
+  await p.route("**/avi/talk.webp", async (route) => {
+    talkRequested();
+    await talkPending;
+    await route.continue();
+  });
+  try {
+    await click("Meet Avi");
+    await talkStarted;
+    assert.equal(await pose(), "speaking");
+    assert.match(await p.evaluate(() => window.answer.text), /Avi/);
+    assert.equal(await avi.getAttribute("data-portrait"), null);
+    assert.notEqual(await avi.evaluate((c) => c.toDataURL()), welcome);
+  } finally {
+    unblockTalk();
+  }
+  await portrait("talk");
+  await p.unroute("**/avi/talk.webp");
+  await click("Stop reading");
+  await portrait("welcome");
+  // The reaction-specific cache must keep the correct welcome pixels.
+  assert.equal(await avi.evaluate((c) => c.toDataURL()), welcome);
   await click("Meet Avi");
+  await portrait("talk");
   const still = await avi.evaluate((c) => c.toDataURL());
   await p.evaluate(
     () =>
@@ -72,6 +100,7 @@ try {
   await p.getByLabel("Read typed replies aloud").uncheck();
   await click("Ask by voice");
   assert.equal(await pose(), "listening");
+  await portrait("listen");
   await click("Stop listening");
   assert(await p.evaluate(() => window.stopped && !window.aborted));
   await p.evaluate(() =>
@@ -95,6 +124,7 @@ try {
   await click("Ask by voice");
   await p.evaluate(() => window.rec.onerror({ error: "network" }));
   await p.getByText(/Speech service offline/).waitFor();
+  await portrait("care");
   await p.locator(".support").getByText("हिन्दी", { exact: true }).click();
   await p.locator(".aviCheck summary").click();
   await click("जाँच शुरू करें");

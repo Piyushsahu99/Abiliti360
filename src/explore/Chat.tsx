@@ -660,6 +660,7 @@ export default function Chat() {
             </div>
           </form>
           <Voice
+            aviMood={notice ? "care" : last && isGreeting(last.question) ? "happy" : "welcome"}
             conversation
             busy={!!pending}
             key={reset}
