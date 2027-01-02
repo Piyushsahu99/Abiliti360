@@ -8,6 +8,9 @@
 .hynes .hyHero :is(a, h1, p) {
   color: white;
 }
+.hynes .hyHero .secondary {
+  color: var(--ink);
+}
 .hyHero h1 {
   display: flex;
   align-items: center;

@@ -504,15 +504,14 @@ function App() {
       </a>
       <header>
         <div className="wrap">
-          {id && (
-            <button
-              className="mobile"
-              aria-label={t("Open navigation", "मेन्यू खोलें")}
-              onClick={() => show("Menu")}
-            >
-              <Menu />
-            </button>
-          )}
+          <button
+            className={id ? "mobile" : "mobile home-menu"}
+            aria-label={t("Open navigation", "मेन्यू खोलें")}
+            aria-haspopup="dialog"
+            onClick={() => show("Menu")}
+          >
+            <Menu />
+          </button>
           <Brand />
           {!id && (
             <nav aria-label="Main">
@@ -788,7 +787,15 @@ function App() {
                 <Search size={19} />
                 {t("Search services", "सेवाएँ खोजें")}
               </button>
-              <Navigation id={id} close={close} />
+              {id ? (
+                <Navigation id={id} close={close} />
+              ) : (
+                <nav aria-label={t("Main", "मुख्य नेविगेशन")} className="home-menu-links">
+                  <a href="#resources" onClick={close}>{t("Resources", "संसाधन")}</a>
+                  <Link to="/organizations" onClick={close}>{t("Partners", "साझेदार")}</Link>
+                  <a href="#about" onClick={close}>{t("About", "परिचय")}</a>
+                </nav>
+              )}
             </>
           ) : modal === "Search services" ? (
             <Finder close={close} />

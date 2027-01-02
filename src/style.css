@@ -398,9 +398,23 @@ select {
 .mobile {
   display: none;
 }
+.home-menu-links {
+  display: grid;
+  gap: 0.5rem;
+}
+.home-menu-links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.8rem;
+  padding: 0.5rem 0.75rem;
+  text-decoration: underline;
+}
 @media (max-width: 68rem) {
   header nav {
     display: none;
+  }
+  header .home-menu {
+    display: flex;
   }
   .intro {
     padding: 2.6rem 0;
