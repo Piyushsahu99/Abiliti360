@@ -23,7 +23,7 @@ export function Avi({
           } as const
         )[pose];
   const canvas = useRef<HTMLCanvasElement>(null);
-  const previous = useRef<HTMLImageElement | null>(null);
+  const portraits = useRef(new Map<typeof reaction, HTMLImageElement>());
   useEffect(() => {
     const node = canvas.current;
     const ctx = node?.getContext("2d");
@@ -34,18 +34,20 @@ export function Avi({
       visible = true;
     const start = performance.now();
     // Keep the offline drawing available until the requested portrait loads.
-    const portrait = new Image();
-    let picture = previous.current;
-    portrait.onload = () => {
-      picture = previous.current = portrait;
-      node.dataset.portrait = reaction;
-      update();
-    };
-    portrait.onerror = () => {
-      picture = previous.current = null;
-      update();
-    };
-    portrait.src = "/avi/" + reaction + ".webp";
+    let picture = portraits.current.get(reaction);
+    const portrait = picture ? null : new Image();
+    if (portrait) {
+      portrait.onload = () => {
+        picture = portrait;
+        portraits.current.set(reaction, portrait);
+        update();
+      };
+      portrait.onerror = () => {
+        picture = undefined;
+        update();
+      };
+      portrait.src = "/avi/" + reaction + ".webp";
+    }
     function update() {
       cancelAnimationFrame(frame);
       const animate =
@@ -57,6 +59,7 @@ export function Avi({
       function draw(now: number) {
         if (now - last >= 33) {
           if (picture) {
+            node!.dataset.portrait = reaction;
             const c = ctx!;
             c.resetTransform();
             c.clearRect(0, 0, 520, 520);
@@ -73,7 +76,8 @@ export function Avi({
               c.lineWidth = 5 + 6 * strength;
               c.stroke();
             }
-          } else
+          } else {
+            delete node!.dataset.portrait;
             render(
               ctx!,
               pose,
@@ -81,6 +85,7 @@ export function Avi({
               animate,
               Math.max(0, 1 - (now - pulse.current) / 155),
             );
+          }
           last = now;
         }
         if (animate) frame = requestAnimationFrame(draw);
@@ -105,7 +110,7 @@ export function Avi({
     update();
     return () => {
       cancelAnimationFrame(frame);
-      portrait.onload = portrait.onerror = null;
+      if (portrait) portrait.onload = portrait.onerror = null;
       delete node.dataset.portrait;
       observer.disconnect();
       visibility?.disconnect();

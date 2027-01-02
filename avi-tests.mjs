@@ -52,6 +52,14 @@ try {
     await p.getByRole("button", { name: "Close greeting" }).press("Enter");
     assert(await open.evaluate((el) => el === document.activeElement));
     assert.equal(await video.count(), 0);
+    // A close initiated while the video/native controls retain focus should
+    // return focus to the disclosure, not leave it on the document body.
+    await open.press("Enter");
+    await video.focus();
+    assert(await video.evaluate((el) => el === document.activeElement));
+    await p.getByRole("button", { name: "Close greeting" }).evaluate((el) => el.click());
+    assert(await open.evaluate((el) => el === document.activeElement));
+    assert.equal(await video.count(), 0);
     console.log(
       route,
       width,
@@ -61,10 +69,12 @@ try {
   await p.route("**/avi/*", (r) => r.abort());
   await p.goto(base + "ai");
   await open.click();
-  await p
-    .locator(".aviGreeting video")
-    .evaluate((v) => v.play().catch(() => {}));
+  const failedVideo = p.locator(".aviGreeting video");
+  await failedVideo.focus();
+  assert(await failedVideo.evaluate((el) => el === document.activeElement));
+  await failedVideo.evaluate((v) => v.play().catch(() => {}));
   await p.getByText(/Video unavailable/).waitFor();
+  assert(await p.getByRole("button", { name: "Close greeting" }).evaluate((el) => el === document.activeElement));
   assert(
     await p.locator(".aviScene canvas").evaluate(
       (c) =>

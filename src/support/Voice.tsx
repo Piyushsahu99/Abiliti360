@@ -619,20 +619,33 @@ export function Voice({
 function AviGreeting({ hi }: { hi: boolean }) {
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const figure = useRef<HTMLElement>(null);
+  function restoreFocus() {
+    if (figure.current?.contains(document.activeElement)) toggle.current?.focus();
+  }
+  function mediaFailed() {
+    restoreFocus();
+    setFailed(true);
+  }
   return (
     <div className="aviGreeting">
-      <button type="button" className="secondary" aria-expanded={open}
-        onClick={() => {setFailed(false); setOpen(!open);}}>
+      <button ref={toggle} type="button" className="secondary" aria-expanded={open}
+        onClick={() => {
+          if (open) restoreFocus();
+          setFailed(false);
+          setOpen(!open);
+        }}>
         {open ? (hi ? "वीडियो बंद करें" : "Close greeting")
           : (hi ? "अवि का अभिवादन देखें · 4 सेकंड" : "Watch Avi’s greeting · 4s")}
       </button>
-      {open && <figure>
+      {open && <figure ref={figure}>
         {failed ? <p role="status">{hi ? "वीडियो नहीं चला। बंद करके फिर कोशिश करें।" : "Video unavailable. Close and reopen to retry."}</p> :
           <video controls playsInline muted preload="none" width={520} height={520}
             poster="/avi/welcome.webp" aria-label={hi ? "अवि का अभिवादन" : "Avi’s greeting"}
-            onError={() => setFailed(true)}>
+            onError={mediaFailed}>
             <source src="/avi/greeting.webm" type="video/webm" />
-            <source src="/avi/greeting.mp4" type="video/mp4" onError={() => setFailed(true)} />
+            <source src="/avi/greeting.mp4" type="video/mp4" onError={mediaFailed} />
           </video>}
         <figcaption>{hi ? "इस मूक वीडियो में अवि पंख हिलाकर नमस्ते करता है, सुनने के लिए सिर झुकाता है और मुस्कुराता है।" : "Silent clip. Avi waves, tilts toward the earpiece and smiles."}</figcaption>
       </figure>}
