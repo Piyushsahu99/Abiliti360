@@ -1,3 +1,4 @@
+import { OpportunityNav } from "./hub/OpportunityNav";
 import { useIndex } from "./opportunities/live";
 import { PlatformStats } from "./platform";
 import { useState } from "react";
@@ -603,7 +604,7 @@ export default function Matches({ impact }: { impact: boolean }) {
           <h1>
             {impact
               ? t("My impact", names.impact)
-              : t("Scheme & job finder", names.match)}
+              : jobs ? t("Match my skills", "कौशल के अनुसार नौकरियाँ") : t("Check scheme eligibility", "योजना की पात्रता जाँचें")}
           </h1>
         </div>
         <div aria-hidden className="localGraphic">
@@ -614,22 +615,7 @@ export default function Matches({ impact }: { impact: boolean }) {
         <Impact />
       ) : (
         <>
-          <div className="matchActions">
-            <Link
-              className={jobs ? "secondary" : "primary"}
-              aria-current={!jobs ? "page" : undefined}
-              to="/match"
-            >
-              {t("Schemes", "योजनाएँ")}
-            </Link>
-            <Link
-              className={jobs ? "primary" : "secondary"}
-              aria-current={jobs ? "page" : undefined}
-              to="/match?jobs"
-            >
-              {t("Jobs", "नौकरियाँ")}
-            </Link>
-          </div>
+          <OpportunityNav current={jobs ? "skills" : "schemes"} />
           {jobs ? <Jobs /> : <Schemes />}
         </>
       )}

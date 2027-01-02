@@ -1,3 +1,4 @@
+import { OpportunityNav } from "./OpportunityNav";
 import { useIndex, IndexStatus } from "../opportunities/live";
 import { useLang } from "../language";
 import { useCopy } from "../copy";
@@ -136,6 +137,7 @@ export function Hub({ page, title }: { page: string; title: string }) {
         {!review && (!browse || portal.board?.staff) && <Link to="/admin">{copy("Review queue")}</Link>}
       </div>
       <h1>{title}</h1>
+      {browse && <OpportunityNav current="all" />}
       {browse && <IndexStatus index={index} />}
       <p>
         {browse

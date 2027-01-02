@@ -64,7 +64,13 @@ try {
         [],
       );
     };
-    await p.goto(base + "match");
+    await p.goto(base + "opportunities", {waitUntil:"domcontentloaded", timeout:30000});
+    const tools = p.getByRole("navigation", {name: "Opportunity tools"});
+    await tools.getByText("Jobs & applications").press("Enter");
+    await p.locator(".opportunities .job").first().waitFor();
+    await tools.getByText("Check scheme eligibility").press("Enter");
+    await p.locator(".matches").waitFor();
+    assert.equal(await tools.locator('[aria-current="page"]').innerText(), "Check scheme eligibility");
     const field = (label) => p.getByLabel(label).first();
     const pension = p
       .locator("article")
@@ -87,7 +93,7 @@ try {
     await p.reload();
     await p.getByRole("heading", { name: "छह योजनाओं की जाँच करें" }).waitFor();
     assert.equal(await field("उम्र (वर्ष)").inputValue(), "");
-    await p.getByRole("link", { name: "नौकरियाँ", exact: true }).click();
+    await p.getByRole("link", { name: "कौशल के अनुसार नौकरियाँ", exact: true }).click();
     await field("कौशल या पद अंग्रेज़ी में").fill("engineer");
     await field("काम या भर्ती की पसंद").selectOption("remote");
     await p.locator(".matches article").first().waitFor();

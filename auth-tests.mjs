@@ -549,10 +549,10 @@ try {
   await click("Send report");
   await click("Review queue");
   await click("Mark reviewed");
-  await click("My activity");
+  await click("My posts & replies");
   await click("Groups");
   await p.getByRole("heading",{name:"Support groups"}).waitFor();
-  await click("My activity");
+  await click("My posts & replies");
   await button("Remove").first().click();
   await click("Confirm removal");
   await p.getByText("Removed from your activity.").waitFor();

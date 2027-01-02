@@ -433,8 +433,8 @@ export default function PrivateAccount({ staff }: { staff: boolean }) {
                   </li>
                   <li>
                     {t(
-                      "Remove unwanted events and venue reports in My submissions and posts or replies in Community → My activity.",
-                      "मेरे सबमिशन से अनचाहे कार्यक्रम और स्थल रिपोर्ट हटाएँ। समुदाय → मेरी गतिविधि से पोस्ट और जवाब हटाएँ।",
+                      "Remove unwanted events and venue reports in My submissions and posts or replies in Community → My posts & replies.",
+                      "मेरे सबमिशन से अनचाहे कार्यक्रम और स्थल रिपोर्ट हटाएँ। समुदाय → मेरी पोस्ट और जवाब से पोस्ट और जवाब हटाएँ।",
                     )}
                   </li>
                 </ol>
