@@ -200,6 +200,10 @@ To reproduce, run `node backend/index-stack.mjs > /tmp/abiliti-index.json` and d
 
 ### Avi privacy and efficiency
 
+[Meet Avi](https://abiliti360.amplify.app/ai) in the voice panel, chat or Hynes. The six portraits respond to app events such as listening, processing, speaking and a microphone check. They never analyse your face or infer emotions. They are bundled locally, with a canvas fallback and reduced-motion support. The optional four-second silent greeting has a text description and native controls. It loads only on request. The character art and clip were generated in Voyager using GPT Image 2.6 Flare and Seedance 2.6. No Voyager API or extra backend is needed at runtime.
+
+After building, run `node avi-tests.mjs` for mobile playback, keyboard controls and media failure checks, and `node voice-tests.mjs` for simulated speech states.
+
 [Chat](https://abiliti360.amplify.app/chat) has local guidance and an optional Gemini mode for signed-in adults who opt in. The latter sends the current text or transcript and up to two prior Gemini exchanges. Never paste private documents. Browser speech recognition may use an external service. The app does not attach raw audio or the member profile to Gemini. The Lambda caches only successful public guide summaries by language and ordered topic IDs for up to 15 minutes in each warm instance, with 64 entries maximum. Chat bypasses the cache. Uncached generation attempts have daily limits of 10 per member and 100 total. Generate the template with `node backend/rental-stack.mjs --gemini`. Keep the key in SSM SecureString.
 
 ### Refresh the offline snapshots

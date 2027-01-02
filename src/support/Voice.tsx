@@ -1,7 +1,7 @@
 import { greeting, isGreeting } from "./aviGreeting";
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
-import { Avi } from "./Avi";
+import { Avi, type AviMood } from "./Avi";
 import { voiceRoute } from "./voiceRoutes";
 import { Link, useNavigate } from "react-router-dom";
 import type { Profile } from "../auth/profile";
@@ -16,6 +16,7 @@ export function Voice({
   onLanguage,
   busy = false,
   conversation = false,
+  aviMood = "welcome",
 }: {
   hi: boolean;
   answer: string;
@@ -24,6 +25,7 @@ export function Voice({
   onLanguage: (v: boolean) => void;
   busy?: boolean;
   conversation?: boolean;
+  aviMood?: AviMood;
 }) {
   const t = (a: string, b: string) => (hi ? b : a);
   const navigate = useNavigate();
@@ -377,6 +379,7 @@ export function Voice({
       say("");
     }
   }, [busy]);
+  const mood = check === "ok" ? "happy" : check === "quiet" || message ? "care" : aviMood;
   const pose =
     finishing || busy
       ? "thinking"
@@ -388,7 +391,7 @@ export function Voice({
   return (
     <div className="voicePanel aviPanel">
       <div className="aviScene" ref={panel}>
-        <Avi pose={pose} pulse={pulse} />
+        <Avi mood={mood} pose={pose} pulse={pulse} />
         <span aria-hidden="true">{t("Avi", "अवि")}</span>
       </div>
       <div className="aviControls">
@@ -412,6 +415,7 @@ export function Voice({
             )}
         </div>
         {intro && <p>{welcomeText}</p>}
+        <AviGreeting hi={hi} />
         <div className="actions">
           {checking ? (
             <button type="button" onClick={() => stop()}>
@@ -601,11 +605,37 @@ export function Voice({
             voiceQuery.current = false;
           }}
         >
-          <Avi pose={pose} pulse={pulse} />
+          <Avi mood={mood} pose={pose} pulse={pulse} />
           <Square size={15} aria-hidden />
           {t("Stop Avi", "अवि को रोकें")}
         </button>
       )}
+    </div>
+  );
+}
+
+
+// Keep media off the network until the user chooses to watch.
+function AviGreeting({ hi }: { hi: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="aviGreeting">
+      <button type="button" className="secondary" aria-expanded={open}
+        onClick={() => {setFailed(false); setOpen(!open);}}>
+        {open ? (hi ? "वीडियो बंद करें" : "Close greeting")
+          : (hi ? "अवि का अभिवादन देखें · 4 सेकंड" : "Watch Avi’s greeting · 4s")}
+      </button>
+      {open && <figure>
+        {failed ? <p role="status">{hi ? "वीडियो नहीं चला। बंद करके फिर कोशिश करें।" : "Video unavailable. Close and reopen to retry."}</p> :
+          <video controls playsInline muted preload="none" width={520} height={520}
+            poster="/avi/welcome.webp" aria-label={hi ? "अवि का अभिवादन" : "Avi’s greeting"}
+            onError={() => setFailed(true)}>
+            <source src="/avi/greeting.webm" type="video/webm" />
+            <source src="/avi/greeting.mp4" type="video/mp4" onError={() => setFailed(true)} />
+          </video>}
+        <figcaption>{hi ? "इस मूक वीडियो में अवि पंख हिलाकर नमस्ते करता है, सुनने के लिए सिर झुकाता है और मुस्कुराता है।" : "Silent clip. Avi waves, tilts toward the earpiece and smiles."}</figcaption>
+      </figure>}
     </div>
   );
 }
