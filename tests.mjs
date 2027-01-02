@@ -116,7 +116,7 @@ try {
     assert.equal(await journeys.getByRole("link").count(), 3);
     assert.equal(await journeys.getByRole("link", { name: "Find equipment" }).getAttribute("href"), "/equipment");
     assert.equal(await journeys.getByRole("link", { name: "Plan assistance" }).getAttribute("href"), "/assistance");
-    assert.equal(await journeys.getByRole("link", { name: "Explore opportunities" }).getAttribute("href"), "/match");
+    assert.equal(await journeys.getByRole("link", { name: "Explore opportunities" }).getAttribute("href"), "/opportunities");
     await journeys.getByText(/not user testimonials/).waitFor();
     const starts = p.getByRole("navigation", {name:"Start here"});
     assert.deepEqual(await starts.locator("a").evaluateAll(links=>links.map(a=>a.getAttribute("href"))), ["/equipment","/assistance","/opportunities","/academy"]);

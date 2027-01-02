@@ -168,7 +168,7 @@ function Landing({
             {([
               ["equipment", "An accessible way to move", "आवागमन का सुलभ रास्ता", "Need a wheelchair for a campus visit? Check dates, cost and pickup with the owner. Delivery is not guaranteed.", "कॉलेज जाने के लिए व्हीलचेयर चाहिए? मालिक से तारीख, खर्च और पिकअप तय करें। डिलीवरी की गारंटी नहीं है।", "Find equipment", "उपकरण खोजें"],
               ["assistance", "An exam, not another obstacle", "परीक्षा, कोई और बाधा नहीं", "Finding a scribe or planning support can take time. Start a request and check availability before your exam or journey.", "लेखक या यात्रा सहायता ढूँढने में समय लग सकता है। परीक्षा या यात्रा से पहले अनुरोध करें और उपलब्धता जाँचें।", "Plan assistance", "सहायता की योजना बनाएँ"],
-              ["match", "A chance to learn and work", "पढ़ने और काम का अवसर", "Accessibility needs should not stop someone from discovering scholarships, learning resources and jobs. Find a starting point and check eligibility at the source.", "सुलभता की ज़रूरत छात्रवृत्ति, सीखने और नौकरी के अवसर ढूँढने में बाधा नहीं बननी चाहिए। अवसर खोजें और पात्रता मूल स्रोत पर जाँचें।", "Explore opportunities", "अवसर खोजें"],
+              ["opportunities", "A chance to learn and work", "पढ़ने और काम का अवसर", "Accessibility needs should not stop someone from discovering scholarships, learning resources and jobs. Find a starting point and check eligibility at the source.", "सुलभता की ज़रूरत छात्रवृत्ति, सीखने और नौकरी के अवसर ढूँढने में बाधा नहीं बननी चाहिए। अवसर खोजें और पात्रता मूल स्रोत पर जाँचें।", "Explore opportunities", "अवसर खोजें"],
             ] as const).map(([id, en, hi, body, hBody, action, hAction]) => {
               const Icon = findItem(id)![2];
               return <article key={id} className="journeyCard">
@@ -197,7 +197,7 @@ function Landing({
             <summary>{t("More services", "अन्य सेवाएँ")}</summary>
             <div className="otherLinks">
               {[
-                "games", "community", "marketplace", "jobs",
+                "games", "community", "marketplace",
                 "education",
                 "scholarships",
                 "schemes",
@@ -337,23 +337,24 @@ function Landing({
 }
 function Navigation({ id, close }: { id: string; close?: () => void }) {
   const { t } = useLang();
+  const section = id === "jobs" || id === "match" ? "opportunities" : id;
   return (
     <nav aria-label="Workspace">
       {groups.map(([name, entries]) => (
         <details
           key={name}
-          open={name === "Home" || entries.some(([key]) => key === id)}
+          open={name === "Home" || entries.some(([key]) => key === section)}
         >
           <summary>
             {t(name, names[name])}
             <ChevronDown size={16} />
           </summary>
-          {entries.map(([key, title, Icon]) => (
+          {entries.filter(([key]) => key !== "jobs" && key !== "match" && key !== "impact").map(([key, title, Icon]) => (
             <Link
               onClick={close}
               onFocus={() => warmRoute(key)}
               onPointerEnter={() => warmRoute(key)}
-              aria-current={key === id ? "page" : undefined}
+              aria-current={key === id ? "page" : key === section ? "location" : undefined}
               to={"/" + key}
               key={key}
             >

@@ -1,3 +1,4 @@
+import { OpportunityNav } from "../hub/OpportunityNav";
 import { useIndex, IndexStatus } from "../opportunities/live";
 import { useCopy } from "../copy";
 import { useLang, hindiFilter, names } from "../language";
@@ -236,11 +237,7 @@ export function Opportunities({
       </div>
       <h1>{t(title, names[education ? "education" : "jobs"])}</h1>
       {!education && <IndexStatus index={index} />}
-      {!education ? (
-        <Link className="secondary" to="/match?jobs">
-          {t("Match jobs to my skills", "कौशल के अनुसार नौकरी खोजें")} →
-        </Link>
-      ) : null}
+      {!education && <OpportunityNav current="jobs" />}
       <p>
         {education
           ? copy(

@@ -428,7 +428,7 @@ export function Account({ page, title }: { page: string; title: string }) {
         <nav aria-label="Quick access" className="launchers">
           {(
             [
-              ["jobs", "Jobs", BriefcaseBusiness],
+              ["opportunities", "Jobs & opportunities", BriefcaseBusiness],
               ["scholarships", "Scholarships", GraduationCap],
               ["equipment", "Equipment", Accessibility],
               ["community", "Community", MessagesSquare],
@@ -462,9 +462,6 @@ export function Account({ page, title }: { page: string; title: string }) {
       <div className={isProfile ? "actions profile-nav" : "actions"}>
         {isDashboard && (
           <>
-            <Link to="/match">
-              {t("Scheme & job finder", "योजना और नौकरी खोजें")}
-            </Link>
             <Link to="/impact">{t("My impact", "मेरा योगदान")}</Link>
           </>
         )}

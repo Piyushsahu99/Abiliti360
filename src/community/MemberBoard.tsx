@@ -26,7 +26,7 @@ import type { Desk } from "./model";
 
 const labels = {
   shared: "Discussion",
-  mine: "My activity",
+  mine: "My posts & replies",
   queue: "Review queue",
 };
 const names = {
@@ -78,7 +78,7 @@ function Compose({
     } catch {
       setSaving(false);
       setError(
-        "Could not confirm submission. Check My activity before retrying.",
+        "Could not confirm submission. Check My posts & replies before retrying.",
       );
     }
   }
@@ -470,7 +470,7 @@ function Board({ staff }: { staff: boolean }) {
           done={() => {
             setDraft(null);
             setNotice(
-              "Submitted for review. It may take a moment to appear in My activity.",
+              "Submitted for review. It may take a moment to appear in My posts & replies.",
             );
             void load("mine");
           }}
@@ -492,7 +492,7 @@ function Board({ staff }: { staff: boolean }) {
                     if(view!==v) void load(v);
                   }}
                 >
-                  {labels[v]}
+                  {v === "mine" ? t(labels[v], "मेरी पोस्ट और जवाब") : labels[v]}
                 </button>
               ))}
             <button className="secondary" aria-pressed={groupsOnly} aria-disabled={loading} onClick={(e)=>{if(loading)return; e.currentTarget.focus(); setGroupsOnly(true); if(view!=="shared"){void load("shared");}}}>{t("Groups","समूह")}</button>
@@ -653,7 +653,7 @@ function Board({ staff }: { staff: boolean }) {
           )}
           {!groupsOnly && <section className="community-feed" aria-label="Discussions">
           <div className="community-feed-heading">
-            <div><h2>{(view === "shared" && room) || (view === "mine" ? t("My activity", "मेरी गतिविधि") : view === "queue" ? t("Review queue", "समीक्षा कतार") : t("Community discussions", "सामुदायिक चर्चाएँ"))}</h2>
+            <div><h2>{(view === "shared" && room) || (view === "mine" ? t("My posts & replies", "मेरी पोस्ट और जवाब") : view === "queue" ? t("Review queue", "समीक्षा कतार") : t("Community discussions", "सामुदायिक चर्चाएँ"))}</h2>
             <p>{view === "shared" ? t("Approved member posts · loaded results", "स्वीकृत सदस्य पोस्ट · लोड किए गए परिणाम") : t("Private account activity", "निजी खाते की गतिविधि")}</p></div>
             {view === "shared" && room && <button type="button" onClick={() => {setRoom("");setAutoRefresh(false);setFilter("");setTopicFilter("");}}>{t("Clear group", "समूह हटाएँ")}</button>}
           </div>
