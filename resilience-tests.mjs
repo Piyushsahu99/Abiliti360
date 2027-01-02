@@ -170,6 +170,69 @@ try {
   await keyboard.close();
   console.log("Dialog forward/reverse Tab, collapsed/expanded details, Escape and Close passed");
 
+  // A change of modal content must repair focus synchronously and keep the
+  // original navigation opener available when the search dialog is dismissed.
+  const switching = await browser.newPage({ viewport: { width: 390, height: 850 } });
+  switching.setDefaultTimeout(10000);
+  for (const route of ["", "community"]) {
+    await switching.goto(base + route);
+    const opener = switching.getByRole("button", { name: "Open navigation" });
+    for (const skipSearchFocus of [false, true]) {
+      await opener.press("Enter");
+      const menu = switching.getByRole("dialog", { name: "Menu" });
+      if (skipSearchFocus) {
+        // Simulate the new content's preferred focus attempt being unavailable.
+        // The dialog itself must still provide a usable fallback.
+        await switching.evaluate(() => {
+          const focus = HTMLInputElement.prototype.focus;
+          HTMLInputElement.prototype.focus = function (...args) {
+            if (this.type !== "search") focus.apply(this, args);
+          };
+        });
+      }
+      await menu.getByRole("button", { name: "Search services" }).press("Enter");
+      const searchDialog = switching.getByRole("dialog", { name: "Search services" });
+      const closeSearch = searchDialog.getByRole("button", { name: "Close" });
+      const input = searchDialog.getByRole("searchbox", { name: "Find a service" });
+      await searchDialog.waitFor();
+      if (skipSearchFocus) {
+        assert(await closeSearch.evaluate(el => el === document.activeElement),
+          "Dialog lost focus when the search input did not take focus");
+      } else {
+        assert(await input.evaluate(el => el === document.activeElement),
+          "Search input should receive focus normally");
+      }
+      assert(await searchDialog.evaluate(el => el.contains(document.activeElement)));
+      // Restore the original input focus method for the remainder of this page.
+      if (skipSearchFocus) {
+        await switching.evaluate(() => { delete HTMLInputElement.prototype.focus; });
+      }
+      await input.fill("wheelchair");
+      const lastResult = searchDialog.getByRole("link").last();
+      await lastResult.waitFor();
+      await closeSearch.focus();
+      const imeTab = await closeSearch.evaluate(el => {
+        const key = new KeyboardEvent("keydown", {
+          key: "Tab", shiftKey: true, isComposing: true,
+          bubbles: true, cancelable: true,
+        });
+        return { accepted: el.dispatchEvent(key), stayed: document.activeElement === el };
+      });
+      assert.deepEqual(imeTab, { accepted: true, stayed: true });
+      await switching.keyboard.press("Shift+Tab");
+      assert(await lastResult.evaluate(el => el === document.activeElement));
+      await switching.keyboard.press("Tab");
+      assert(await closeSearch.evaluate(el => el === document.activeElement));
+      await input.focus();
+      await switching.keyboard.press("Escape");
+      await searchDialog.waitFor({ state: "detached" });
+      assert(await opener.evaluate(el => el === document.activeElement),
+        "Closing search must restore the original menu opener");
+    }
+  }
+  await switching.close();
+  console.log("Menu-to-search focus, fallback, IME Tab, wrap and opener restoration passed");
+
   // Verify the actual reload control independently from dashboard navigation.
   await page.route("**/assets/Caregivers-*.js", (r) => r.abort());
   await page.reload();

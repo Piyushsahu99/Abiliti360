@@ -48,11 +48,26 @@ export function Dialog({
 }) {
   const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     return () => dialog.close();
   }, []);
+  // Keep the original native dialog open when its content switches (e.g.
+  // Menu -> Search services), preserving the original opener for dismissal.
+  // React can remove the focused child during the switch; repair focus before
+  // paint even if the new content's own focus effect has not run.
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    if (
+      dialog?.open &&
+      (document.activeElement === dialog ||
+        !dialog.contains(document.activeElement))
+    ) {
+      closeRef.current?.focus({ preventScroll: true });
+    }
+  }, [title]);
   return (
     <dialog
       ref={ref}
@@ -66,6 +81,7 @@ export function Dialog({
         } else if (
           event.key === "Tab" &&
           !event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
           !event.altKey && !event.ctrlKey && !event.metaKey
         ) {
           const dialog = event.currentTarget;
@@ -91,7 +107,7 @@ export function Dialog({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id={titleId}>{title}</h2>
-        <button type="button" aria-label="Close" onClick={close}>
+        <button ref={closeRef} type="button" aria-label="Close" onClick={close}>
           <X />
         </button>
       </div>
